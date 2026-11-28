@@ -5,7 +5,7 @@
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <title>گالری طلای رستا</title>
 <meta name="robots" content="noindex, nofollow">
-<meta name="description" content="گالری طلای رستا: ساخت جواهرات سفارشی و خرید طلای ۱۸ عیار با قیمت لحظه‌ای، فاکتور رسمی و شناسنامه‌ی قطعه">
+<meta name="description" content="گالری طلای رستا: ساخت جواهرات سفارشی و خرید طلای ۱۸ عیار با قیمت لحظه‌ای، فاکتور رسمی">
 <meta name="theme-color" content="#820D1F">
 <link rel="manifest" href="manifest.webmanifest">
 <link rel="icon" type="image/png" sizes="32x32" href="assets/icons/favicon-32.png">
@@ -500,6 +500,196 @@ a,button{touch-action:manipulation}
 .pends span{display:flex;flex-direction:column;gap:1px}
 .pends span:last-child{text-align:left}
 .pends b{font-weight:600;color:var(--ink);font-size:12px}
+.bz-top{max-width:720px;margin:0 auto;padding-top:28px}
+.bz-head{display:flex;align-items:baseline;justify-content:space-between;gap:12px}
+.bz-head h1{font-size:15px;font-weight:600}
+#bz-n{font-size:12.5px;color:var(--mute)}
+.bz-bar{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:6px;margin-top:12px}
+.bz-bar i{height:2px;background:var(--line);transition:background-color .35s var(--ease)}
+.bz-bar i.on{background:var(--ink)}
+.bz{max-width:720px;margin:0 auto;padding:0 var(--pad) 40px}
+.bz-step{display:flex;flex-direction:column;gap:22px;padding-top:30px}
+.bz-step[hidden]{display:none}
+.bz-step:not([hidden]){animation:bzIn .34s var(--ease)}
+@keyframes bzIn{from{opacity:0;transform:translateX(-16px)}to{opacity:1;transform:none}}
+@media (prefers-reduced-motion:reduce){.bz-step:not([hidden]){animation:none}}
+.bz-q h2{font-size:28px;outline:none}
+.bz-q p{margin-top:6px;font-size:14px;line-height:1.9;color:var(--mute)}
+.bzt-grid{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:10px}
+.bzt{position:relative}
+.bzt input,.seg input,.sw4 input{position:absolute;opacity:0;pointer-events:none}
+.bzt>span{display:flex;flex-direction:column;align-items:center;gap:6px;height:100%;padding:12px 6px 14px;border:1px solid var(--line);cursor:pointer;transition:border-color .2s,box-shadow .2s,background-color .2s,transform .15s var(--ease)}
+.bzt>span:active{transform:scale(.96)}
+.im.duo,.bzt .im,.bz-chosen .im{display:grid;place-items:center;width:72px;height:72px}
+.im.duo{display:flex;align-items:center;justify-content:center}
+.im.duo img{width:50%;height:72%;object-fit:contain}
+.bzt .im img,.bz-chosen .im img{width:100%;height:100%;object-fit:contain}
+.bzt .im.duo img,.bz-chosen .im.duo img{width:50%;height:72%}
+.im.ic svg{width:26px;height:26px}
+.bzt b{font-size:13.5px;font-weight:500}
+.sw4 input:checked+span{border-color:var(--ink);box-shadow:inset 0 0 0 1px var(--ink)}
+.bzt input:focus-visible+span,.seg input:focus-visible+span,.sw4 input:focus-visible+span{outline:2px solid var(--ink);outline-offset:2px}
+.bz-note{font-size:12.5px;line-height:1.9;color:var(--mute);text-align:center}
+.seg{display:grid;grid-template-columns:1fr 1fr;gap:4px;padding:4px;border:1px solid var(--line)}
+.seg label{position:relative}
+.seg span{display:grid;place-items:center;height:44px;font-size:14px;cursor:pointer;transition:background-color .2s,color .2s}
+.seg input:checked+span{background:var(--ink);color:#fff}
+.sw4{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:8px}
+.sw4 label{position:relative}
+.sw4 span{display:flex;flex-direction:column;align-items:center;gap:8px;padding:14px 4px 12px;border:1px solid var(--line);font-size:13px;cursor:pointer;transition:border-color .2s,box-shadow .2s,background-color .2s}
+.sw4 i{width:34px;height:34px;border-radius:50%;background:var(--c);box-shadow:inset 0 0 0 1px rgba(0,0,0,.1)}
+.bz-chosen{display:grid;grid-template-columns:56px minmax(0,1fr) auto;gap:12px;align-items:center;padding:8px 14px 8px 8px;border:1px solid var(--line)}
+.bz-chosen .im,.bz-chosen .im.duo{width:56px;height:56px}
+.bz-chosen small,.bz-sum small{display:block;font-size:11.5px;color:var(--mute)}
+.bz-chosen b{font-weight:600}
+.bz-sum{display:flex;flex-direction:column;border:1px solid var(--line)}
+.bz-sum>div{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:2px 12px;align-items:center;padding:12px 16px}
+.bz-sum>div+div{border-top:1px solid var(--line)}
+.bz-sum b{font-weight:600;font-size:13.5px;line-height:1.8}
+.bz-sum button{grid-column:2;grid-row:1/3}
+.upl .add.wide{grid-column:1/-1;aspect-ratio:auto;min-height:150px;gap:6px;padding:20px}
+.upl .add.wide svg{width:30px;height:30px;color:var(--ink)}
+.upl .add.wide b{font-size:14.5px;font-weight:600;color:var(--ink)}
+.upl .add.wide span{max-width:280px;line-height:1.8}
+.bz-act{display:grid;grid-template-columns:1fr 2fr;gap:10px;margin-top:36px}
+.bz-act.one{grid-template-columns:1fr}
+.bz-act [hidden]{display:none}
+/* custom order, refined: photo tiles, hairline options, a check on what is chosen */
+.bzt>span{gap:10px;padding:0;border:0;align-items:stretch;text-align:center}
+.bzt>span:active{transform:none}
+.bzt{min-width:0}
+.bzt .im,.bzt .im.duo{position:relative;width:100%;height:auto;aspect-ratio:1/1;overflow:hidden;background:var(--mist);transition:box-shadow .2s}
+.bzt .im img{padding:13%}
+.bzt .im.duo,.bz-brief .im.duo{display:grid;grid-template-columns:1fr 1fr;place-items:center;padding:6% 10%}
+.bzt .im.duo img,.bz-brief .im.duo img{width:100%;height:100%;padding:0;object-fit:contain;transform:scale(1.7)}
+.bzt:hover .im{box-shadow:inset 0 0 0 1px #C8C8C8}
+.bzt input:checked+span .im{box-shadow:inset 0 0 0 1.5px var(--ink)}
+.bzt b{font-size:13.5px;font-weight:500}
+.bopt input:checked+span::after,.bzt input:checked+span .im::after{content:"";position:absolute;top:9px;inset-inline-end:9px;width:20px;height:20px;border-radius:50%;background:var(--ink) url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='white' stroke-width='3' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M5 12.5l4.5 4.5L19 7.5'/%3E%3C/svg%3E") center/12px no-repeat}
+.bopts{display:grid;grid-template-columns:repeat(var(--c,2),minmax(0,1fr));gap:10px}
+.bopts.m4{--c:4}
+.bopts.s5,.bopts.w5{--c:5}
+.bopt{position:relative;min-width:0}
+.bopt input{position:absolute;opacity:0;pointer-events:none}
+.bopt>span{position:relative;display:flex;flex-direction:column;gap:3px;height:100%;padding:14px 16px 13px;border:1px solid var(--line);background:#fff;cursor:pointer;transition:border-color .2s,box-shadow .2s}
+.bopt:hover>span{border-color:#BDBDBD}
+.bopt b{font-size:14px;font-weight:600;line-height:1.7}
+.bopt small{font-size:12px;line-height:1.75;color:var(--mute)}
+.bopt input:checked+span{border-color:var(--ink);box-shadow:inset 0 0 0 .5px var(--ink)}
+.bopt input:focus-visible+span{outline:2px solid var(--ink);outline-offset:2px}
+.bopt.ph>span{padding:0;overflow:hidden;gap:0}
+.bopt .pi{display:block;aspect-ratio:4/3;overflow:hidden;background:#fff}
+.bopt .pi img{width:100%;height:100%;object-fit:cover;transition:transform .6s var(--ease)}
+.bopt.ph:hover .pi img{transform:scale(1.05)}
+.bopt.ph b{padding:10px 14px 0}
+.bopt.ph small{padding:0 14px 12px}
+.bopt.ic>span{align-items:center;text-align:center;gap:6px;padding:16px 8px 12px}
+.bopt .si{display:grid;place-items:center;width:40px;height:40px;color:var(--ink)}
+.bopt .si svg{width:34px;height:34px}
+.bopt.ic b{font-size:13px;font-weight:500}
+@media (prefers-reduced-motion:reduce){.bopt .pi img{transition:none}.bopt.ph:hover .pi img{transform:none}}
+.bz-chosen{grid-template-columns:64px minmax(0,1fr) auto;padding:0 0 18px;border:0;border-bottom:1px solid var(--line)}
+.bz-chosen .im,.bz-chosen .im.duo{width:64px;height:64px;background:var(--mist)}
+.bz-chosen .im img{padding:10%}
+.bz-chosen b{font-size:16px}
+.bz-sum{border:0}
+.bz-sum>.bz-brief{display:grid;grid-template-columns:96px minmax(0,1fr) auto;gap:16px;align-items:center;padding:0 0 18px;border-bottom:1px solid var(--line)}
+.bz-sum .bz-brief button{grid-column:3;grid-row:1}
+.bz-brief .im{display:grid;place-items:center;width:96px;height:96px;overflow:hidden;background:var(--mist)}
+.bz-brief .im img{width:100%;height:100%;object-fit:contain;padding:10%}
+.bz-brief .im.ph img{object-fit:cover;padding:0}
+.bz-brief .im.duo img{width:50%;height:72%;padding:0}
+.bz-brief small{display:block;font-size:11.5px;color:var(--mute)}
+.bz-brief b{display:block;font-size:19px;font-weight:600;line-height:1.6}
+.bz-brief span{font-size:13.5px;color:var(--mute)}
+.bz-sum>.r{padding:14px 0}
+.bz-sum>.r+.r,.bz-brief+.r{border-top:0}
+.bz-sum>.r{border-bottom:1px solid var(--line)}
+.bz .upl .add.wide{border:1px solid var(--line);background:#fff;min-height:170px}
+.bz .upl .add.wide svg{width:46px;height:46px;padding:12px;border-radius:50%;background:var(--mist)}
+.bz-act .btn.o{border-color:transparent;background:none}
+.bz-act .btn.o:hover{border-color:var(--line)}
+/* size finder */
+.sz{max-width:720px;margin:0 auto;padding-top:24px;padding-bottom:32px;display:flex;flex-direction:column;gap:20px}
+.sz-head h1,.sz-head h2{font-size:28px;outline:none}
+.sz-head p{margin-top:6px;font-size:14px;line-height:1.9;color:var(--mute)}
+.sz-head.sm h2{font-size:22px}
+.sz-kind{max-width:440px;width:100%}
+.sz-methods{display:flex;flex-direction:column;gap:10px}
+.szm{display:grid;grid-template-columns:46px minmax(0,1fr) auto;align-items:center;gap:14px;width:100%;padding:16px;border:1px solid var(--line);background:#fff;font:inherit;color:var(--ink);text-align:right;cursor:pointer;transition:border-color .2s,transform .15s var(--ease)}
+.szm:hover{border-color:var(--ink)}
+.szm:active{transform:scale(.985)}
+.szm .ic{display:grid;place-items:center;width:46px;height:46px;border-radius:50%;background:var(--mist)}
+.szm b{display:block;font-size:15px;font-weight:600}
+.szm small{display:block;margin-top:2px;font-size:12.5px;line-height:1.8;color:var(--mute)}
+.szm em{padding:4px 9px;border-radius:999px;background:var(--mist);font-style:normal;font-size:11px;font-weight:600;white-space:nowrap}
+.sz-saved{padding:14px 16px;border:1px dashed var(--line)}
+.sz-saved small{display:block;font-size:11.5px;color:var(--mute)}
+.sz-saved b{font-size:14px;font-weight:600}
+.sz-note{font-size:12.5px;line-height:1.9;color:var(--mute);text-align:center}
+.sz-err{padding:12px 14px;background:#FBEFF1;color:var(--accent);font-size:13.5px;line-height:1.9}
+.sz-tip{padding:10px 14px;background:var(--mist);font-size:13px;line-height:1.9}
+.sz-stage{position:relative;display:grid;place-items:center;min-height:230px;background:var(--mist);overflow:hidden}
+.sz-stage.cal{place-items:start center;min-height:0;background:none}
+.sz-card{display:grid;place-items:center;padding:8px;-webkit-mask-image:linear-gradient(#000 55%,transparent);mask-image:linear-gradient(#000 55%,transparent);border:2px dashed var(--accent);border-bottom:0;background:repeating-linear-gradient(135deg,rgba(0,0,0,.035) 0 8px,transparent 8px 16px);font-size:12px;color:var(--mute);text-align:center}
+.sz-cross{position:absolute;inset:0;background:linear-gradient(var(--line),var(--line)) center/1px 100% no-repeat,linear-gradient(var(--line),var(--line)) center/100% 1px no-repeat}
+.sz-circle{position:relative;border:2px solid var(--accent);border-radius:50%}
+.sz-bars{height:210px;border-inline:2px solid var(--accent);background:rgba(130,13,31,.06)}
+.sz-read{display:flex;flex-direction:column;align-items:center;gap:2px;text-align:center}
+.sz-read b{font-size:26px;font-weight:600}
+.sz-read small,.sz-mini small{font-size:12.5px;line-height:1.8;color:var(--mute)}
+.sz-read.sm b{font-size:20px}
+.sz-ctl{display:grid;grid-template-columns:46px minmax(0,1fr) 46px;align-items:center;gap:12px}
+.sz-ctl .sq{display:grid;place-items:center;width:46px;height:46px;border:1px solid var(--line);background:#fff;color:var(--ink);cursor:pointer}
+.sz-ctl .sq svg{width:20px;height:20px}
+.szr{width:100%;height:30px;margin:0;background:none;-webkit-appearance:none;appearance:none}
+.szr::-webkit-slider-runnable-track{height:4px;border-radius:2px;background:#E2E3E8}
+.szr::-webkit-slider-thumb{-webkit-appearance:none;width:26px;height:26px;margin-top:-11px;border-radius:50%;background:#fff;border:1.5px solid var(--ink);box-shadow:0 2px 8px rgba(0,0,0,.18)}
+.szr::-moz-range-track{height:4px;border-radius:2px;background:#E2E3E8}
+.szr::-moz-range-thumb{width:24px;height:24px;border-radius:50%;background:#fff;border:1.5px solid var(--ink)}
+.szr:focus-visible::-webkit-slider-thumb{box-shadow:0 0 0 3px #fff,0 0 0 5px var(--ink)}
+.sz-steps{display:flex;flex-direction:column;gap:12px;margin:0;padding:0;list-style:none}
+.sz-steps li{display:grid;grid-template-columns:26px minmax(0,1fr);gap:10px;font-size:13.5px;line-height:1.9}
+.sz-steps i{display:grid;place-items:center;width:26px;height:26px;border-radius:50%;background:var(--ink);color:#fff;font-style:normal;font-size:12px;font-weight:700}
+.sz-demo{display:grid;place-items:center;padding:14px;background:var(--mist)}
+.sz-hint{font-size:12.5px;color:var(--mute);text-align:center}
+.sz-rtop{display:flex;align-items:center;justify-content:space-between;gap:12px}
+.sz-rtop .sz-hint{text-align:start;line-height:1.8}
+.seg.sz-fold{flex:none;grid-template-columns:auto auto;padding:3px}
+.sz-fold span{height:36px;padding:0 14px;font-size:13px}
+.sz-ruler{position:relative;height:560px;border-top:3px solid var(--accent);background:repeating-linear-gradient(to bottom,var(--ink) 0 1px,transparent 1px var(--mm,6px)) right top/12px 100% no-repeat,repeating-linear-gradient(to bottom,var(--ink) 0 1px,transparent 1px calc(var(--mm,6px) * 5)) right top/20px 100% no-repeat,var(--mist);touch-action:none;cursor:ns-resize;overflow:hidden;user-select:none;-webkit-user-select:none}
+.sz-ruler .ticks span{position:absolute;right:30px;transform:translateY(-50%);font-size:11px;color:var(--mute)}
+.sz-ruler .ticks span::after{content:"";position:absolute;right:-30px;top:50%;width:28px;height:1px;background:var(--ink)}
+.sz-ruler .mark{position:absolute;inset-inline:0;height:0;border-top:2px solid var(--ink)}
+.sz-ruler .mark span{position:absolute;left:14px;top:-16px;padding:5px 12px;border-radius:999px;background:var(--ink);color:#fff;font-size:12.5px;font-weight:600;white-space:nowrap}
+.sz-ruler.h{height:150px;margin-inline:min(0px,calc(50% - 50vw + 32px));border-top:0;border-right:3px solid var(--accent);background:repeating-linear-gradient(to left,var(--ink) 0 1px,transparent 1px var(--mm,6px)) right top/100% 12px no-repeat,repeating-linear-gradient(to left,var(--ink) 0 1px,transparent 1px calc(var(--mm,6px) * 5)) right top/100% 20px no-repeat,var(--mist);cursor:ew-resize}
+.sz-ruler.h .ticks span{top:32px;transform:translateX(50%)}
+.sz-ruler.h .ticks span::after{right:50%;top:-32px;width:1px;height:28px}
+.sz-ruler.h .mark{inset-inline:auto;top:0;bottom:0;width:0;height:auto;border-top:0;border-right:2px solid var(--ink)}
+.sz-ruler.h .mark span{left:auto;right:0;top:auto;bottom:12px;transform:translateX(50%)}
+.sz-mini{display:flex;flex-direction:column;justify-content:center;text-align:center}
+.bz-act.rul{gap:6px}
+.bz-act.rul .sz-mini small{font-size:13px;font-weight:500;color:var(--ink)}
+.sz-res{display:flex;flex-direction:column;align-items:center;gap:8px;padding:28px 0 8px;text-align:center}
+.sz-res b{font-size:40px;font-weight:600;line-height:1.3;outline:none}
+.sz-res p{font-size:14px;line-height:1.9;color:var(--mute);max-width:420px}
+.cam-box{position:relative;width:100%;max-width:520px;margin:0 auto;overflow:hidden;background:var(--mist);touch-action:none}
+.cam-box canvas{display:block;width:100%}
+.cam-box.busy img{display:block;width:100%;opacity:.45}
+.cam-box .spin{position:absolute;top:50%;left:50%;width:38px;height:38px;margin:-19px;border-radius:50%;border:3px solid rgba(0,0,0,.15);border-top-color:var(--ink);animation:spin 1s linear infinite}
+@keyframes spin{to{transform:rotate(360deg)}}
+.cam-box .loupe{position:absolute;width:132px;height:132px;border:3px solid #fff;border-radius:50%;box-shadow:0 6px 24px rgba(0,0,0,.3);pointer-events:none}
+.cam-box .loupe[hidden]{display:none}
+.sz-fingers{padding:0;justify-content:flex-start}
+label.btn{cursor:pointer}
+.szlink{display:inline-flex;align-items:center;gap:8px;margin-top:10px;font-size:13px;font-weight:500;color:var(--ink);text-decoration:underline;text-underline-offset:5px}
+.szlink svg{flex:none}
+.sr.szr{position:absolute;width:1px;height:1px;inset-inline-start:0;overflow:hidden;clip:rect(0 0 0 0)}
+.sz-back{align-self:flex-start;margin-bottom:-8px}
+.bq{font-size:15px;font-weight:500;margin-top:10px}
+.bchips{display:flex;flex-wrap:wrap;justify-content:center;gap:8px;margin-bottom:6px}
+.upl .add.hl{box-shadow:0 0 0 2px var(--ink);transition:box-shadow .3s}
+.bsel-card,.bsel{display:none}
 .fo .dot{width:16px;height:16px;border-radius:50%;background:var(--c);box-shadow:inset 0 0 0 1px rgba(0,0,0,.12)}
 .cq-x[hidden]{display:none}
 .fsw{border-top:1px solid var(--line)}
@@ -617,6 +807,89 @@ a,button{touch-action:manipulation}
   .ccard{border-radius:var(--r-lg)}
   .stagger{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:18px 12px;padding:0 16px 30px}
   .stagger .pc:nth-child(even){transform:translateY(30px)}
+  body.flow .tabbar{display:none}
+  .sz-back{display:none}
+  .sz{padding:4px 16px 20px;gap:18px}
+  .sz-head h1,.sz-head h2{font-size:26px;font-weight:800;line-height:1.4}
+  .szm{border:0;border-radius:var(--r-lg);background:var(--pearl)}
+  .szm .ic,.szm em{background:#fff}
+  .szm b{font-weight:800}
+  .sz-saved{border:0;border-radius:var(--r-md);background:var(--pearl)}
+  .sz-stage{border-radius:var(--r-lg);background:var(--pearl)}
+  .sz-stage.cal{background:none}
+  .sz-ctl .sq{border:0;border-radius:14px;background:var(--pearl)}
+  .sz-read b,.sz-res b{font-weight:800}
+  .sz-demo,.cam-box{border-radius:var(--r-lg);background:var(--pearl)}
+  .sz-err,.sz-tip{border-radius:var(--r-md)}
+  .sz-ruler{height:calc(100svh - 244px - var(--sb));margin:0 -16px;background-color:var(--pearl)}
+  .sz-ruler.h{height:150px;margin:0 min(-16px,calc(50% - 50vw + 8px))}
+  body.flow{padding-bottom:calc(86px + var(--sb))}
+  body.flow .toast{bottom:calc(86px + var(--sb))}
+  .bz-top{padding:2px 16px 0}
+  .bz-head h1{font-size:13px;font-weight:700;color:var(--mute)}
+  .bz-bar i{height:2px}
+  .bz{padding:0 16px 20px}
+  .bz-step{gap:20px;padding-top:22px}
+  .bz-q h2{font-size:24px;font-weight:700;line-height:1.45}
+  .bzt-grid{grid-template-columns:repeat(3,minmax(0,1fr));gap:8px}
+  .bzt-grid{gap:14px 8px}
+  .bzt>span{gap:8px}
+  .bzt .im,.bzt .im.duo{border-radius:var(--r-md);background:var(--pearl)}
+  .bzt b{font-size:13px;font-weight:600}
+  .bzt.wide{grid-column:1/-1}
+  .bzt.wide>span{flex-direction:row;justify-content:center;align-items:center;gap:10px;padding:12px;border:1px solid var(--line);border-radius:var(--r-md)}
+  .bzt.wide .im{width:36px;aspect-ratio:1/1;border-radius:50%}
+  .bzt.wide .im svg{width:20px;height:20px}
+  .bzt.wide input:checked+span{box-shadow:inset 0 0 0 1.5px var(--ink)}
+  .bzt.wide input:checked+span .im{box-shadow:none}
+  .bzt.wide input:checked+span .im::after{display:none}
+  .sw4 input:checked+span{background:#fff;box-shadow:inset 0 0 0 2px var(--ink)}
+  .bopts{gap:8px}
+  .bopts.m4,.bopts.w5{--c:2}
+  .bopts.s5{--c:3}
+  .bopts.s5 .bopt:last-child{grid-column:span 2}
+  .bopts.w5 .bopt:last-child{grid-column:1/-1}
+  .bopt>span{border-radius:var(--r-md)}
+  .bopt b{font-weight:700}
+  .bopt.ic b{font-weight:600}
+  .bopts.s5 .bopt:last-child>span{flex-direction:row;justify-content:center;gap:10px}
+  .bz .fq legend,.bz .fq .lb{font-size:15px;font-weight:700}
+  .bz .fld input,.bz .fld textarea{background:#fff;box-shadow:inset 0 0 0 1px var(--line);border-radius:var(--r-md)}
+  .bz .fld input:focus,.bz .fld textarea:focus{box-shadow:inset 0 0 0 1.5px var(--ink)}
+  .bz .fld [aria-invalid="true"]{box-shadow:inset 0 0 0 1.5px var(--accent)}
+  .bz .upl .add.wide{border-radius:var(--r-lg);background:#fff;border:1px solid var(--line)}
+  .bz-brief .im{border-radius:var(--r-md);background:var(--pearl)}
+  .bz-chosen .im{border-radius:var(--r-sm);background:var(--pearl)}
+  .seg{border:0;border-radius:var(--r-md);background:var(--pearl)}
+  .seg span{border-radius:12px;font-weight:700}
+  .sw4 span{border:0;border-radius:var(--r-md);background:var(--pearl);font-weight:700}
+
+  .upl .add.wide{border-radius:var(--r-lg);background:var(--pearl);border-color:#C9CAD2}
+  .bz-act .btn.o{border:0;background:none}
+  .bz-act{position:fixed;z-index:40;inset:auto 0 0 0;margin:0;padding:10px 16px calc(10px + var(--sb));background:rgba(255,255,255,.95);-webkit-backdrop-filter:blur(20px);backdrop-filter:blur(20px);border-top:1px solid var(--line)}
+  .bz-act .btn{min-height:54px;border-radius:var(--r-md)}
+  .bsel{display:block;margin-top:8px}
+  .bsel-card{display:flex;flex-direction:column;gap:14px;margin:0 16px;padding:20px 16px 16px;border-radius:var(--r-xl);background:var(--pearl)}
+  .bsel-k{font-size:12px;font-weight:600;color:var(--mute)}
+  .bsel-card h3{margin-top:-8px;font-size:21px;font-weight:800;line-height:1.45}
+  .bsel-grid{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px}
+  .bt{display:flex;flex-direction:column;align-items:center;gap:4px;padding:8px 6px 12px;border-radius:var(--r-md);background:#fff;transition:transform .15s var(--ease)}
+  .bt:active{transform:scale(.95)}
+  .bt .im{display:grid;place-items:center;width:68px;height:68px;overflow:hidden}
+  .bt .im img{width:100%;height:100%;object-fit:contain}
+  .bt b{font-size:13px;font-weight:700}
+  .bt.more .im{width:52px;height:52px;margin:8px;border-radius:50%;background:var(--pearl)}
+  .bt.more .im svg{width:24px;height:24px}
+  .bt-photo{display:grid;grid-template-columns:40px minmax(0,1fr) 20px;align-items:center;gap:12px;padding:12px 14px;border-radius:var(--r-md);background:var(--ink);color:#fff;transition:transform .15s var(--ease)}
+  .bt-photo:active{transform:scale(.98)}
+  .bt-photo .ic{display:grid;place-items:center;width:40px;height:40px;border-radius:12px;background:rgba(255,255,255,.12)}
+  .bt-photo .ic svg{width:22px;height:22px}
+  .bt-photo b{display:block;font-size:13.5px;font-weight:700}
+  .bt-photo small{display:block;font-size:11.5px;line-height:1.7;color:rgba(255,255,255,.72)}
+  .bt-photo>svg{width:18px;height:18px}
+  .bsteps{display:flex;gap:8px;counter-reset:bs}
+  .bsteps li{flex:1;display:flex;align-items:center;gap:6px;font-size:11.5px;font-weight:600;line-height:1.5;color:var(--mute)}
+  .bsteps li::before{counter-increment:bs;content:counter(bs,persian);flex:none;display:grid;place-items:center;width:22px;height:22px;border-radius:50%;background:#fff;color:var(--ink);font-size:11px;font-weight:800}
   .promo{display:grid;grid-template-columns:minmax(0,1fr) 40%;margin:32px 16px 0;min-height:220px;border-radius:var(--r-xl);overflow:hidden;background:var(--ink);color:#fff}
   .promo .pt{display:flex;flex-direction:column;align-items:flex-start;justify-content:center;gap:8px;padding:22px 20px}
   .promo b{font-size:20px;font-weight:800;line-height:1.5}
@@ -729,7 +1002,7 @@ a,button{touch-action:manipulation}
 
   .rate-row{margin:20px 16px 0;padding:14px 16px;border:0;border-radius:var(--r-lg);background:var(--pearl);justify-content:flex-start;font-size:13px}
   .rate-row b{margin-inline-start:auto;font-weight:700}
-  .trust-row{margin:12px 16px 0}
+  .trust-row{margin:28px 16px 0}
   .cbar{gap:10px;padding:4px 16px 0}
   .cq{max-width:none}
   .cq>svg{inset-inline-start:14px;color:#8B8C94}
@@ -990,6 +1263,7 @@ const I = {
   bellLg: ic('<path d="M6 16V11a6 6 0 0 1 12 0v5l1.5 2h-15z"/><path d="M10 20.5h4"/>', 22),
   plus: ic('<path d="M12 5v14M5 12h14"/>'), check: ic('<path d="m5 12.5 4.5 4.5L19 7"/>', 22), x: ic('<path d="M6 6l12 12M18 6 6 18"/>', 16),
   img: ic('<rect x="3.5" y="5" width="17" height="14" rx="2"/><circle cx="9" cy="10" r="1.7"/><path d="m4 17 5-5 4 4 3-3 4 4"/>', 22),
+  minus: ic('<path d="M5 12h14"/>'), ruler: ic('<rect x="3" y="8" width="18" height="8" rx="1.5"/><path d="M7 8v3M11 8v4M15 8v3M19 8v4"/>', 18),
   sliders: ic('<path d="M4 7h9M17 7h3M4 17h3M11 17h9"/><circle cx="15" cy="7" r="2"/><circle cx="9" cy="17" r="2"/>', 22), chev: ic('<path d="m7 10 5 5 5-5"/>', 16),
   pause: '<svg class="pause" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><rect x="6" y="5" width="4" height="14" rx="1"/><rect x="14" y="5" width="4" height="14" rx="1"/></svg>',
   play: '<svg class="play" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M17 5v14L6 12z"/></svg>'
@@ -1099,10 +1373,10 @@ const REC = [...new Set(LISTS.loved.concat(LISTS.best, P.map((p) => p.id)))];
 const PLURAL = { halghe: 'حلقه‌ها', angoshtar: 'انگشترها', dastband: 'دستبندها', bangle: 'بنگل‌ها', alangoo: 'النگوها', goshvare: 'گوشواره‌ها', gardanband: 'گردنبندها', pelak: 'پلاک‌ها', accessory: 'اکسسوری‌ها' };
 /* default banner per category: image, focus, short text (all editable in the panel) */
 const CATDEF = {
-  shop: ['edit_life', 'center 38%', 'همه‌ی جواهرات طلای ۱۸ عیار رستا، از انگشتر و گردنبند تا دستبند و گوشواره؛ با فاکتور رسمی، شناسنامه‌ی قطعه و قیمت بر اساس نرخ روز.', 'center 22%'],
+  shop: ['edit_life', 'center 38%', 'همه‌ی جواهرات طلای ۱۸ عیار رستا، از انگشتر و گردنبند تا دستبند و گوشواره؛ با فاکتور رسمی و قیمت بر اساس نرخ روز.', 'center 22%'],
   halghe: ['pr/2m', 'center 38%', 'حلقه‌های ساده و گره‌دار طلای ۱۸ عیار؛ برای هر روز، یا برای پیوندی که می‌ماند.'],
   angoshtar: ['pr/1m', 'center 45%', 'انگشترهای طلای ۱۸ عیار، ساده یا نگین‌دار، ساخت کارگاه رستا. سایز یا طرح دیگری می‌خواهید؟ سفارش دهید.'],
-  dastband: ['pr/12m', 'center 55%', 'از زنجیرهای ظریف تا حلقه‌های درشت؛ دستبندهای طلای ۱۸ عیار با فاکتور رسمی و شناسنامه.'],
+  dastband: ['pr/12m', 'center 55%', 'از زنجیرهای ظریف تا حلقه‌های درشت؛ دستبندهای طلای ۱۸ عیار با فاکتور رسمی.'],
   bangle: ['pr/14m', 'center 60%', 'بنگل‌های سیمی و پهن طلا که تنها یا کنار هم به دست می‌آیند.'],
   alangoo: ['pr/16m', 'center 55%', 'النگوهای ظریف طلای ۱۸ عیار؛ برای هر روز، یا کنار بنگل و دستبند.'],
   goshvare: ['pr/18m', 'center 40%', 'گوشواره‌های حلقه‌ای، زنجیری و قطره‌ای طلای ۱۸ عیار.'],
@@ -1334,7 +1608,7 @@ const empty = (msg, href, cta) => `<div class="wrap empty"><p style="color:var(-
 
 /* ---------- views ---------- */
 const CATIMG = { angoshtar: 'pr/3m', gardanband: 'pr/21m', goshvare: 'pr/17m', dastband: 'pr/9m', halghe: 'pr/1m', bangle: 'pr/14m', alangoo: 'pr/16m', pelak: 'pr/30m', accessory: 'pr/35m' };
-const DEF_TRUST = ['فاکتور رسمی و شناسنامه‌ی قطعه', 'ارسال بیمه‌شده', 'ضمانت اصالت طلا'];
+const DEF_TRUST = ['فاکتور رسمی', 'ارسال بیمه‌شده', 'ضمانت اصالت طلا'];
 const DEF_MAIN = ['angoshtar', 'gardanband', 'dastband', 'goshvare'];
 /* homepage content: defaults merged with what the (demo) admin panel saved */
 function cms() {
@@ -1349,7 +1623,15 @@ function cms() {
 const rateRow = `<div class="rate-row"><i class="live" aria-hidden="true"></i><span>طلای ۱۸ عیار امروز</span><b>هر گرم ${tmn(RATE)} تومان</b></div>`;
 const trustRow = (c) => `<div class="trust-row" role="list">${c.trust.map((t, k) => `<div class="ti" role="listitem">${[I.doc, I.box, I.shield][k % 3]}<span>${esc(t)}</span></div>`).join('')}</div>`;
 const catTiles = (c) => `<div class="ctiles">${c.main.map((slug) => { const ct = catOf(slug); return ct ? `<a class="ctile" href="#cat-${slug}"><img src="${IMG(CATIMG[slug] || ct.img)}" alt="" loading="lazy"><span class="ct"><b>${ct.name}</b><small>${fa(P.filter((p) => p.cat === slug).length)} قطعه</small></span></a>` : ''; }).join('')}</div>`;
-const aboutBlock = `<section class="about" aria-labelledby="about-t"><h1 id="about-t">گالری طلای رستا</h1><p>رستا گالری ساخت جواهرات سفارشی و طلای ۱۸ عیار است. هر قطعه با فاکتور رسمی و شناسنامه عرضه می‌شود و قیمتش بر اساس نرخ لحظه‌ای طلا محاسبه می‌شود. از میان کالکشن‌ها خرید کنید یا طرح خودتان را سفارش دهید.</p></section>`;
+const BTILES = [['انگشتر', 'pr/3'], ['حلقه', 'pr/1'], ['گردنبند', 'pr/21'], ['دستبند', 'pr/6'], ['گوشواره', 'pr/17']];
+const boPick = () => `<div class="bsel-card">
+  <p class="bsel-k">ساخت در کارگاه رستا، با طلای ۱۸ عیار</p>
+  <h3>چه چیزی برایتان بسازیم؟</h3>
+  <div class="bsel-grid">${BTILES.map(([t, im]) => `<a class="bt" href="#bespoke" data-btype="${t}"><span class="im"><img class="wb" src="${IMG(im)}" alt="" loading="lazy"></span><b>${t}</b></a>`).join('')}<a class="bt more" href="#bespoke"><span class="im">${I.plus}</span><b>طرح دیگر</b></a></div>
+  <a class="bt-photo" href="#bespoke" data-bfocus="upl"><span class="ic">${I.img}</span><span><b>عکس طرح دلخواه را دارید؟</b><small>بفرستید؛ طراحان رستا مثل همان را برایتان می‌سازند.</small></span>${I.arrow}</a>
+  <ol class="bsteps"><li>انتخاب نوع قطعه</li><li>طراحی و تأیید شما</li><li>ساخت و تحویل</li></ol>
+</div>`;
+const aboutBlock = `<section class="about" aria-labelledby="about-t"><h1 id="about-t">گالری طلای رستا</h1><p>رستا گالری ساخت جواهرات سفارشی و طلای ۱۸ عیار است. هر قطعه با فاکتور رسمی عرضه می‌شود و قیمتش بر اساس نرخ لحظه‌ای طلا محاسبه می‌شود. از میان کالکشن‌ها خرید کنید یا طرح خودتان را سفارش دهید.</p></section>`;
 
 function homeWeb() {
   const c = cms(), sl = c.slides.filter((s) => s.on !== false), n = sl.length;
@@ -1369,6 +1651,10 @@ ${rateRow}
   ${rail('r-loved', LISTS.loved)}
   <div class="more"><a class="cta" href="#loved-list">مشاهده‌ی همه</a></div>
 </section>
+<section class="sec" aria-labelledby="bo-t"><div class="feat bespoke-blk">
+  <div class="im"><img src="${IMG('hero_bespoke_m')}" alt="دستبند پهن طلا ساخت کارگاه رستا" loading="lazy"></div>
+  <div class="tx"><h2 id="bo-t" class="t-feat">سفارش اختصاصی</h2><p class="t-body">نوع طلا، رنگ، نگین و وزن دلخواهتان را انتخاب کنید و اگر عکس نمونه دارید بفرستید. طراحان رستا پیش از ساخت، طرح نهایی را برای تأیید شما می‌فرستند.</p><p class="bq">چه چیزی برایتان بسازیم؟</p><div class="bchips">${BTILES.map(([t]) => `<a class="fo" href="#bespoke" data-btype="${t}">${t}</a>`).join('')}<a class="fo" href="#bespoke">طرح دیگر</a></div><a class="cta" href="#bespoke" data-bfocus="upl">عکس طرح دلخواه را دارید؟ بفرستید</a></div>
+</div></section>
 <section class="sec" aria-labelledby="f1-t"><div class="feat">
   <div class="tx"><h2 id="f1-t" class="t-feat">کالکشن ایران باستان</h2><p class="t-body">نقش‌ها و فرم‌های کهن ایران، با طلای ۱۸ عیار.</p><a class="cta" href="#col-iran-bastan">دیدن کالکشن</a></div>
   <div class="im"><img src="${IMG('feature_iran')}" alt="دو انگشتر زنجیری طلا روی ساتن فیروزه‌ای" loading="lazy"></div>
@@ -1381,10 +1667,6 @@ ${rateRow}
   <h2 id="col-t" class="t-sec">کالکشن‌ها</h2>
   <div class="cols">${COLS.filter((x) => !x.feat).map(colTile).join('')}</div>
 </section>
-<section class="sec" aria-labelledby="bo-t"><div class="feat bespoke-blk">
-  <div class="tx"><h2 id="bo-t" class="t-feat">سفارش اختصاصی</h2><p class="t-body">نوع طلا، رنگ، نگین و وزن دلخواهتان را انتخاب کنید و اگر عکس نمونه دارید بفرستید. طراحان رستا پیش از ساخت، طرح نهایی را برای تأیید شما می‌فرستند.</p><a class="btn" href="#bespoke" style="margin-top:6px">شروع سفارش</a></div>
-  <div class="im"><img src="${IMG('hero_bespoke_m')}" alt="دستبند پهن طلا ساخت کارگاه رستا" loading="lazy"></div>
-</div></section>
 ${trustRow(c)}
 ${aboutBlock}`;
 }
@@ -1404,9 +1686,9 @@ ${rateRow}
 ${catTiles(c)}
 <div class="ah"><h2>محبوب‌ترین‌ها</h2><a href="#loved-list">مشاهده‌ی همه</a></div>
 <div class="hrow">${LISTS.loved.map((i) => pcard(byId(i))).join('')}</div>
+<section class="bsel" aria-labelledby="bsel-t"><div class="ah"><h2 id="bsel-t">سفارش اختصاصی</h2><a href="#bespoke">چطور کار می‌کند</a></div>${boPick()}</section>
 <div class="ah"><h2>کالکشن‌ها</h2><a href="#shop">همه‌ی کالکشن‌ها</a></div>
 <div class="crow">${COLS.map(colBig).join('')}</div>
-<a class="promo" href="#bespoke"><span class="pt"><b>طلای دلخواهتان را سفارش دهید</b><span>نوع طلا، رنگ، نگین و وزن را انتخاب کنید و عکس نمونه بفرستید؛ طرح نهایی را پیش از ساخت تأیید می‌کنید.</span><span class="ibtn">شروع سفارش<i>${I.arrow}</i></span></span><span class="pi"><img src="${IMG('hero_bespoke_m')}" alt="" loading="lazy"></span></a>
 ${trustRow(c)}
 ${aboutBlock}`;
 }
@@ -1420,7 +1702,8 @@ function collectionView(c) {
 
 function product(p) {
   const c = catOf(p.cat);
-  const sizes = p.sizes ? `<div style="display:flex;flex-direction:column;gap:8px"><span class="kick" id="sz-l">سایز</span><div class="sizes" role="group" aria-labelledby="sz-l">${[50, 52, 54, 56, 58, 60].map((s, i) => `<button class="chip ${i === 2 ? 'on' : ''}" type="button" data-act="size" aria-pressed="${i === 2}">${fa(s)}</button>`).join('')}</div></div>` : '';
+  const SZL = [50, 52, 54, 56, 58, 60], my = pdpSize || ((store.get('sizes', {}) || {}).ring || {}).v, pick = my ? SZL.reduce((b, x) => (Math.abs(x - my) < Math.abs(b - my) || (Math.abs(x - my) === Math.abs(b - my) && x > b) ? x : b), SZL[0]) : 54;
+  const sizes = p.sizes ? `<div style="display:flex;flex-direction:column;gap:8px"><span class="kick" id="sz-l">سایز${my ? ` <span style="font-weight:400">(سایز شما ${fa(my)})</span>` : ''}</span><div class="sizes" role="group" aria-labelledby="sz-l">${SZL.map((s) => `<button class="chip ${s === pick ? 'on' : ''}" type="button" data-act="size" aria-pressed="${s === pick}">${fa(s)}</button>`).join('')}</div><a class="szlink" href="#sizer" data-szfrom="pdp" data-pid="${p.id}" data-szkind="ring">${I.ruler}سایزم را نمی‌دانم</a></div>` : '';
   const others = P.filter((x) => x.id !== p.id && x.cat === p.cat).concat(P.filter((x) => x.id !== p.id && x.cat !== p.cat)).slice(0, 8).map((x) => x.id);
   const inWish = wish.includes(p.id), pp = priceParts(p);
   const defMetal = p.metal;
@@ -1450,7 +1733,7 @@ function product(p) {
         <div class="row total"><span>قیمت نهایی</span><span>${money(pp.total)}</span></div>
         <p style="margin-top:8px;font-size:12px">نرخ روز: هر گرم طلای ۱۸ عیار ${tmn(RATE)} تومان، به‌روزرسانی خودکار</p>
       </div></details>
-      <details><summary>جزئیات قطعه</summary><div class="det">${p.note} عیار ۷۵۰، با فاکتور رسمی و شناسنامه‌ی قطعه.</div></details>
+      <details><summary>جزئیات قطعه</summary><div class="det">${p.note} عیار ۷۵۰، با فاکتور رسمی.</div></details>
       <details><summary>ارسال، بازگشت و ضمانت</summary><div class="det">[شرایط ارسال، مهلت بازگشت و ضمانت رستا]</div></details>
     </div>
   </div>
@@ -1524,12 +1807,26 @@ const BO = {
   when: ['عجله‌ای ندارم', 'تا دو هفته', 'تا یک ماه', 'برای مناسبت خاص']
 };
 const BMETALS = METALS.map((m) => ['طلای ' + m.n, m.c]).concat([['ترکیبی', 'linear-gradient(135deg,#F3DA9B 50%,#E4E5E8 50%)']]);
+/* custom order options: value (kept as before for saved requests), label, one helpful line */
+const BZ_METAL = [['طلای زرد', 'زرد', 'گرم و کلاسیک', 'yellow'], ['طلای سفید', 'سفید', 'روشن و امروزی', 'white'], ['طلای رز', 'رز', 'صورتی ملایم', 'rose'], ['ترکیبی', 'ترکیبی', 'دو رنگ در یک قطعه', 'mixed']];
+const BZ_KARAT = [['۱۸ عیار', '۷۵٪ طلای خالص؛ محکم‌تر، بهترین برای نگین‌کاری'], ['۲۱ عیار', '۸۷٫۵٪ طلای خالص؛ رنگ گرم‌تر، نرم‌تر']];
+const BZ_STONE = [['بدون نگین', 'none'], ['برلیان', 'dia'], ['نگین رنگی', 'col'], ['مروارید', 'pearl'], ['هنوز نمی‌دانم', 'q']];
+const BZ_WEIGHT = [['کمتر از ۵ گرم', 'ظریف و سبک'], ['۵ تا ۱۰ گرم', 'متعادل، برای هر روز'], ['۱۰ تا ۲۰ گرم', 'پرکار و چشمگیر'], ['بیش از ۲۰ گرم', 'درشت و باشکوه'], ['هنوز نمی‌دانم', 'کارشناس رستا پیشنهاد می‌دهد']];
+const BZ_WHEN = [['عجله‌ای ندارم', 'زمان معمول ساخت'], ['تا دو هفته', ''], ['تا یک ماه', ''], ['برای مناسبت خاص', 'تاریخش را به کارشناس بگویید']];
+const STONE_IC = {
+  none: '<circle cx="12" cy="12" r="7.5"/><circle cx="12" cy="12" r="5.2"/>',
+  dia: '<path d="M4.5 9.5 8.3 5h7.4l3.8 4.5L12 19.5z"/><path d="M4.5 9.5h15M10.2 5 8.8 9.5 12 19.5l3.2-10L13.8 5"/>',
+  col: '<path d="M8.5 4.5h7l3 3v9l-3 3h-7l-3-3v-9z"/><path d="M10 7.8h4l1.4 1.4v5.6L14 16.2h-4l-1.4-1.4V9.2z" fill="rgba(130,13,31,.14)"/>',
+  pearl: '<circle cx="12" cy="12" r="6.8"/><path d="M9 9.8a3.8 3.8 0 0 1 3.1-2"/>',
+  q: '<circle cx="12" cy="12" r="7.5"/><path d="M10 10.1a2 2 0 1 1 2.7 1.9c-.5.2-.7.6-.7 1v.6"/><circle cx="12" cy="16" r=".55" fill="currentColor"/>'
+};
+const bopt = (name, val, label, sub, on, cls = '', pre = '') => `<label class="bopt${cls}"><input type="radio" name="${name}" value="${val}"${on ? ' checked' : ''}><span>${pre}<b>${label}</b>${sub ? `<small>${sub}</small>` : ''}</span></label>`;
 const CAT2TYPE = { angoshtar: 'انگشتر', halghe: 'حلقه', gardanband: 'گردنبند', pelak: 'آویز', dastband: 'دستبند', bangle: 'بنگل', alangoo: 'النگو', goshvare: 'گوشواره', accessory: 'سایر' };
 const toLatin = (s) => String(s).replace(/[۰-۹]/g, (d) => '۰۱۲۳۴۵۶۷۸۹'.indexOf(d)).replace(/[٠-٩]/g, (d) => '٠١٢٣٤٥٦٧٨٩'.indexOf(d));
 const fdate = (t) => { try { return new Intl.DateTimeFormat('fa-IR', { day: 'numeric', month: 'long', hour: '2-digit', minute: '2-digit' }).format(t); } catch (e) { return fa(new Date(t).toLocaleDateString()); } };
 const getReqs = () => { const r = store.get('requests', []); return Array.isArray(r) ? r : []; };
 function putReqs(list) { try { localStorage.setItem('rasta2-requests', JSON.stringify(list)); return true; } catch (e) { return false; } }
-let uploads = [], justSent = null, bespokeRef = null, bespokeType = null, bespokeIdea = null, panelTab = 'req';
+let uploads = [], justSent = null, bespokeRef = null, bespokeType = null, bespokeIdea = null, bespokeFocus = null, panelTab = 'req';
 
 function shrink(file, max = 900, q = 0.72) {
   return new Promise((done) => {
@@ -1548,46 +1845,354 @@ function shrink(file, max = 900, q = 0.72) {
 function renderUploads() {
   const u = $('#upl'); if (!u) return;
   u.innerHTML = uploads.map((src, k) => `<span class="th"><img src="${src}" alt="عکس نمونه‌ی ${fa(k + 1)}"><button type="button" data-act="upl-del" data-k="${k}" aria-label="حذف عکس ${fa(k + 1)}">${I.x}</button></span>`).join('')
-    + (uploads.length < 4 ? `<button class="add" type="button" data-act="upl-add">${I.img}<span>${uploads.length ? 'عکس دیگر' : 'افزودن عکس'}</span></button>` : '');
+    + (uploads.length < 4 ? (uploads.length ? `<button class="add" type="button" data-act="upl-add">${I.img}<span>عکس دیگر</span></button>` : `<button class="add wide" type="button" data-act="upl-add">${I.img}<b>افزودن عکس نمونه</b><span>از گالری گوشی یا دوربین؛ عکس طرحی که دیده‌اید یا دوستش دارید</span></button>`) : '');
+  if (bzStep === 3 && $('#bz-sum')) bzGo(3, false);
 }
 const ochips = (name, list, on) => list.map((t, k) => `<label class="ochip"><input type="radio" name="${name}" value="${t}"${k === on ? ' checked' : ''}><span>${t}</span></label>`).join('');
 
+/* ---------- size finder (سایزیاب): screen calibrated with a bank card, ring on screen, finger on screen, AI camera, paper strip ---------- */
+const CARD_W = 53.98, CARD_L = 85.6;
+const SZ = { kind: 'ring', screen: 'home', from: null, pid: null, next: null, mode: 'wrist', tp: 0, d: 17.2, w: 17.5, len: 80, fold: 2, res: null, cam: null };
+const szHoriz = () => innerWidth - 32 > innerHeight - 260; /* lay the ruler along whichever side of the screen is longer (laptops: horizontal) */
+const ppm = () => +store.get('ppm', 0) || 0;
+const fmm = (x, d = 1) => fa(String(+(+x).toFixed(d))).replace('.', '٫');
+const ringOf = (circ) => Math.round(circ);
+const FINGERS = { index: [5, 6, 'اشاره'], middle: [9, 10, 'وسط'], ring: [13, 14, 'حلقه'], little: [17, 18, 'کوچک'] };
+const SZI = {
+  ring: '<svg viewBox="0 0 24 24" width="24" height="24" fill="none" stroke="currentColor" stroke-width="1.6" aria-hidden="true"><circle cx="12" cy="14" r="6.5"/><path d="m9.5 4.5 2.5-2 2.5 2-2.5 3z"/></svg>',
+  finger: '<svg viewBox="0 0 24 24" width="24" height="24" fill="none" stroke="currentColor" stroke-width="1.6" aria-hidden="true"><path d="M5 3v18M19 3v18"/><path d="M9.5 21V9a2.5 2.5 0 0 1 5 0v12"/></svg>',
+  cam: '<svg viewBox="0 0 24 24" width="24" height="24" fill="none" stroke="currentColor" stroke-width="1.6" aria-hidden="true"><path d="M4 8h3l2-3h6l2 3h3v11H4z"/><circle cx="12" cy="13" r="3.5"/></svg>',
+  strip: '<svg viewBox="0 0 24 24" width="24" height="24" fill="none" stroke="currentColor" stroke-width="1.6" aria-hidden="true"><rect x="3" y="9" width="18" height="6" rx="1"/><path d="M7 9v3M11 9v3M15 9v3M19 9v3"/></svg>'
+};
+const szBtn = (s, ic, t, d, tag, m) => `<button class="szm" type="button" data-act="sz-go" data-s="${s}"${m ? ` data-m="${m}"` : ''}><span class="ic">${SZI[ic]}</span><span><b>${t}</b><small>${d}</small></span>${tag ? `<em>${tag}</em>` : ''}</button>`;
+const szStep = (k, t) => `<li><i>${fa(k)}</i><span>${t}</span></li>`;
+
+function szScreen() {
+  const s = SZ, k = ppm(), saved = store.get('sizes', {}) || {};
+  if (s.screen === 'home') {
+    const sv = [saved.ring ? `انگشتر: سایز ${fa(saved.ring.v)}` : '', saved.wrist ? `دستبند: ${fmm(saved.wrist.v / 10)} سانتی‌متر` : '', saved.bangle ? `النگو: قطر ${fa(Math.round(saved.bangle.v))} میلی‌متر` : ''].filter(Boolean);
+    return `<div class="sz-head"><h1>سایزیاب رستا</h1><p>سایز انگشتر، دستبند یا النگوی خودتان را همین‌جا با گوشی یا لپ‌تاپ پیدا کنید.</p></div>
+<div class="seg sz-kind" role="radiogroup" aria-label="برای چه قطعه‌ای"><label><input type="radio" name="szk" value="ring"${s.kind === 'ring' ? ' checked' : ''}><span>انگشتر و حلقه</span></label><label><input type="radio" name="szk" value="wrist"${s.kind === 'wrist' ? ' checked' : ''}><span>دستبند و النگو</span></label></div>
+<div class="sz-methods">${s.kind === 'ring'
+    ? szBtn('ring', 'ring', 'یک انگشتر دارم', 'انگشتری که اندازه‌تان است را روی صفحه بگذارید.', 'دقیق‌ترین') + szBtn('finger', 'finger', 'با انگشتم', 'انگشت را روی صفحه بگذارید و پهنایش را بگیرید.') + szBtn('cam', 'cam', 'با دوربین', 'از دستتان کنار کارت بانکی عکس بگیرید؛ هوش مصنوعی انگشت را اندازه می‌گیرد.', 'تقریبی')
+    : szBtn('strip', 'strip', 'دستبند', 'یک نوار کاغذ دور مچ بپیچید و روی صفحه اندازه بگیرید.', '', 'wrist') + szBtn('strip', 'strip', 'النگو و بنگل', 'نوار را دور پهن‌ترین قسمت دست، با شستِ جمع‌شده، بپیچید.', '', 'bangle')}</div>
+${sv.length ? `<div class="sz-saved"><small>سایزهای ذخیره‌شده روی این دستگاه</small><b>${sv.join('، ')}</b></div>` : ''}
+<p class="sz-note">${k ? 'صفحه‌ی این دستگاه با کارت بانکی تنظیم شده است. <button class="linkbtn" type="button" data-act="sz-go" data-s="cal">تنظیم دوباره</button>' : 'برای اندازه‌گیری روی صفحه، یک بار صفحه را با کارت بانکی یا کارت ملی تنظیم می‌کنید.'}</p>
+${s.from === 'bespoke' ? '<p class="sz-note"><button class="linkbtn" type="button" data-act="sz-later">الان نه؛ کارشناس رستا کمکم کند</button></p>' : ''}`;
+  }
+  if (s.screen === 'cal') {
+    return `<div class="sz-head"><span class="kick">فقط یک بار</span><h2>صفحه را با کارت تنظیم کنید</h2><p>کارت بانکی یا کارت ملی را <b>عمودی</b> روی کادر بگذارید و با دکمه‌ها کادر را درست هم‌پهنای کارت کنید.</p></div>
+<div class="sz-stage cal"><div class="sz-card" id="szcard"><span>کارت را اینجا بگذارید</span></div></div>
+${szCtl(200, 1400, Math.round((s.tp || k || (app.matches ? 6.2 : 3.8)) * 100), 'پهنای کادر')}
+<div class="bz-act one"><button class="btn" type="button" data-act="sz-cal-ok">تنظیم شد</button></div>`;
+  }
+  if (s.screen === 'ring') {
+    return `<div class="sz-head"><h2>انگشترتان را روی دایره بگذارید</h2><p>دایره را آن‌قدر بزرگ یا کوچک کنید که روی لبه‌ی <b>داخلی</b> انگشتر بیفتد.</p></div>
+<div class="sz-stage"><div class="sz-cross" aria-hidden="true"></div><div class="sz-circle" id="szc"></div></div>
+<div class="sz-read" aria-live="polite"><b id="sz-v"></b><small id="sz-sub"></small></div>
+${szCtl(130, 240, Math.round(s.d * 10), 'قطر دایره')}
+<div class="bz-act one"><button class="btn" type="button" data-act="sz-done">همین سایز است</button></div>
+<p class="sz-note"><button class="linkbtn" type="button" data-act="sz-go" data-s="cal">دایره با انگشتر جور نیست؟ صفحه را دوباره تنظیم کنید</button></p>`;
+  }
+  if (s.screen === 'finger') {
+    return `<div class="sz-head"><h2>انگشتتان را بین دو خط بگذارید</h2><p>انگشتی که انگشتر را می‌خواهد، آرام و بدون فشار، روی صفحه بگذارید و دو خط را به دو طرف آن (جای حلقه) برسانید.</p></div>
+<div class="sz-stage"><div class="sz-bars" id="szb"><i></i><i></i></div></div>
+<div class="sz-read" aria-live="polite"><b id="sz-v"></b><small id="sz-sub"></small></div>
+${szCtl(110, 260, Math.round(s.w * 10), 'فاصله‌ی دو خط')}
+<div class="bz-act one"><button class="btn" type="button" data-act="sz-done">همین سایز است</button></div>`;
+  }
+  if (s.screen === 'strip') {
+    const bangle = s.mode === 'bangle';
+    return `<div class="sz-head"><span class="kick">${bangle ? 'النگو و بنگل' : 'دستبند'}</span><h2>${bangle ? 'دور دست را با نوار کاغذ بگیرید' : 'دور مچ را با نوار کاغذ بگیرید'}</h2><p>یک نوار باریک کاغذ (حدود یک سانتی‌متر پهنا) و یک خودکار لازم دارید.</p></div>
+<ol class="sz-steps">${szStep(1, bangle ? 'شست را به کف دست بچسبانید، انگشت‌ها را جمع کنید و نوار را دور پهن‌ترین قسمت دست بپیچید.' : 'نوار را بدون فشار دور مچ، جایی که دستبند می‌نشیند، بپیچید.')}${szStep(2, 'جای رسیدن سرِ نوار را علامت بزنید.')}${szStep(3, 'نوار را از علامت <b>تا کنید</b> تا نصف شود. اگر هنوز از صفحه بلندتر است، یک بار دیگر تا کنید تا چهارلا شود.')}${szStep(4, 'در صفحه‌ی بعد، لبه‌ی تاخورده را روی خط قرمز بگذارید، بگویید نوار دولاست یا چهارلا، و نشانگر را تا سرِ دیگر نوار بکشید.')}</ol>
+<div class="bz-act one"><button class="btn" type="button" data-act="sz-go" data-s="ruler">نوار آماده است</button></div>`;
+  }
+  if (s.screen === 'ruler') {
+    return `<div class="sz-rtop"><p class="sz-hint">لبه‌ی تاخورده روی خط قرمز؛ نشانگر را تا سرِ نوار بکشید.</p><div class="seg sz-fold" role="radiogroup" aria-label="نوار چند لا شده"><label><input type="radio" name="szf" value="2"${s.fold === 2 ? ' checked' : ''}><span>دولا</span></label><label><input type="radio" name="szf" value="4"${s.fold === 4 ? ' checked' : ''}><span>چهارلا</span></label></div></div>
+<div class="sz-ruler${szHoriz() ? ' h' : ''}" id="szr"><div class="ticks" id="szt"></div><div class="mark" id="szm"><span id="sz-v"></span></div></div>
+<input class="szr sr" id="sz-r" type="range" min="300" max="4000" step="5" value="${Math.round(s.len * 10)}" aria-label="طول نوار تاشده">
+<div class="bz-act one rul"><div class="sz-mini" aria-live="polite"><small id="sz-sub"></small></div><button class="btn" type="button" data-act="sz-done">همین اندازه است</button></div>`;
+  }
+  if (s.screen === 'cam') return camScreen();
+  if (s.screen === 'result' && s.res) {
+    const r = s.res;
+    return `<div class="sz-res"><span class="kick">${r.m}</span><b>${r.big}</b><p>${r.sub}</p>${r.approx ? '<p class="sz-note">این عدد تقریبی است. کارشناس رستا پیش از ساخت، سایز را با شما چک می‌کند.</p>' : ''}<p class="sz-note">روی همین دستگاه ذخیره شد.</p></div>
+<div class="bz-act"><button class="btn o" type="button" data-act="sz-go" data-s="home">دوباره</button>${s.from === 'bespoke' ? '<button class="btn" type="button" data-act="sz-use">استفاده در سفارش</button>' : s.from === 'pdp' ? '<button class="btn" type="button" data-act="sz-use">انتخاب این سایز</button>' : '<a class="btn" href="#shop">ادامه‌ی خرید</a>'}</div>`;
+  }
+  s.screen = 'home'; return szScreen();
+}
+const szCtl = (min, max, val, label) => `<div class="sz-ctl"><button class="sq" type="button" data-act="sz-step" data-d="-1" aria-label="کمتر">${I.minus || '−'}</button><input class="szr" id="sz-r" type="range" min="${min}" max="${max}" step="1" value="${val}" aria-label="${label}"><button class="sq" type="button" data-act="sz-step" data-d="1" aria-label="بیشتر">${I.plus}</button></div>`;
+
+function szRender(focus) {
+  const el = $('#sz'); if (!el) return;
+  el.innerHTML = (SZ.screen !== 'home' ? `<button class="linkbtn sz-back" type="button" data-act="sz-go" data-s="${SZ.screen === 'ruler' ? 'strip' : 'home'}">${SZ.screen === 'ruler' ? 'برگشت به راهنما' : 'همه‌ی روش‌ها'}</button>` : '') + szScreen(); szPaint();
+  if (SZ.screen === 'cam') camBind();
+  if (SZ.screen === 'ruler') {
+    const rl = $('#szr'), set = (e) => { const r = rl.getBoundingClientRect(), mm = (rl.classList.contains('h') ? r.right - e.clientX : e.clientY - r.top) / ppm(); $('#sz-r').value = Math.round(Math.max(30, Math.min(szLen() - 1, mm)) * 10); szPaint(); };
+    rl.addEventListener('pointerdown', (e) => { rl.setPointerCapture(e.pointerId); set(e); e.preventDefault(); });
+    rl.addEventListener('pointermove', (e) => { if (rl.hasPointerCapture(e.pointerId)) set(e); });
+  }
+  if (focus) { window.scrollTo(0, 0); const h = el.querySelector('h1,h2,.sz-res b'); if (h) { h.setAttribute('tabindex', '-1'); h.focus({ preventScroll: true }); } }
+}
+let szW = innerWidth, szRT = 0; /* rotate or resize while on the ruler: redraw it the right way round */
+addEventListener('resize', () => { const w = innerWidth; if (w === szW) return; szW = w; if (SZ.screen === 'ruler' && $('#szr')) { clearTimeout(szRT); szRT = setTimeout(() => szRender(false), 150); } });
+function szGo(scr, m) {
+  if (m) SZ.mode = m;
+  if (/^(ring|finger|strip|ruler)$/.test(scr) && !ppm()) { SZ.next = scr; scr = 'cal'; }
+  if (scr === 'cal') SZ.tp = ppm() || 0;
+  if (scr === 'cam') SZ.cam = { step: 'intro', f: 'ring', pts: [] };
+  SZ.screen = scr; szRender(true);
+}
+function szLen() { const rl = $('#szr'); return rl ? (rl.classList.contains('h') ? rl.clientWidth : rl.clientHeight) / ppm() : 150; } /* ruler length in mm */
+function szPaint() { /* draws the live measurement for the current screen from its slider */
+  const r = $('#sz-r'); if (!r) return;
+  const v = +r.value / 10, k = ppm(), s = SZ;
+  if (s.screen === 'cal') { s.tp = +r.value / 100; const c = $('#szcard'); c.style.width = CARD_W * s.tp + 'px'; c.style.height = CARD_L * 0.55 * s.tp + 'px'; c.style.borderRadius = (3.18 * s.tp) + 'px ' + (3.18 * s.tp) + 'px 0 0'; return; }
+  if (s.screen === 'ring') { s.d = v; const c = $('#szc'); c.style.width = c.style.height = v * k + 'px'; $('#sz-v').textContent = 'سایز ' + fa(ringOf(Math.PI * v)); $('#sz-sub').textContent = `قطر داخلی ${fmm(v)} میلی‌متر، دور ${fmm(Math.PI * v)} میلی‌متر`; return; }
+  if (s.screen === 'finger') { s.w = v; $('#szb').style.width = v * k + 'px'; $('#sz-v').textContent = 'حدود سایز ' + fa(ringOf(Math.PI * v * 0.97)); $('#sz-sub').textContent = `پهنای انگشت ${fmm(v)} میلی‌متر؛ اگر بند انگشتتان درشت است، یک سایز بزرگ‌تر بگیرید.`; return; }
+  if (s.screen === 'ruler') {
+    const rl = $('#szr'), hz = rl.classList.contains('h'), L = szLen(), x = Math.min(v, L - 1), full = x * s.fold, m = $('#szm');
+    s.len = x; m.style[hz ? 'right' : 'top'] = x * k + 'px';
+    const t = $('#szt'); if (!t.childElementCount) { const n = Math.floor((L - 1) / 10); t.innerHTML = Array.from({ length: n + 1 }, (_, i) => `<span style="${hz ? 'right' : 'top'}:${i * 10 * k}px">${fa(i)}</span>`).join(''); rl.style.setProperty('--mm', k + 'px'); }
+    $('#sz-v').textContent = fmm(x / 10) + ' سانتی‌متر';
+    $('#sz-sub').textContent = x >= L - 3 && s.fold === 2 ? 'نوار از خط‌کش بلندتر است؟ یک بار دیگر تا کنید و «چهارلا» را بزنید.' : s.mode === 'bangle' ? `دور دست ${fmm(full / 10)} سانتی‌متر، قطر النگو حدود ${fa(Math.round(full / Math.PI))} میلی‌متر` : `دور مچ ${fmm(full / 10)} سانتی‌متر، دستبند ${fmm(Math.round((full + 15) / 5) * 5 / 10)} سانتی‌متر`;
+  }
+}
+function szDone() {
+  const s = SZ, saved = store.get('sizes', {}) || {};
+  if (s.screen === 'ring' || s.screen === 'finger') {
+    const circ = s.screen === 'ring' ? Math.PI * s.d : Math.PI * s.w * 0.97, v = ringOf(circ);
+    s.res = { kind: 'ring', v, label: 'سایز ' + fa(v), big: 'سایز ' + fa(v), sub: `دور داخلی انگشتر ${fmm(circ)} میلی‌متر (سایز اروپایی).`, m: s.screen === 'ring' ? 'اندازه‌گیری با انگشتر روی صفحه' : 'اندازه‌گیری با انگشت روی صفحه', approx: s.screen === 'finger' };
+    saved.ring = { v, m: s.res.m };
+  } else if (s.screen === 'ruler') {
+    const full = s.len * s.fold;
+    if (s.mode === 'bangle') { const d = full / Math.PI; s.res = { kind: 'bangle', v: d, label: 'النگو با قطر داخلی ' + fa(Math.round(d)) + ' میلی‌متر', big: 'قطر ' + fa(Math.round(d)) + ' میلی‌متر', sub: `دور دست ${fmm(full / 10)} سانتی‌متر؛ النگو یا بنگل با این قطر داخلی از دستتان رد می‌شود.`, m: 'اندازه‌گیری با نوار کاغذ' }; saved.bangle = { v: d }; }
+    else { const b = Math.round((full + 15) / 5) * 5; s.res = { kind: 'wrist', v: b, label: 'دستبند ' + fmm(b / 10) + ' سانتی‌متر', big: fmm(b / 10) + ' سانتی‌متر', sub: `دور مچ ${fmm(full / 10)} سانتی‌متر؛ این طول دستبند راحت روی مچ می‌نشیند.`, m: 'اندازه‌گیری با نوار کاغذ' }; saved.wrist = { v: b }; }
+  } else if (s.screen === 'cam' && s.cam && s.cam.mm) {
+    const circ = Math.PI * s.cam.mm, v = ringOf(circ);
+    s.res = { kind: 'ring', v, label: 'سایز ' + fa(v) + ' (تقریبی)', big: 'حدود سایز ' + fa(v), sub: `پهنای انگشت${s.cam.lm ? ' ' + FINGERS[s.cam.f][2] : ''} ${fmm(s.cam.mm)} میلی‌متر، دور ${fmm(circ)} میلی‌متر.`, m: 'اندازه‌گیری با دوربین و هوش مصنوعی', approx: true };
+    saved.ring = { v, m: s.res.m };
+  } else return;
+  store.set('sizes', saved); s.screen = 'result'; szRender(true); buzz();
+}
+function szUse() {
+  const r = SZ.res; if (!r) return;
+  if (SZ.from === 'bespoke') { if (!bzDraft) bzDraft = { v: {}, step: 2 }; bzDraft.v.size = r.label; bzDraft.ret = true; }
+  if (SZ.from === 'pdp') pdpSize = r.v;
+  goBack();
+}
+
+/* AI camera: MediaPipe Hands (self-hosted in assets/mp, runs on the device; the photo never leaves the phone) */
+let mpHands = null, mpReady = null, camImg = null, camData = null;
+function loadHands() {
+  if (mpReady) return mpReady;
+  mpReady = new Promise((ok, no) => {
+    const sc = document.createElement('script'); sc.src = 'assets/mp/hands.js'; sc.async = true;
+    sc.onload = () => { try { mpHands = new window.Hands({ locateFile: (f) => 'assets/mp/' + f }); mpHands.setOptions({ maxNumHands: 1, modelComplexity: 0, minDetectionConfidence: 0.4, selfieMode: false }); mpHands.initialize().then(ok, no); } catch (e) { no(e); } };
+    sc.onerror = no; document.head.appendChild(sc);
+  }).catch((e) => { mpReady = null; throw e; });
+  return mpReady;
+}
+function detectHand(canvas) {
+  return new Promise((ok, no) => { mpHands.onResults((r) => ok((r.multiHandLandmarks || [])[0] || null)); mpHands.send({ image: canvas }).catch(no); });
+}
+function camScreen() {
+  const c = SZ.cam;
+  if (c.step === 'intro' || c.step === 'err') return `<div class="sz-head"><h2>اندازه‌گیری با دوربین</h2><p>هوش مصنوعی انگشت را در عکس پیدا می‌کند و با کارت بانکیِ کنارش، پهنای آن را می‌سنجد.</p></div>
+${c.step === 'err' ? `<p class="sz-err" role="alert">${c.msg}</p>` : ''}
+<div class="sz-demo" aria-hidden="true"><svg viewBox="0 0 220 150" width="220" height="150"><rect x="8" y="58" width="74" height="47" rx="5" fill="#E8E9EE" stroke="#111" stroke-width="1.5"/><path d="M8 72h74" stroke="#111" stroke-width="1"/><path d="M118 140V92c0-6 9-6 9 0V58c0-7 10-7 10 0v-12c0-7 10-7 10 0v10c0-7 10-7 10 0v14c0-7 10-7 10 0v56c0 12-8 20-22 20h-10c-12 0-19-8-27-18z" fill="#fff" stroke="#111" stroke-width="1.5"/></svg></div>
+<ol class="sz-steps">${szStep(1, 'انگشتر را از انگشت دربیاورید و دست را صاف، کف رو به پایین، روی یک میز ساده بگذارید؛ انگشت‌ها کمی باز.')}${szStep(2, 'کارت بانکی یا کارت ملی را کنار انگشت‌ها، صاف روی میز بگذارید.')}${szStep(3, 'گوشی را حدود ۳۰ سانتی‌متر بالای دست، موازی میز، بگیرید و عکس بگیرید.')}</ol>
+<p class="sz-note">عکس از گوشی شما خارج نمی‌شود؛ پردازش همین‌جا انجام می‌شود.</p>
+<div class="bz-act"><label class="btn o"><input type="file" accept="image/*" id="cam-pick" hidden>از گالری</label><label class="btn"><input type="file" accept="image/*" capture="environment" id="cam-shot" hidden>گرفتن عکس</label></div>`;
+  if (c.step === 'busy') return `<div class="sz-head sm"><h2>در حال پیدا کردن انگشت…</h2><p>${c.first ? 'بار اول کمی طول می‌کشد.' : ''}</p></div><div class="cam-box busy"><img src="${c.src}" alt="عکس دست"><span class="spin" aria-hidden="true"></span></div>`;
+  const done = c.pts.length === 2;
+  return `<div class="sz-head sm"><h2>${done ? 'اندازه‌ها را چک کنید' : 'دو سرِ لبه‌ی بلند کارت را بزنید'}</h2><p>${done ? 'اگر نقطه‌ها دقیق نیستند، آن‌ها را بکشید؛ ذره‌بین کمکتان می‌کند.' : 'یک بار روی یک گوشه‌ی کارت و یک بار روی گوشه‌ی دیگرِ همان لبه‌ی بلند بزنید.'}</p></div>
+${c.manual ? `<p class="sz-tip">${c.manual} دو نقطه‌ی مشکی را خودتان روی دو لبه‌ی انگشت، جای حلقه، بکشید.</p>` : `<div class="chips sz-fingers" role="radiogroup" aria-label="کدام انگشت">${Object.entries(FINGERS).map(([k, f]) => `<button class="chip ${c.f === k ? 'on' : ''}" type="button" role="radio" aria-checked="${c.f === k}" data-act="cam-f" data-f="${k}">${f[2]}</button>`).join('')}</div>`}
+<div class="cam-box" id="cam-box"><canvas id="cam-cv" aria-label="عکس دست با خط‌های اندازه‌گیری"></canvas><canvas id="cam-loupe" class="loupe" width="132" height="132" hidden></canvas></div>
+<p class="sz-read sm" aria-live="polite"><b id="sz-v"></b><small id="sz-sub"></small></p>
+<div class="bz-act"><button class="btn o" type="button" data-act="cam-reset">${done ? 'زدن دوباره‌ی کارت' : 'عکس دیگر'}</button><button class="btn" type="button" data-act="sz-done"${done ? '' : ' disabled'}>دیدن سایز</button></div>`;
+}
+async function camFile(file) {
+  if (!file || !/^image\//.test(file.type)) return;
+  const url = URL.createObjectURL(file), im = new Image(); im.src = url;
+  try { await im.decode(); } catch (e) { SZ.cam = { step: 'err', msg: 'این عکس باز نشد؛ عکس دیگری انتخاب کنید.', f: 'ring', pts: [] }; szRender(); return; }
+  const sc = Math.min(1, 1600 / Math.max(im.naturalWidth, im.naturalHeight)), cv = document.createElement('canvas');
+  cv.width = Math.round(im.naturalWidth * sc); cv.height = Math.round(im.naturalHeight * sc); cv.getContext('2d').drawImage(im, 0, 0, cv.width, cv.height);
+  URL.revokeObjectURL(url);
+  camImg = cv; camData = cv.getContext('2d').getImageData(0, 0, cv.width, cv.height);
+  SZ.cam = { step: 'busy', src: cv.toDataURL('image/jpeg', 0.7), first: !mpHands, f: 'ring', pts: [] }; szRender();
+  try {
+    await loadHands();
+    const lm = await detectHand(camImg);
+    if (!lm) { camManual('هوش مصنوعی در این عکس دست را پیدا نکرد.'); return; }
+    SZ.cam = { step: 'tap', lm, f: 'ring', pts: [] }; fingerEdges(); szRender();
+  } catch (e) { camManual('هوش مصنوعی روی این دستگاه بار نشد.'); }
+}
+function camManual(why) { /* without the model the user places the two finger points by hand */
+  const W = camImg.width, H = camImg.height;
+  SZ.cam = { step: 'tap', manual: why, f: 'ring', pts: [], fe: [{ x: W * 0.44, y: H * 0.5 }, { x: W * 0.56, y: H * 0.5 }] }; szRender();
+}
+function fingerEdges() { /* walks across the finger from its middle, both ways, to the first strong colour change */
+  const c = SZ.cam, W = camData.width, H = camData.height, D = camData.data, [ia, ib] = FINGERS[c.f];
+  const A = { x: c.lm[ia].x * W, y: c.lm[ia].y * H }, B = { x: c.lm[ib].x * W, y: c.lm[ib].y * H };
+  const L = Math.hypot(B.x - A.x, B.y - A.y) || 1, u = { x: (B.x - A.x) / L, y: (B.y - A.y) / L }, n = { x: -u.y, y: u.x }, R = L * 0.75;
+  const px = (x, y) => { x = Math.round(x); y = Math.round(y); if (x < 0 || y < 0 || x >= W || y >= H) return null; const i = (y * W + x) * 4; return [D[i], D[i + 1], D[i + 2]]; };
+  const avg = (C) => { const a = [0, 0, 0]; let k = 0; for (let dx = -2; dx <= 2; dx++) for (let dy = -2; dy <= 2; dy++) { const p = px(C.x + dx, C.y + dy); if (p) { a[0] += p[0]; a[1] += p[1]; a[2] += p[2]; k++; } } return a.map((v) => v / (k || 1)); };
+  const out = [];
+  [-0.12, -0.06, 0, 0.06, 0.12].forEach((off) => {
+    const C = { x: A.x + u.x * L * (0.45 + off), y: A.y + u.y * L * (0.45 + off) }, ref = avg(C);
+    const side = (sg) => {
+      const ds = []; for (let s = 0; s <= R; s++) { const p = px(C.x + n.x * s * sg, C.y + n.y * s * sg); ds.push(p ? Math.hypot(p[0] - ref[0], p[1] - ref[1], p[2] - ref[2]) : 255); }
+      const sm = ds.map((v, i) => ((ds[i - 1] ?? v) + v + (ds[i + 1] ?? v)) / 3), from = Math.round(L * 0.08), mx = Math.max(...sm.slice(from)), thr = Math.max(32, mx * 0.5);
+      for (let i = from; i < sm.length; i++) if (sm[i] > thr) return i; return null;
+    };
+    const e1 = side(1), e2 = side(-1); if (e1 && e2) out.push({ w: e1 + e2, p: { x: C.x + n.x * e1, y: C.y + n.y * e1 }, q: { x: C.x - n.x * e2, y: C.y - n.y * e2 } });
+  });
+  out.sort((a, b) => a.w - b.w);
+  const m = out[Math.floor(out.length / 2)] || { p: { x: A.x + n.x * L * 0.2, y: A.y + n.y * L * 0.2 }, q: { x: A.x - n.x * L * 0.2, y: A.y - n.y * L * 0.2 } };
+  c.fe = [m.p, m.q];
+}
+function camMeasure() {
+  const c = SZ.cam; c.mm = 0;
+  if (c.pts.length === 2 && c.fe) { const card = Math.hypot(c.pts[1].x - c.pts[0].x, c.pts[1].y - c.pts[0].y), fw = Math.hypot(c.fe[1].x - c.fe[0].x, c.fe[1].y - c.fe[0].y); if (card > 20) c.mm = fw * CARD_L / card; }
+  const v = $('#sz-v'), sb = $('#sz-sub'); if (!v) return;
+  if (c.mm && (c.mm < 13 || c.mm > 24)) { v.textContent = 'این اندازه درست نیست'; sb.textContent = 'گوشه‌های کارت یا دو سرِ خط مشکی را روی لبه‌ی انگشت جابه‌جا کنید.'; c.mm = 0; }
+  else if (c.mm) { v.textContent = 'حدود سایز ' + fa(ringOf(Math.PI * c.mm)); sb.textContent = ` پهنای انگشت ${fmm(c.mm)} میلی‌متر`; }
+  else { v.textContent = ''; sb.textContent = c.pts.length ? 'گوشه‌ی دوم را بزنید.' : 'خط مشکی پهنای انگشت است که هوش مصنوعی پیدا کرده.'; }
+  const go = view.querySelector('[data-act="sz-done"]'); if (go) go.disabled = !c.mm;
+}
+function camDraw(loupeAt) {
+  const cv = $('#cam-cv'); if (!cv || !camImg) return;
+  const c = SZ.cam, box = $('#cam-box'), cw = box.clientWidth, sc = cw / camImg.width, dpr = Math.min(2, window.devicePixelRatio || 1);
+  cv.width = Math.round(cw * dpr); cv.height = Math.round(camImg.height * sc * dpr); cv.style.width = cw + 'px'; cv.style.height = camImg.height * sc + 'px';
+  const g = cv.getContext('2d'); g.setTransform(dpr * sc, 0, 0, dpr * sc, 0, 0); g.drawImage(camImg, 0, 0);
+  const lw = 2.5 / sc, dot = (p, col) => { g.beginPath(); g.arc(p.x, p.y, 9 / sc, 0, 7); g.fillStyle = '#fff'; g.fill(); g.lineWidth = lw; g.strokeStyle = col; g.stroke(); };
+  const line = (a, b, col) => { g.beginPath(); g.moveTo(a.x, a.y); g.lineTo(b.x, b.y); g.lineWidth = lw; g.strokeStyle = col; g.stroke(); };
+  if (c.fe) { line(c.fe[0], c.fe[1], '#111'); c.fe.forEach((p) => dot(p, '#111')); }
+  if (c.pts.length === 2) line(c.pts[0], c.pts[1], '#820D1F');
+  c.pts.forEach((p) => dot(p, '#820D1F'));
+  const lp = $('#cam-loupe');
+  if (loupeAt) {
+    const z = 3, s = 132, lg = lp.getContext('2d'); lp.hidden = false;
+    lp.style.left = Math.min(cw - s, Math.max(0, loupeAt.x * sc - s / 2)) + 'px'; lp.style.top = Math.max(0, loupeAt.y * sc - s - 36) + 'px';
+    lg.setTransform(1, 0, 0, 1, 0, 0); lg.clearRect(0, 0, s, s); lg.save(); lg.beginPath(); lg.arc(s / 2, s / 2, s / 2, 0, 7); lg.clip();
+    lg.drawImage(cv, (loupeAt.x * sc - s / (2 * z)) * dpr, (loupeAt.y * sc - s / (2 * z)) * dpr, (s / z) * dpr, (s / z) * dpr, 0, 0, s, s);
+    lg.strokeStyle = 'rgba(0,0,0,.6)'; lg.lineWidth = 1; lg.beginPath(); lg.moveTo(s / 2, s / 2 - 10); lg.lineTo(s / 2, s / 2 + 10); lg.moveTo(s / 2 - 10, s / 2); lg.lineTo(s / 2 + 10, s / 2); lg.stroke(); lg.restore();
+  } else if (lp) lp.hidden = true;
+}
+function camBind() {
+  const pick = $('#cam-pick'), shot = $('#cam-shot');
+  [pick, shot].forEach((el) => { if (el) el.addEventListener('change', () => { const f = el.files[0]; el.value = ''; camFile(f); }); });
+  const cv = $('#cam-cv'); if (!cv) return;
+  camDraw(); camMeasure();
+  let drag = null;
+  const at = (e) => { const r = cv.getBoundingClientRect(), sc = r.width / camImg.width; return { x: (e.clientX - r.left) / sc, y: (e.clientY - r.top) / sc, sc }; };
+  cv.addEventListener('pointerdown', (e) => {
+    const c = SZ.cam, p = at(e), hit = 26 / p.sc, all = [...c.pts.map((q, i) => ['pts', i, q]), ...(c.fe || []).map((q, i) => ['fe', i, q])];
+    const near = all.map((x) => [x, Math.hypot(x[2].x - p.x, x[2].y - p.y)]).filter((x) => x[1] < hit).sort((a, b) => a[1] - b[1])[0];
+    if (near) drag = near[0]; else if (c.pts.length < 2) { c.pts.push({ x: p.x, y: p.y }); drag = ['pts', c.pts.length - 1]; if (c.pts.length === 2) { const h = view.querySelector('.sz-head h2'), t = view.querySelector('.sz-head p'), r = view.querySelector('[data-act="cam-reset"]'); if (h) h.textContent = 'اندازه‌ها را چک کنید'; if (t) t.textContent = 'اگر نقطه‌ها دقیق نیستند، آن‌ها را بکشید؛ ذره‌بین کمکتان می‌کند.'; if (r) r.textContent = 'زدن دوباره‌ی کارت'; } }
+    if (drag) { cv.setPointerCapture(e.pointerId); e.preventDefault(); camDraw(p); camMeasure(); }
+  });
+  cv.addEventListener('pointermove', (e) => { if (!drag) return; const p = at(e); SZ.cam[drag[0]][drag[1]] = { x: p.x, y: p.y }; camDraw(p); camMeasure(); });
+  const end = () => { if (!drag) return; drag = null; camDraw(); camMeasure(); };
+  cv.addEventListener('pointerup', end); cv.addEventListener('pointercancel', end);
+}
+let pdpSize = null;
+
+/* custom order as a four-step flow: one question per screen, answers kept while moving around */
+const BZ_TYPES = [['انگشتر', 'pr/3'], ['حلقه', 'pr/1'], ['گردنبند', 'pr/21'], ['آویز', 'pr/29'], ['دستبند', 'pr/6'], ['بنگل', 'pr/14'], ['النگو', 'pr/16'], ['گوشواره', 'pr/17'], ['سرویس کامل', 'set'], ['سایر', 'other']];
+const BZ_STEPS = [['چه قطعه‌ای برایتان بسازیم؟', 'هر قطعه فقط برای شما، در کارگاه رستا ساخته می‌شود.'], ['طلا و نگین', 'هر انتخاب را بعداً هم می‌شود با کارشناس رستا عوض کرد.'], ['طرحتان را نشان دهید', 'یک عکس نمونه یا چند خط توضیح کافی است.'], ['کجا خبرتان کنیم؟', 'کارشناس رستا برای طرح و قیمت با شما تماس می‌گیرد.']];
+const SIZE_TYPES = ['انگشتر', 'حلقه', 'دستبند', 'بنگل', 'النگو'];
+let bzStep = 0, bzDraft = null, bzAdv = 0, lastPointer = 0, bzKeep = [];
+const bzIm = (im, t) => (im === 'set' ? `<span class="im duo"><img class="wb" src="${IMG('pr/3')}" alt=""><img class="wb" src="${IMG('pr/21')}" alt=""></span>` : im === 'other' ? `<span class="im ic">${I.plus}</span>` : `<span class="im"><img class="wb" src="${IMG(im)}" alt=""></span>`);
 function bespokeView() {
-  const ref = bespokeRef && byId(bespokeRef), refType = ref ? CAT2TYPE[ref.cat] : bespokeType;
-  return `<div class="page-head wrap"><span class="kick">سفارش اختصاصی</span><h1>طلای دلخواهتان را سفارش دهید</h1></div>
-<form class="bform" id="bespoke-form" novalidate>
-  <p class="intro">انگشتر، گردنبند، دستبند یا یک سرویس کامل؛ هر قطعه‌ای که در ذهن دارید در کارگاه رستا ساخته می‌شود. مشخصات را انتخاب کنید و اگر عکس نمونه دارید بفرستید. طراحان رستا با شما تماس می‌گیرند و پیش از ساخت، طرح نهایی را برای تأیید می‌فرستند.</p>
-  <ol class="steps"><li><b><i>۱</i> ثبت درخواست</b>مشخصات و عکس نمونه را بفرستید.</li><li><b><i>۲</i> طراحی</b>طرح و مدل سه‌بعدی را می‌بینید و تغییر می‌دهید.</li><li><b><i>۳</i> ساخت</b>پس از تأیید شما، قطعه در کارگاه ساخته می‌شود.</li><li><b><i>۴</i> تحویل</b>با فاکتور رسمی و شناسنامه، حضوری یا با ارسال بیمه‌شده.</li></ol>
+  const ref = bespokeRef && byId(bespokeRef), preType = ref ? CAT2TYPE[ref.cat] : bespokeType;
+  bzKeep = [preType ? 'type' : '', (ref || bespokeIdea) ? 'desc' : ''].filter(Boolean);
+  bzStep = bespokeFocus === 'upl' ? 2 : bzDraft && bzDraft.ret ? bzDraft.step : preType ? 1 : bzDraft ? bzDraft.step : 0;
+  if (bzDraft) bzDraft.ret = false;
+  const head = (k) => `<div class="bz-q"><h2 id="bzq-${k}" tabindex="-1">${BZ_STEPS[k][0]}</h2><p>${BZ_STEPS[k][1]}</p></div>`;
+  return `<div class="bz-top wrap"><div class="bz-head"><h1>سفارش اختصاصی</h1><span id="bz-n" aria-live="polite"></span></div><div class="bz-bar" aria-hidden="true">${BZ_STEPS.map(() => '<i></i>').join('')}</div></div>
+<form class="bz" id="bespoke-form" novalidate>
+<section class="bz-step" data-step="0" aria-labelledby="bzq-0">${head(0)}
   ${ref ? `<div class="bref"><span class="im"><img class="wb" src="${IMG(ref.img)}" alt=""></span><span><small>بر اساس طرح</small><b>${ref.name}</b></span><button type="button" class="ib" data-act="ref-del" aria-label="حذف طرح مبنا">${I.x}</button></div>` : ''}
-  <fieldset class="fq"><legend>چه قطعه‌ای می‌خواهید؟</legend><div class="ochips">${ochips('type', BO.type, refType ? BO.type.indexOf(refType) : -1)}</div><span class="err" id="e-type"></span></fieldset>
-  <fieldset class="fq"><legend>عیار</legend><div class="ochips">${ochips('karat', BO.karat, 0)}</div></fieldset>
-  <fieldset class="fq"><legend>رنگ طلا</legend><div class="ochips">${BMETALS.map(([n, c], k) => `<label class="ochip"><input type="radio" name="metal" value="${n}"${k ? '' : ' checked'}><span><i style="--c:${c}"></i>${n}</span></label>`).join('')}</div></fieldset>
-  <fieldset class="fq"><legend>نگین</legend><div class="ochips">${ochips('stone', BO.stone, 0)}</div></fieldset>
-  <fieldset class="fq"><legend>وزن تقریبی</legend><div class="ochips">${ochips('weight', BO.weight, 4)}</div></fieldset>
-  <div class="fq"><label class="lb" for="b-size">سایز <span class="opt-note">(اختیاری)</span></label><div class="fld"><input id="b-size" name="size" maxlength="40" placeholder="مثلاً سایز ۵۴، یا دور مچ ۱۷ سانتی‌متر"></div></div>
-  <div class="fq"><label class="lb" for="b-desc">طرحی که در ذهن دارید</label><div class="fld"><textarea id="b-desc" name="desc" maxlength="1200" placeholder="مثلاً گردنبند با نقش گل دوازده‌پر به اندازه‌ی یک سکه، روی زنجیر ظریف ۴۵ سانتی">${ref ? esc('مثل «' + ref.name + '»، با این تغییرها: ') : bespokeIdea ? esc(bespokeIdea) : ''}</textarea></div></div>
+  <div class="bzt-grid" role="radiogroup" aria-labelledby="bzq-0">${BZ_TYPES.map(([t, im]) => `<label class="bzt${im === 'other' ? ' wide' : ''}"><input type="radio" name="type" value="${t}"${t === preType ? ' checked' : ''}><span>${bzIm(im)}<b>${im === 'other' ? 'طرح دیگر' : t}</b></span></label>`).join('')}</div>
+  <span class="err" id="e-type" role="alert"></span>
+  <p class="bz-note">ثبت درخواست رایگان است و پیش از ساخت، طرح نهایی را برای تأیید شما می‌فرستیم.</p>
+</section>
+<section class="bz-step" data-step="1" aria-labelledby="bzq-1" hidden>${head(1)}
+  <div class="bz-chosen" id="bz-chosen"></div>
+  <fieldset class="fq"><legend>رنگ طلا</legend><div class="bopts m4">${BZ_METAL.map(([v, l, d, im], k) => bopt('metal', v, l, d, !k, ' ph', `<i class="pi"><img src="${IMG('metal/' + im)}" alt="" loading="lazy"></i>`)).join('')}</div></fieldset>
+  <fieldset class="fq"><legend>عیار</legend><div class="bopts">${BZ_KARAT.map(([v, d], k) => bopt('karat', v, v, d, !k)).join('')}</div></fieldset>
+  <fieldset class="fq"><legend>نگین</legend><div class="bopts s5">${BZ_STONE.map(([v, ic], k) => bopt('stone', v, v, '', !k, ' ic', `<i class="si"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.1" stroke-linejoin="round" stroke-linecap="round" aria-hidden="true">${STONE_IC[ic]}</svg></i>`)).join('')}</div></fieldset>
+</section>
+<section class="bz-step" data-step="2" aria-labelledby="bzq-2" hidden>${head(2)}
   <div class="fq"><span class="lb" id="upl-l">عکس نمونه <span class="opt-note">(اختیاری، تا ۴ عکس)</span></span><div class="upl" id="upl" role="group" aria-labelledby="upl-l"></div><input type="file" id="b-file" accept="image/*" multiple hidden></div>
-  <fieldset class="fq"><legend>زمان تحویل</legend><div class="ochips">${ochips('when', BO.when, 0)}</div></fieldset>
-  <fieldset class="fq"><legend>اطلاعات تماس</legend><div class="frow"><label class="fld">نام و نام خانوادگی<input name="fullname" autocomplete="name" maxlength="60"><span class="err" id="e-name"></span></label><label class="fld">شماره‌ی موبایل<input name="phone" type="tel" inputmode="numeric" autocomplete="tel" maxlength="16" placeholder="۰۹۱۲ ۰۰۰ ۰۰۰۰"><span class="err" id="e-phone"></span></label></div></fieldset>
-  <button class="btn block" type="submit">ارسال درخواست</button>
-  <p class="opt-note" style="text-align:center">ثبت درخواست هزینه‌ای ندارد. قیمت نهایی پس از طراحی و بر اساس وزن و نرخ روز طلا اعلام می‌شود.</p>
+  <div class="fq"><label class="lb" for="b-desc">توضیح <span class="opt-note">(اختیاری)</span></label><div class="fld"><textarea id="b-desc" name="desc" maxlength="1200" placeholder="مثلاً نقش گل دوازده‌پر به اندازه‌ی یک سکه، روی زنجیر ظریف ۴۵ سانتی">${ref ? esc('مثل «' + ref.name + '»، با این تغییرها: ') : bespokeIdea ? esc(bespokeIdea) : ''}</textarea></div></div>
+  <fieldset class="fq"><legend>وزن تقریبی</legend><div class="bopts w5">${BZ_WEIGHT.map(([v, d], k) => bopt('weight', v, v, d, k === 4)).join('')}</div></fieldset>
+  <div class="fq" id="bz-size"><label class="lb" for="b-size">سایز <span class="opt-note">(اختیاری)</span></label><div class="fld"><input id="b-size" name="size" maxlength="40" placeholder="مثلاً سایز ۵۴، یا دور مچ ۱۷ سانتی‌متر"></div><a class="szlink" href="#sizer" data-szfrom="bespoke">${I.ruler}سایزم را نمی‌دانم؛ با سایزیاب پیدا می‌کنم</a></div>
+</section>
+<section class="bz-step" data-step="3" aria-labelledby="bzq-3" hidden>${head(3)}
+  <div class="bz-sum" id="bz-sum"></div>
+  <fieldset class="fq"><legend>زمان تحویل</legend><div class="bopts m4">${BZ_WHEN.map(([v, d], k) => bopt('when', v, v, d, !k)).join('')}</div></fieldset>
+  <div class="frow"><label class="fld">نام و نام خانوادگی<input name="fullname" autocomplete="name" maxlength="60" enterkeyhint="next"><span class="err" id="e-name"></span></label><label class="fld">شماره‌ی موبایل<input name="phone" type="tel" inputmode="numeric" autocomplete="tel" maxlength="16" placeholder="۰۹۱۲ ۰۰۰ ۰۰۰۰" enterkeyhint="send"><span class="err" id="e-phone"></span></label></div>
+  <p class="opt-note">قیمت نهایی پس از طراحی و بر اساس وزن و نرخ روز طلا اعلام می‌شود.</p>
+</section>
+<div class="bz-act"><button class="btn o" type="button" data-act="bz-prev">قبلی</button><button class="btn" type="button" data-act="bz-next" id="bz-next">ادامه</button></div>
 </form>`;
+}
+const bzForm = () => $('#bespoke-form');
+const bzVal = (n) => { const f = bzForm(), el = f && f.querySelector(`[name="${n}"]:checked`) || f && f.querySelector(`[name="${n}"]:not([type=radio])`); return el ? String(el.value || '').trim() : ''; };
+function bzSave() { const f = bzForm(); if (!f) return; const v = {}; new FormData(f).forEach((x, k) => { v[k] = String(x); }); bzDraft = { v, step: bzStep }; }
+function bzRestore() {
+  const f = bzForm(); if (!f || !bzDraft) return;
+  Object.entries(bzDraft.v).forEach(([k, val]) => {
+    if (bzKeep.includes(k)) return;
+    f.querySelectorAll(`[name="${k}"]`).forEach((el) => { if (el.type === 'radio') el.checked = el.value === val; else el.value = val; });
+  });
+}
+function bzGo(k, focus = true) {
+  const f = bzForm(); if (!f) return;
+  bzStep = Math.max(0, Math.min(3, k));
+  f.querySelectorAll('.bz-step').forEach((s) => { s.hidden = +s.dataset.step !== bzStep; });
+  $('#bz-n').textContent = `مرحله‌ی ${fa(bzStep + 1)} از ${fa(BZ_STEPS.length)}`;
+  document.querySelectorAll('.bz-bar i').forEach((el, i) => el.classList.toggle('on', i <= bzStep));
+  const prev = f.querySelector('[data-act="bz-prev"]'); prev.hidden = bzStep === 0; prev.parentElement.classList.toggle('one', bzStep === 0);
+  $('#bz-next').textContent = bzStep === 3 ? 'ارسال درخواست' : 'ادامه';
+  const type = bzVal('type'), tdef = BZ_TYPES.find((x) => x[0] === type) || ['', 'other'];
+  if (bzStep === 1) $('#bz-chosen').innerHTML = type ? `${bzIm(tdef[1])}<span><small>قطعه‌ی شما</small><b>${tdef[1] === 'other' ? 'طرح دیگر' : type}</b></span><button type="button" class="linkbtn" data-act="bz-go" data-k="0">تغییر</button>` : '';
+  $('#bz-chosen').hidden = !type;
+  $('#bz-size').hidden = !!type && !SIZE_TYPES.includes(type);
+  if (bzStep === 3) {
+    const desc = bzVal('desc'), extra = [uploads.length ? fa(uploads.length) + ' عکس نمونه' : '', desc ? 'توضیح نوشته شده' : '', 'وزن: ' + bzVal('weight'), bzVal('size') ? 'سایز ' + bzVal('size') : ''].filter(Boolean).join('، ');
+    const row = (k, t, b) => `<div class="r"><small>${t}</small><b>${esc(b)}</b><button type="button" class="linkbtn" data-act="bz-go" data-k="${k}">ویرایش</button></div>`;
+    const name = type ? (tdef[1] === 'other' ? 'طرح دیگر' : type) : uploads.length ? 'طبق عکس نمونه' : 'قطعه انتخاب نشده';
+    const pic = uploads.length ? `<span class="im ph"><img src="${uploads[0]}" alt=""></span>` : bzIm(tdef[1]);
+    $('#bz-sum').innerHTML = `<div class="bz-brief">${pic}<div><small>طرح شما</small><b>${esc(name)}</b><span>${esc([bzVal('metal'), bzVal('karat'), bzVal('stone')].join('، '))}</span></div><button type="button" class="linkbtn" data-act="bz-go" data-k="1">ویرایش</button></div>`
+      + row(2, 'طرح', extra);
+  }
+  bzSave();
+  if (focus) { window.scrollTo(0, 0); const h = $('#bzq-' + bzStep); if (h) h.focus({ preventScroll: true }); }
+}
+function bzNext() {
+  if (bzStep === 0 && !bzVal('type')) { $('#e-type').textContent = 'نوع قطعه را انتخاب کنید.'; const r = bzForm().querySelector('[name="type"]'); if (r) r.focus(); return; }
+  if (bzStep === 3) { submitBespoke(bzForm()); return; }
+  bzGo(bzStep + 1);
 }
 function submitBespoke(f) {
   const fd = new FormData(f), v = (k) => String(fd.get(k) || '').trim();
   let phone = toLatin(v('phone')).replace(/\D/g, ''); if (/^98\d{10}$/.test(phone)) phone = '0' + phone.slice(2);
   let first = null;
   const check = (errId, msg, el) => { $('#' + errId).textContent = msg; if (el) el.setAttribute('aria-invalid', msg ? 'true' : 'false'); if (msg && !first) first = el; };
-  check('e-type', v('type') ? '' : 'نوع قطعه را انتخاب کنید.', null); if (!v('type') && !first) first = f.querySelector('[name="type"]');
+  if (!v('type') && !uploads.length) { bzGo(0); $('#e-type').textContent = 'نوع قطعه را انتخاب کنید، یا یک عکس نمونه بفرستید.'; return; }
   check('e-name', v('fullname') ? '' : 'نام خود را بنویسید.', f.querySelector('[name="fullname"]'));
   check('e-phone', /^09\d{9}$/.test(phone) ? '' : 'شماره‌ی موبایل را کامل بنویسید؛ مثل ۰۹۱۲۰۰۰۰۰۰۰.', f.querySelector('[name="phone"]'));
   if (first) { first.scrollIntoView({ block: 'center', behavior: reduced.matches ? 'auto' : 'smooth' }); first.focus({ preventScroll: true }); return; }
-  const r = { id: String(Date.now()).slice(-6), at: Date.now(), status: 'new', type: v('type'), karat: v('karat'), metal: v('metal'), stone: v('stone'), weight: v('weight'), size: v('size'), desc: v('desc'), when: v('when'), name: v('fullname'), phone, ref: bespokeRef || null, photos: uploads.slice() };
+  const r = { id: String(Date.now()).slice(-6), at: Date.now(), status: 'new', type: v('type') || 'طبق عکس نمونه', karat: v('karat'), metal: v('metal'), stone: v('stone'), weight: v('weight'), size: v('size'), desc: v('desc'), when: v('when'), name: v('fullname'), phone, ref: bespokeRef || null, photos: uploads.slice() };
   const list = getReqs(); list.unshift(r);
   let ok = putReqs(list);
   if (!ok && r.photos.length) { r.photos = []; r.noPhotos = true; ok = putReqs(list); }
   if (!ok) { toast('ذخیره‌ی درخواست ممکن نشد. دوباره امتحان کنید.'); return; }
-  uploads = []; bespokeRef = null; bespokeType = null; bespokeIdea = null; justSent = r.id;
+  uploads = []; bespokeRef = null; bespokeType = null; bespokeIdea = null; bzDraft = null; bzStep = 0; justSent = r.id;
   if (stack[stack.length - 1] === 'bespoke') stack.pop();
   location.replace('#req-' + r.id);
 }
@@ -1733,6 +2338,7 @@ function route(h, y) {
   else if (h === 'account') { bar = ['حساب من', { root: true }]; html = accountView(); title = 'حساب من · رستا'; }
   else if (h === 'orders') { bar = ['سفارش‌های من']; html = ordersView(); title = 'سفارش‌های من · رستا'; }
   else if (h === 'visit') { bar = ['گالری رستا']; html = visitView(); title = 'گالری رستا'; }
+  else if (h === 'sizer') { bar = ['سایزیاب']; html = '<div class="sz wrap" id="sz"></div>'; title = 'سایزیاب: سایز انگشتر و دستبند · رستا'; }
   else if (h === 'bespoke') { bar = ['سفارش اختصاصی']; html = bespokeView(); title = 'سفارش اختصاصی · رستا'; }
   else if (h.startsWith('req-') && getReqs().some((r) => r.id === h.slice(4))) { const r = getReqs().find((x) => x.id === h.slice(4)); bar = ['درخواست ' + fa(r.id)]; html = requestView(r); title = 'درخواست سفارش اختصاصی · رستا'; }
   else if (h === 'panel') { bar = ['پنل مدیریت']; html = panelView(); title = 'پنل مدیریت · رستا'; }
@@ -1743,6 +2349,7 @@ function route(h, y) {
   document.title = title;
   document.body.classList.toggle('is-home', onHome);
   document.body.classList.toggle('pdp', pdp);
+  document.body.classList.toggle('flow', h === 'bespoke' || h === 'sizer');
   const tab = ROOTS.includes(stack[0]) ? stack[0] : tabOf(h);
   document.querySelectorAll('.tabbar a').forEach((a) => { const on = a.dataset.tab === tab; a.classList.toggle('on', on); if (on) a.setAttribute('aria-current', 'page'); else a.removeAttribute('aria-current'); });
   document.querySelectorAll('#topnav a').forEach((a) => a.classList.toggle('on', a.getAttribute('href') === '#' + h));
@@ -1750,7 +2357,14 @@ function route(h, y) {
   window.scrollTo(0, y || 0);
   headerState(); bindRails(); bindHero(); bindGallery(); bindTitle(); bindSlides(); bindDeck();
   if (CTX) { renderCatalog(); if (h === 'search' && !app.matches) $('#cq').focus(); }
-  if (h === 'bespoke') renderUploads();
+  if (h === 'sizer') szRender(false);
+  if (h === 'bespoke') {
+    bzRestore(); renderUploads(); bzGo(bzStep, false);
+    if (bespokeFocus === 'upl') {
+      bespokeFocus = null;
+      setTimeout(() => { const u = $('#upl'); if (!u) return; u.scrollIntoView({ block: 'center', behavior: reduced.matches ? 'auto' : 'smooth' }); const ad = u.querySelector('.add'); if (ad) { ad.focus({ preventScroll: true }); ad.classList.add('hl'); setTimeout(() => ad.classList.remove('hl'), 1800); } }, 380);
+    }
+  }
 }
 const rerender = () => route(cur, scrollY);
 document.querySelectorAll('[data-rate]').forEach((el) => { el.textContent = tmn(RATE); });
@@ -1772,7 +2386,7 @@ function onNav() {
     document.documentElement.dataset.nav = nav;
     try {
       const t = document.startViewTransition(run);
-      t.finished.finally(() => { delete document.documentElement.dataset.nav; });
+      t.ready.catch(() => {}); t.finished.catch(() => {}).finally(() => { delete document.documentElement.dataset.nav; });
     } catch (e) { delete document.documentElement.dataset.nav; run(); }
   } else run();
 }
@@ -1901,11 +2515,25 @@ if (standalone) {
 document.addEventListener('click', (e) => {
   const tabLink = e.target.closest('.tabbar a');
   if (tabLink && tabLink.getAttribute('href') === '#' + cur) { e.preventDefault(); window.scrollTo({ top: 0, behavior: reduced.matches ? 'auto' : 'smooth' }); return; }
-  const bl = e.target.closest('a[href="#bespoke"]'); if (bl) { bespokeRef = bl.dataset.from ? +bl.dataset.from : null; bespokeType = bl.dataset.btype || null; bespokeIdea = bl.dataset.idea || null; }
+  const tl = e.target.closest('.bzt'); if (tl && bzStep === 0 && Date.now() - lastPointer < 900 && !bzAdv) bzAdv = setTimeout(() => { bzAdv = 0; if (bzVal('type')) bzGo(1); }, 280);
+  const szl = e.target.closest('a[href="#sizer"]');
+  if (szl) { const t = szl.dataset.szfrom === 'bespoke' ? bzVal('type') : ''; Object.assign(SZ, { from: szl.dataset.szfrom || null, pid: +szl.dataset.pid || null, kind: szl.dataset.szkind || (/دستبند|بنگل|النگو/.test(t) ? 'wrist' : 'ring'), mode: /بنگل|النگو/.test(t) ? 'bangle' : 'wrist', screen: 'home', res: null }); if (t) bzSave(); }
+  const bl = e.target.closest('a[href="#bespoke"]'); if (bl) { bespokeRef = bl.dataset.from ? +bl.dataset.from : null; bespokeType = bl.dataset.btype || null; bespokeIdea = bl.dataset.idea || null; bespokeFocus = bl.dataset.bfocus || null; }
   const b = e.target.closest('[data-act],[data-rail]'); if (!b) return;
   if (b.dataset.rail) { const t = document.getElementById(b.dataset.rail); if (t) t.scrollBy({ left: t.clientWidth * 0.8 * (b.dataset.dir === 'next' ? -1 : 1), behavior: 'smooth' }); return; }
   const act = b.dataset.act, id = +b.dataset.id;
-  if (act === 'back') goBack();
+  if (act === 'back') { if (cur === 'sizer' && SZ.screen !== 'home') szGo(SZ.screen === 'ruler' ? 'strip' : 'home'); else goBack(); }
+  else if (act === 'sz-go') szGo(b.dataset.s, b.dataset.m);
+  else if (act === 'sz-step') { const r = $('#sz-r'); if (r) { r.value = +r.value + (+b.dataset.d) * (SZ.screen === 'cal' ? 3 : SZ.screen === 'ruler' ? 5 : 1); szPaint(); } }
+  else if (act === 'sz-cal-ok') { store.set('ppm', SZ.tp); const nx = SZ.next; SZ.next = null; szGo(nx || 'home'); toast('صفحه تنظیم شد.'); }
+  else if (act === 'sz-done') szDone();
+  else if (act === 'sz-use') szUse();
+  else if (act === 'sz-later') { if (!bzDraft) bzDraft = { v: {}, step: 2 }; bzDraft.v.size = 'با کمک کارشناس'; bzDraft.ret = true; goBack(); }
+  else if (act === 'cam-f') { if (!SZ.cam.lm) return; SZ.cam.f = b.dataset.f; fingerEdges(); szRender(); }
+  else if (act === 'cam-reset') { if (SZ.cam.pts.length) { SZ.cam.pts = []; szRender(); } else szGo('cam'); }
+  else if (act === 'bz-next') bzNext();
+  else if (act === 'bz-prev') bzGo(bzStep - 1);
+  else if (act === 'bz-go') bzGo(+b.dataset.k);
   else if (act === 'pane') { selectTab(b); if (/^tab-(req|cms|cats)$/.test(b.id)) panelTab = b.id.slice(4); }
   else if (act === 'strip-close') { $('#strip').hidden = true; }
   else if (act === 'wish') {
@@ -2007,6 +2635,7 @@ function selectTab(b) {
 }
 document.addEventListener('keydown', (e) => {
   if (e.key === 'Escape') { closeSheet(); return; }
+  if (e.key === 'Enter' && e.target.form && e.target.form.id === 'bespoke-form' && e.target.tagName === 'INPUT' && e.target.type !== 'radio') { e.preventDefault(); if (e.target.name === 'fullname') e.target.form.querySelector('[name="phone"]').focus(); else bzNext(); return; }
   if (e.key === 'Enter' && e.target.id === 'cq') { e.preventDefault(); if (app.matches) e.target.blur(); return; }
   const t = e.target.closest && e.target.closest('[role="tab"]');
   if (t && (e.key === 'ArrowLeft' || e.key === 'ArrowRight')) {
@@ -2015,6 +2644,7 @@ document.addEventListener('keydown', (e) => {
     if (/^tab-(req|cms|cats)$/.test(n.id)) panelTab = n.id.slice(4);
   }
 });
+document.addEventListener('pointerdown', () => { lastPointer = Date.now(); }, { passive: true });
 document.addEventListener('submit', (e) => {
   if (e.target.id === 'news-form') { e.preventDefault(); toast('این فرم نمایشی است؛ در نسخه‌ی نهایی شماره ثبت می‌شود.'); }
   if (e.target.id === 'login-form') { e.preventDefault(); toast('در نسخه‌ی نهایی، کد ورود به این شماره پیامک می‌شود.'); }
@@ -2036,7 +2666,10 @@ document.addEventListener('change', async (e) => {
     const st = t.closest('.rcard').querySelector('.rstat'); st.textContent = statusName(r.status); st.dataset.s = r.status;
     toast('وضعیت درخواست ' + fa(r.id) + ' شد «' + statusName(r.status) + '».');
   } else if (t.name === 'type') { const er = $('#e-type'); if (er) er.textContent = ''; }
+  if (t.form && t.form.id === 'bespoke-form') bzSave();
   else if (t.id === 'csort') { cstate().sort = t.value; renderCatalog(); }
+  else if (t.name === 'szk') { SZ.kind = t.value; szRender(); }
+  else if (t.name === 'szf') { SZ.fold = +t.value; szPaint(); }
   else if (t.dataset.cbpos) { const sl = t.dataset.cbpos, im = $('#cbp-' + sl); if (im) im.style.objectPosition = POS[t.value] || CATDEF[sl][1]; }
   else if (t.id === 'cb-file') {
     const f = t.files[0]; t.value = ''; if (!f || !cbSlug) return;
@@ -2048,6 +2681,7 @@ document.addEventListener('change', async (e) => {
 });
 document.addEventListener('input', (e) => {
   const t = e.target;
+  if (t.id === 'sz-r') { szPaint(); return; }
   if (t.id === 'pr-lo' || t.id === 'pr-hi') {
     const lo = $('#pr-lo'), hi = $('#pr-hi'); let a = +lo.value, b = +hi.value;
     if (a > b) { if (t === lo) lo.value = a = b; else hi.value = b = a; }
@@ -2055,6 +2689,7 @@ document.addEventListener('input', (e) => {
     paintRange(); if (!prRaf) prRaf = requestAnimationFrame(() => { prRaf = 0; renderCatalog(); });
     return;
   }
+  if (t.form && t.form.id === 'bespoke-form') bzSave();
   if (t.id === 'cq') { const x = view.querySelector('.cq-x'); if (x) x.hidden = !t.value; clearTimeout(cqT); cqT = setTimeout(() => { if (CTX) { cstate().q = t.value; renderCatalog(); } }, 140); return; }
   if (t.getAttribute && t.getAttribute('aria-invalid') === 'true') { t.setAttribute('aria-invalid', 'false'); const er = t.parentElement.querySelector('.err'); if (er) er.textContent = ''; }
 });
@@ -2080,7 +2715,7 @@ function installHelp() {
 $('#topnav').innerHTML = CATS.map((c) => `<a href="#cat-${c.slug}">${c.name}</a>`).join('') + '<a href="#gifts-list">هدیه</a><a href="#bespoke">سفارش اختصاصی</a>';
 $('#foot-cols').innerHTML = [
   ['خدمات مشتریان', [['تماس با ما', '#visit'], ['پیگیری سفارش', '#orders'], ['ارسال و بازگشت', '#bag'], ['پرسش‌های متداول', '#home']]],
-  ['خدمات', [['سفارش اختصاصی', '#bespoke'], ['گالری رستا', '#visit'], ['راهنمای سایز', '#p-1']]],
+  ['خدمات', [['سفارش اختصاصی', '#bespoke'], ['گالری رستا', '#visit'], ['سایزیاب', '#sizer']]],
   ['دنیای رستا', [['کالکشن‌ها', '#shop'], ['داستان رستا', '#home'], ['مجله', '#home']]],
   ['قوانین', [['شرایط استفاده', '#home'], ['حریم خصوصی', '#home'], ['ضمانت و اصالت', '#home']]]
 ].map(([t, links]) => `<details ${app.matches ? '' : 'open'}><summary>${t}</summary><div class="in">${links.map(([n, hh]) => `<a href="${hh}">${n}</a>`).join('')}</div></details>`).join('');
