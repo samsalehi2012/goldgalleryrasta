@@ -1,0 +1,344 @@
+/* Rasta store data, shared by the store (index.html) and the admin panel (admin.html).
+   The defaults below are demo content. Whatever the admin panel saves lives in localStorage «rasta2-db»;
+   uploaded pictures live in IndexedDB «rasta-media». In the final store all of this comes from the server. */
+const RDB_KEY = 'rasta2-db';
+const RDB = (() => { try { return JSON.parse(localStorage.getItem(RDB_KEY) || 'null') || {}; } catch (e) { return {}; } })();
+
+/* ---------- pictures: assets, uploads (IndexedDB) ---------- */
+const MEDIA = {};
+const RMedia = {
+  db: null,
+  open() {
+    if (this.db) return Promise.resolve(this.db);
+    return new Promise((res) => {
+      try { const r = indexedDB.open('rasta-media', 1); r.onupgradeneeded = () => r.result.createObjectStore('m'); r.onsuccess = () => { this.db = r.result; res(this.db); }; r.onerror = () => res(null); } catch (e) { res(null); }
+    });
+  },
+  async load() {
+    const db = await this.open(); if (!db) return;
+    await new Promise((res) => {
+      try { const rq = db.transaction('m', 'readonly').objectStore('m').openCursor(); rq.onsuccess = () => { const c = rq.result; if (c) { MEDIA[c.key] = URL.createObjectURL(c.value); c.continue(); } else res(); }; rq.onerror = () => res(); } catch (e) { res(); }
+    });
+  },
+  /* store a picture; returns a key like «m:abc123» to put in the data */
+  async put(blob) {
+    const id = 'm' + Date.now().toString(36) + Math.random().toString(36).slice(2, 6), db = await this.open();
+    if (!db) return await new Promise((res) => { const fr = new FileReader(); fr.onload = () => res(fr.result); fr.onerror = () => res(''); fr.readAsDataURL(blob); });
+    await new Promise((res, rej) => { try { const tx = db.transaction('m', 'readwrite'); tx.objectStore('m').put(blob, id); tx.oncomplete = res; tx.onerror = () => rej(tx.error); } catch (e) { rej(e); } });
+    MEDIA[id] = URL.createObjectURL(blob);
+    return 'm:' + id;
+  },
+  async del(key) { if (!key || !key.startsWith('m:')) return; const db = await this.open(); if (!db) return; try { db.transaction('m', 'readwrite').objectStore('m').delete(key.slice(2)); } catch (e) { /* ignore */ } }
+};
+const mediaReady = RMedia.load();
+const IMG = (k) => (!k ? '' : k.startsWith('m:') ? (MEDIA[k.slice(2)] || '') : /^(data:|https?:|blob:)/.test(k) ? k : 'assets/img/' + k + '.webp');
+
+/* ---------- small helpers ---------- */
+const FA_D = '۰۱۲۳۴۵۶۷۸۹';
+const toFa = (x) => String(x).replace(/\d/g, (d) => FA_D[d]);
+const toEn = (x) => String(x || '').replace(/[۰-۹]/g, (d) => FA_D.indexOf(d)).replace(/[٠-٩]/g, (d) => '٠١٢٣٤٥٦٧٨٩'.indexOf(d));
+const JM = ['فروردین', 'اردیبهشت', 'خرداد', 'تیر', 'مرداد', 'شهریور', 'مهر', 'آبان', 'آذر', 'دی', 'بهمن', 'اسفند'];
+const jparts = (d) => { try { const f = new Intl.DateTimeFormat('en-u-ca-persian-nu-latn', { timeZone: 'Asia/Tehran', year: 'numeric', month: 'numeric', day: 'numeric' }).formatToParts(d), g = (t) => parseInt(f.find((x) => x.type === t).value, 10); return [g('year'), g('month'), g('day')]; } catch (e) { return null; } };
+const jdate = (t, year) => { const q = jparts(new Date(t)); return q ? toFa(q[2]) + ' ' + JM[q[1] - 1] + (year ? ' ' + toFa(q[0]) : '') : ''; };
+/* Persian name → latin slug for addresses (finglish) */
+const TR = { 'ا': 'a', 'آ': 'a', 'أ': 'a', 'ب': 'b', 'پ': 'p', 'ت': 't', 'ث': 's', 'ج': 'j', 'چ': 'ch', 'ح': 'h', 'خ': 'kh', 'د': 'd', 'ذ': 'z', 'ر': 'r', 'ز': 'z', 'ژ': 'zh', 'س': 's', 'ش': 'sh', 'ص': 's', 'ض': 'z', 'ط': 't', 'ظ': 'z', 'ع': '', 'غ': 'gh', 'ف': 'f', 'ق': 'gh', 'ک': 'k', 'ك': 'k', 'گ': 'g', 'ل': 'l', 'م': 'm', 'ن': 'n', 'و': 'v', 'ه': 'h', 'ة': 'h', 'ی': 'i', 'ي': 'i', 'ئ': 'i', 'ء': '', '‌': '-', ' ': '-' };
+const slugify = (t) => toEn(t).split('').map((ch) => (ch in TR ? TR[ch] : /[a-z0-9-]/i.test(ch) ? ch.toLowerCase() : '-')).join('').replace(/-+/g, '-').replace(/^-|-$/g, '');
+
+/* ---------- defaults (demo content) ---------- */
+const CATS_DEF = [
+  { slug: 'halghe', name: 'حلقه', img: 'pr/1' }, { slug: 'angoshtar', name: 'انگشتر', img: 'pr/3' },
+  { slug: 'dastband', name: 'دستبند', img: 'pr/6' }, { slug: 'bangle', name: 'بنگل', img: 'pr/14' },
+  { slug: 'alangoo', name: 'النگو', img: 'pr/16' }, { slug: 'goshvare', name: 'گوشواره', img: 'pr/17' },
+  { slug: 'gardanband', name: 'گردنبند', img: 'pr/20' }, { slug: 'pelak', name: 'پلاک', img: 'pr/29' },
+  { slug: 'accessory', name: 'اکسسوری', img: 'pr/35' }
+];
+/* [id, name, category, note, ring sizes?] — photo pr/<id>.webp on white, on-model pr/<id>m.webp */
+const P_RAW = [
+  [1, 'حلقه‌ی گره دوردیفه', 'halghe', 'دو رشته‌ی طلای زرد که در میانه گره می‌خورند.', 1],
+  [2, 'حلقه‌ی سیمی دوسر', 'halghe', 'حلقه‌ی ظریف سیمی با دو سر تخت.', 1],
+  [3, 'انگشتر گره نگین‌دار', 'angoshtar', 'گره‌ی طلای زرد با ردیفی از نگین روی آن.', 1],
+  [4, 'انگشتر گره', 'angoshtar', 'گره‌ی ساده و براق طلای زرد.', 1],
+  [5, 'انگشتر ضربدری دورنگ', 'angoshtar', 'ضربدرهای طلای زرد روی رکاب طلای سفید.', 1],
+  [6, 'دستبند زنجیر', 'dastband', 'حلقه‌های زنجیری درشت با گوی‌های طلا.'],
+  [7, 'دستبند زنجیر ریز', 'dastband', 'زنجیر ظریف با حلقه‌های گوی‌دار.'],
+  [8, 'دستبند زنجیر دوردور', 'dastband', 'زنجیر درشت که دو دور دور مچ می‌چرخد.'],
+  [9, 'دستبند خط', 'dastband', 'میله‌ی باریک طلا روی زنجیر ظریف.'],
+  [10, 'دستبند خط طلای رز', 'dastband', 'میله‌ی باریک طلای رز روی زنجیر ظریف.'],
+  [11, 'دستبند گره طلای رز', 'dastband', 'گره‌ی کوچک طلای رز روی زنجیر ظریف.'],
+  [12, 'دستبند نگین‌های پراکنده', 'dastband', 'زنجیر ظریف با نگین‌هایی در فاصله‌های برابر.'],
+  [13, 'دستبند قلب باز', 'dastband', 'آویز قلب باز روی زنجیر ظریف.'],
+  [14, 'بنگل سیمی پهن', 'bangle', 'بنگل سیمی با دو سر تخت و پهن.'],
+  [15, 'بنگل گره', 'bangle', 'بنگل سیمی با گره‌ی طلا در میانه.'],
+  [16, 'النگوی سیمی', 'alangoo', 'النگوی دوسیمه‌ی ظریف با دو سر تخت.'],
+  [17, 'گوشواره‌ی زنجیری', 'goshvare', 'دو حلقه‌ی زنجیری با گوی‌های طلا.'],
+  [18, 'گوشواره‌ی زنجیری بزرگ', 'goshvare', 'حلقه‌های زنجیری درشت با گوی‌های طلا.'],
+  [19, 'گوشواره‌ی قطره', 'goshvare', 'قطره‌ی براق طلا که دور لاله‌ی گوش می‌پیچد.'],
+  [20, 'گردنبند زنجیر درشت', 'gardanband', 'حلقه‌های زنجیری که به سمت میانه درشت‌تر می‌شوند.'],
+  [21, 'گردنبند زنجیر', 'gardanband', 'حلقه‌های زنجیری هم‌اندازه با گوی‌های طلا.'],
+  [22, 'گردنبند قلب و مروارید', 'gardanband', 'قلب باز و آویز مروارید روی زنجیر بلند.'],
+  [23, 'گردنبند گره نگین‌دار', 'gardanband', 'گره‌ی نگین‌دار روی زنجیر ظریف.'],
+  [24, 'گردنبند گره بلند', 'gardanband', 'گره‌ی طلا با دو سر نگین‌دار.'],
+  [25, 'گردنبند زنجیری طلای رز', 'gardanband', 'حلقه‌ی زنجیری طلای رز روی زنجیر دوتایی.'],
+  [26, 'گردنبند لبخند', 'gardanband', 'خط خمیده‌ی ظریف، مثل یک لبخند.'],
+  [27, 'گردنبند لبخند پهن', 'gardanband', 'خط خمیده‌ی پهن‌تر با دو سر تخت.'],
+  [28, 'گردنبند لبخند طلای رز', 'gardanband', 'خط خمیده‌ی طلای رز با دو سر تخت.'],
+  [29, 'پلاک قلب باز', 'pelak', 'قلب باز طلای زرد روی زنجیر ظریف.'],
+  [30, 'پلاک قلب باز کوچک', 'pelak', 'قلب باز کوچک روی زنجیر ظریف.'],
+  [31, 'پلاک دوحلقه', 'pelak', 'دو حلقه‌ی زنجیری در هم، روی زنجیر دوتایی.'],
+  [32, 'پلاک حرف', 'pelak', 'حرف دلخواه شما با طلای زرد.'],
+  [33, 'پلاک دانه', 'pelak', 'دانه‌ی توپر و براق طلا.'],
+  [34, 'پلاک دانه‌ی کوچک', 'pelak', 'دانه‌ی کوچک و براق طلا.'],
+  [35, 'دستبند بند قرمز با قلب', 'accessory', 'بند قرمز با قلب باز طلا.']
+].map(([id, name, cat, note, sizes]) => ({ id, name, cat, note, sizes: !!sizes, img: 'pr/' + id, alt: id === 29 ? null : 'pr/' + id + 'm' }));
+const WT = [0, 3.4, 1.9, 4.1, 3.6, 4.8, 14.5, 5.2, 18.6, 2.4, 2.4, 2.9, 2.1, 3.3, 9.8, 8.7, 6.4, 6.2, 9.4, 3.1, 24.5, 16.8, 5.6, 4.4, 5.1, 7.9, 3.2, 4.6, 3.4, 4.2, 2.3, 5.7, 1.8, 2.6, 1.4, 1.1];
+const STONED = [3, 12, 22, 23, 24], ALLCOLORS = [2, 9, 12, 16, 19, 23, 26, 29, 30, 32, 33, 34], TO_ORDER = [5, 6, 8, 14, 18, 20, 21];
+P_RAW.forEach((p) => {
+  p.w = WT[p.id];
+  p.stone = STONED.includes(p.id);
+  p.metal = /رز/.test(p.name) ? 'roz' : /دورنگ/.test(p.name) ? 'sefid' : 'zard';
+  p.metals = ALLCOLORS.includes(p.id) ? ['zard', 'sefid', 'roz'] : /دورنگ/.test(p.name) ? ['zard', 'sefid'] : [p.metal];
+  p.ready = !TO_ORDER.includes(p.id);
+});
+const COLS_DEF = [
+  { slug: 'iran-bastan', name: 'ایران باستان', img: 'feature_iran', ids: [14, 20, 8, 18, 33, 5, 6], feat: true, featText: 'نقش‌ها و فرم‌های کهن ایران، با طلای ۱۸ عیار.', featImg: 'feature_iran', featAlt: 'دو انگشتر زنجیری طلا روی ساتن فیروزه‌ای', story: ['الهام این کالکشن از نقش‌برجسته‌ها، زنجیرها و زیورهای ایران باستان است؛ فرم‌هایی که هزاران سال پیش نشانه‌ی جایگاه و هویت بودند.', 'طراحان رستا این نقش‌ها را ساده‌تر و سبک‌تر کرده‌اند تا بشود هر روز به تن کرد. همه‌ی قطعه‌ها با طلای ۱۸ عیار در کارگاه رستا ساخته می‌شوند.'] },
+  { slug: 'baluchestan', name: 'بلوچستان', img: 'feature_baluch', ids: [35, 22, 12, 19, 30, 25, 13], feat: true, featText: 'بافت و رنگ سوزن‌دوزی بلوچ، در قطعه‌هایی از طلای ۱۸ عیار.', featImg: 'feature_baluch', featAlt: 'دستبند بافت طلا با سگک نگین‌دار و گل‌های زرد', story: ['رنگ‌ها و نقش‌های سوزن‌دوزی بلوچ، هنری که نسل به نسل دست‌به‌دست شده، الهام این کالکشن است.', 'بافت‌های ریز و تکرار نقش‌ها در طلا ترجمه شده‌اند؛ ظریف، دست‌ساز و ماندگار.'] },
+  { slug: 'zanjir', name: 'زنجیر', img: 'banner_m', ids: [6, 17, 20, 7, 18, 21, 8, 25, 31], story: ['زنجیر ساده‌ترین و قدیمی‌ترین فرم جواهر است. در این کالکشن حلقه‌ها درشت و ریز می‌شوند، گوی می‌گیرند و دور مچ و گردن می‌پیچند.'] },
+  { slug: 'gereh', name: 'گره', img: 'pr/4m', ids: [3, 23, 1, 24, 15, 4, 11], story: ['گره نشانه‌ی پیوند است. قطعه‌های این کالکشن با یک گره‌ی طلا، ساده یا نگین‌دار، شکل گرفته‌اند.'] },
+  { slug: 'ghalb', name: 'قلب', img: 'p4', ids: [29, 22, 13, 30, 35], story: ['قلب‌های باز و سبک روی زنجیرهای ظریف؛ برای هدیه دادن، یا برای به یاد داشتن کسی که دوستش دارید.'] },
+  { slug: 'minimal', name: 'مینیمال', img: 'pr/26m', ids: [26, 9, 2, 33, 16, 27, 12, 19, 14, 32, 28, 10, 34, 5], story: ['خط‌های ساده و فرم‌های کوچک و براق؛ قطعه‌هایی که هر روز به تن می‌کنید و کنار هم خوب می‌نشینند.'] }
+];
+const LISTS_DEF = {
+  loved: [23, 29, 6, 17, 3, 20, 19, 13, 33, 14, 22, 12],
+  best: [26, 29, 17, 3, 6, 16, 32, 19, 13, 24, 2],
+  fresh: [24, 25, 15, 11, 10, 28, 18, 31, 1],
+  gifts: [29, 26, 13, 35, 32, 17, 19, 23, 30, 12],
+  wedding: [1, 2, 3, 4, 5, 23, 24, 15, 19, 12]
+};
+const PLURAL_DEF = { halghe: 'حلقه‌ها', angoshtar: 'انگشترها', dastband: 'دستبندها', bangle: 'بنگل‌ها', alangoo: 'النگوها', goshvare: 'گوشواره‌ها', gardanband: 'گردنبندها', pelak: 'پلاک‌ها', accessory: 'اکسسوری‌ها' };
+const CATIMG_DEF = { wedding: 'pr/2m', angoshtar: 'pr/3m', gardanband: 'pr/21m', goshvare: 'pr/17m', dastband: 'pr/9m', halghe: 'pr/1m', bangle: 'pr/14m', alangoo: 'pr/16m', pelak: 'pr/30m', accessory: 'pr/35m' };
+const CAT2TYPE_DEF = { angoshtar: 'انگشتر', halghe: 'حلقه', gardanband: 'گردنبند', pelak: 'آویز', dastband: 'دستبند', bangle: 'بنگل', alangoo: 'النگو', goshvare: 'گوشواره', accessory: 'سایر' };
+/* default banner per category: image, focus, short text (all editable in the panel) */
+const CATDEF = {
+  wedding: ['pr/2m', 'center 40%', 'حلقه‌های ست، انگشتر و سرویس عقد از طلای ۱۸ عیار. ست دلخواهتان را اینجا نمی‌بینید؟ رستا آن را برایتان می‌سازد.'],
+  shop: ['edit_life', 'center 38%', 'همه‌ی جواهرات طلای ۱۸ عیار رستا، از انگشتر و گردنبند تا دستبند و گوشواره؛ با فاکتور رسمی و قیمت بر اساس نرخ روز.', 'center 22%'],
+  halghe: ['pr/2m', 'center 38%', 'حلقه‌های ساده و گره‌دار طلای ۱۸ عیار؛ برای هر روز، یا برای پیوندی که می‌ماند.'],
+  angoshtar: ['pr/1m', 'center 45%', 'انگشترهای طلای ۱۸ عیار، ساده یا نگین‌دار، ساخت کارگاه رستا. سایز یا طرح دیگری می‌خواهید؟ سفارش دهید.'],
+  dastband: ['pr/12m', 'center 55%', 'از زنجیرهای ظریف تا حلقه‌های درشت؛ دستبندهای طلای ۱۸ عیار با فاکتور رسمی.'],
+  bangle: ['pr/14m', 'center 60%', 'بنگل‌های سیمی و پهن طلا که تنها یا کنار هم به دست می‌آیند.'],
+  alangoo: ['pr/16m', 'center 55%', 'النگوهای ظریف طلای ۱۸ عیار؛ برای هر روز، یا کنار بنگل و دستبند.'],
+  goshvare: ['pr/18m', 'center 40%', 'گوشواره‌های حلقه‌ای، زنجیری و قطره‌ای طلای ۱۸ عیار.'],
+  gardanband: ['pr/20m', 'center 42%', 'گردنبندهای زنجیری، آویزدار و ظریف طلای ۱۸ عیار؛ قیمت هر قطعه بر اساس وزن و نرخ روز طلا.'],
+  pelak: ['pr/30m', 'center 45%', 'آویزهای طلای ۱۸ عیار؛ قلب، دانه، حلقه و طرح‌های دلخواه شما.'],
+  accessory: ['pr/35m', 'center 55%', 'بندها و قطعه‌های سبک با جزئیات طلا، برای هدیه یا هر روز.'],
+  /* banners of the other store pages (lists, blog, portfolio, text pages) */
+  'gifts-list': ['gift_heart', 'center 50%', 'هدیه‌هایی از طلای ۱۸ عیار برای تولد، سالگرد و هر روزی که می‌خواهید به یاد بماند.'],
+  'new-list': ['p4', 'center 45%', 'تازه‌ترین قطعه‌های کارگاه رستا.'],
+  'loved-list': ['hero_d', 'center 40%', 'قطعه‌هایی که بیشتر از همه پسندیده شده‌اند.'],
+  'best-list': ['pr/21m', 'center 40%', 'پرفروش‌ترین جواهرات طلای رستا.'],
+  offers: ['banner_m', 'center 45%', ''],
+  blog: ['edit_life', 'center 30%', 'راهنمای خرید، سایز و نگهداری طلا؛ پاسخ پرسش‌هایی که مشتری‌ها از ما می‌پرسند.'],
+  work: ['feature_iran', 'center 50%', 'قطعه‌هایی که رستا برای مشتری‌ها ساخته است، با اجازه‌ی خودشان. طرحی مثل این‌ها در ذهن دارید؟ سفارش دهید.'],
+  'page-about': ['hero_bespoke_d', 'center 50%', 'گالری و کارگاه ساخت جواهرات طلای ۱۸ عیار.'],
+  'page-faq': ['pr/21m', 'center 40%', 'پاسخ پرسش‌های رایج درباره‌ی قیمت، سفارش اختصاصی و ارسال.'],
+  'page-shipping': ['banner_m', 'center 50%', 'ارسال بیمه‌شده، و شرایط بازگشت و تعویض.'],
+  'page-warranty': ['pr/1m', 'center 45%', 'اصالت طلا و فاکتور رسمی برای هر قطعه.'],
+  'page-terms': ['pr/7m', 'center 50%', 'شرایط استفاده از فروشگاه اینترنتی رستا.'],
+  'page-privacy': ['pr/16m', 'center 50%', 'اطلاعاتی که از شما می‌گیریم و چطور نگه داشته می‌شود.']
+};
+/* store pages with their own banner (besides categories, collections and text pages): key, name, link, product list */
+const BANPAGES = [
+  ['shop', 'فروشگاه و همه‌ی جواهرات', '#shop', ''], ['wedding', 'عقد و عروسی', '#wedding', 'wedding'], ['gifts-list', 'هدیه‌ها', '#gifts-list', 'gifts'],
+  ['new-list', 'تازه‌ها', '#new-list', 'fresh'], ['loved-list', 'محبوب‌ترین‌ها', '#loved-list', 'loved'], ['best-list', 'پرفروش‌ترین‌ها', '#best-list', 'best'],
+  ['offers', 'تخفیف‌ها (ردیف تخفیف)', '#offers', ''], ['blog', 'مجله', '#blog', ''], ['work', 'نمونه‌کارها', '#work', '']
+];
+const SLIDES = [
+  { t: 'هدیه‌های یلدا', s: 'قطعه‌های منتخب برای بلندترین شب سال، در جعبه‌ی رستا و با کارت پیام.', c: 'دیدن هدیه‌ها', href: '#gifts-list', d: 'hero_d', m: 'poster_hero', video: true, alt: 'گردنبند طلا با آویز پرنده‌ی نگین‌دار' },
+  { t: 'کالکشن ایران باستان', s: 'نقش‌ها و فرم‌های کهن، با طلای ۱۸ عیار.', c: 'دیدن کالکشن', href: '#col-iran-bastan', d: 'hero_iran_d', m: 'feature_iran', mp: '64% 50%', alt: 'دو انگشتر زنجیری طلا روی ساتن فیروزه‌ای' },
+  { t: 'سفارش اختصاصی', s: 'طرح یا ایده‌ی شما، با اسکچ و مدل سه‌بعدی، ساخته‌شده در کارگاه رستا.', c: 'شروع سفارش', href: '#bespoke', d: 'hero_bespoke_d', m: 'hero_bespoke_m', mp: '54% 50%', alt: 'دستبند پهن طلا روی پارچه‌ی زرشکی' }
+];
+const METALS = [{ k: 'zard', n: 'زرد', c: 'linear-gradient(135deg,#F3DA9B,#C9A24F)' }, { k: 'sefid', n: 'سفید', c: 'linear-gradient(135deg,#F6F6F7,#BFC1C6)' }, { k: 'roz', n: 'رز', c: 'linear-gradient(135deg,#F4C9B6,#C98C74)' }];
+const DEF_TRUST = ['فاکتور رسمی', 'ارسال بیمه‌شده', 'ضمانت اصالت طلا'];
+const DEF_MAIN = ['angoshtar', 'gardanband', 'dastband', 'goshvare'];
+
+/* store settings: prices, contact, delivery */
+const SETTINGS_DEF = {
+  name: 'گالری طلای رستا', domain: 'rastagold.ir',
+  /* 18k gold, toman per gram. rateSrc: where it comes from (manual or a price web service) */
+  rate: 25834000, rateY: 25786000, rateAt: '۱۱:۲۰', rateTs: 0,
+  rateSrc: { mode: 'manual', provider: 'brsapi', url: 'https://api.brsapi.ir/Market/Gold_Currency.php?key={کلید}', key: '', hdr: '', path: 'gold[symbol=IR_GOLD_18K].price', unit: 'toman', every: 5, adj: 0, err: '', okAt: 0 },
+  /* making charge used when a product has none of its own: percent of the gold price, or toman per gram */
+  ojratDef: { t: 'pct', v: 18 },
+  profit: 7, vat: 10,
+  ship: { courier: '', post: '', free: '' },
+  contact: { tel: '', wa: '', address: '', hours: '', instagram: '', enamad: '' },
+  about: { title: 'گالری طلای رستا', body: 'رستا گالری ساخت جواهرات سفارشی و طلای ۱۸ عیار است. هر قطعه با فاکتور رسمی عرضه می‌شود و قیمتش بر اساس نرخ لحظه‌ای طلا محاسبه می‌شود. از میان کالکشن‌ها خرید کنید یا طرح خودتان را سفارش دهید.' },
+  bo: { title: 'سفارش اختصاصی', body: 'نوع طلا، رنگ، نگین و وزن دلخواهتان را انتخاب کنید و اگر عکس نمونه دارید بفرستید. طراحان رستا پیش از ساخت، طرح نهایی را برای تأیید شما می‌فرستند.', img: 'hero_bespoke_m', alt: 'دستبند پهن طلا ساخت کارگاه رستا' }
+};
+/* the discount row above the categories on the homepage: a percent off the making charge (اجرت) */
+const CAMP_DEF = {
+  on: true, title: 'تخفیف‌های یلدا', sub: 'تخفیف اجرت روی قطعه‌های منتخب، تا شب یلدا', pct: 30, end: '2026-12-21T23:59:00+03:30',
+  items: [{ id: 29, pct: '' }, { id: 23, pct: 40 }, { id: 13, pct: '' }, { id: 26, pct: '' }, { id: 17, pct: '' }, { id: 35, pct: 50 }, { id: 19, pct: '' }, { id: 30, pct: '' }]
+};
+/* content pages (footer links); [ ] marks text Rasta still has to give */
+const PAGES_DEF = [
+  { slug: 'about', title: 'داستان رستا', body: 'رستا گالری و کارگاه ساخت جواهرات طلای ۱۸ عیار است. بیشتر قطعه‌های ما سفارشی ساخته می‌شوند: طرح یا ایده‌ی شما، با اسکچ و مدل سه‌بعدی، در کارگاه رستا به طلا تبدیل می‌شود.\n\n## گالری رستا\n[چند خط درباره‌ی شروع کار رستا، کارگاه و کسانی که در آن کار می‌کنند.]', seoTitle: '', seoDesc: '' },
+  { slug: 'faq', title: 'پرسش‌های متداول', body: '', faq: [
+    { q: 'قیمت هر قطعه چطور حساب می‌شود؟', a: 'قیمت = وزن طلا × (قیمت روز طلا + اجرت) + ۷٪ سود + متعلقات + ۱۰٪ مالیات از سود و اجرت. قیمت روز طلا خودکار به‌روز می‌شود، پس قیمت قطعه‌ها هم هر روز تازه است.' },
+    { q: 'فاکتور رسمی می‌دهید؟', a: 'بله، همه‌ی قطعه‌ها با فاکتور رسمی فروخته می‌شوند.' },
+    { q: 'سفارش اختصاصی چطور کار می‌کند؟', a: 'فرم سفارش اختصاصی را پر می‌کنید؛ کارشناس رستا تماس می‌گیرد، طرح را برای تأیید شما می‌فرستد، بعد از پیش‌پرداخت ساخت شروع می‌شود و پیش از ارسال از قطعه عکس می‌گیریم.' },
+    { q: 'ارسال چطور است؟', a: 'ارسال بیمه‌شده است. [زمان و هزینه‌ی ارسال به شهرهای مختلف]' }
+  ], seoTitle: '', seoDesc: '' },
+  { slug: 'shipping', title: 'ارسال و بازگشت', body: '## ارسال\nهمه‌ی قطعه‌ها بیمه‌شده ارسال می‌شوند. [روش‌ها، زمان و هزینه‌ی ارسال]\n\n## بازگشت و تعویض\n[شرایط و مهلت بازگشت یا تعویض]', seoTitle: '', seoDesc: '' },
+  { slug: 'warranty', title: 'ضمانت و اصالت', body: 'همه‌ی قطعه‌های رستا از طلای ۱۸ عیار (۷۵۰) ساخته می‌شوند و با فاکتور رسمی فروخته می‌شوند.\n\n[شرایط ضمانت]', seoTitle: '', seoDesc: '' },
+  { slug: 'terms', title: 'شرایط استفاده', body: '[متن شرایط استفاده]', seoTitle: '', seoDesc: '' },
+  { slug: 'privacy', title: 'حریم خصوصی', body: '[متن حریم خصوصی: چه اطلاعاتی از مشتری گرفته می‌شود و چطور نگه داشته می‌شود]', seoTitle: '', seoDesc: '' }
+];
+const SEO_DEF = {
+  tProduct: 'خرید و قیمت {نام} | رستا',
+  dProduct: 'خرید {نام} از طلای {عیار} عیار، وزن {وزن} گرم، با قیمت روز طلا، فاکتور رسمی و ارسال بیمه‌شده از گالری طلای رستا.',
+  tCategory: '{دسته} طلا: خرید و قیمت {دسته} طلا امروز {تاریخ} + طراحی سفارشی | رستا',
+  dCategory: 'خرید {دسته} طلای ۱۸ عیار با قیمت روز؛ {تعداد} مدل، فاکتور رسمی و امکان ساخت سفارشی در گالری طلای رستا.',
+  robots: 'User-agent: *\nDisallow: /*?*\nAllow: /\n\nSitemap: https://{دامنه}/sitemap.xml',
+  redirects: []
+};
+
+/* ---------- merge defaults with what the admin saved ---------- */
+function normC(c) {
+  return Object.assign({ plural: PLURAL_DEF[c.slug] || c.name, tile: CATIMG_DEF[c.slug] || c.img, btype: CAT2TYPE_DEF[c.slug] || 'سایر', content: '', faq: [], seoTitle: '', seoDesc: '' }, c);
+}
+function normP(p) {
+  const q = Object.assign({ slug: '', desc: '', karat: 18, ojrat: '', tags: [], stock: p.ready === false ? 'order' : 'ready', status: 'pub', seoTitle: '', seoDesc: '', added: 0 }, p);
+  if (!Array.isArray(q.imgs) || !q.imgs.length) q.imgs = [{ src: p.img, alt: p.name + '، طلای ۱۸ عیار' }].concat(p.alt ? [{ src: p.alt, alt: p.name + ' روی مدل' }] : []);
+  if (!q.slug) q.slug = slugify(q.name);
+  q.img = q.imgs[0].src; q.alt = q.imgs[1] ? q.imgs[1].src : null; q.imgAlt = q.imgs[0].alt || '';
+  q.ready = q.stock === 'ready';
+  if (!q.metals || !q.metals.length) q.metals = [q.metal || 'zard'];
+  if (!q.metal || !q.metals.includes(q.metal)) q.metal = q.metals[0];
+  return q;
+}
+const CATS = (RDB.cats || CATS_DEF).map(normC);
+const PALL = (RDB.products || P_RAW).map(normP);
+const P = PALL.filter((p) => p.status !== 'draft');
+const byId = (id) => P.find((p) => p.id === +id);
+const keep = (ids) => (ids || []).map(Number).filter((id) => byId(id));
+const COLS = (RDB.cols || COLS_DEF).filter((c) => c.status !== 'draft').map((c) => Object.assign({ story: [], seoTitle: '', seoDesc: '' }, c, { ids: keep(c.ids) }));
+const LISTS = Object.fromEntries(Object.entries(Object.assign({}, LISTS_DEF, RDB.lists || {})).map(([k, v]) => [k, keep(v)]));
+const colOf = (slug) => COLS.find((c) => c.slug === slug);
+const catOf = (slug) => CATS.find((c) => c.slug === slug);
+const PLURAL = Object.fromEntries(CATS.map((c) => [c.slug, c.plural]));
+const CATIMG = Object.assign({ wedding: 'pr/2m' }, Object.fromEntries(CATS.map((c) => [c.slug, c.tile])));
+const CAT2TYPE = Object.fromEntries(CATS.map((c) => [c.slug, c.btype]));
+const SETTINGS = Object.assign({}, SETTINGS_DEF, RDB.settings || {}, { ship: Object.assign({}, SETTINGS_DEF.ship, (RDB.settings || {}).ship || {}), contact: Object.assign({}, SETTINGS_DEF.contact, (RDB.settings || {}).contact || {}), about: Object.assign({}, SETTINGS_DEF.about, (RDB.settings || {}).about || {}), bo: Object.assign({}, SETTINGS_DEF.bo, (RDB.settings || {}).bo || {}), rateSrc: Object.assign({}, SETTINGS_DEF.rateSrc, (RDB.settings || {}).rateSrc || {}), ojratDef: Object.assign({}, SETTINGS_DEF.ojratDef, (RDB.settings || {}).ojratDef || {}) });
+const CAMP = Object.assign({}, CAMP_DEF, RDB.camp || {});
+const PAGES = RDB.pages || PAGES_DEF;
+const POSTS = RDB.posts || [];
+const WORKS = RDB.works || [];
+const SEO = Object.assign({}, SEO_DEF, RDB.seo || {});
+/* customers never see the making charge: older saved templates that mention it fall back to the default */
+['tProduct', 'dProduct'].forEach((k) => { if (/\{اجرت\}/.test(SEO[k] || '')) SEO[k] = SEO_DEF[k]; });
+
+/* ---------- price ---------- */
+/* rate: 18k gold per gram, toman. Other karats follow by purity: 24k = 18k × 24 / 18 */
+const KARATS = [[18, '۱۸ عیار'], [21, '۲۱ عیار'], [22, '۲۲ عیار'], [24, '۲۴ عیار']];
+const RATE = +SETTINGS.rate || 25834000, RATE_Y = +SETTINGS.rateY || RATE, RATE_AT = SETTINGS.rateAt || '', PROFIT = (+SETTINGS.profit || 0) / 100, VAT = (+SETTINGS.vat || 0) / 100;
+const rnd = (x) => Math.round(x / 1000) * 1000;
+const rateFor = (k, S) => rnd((+(S || SETTINGS).rate || 0) * (+k || 18) / 18);
+/* variants: one row per size (or karat) with its own weight; a product without sizes has one row */
+const RING_SIZES = [48, 50, 52, 54, 56, 58, 60];
+function varsOf(p) {
+  const base = { size: '', k: +p.karat || 18, w: +p.w || 0, out: false };
+  if (Array.isArray(p.vars) && p.vars.length) return p.vars.map((v) => Object.assign({}, base, v, { k: +v.k || base.k, w: +v.w || 0 }));
+  if (p.sizes) return [50, 52, 54, 56, 58, 60].map((s) => Object.assign({}, base, { size: String(s) }));
+  return [base];
+}
+const campOn = (C) => C && C.on && C.items && C.items.length && (!C.end || Date.parse(C.end) > Date.now());
+const campLive = () => (campOn(CAMP) ? CAMP : null);
+const campDiscC = (p, C) => { if (!campOn(C)) return 0; const it = C.items.find((x) => +x.id === p.id); return it ? Math.min(100, Math.max(0, it.pct !== '' && it.pct != null ? +it.pct : +C.pct || 0)) / 100 : 0; };
+const campDisc = (p) => campDiscC(p, CAMP);
+/* making charge per gram: the product's own (percent of the gold price or toman per gram), else the store default */
+function ojPerGram(p, R, S) {
+  const own = p.ojrat !== '' && p.ojrat != null, t = own ? p.ojratT || 'pct' : (S.ojratDef || {}).t || 'pct', v = own ? +p.ojrat : +(S.ojratDef || {}).v || 0;
+  return t === 'amt' ? v : (R * v) / 100;
+}
+/* price = weight × (gold rate + making charge) + profit + accessories + VAT on making charge and profit
+   (the making charge is never shown to customers; only the formula is) */
+function priceCalc(p, v, S, C, noDisc) {
+  S = S || SETTINGS; v = v || varsOf(p)[0];
+  const R = rateFor(v.k, S), w = +v.w || 0, PR = (+S.profit || 0) / 100, VT = (+S.vat || 0) / 100, d = noDisc ? 0 : campDiscC(p, C === undefined ? CAMP : C);
+  const gold = rnd(w * R), ojFull = rnd(w * ojPerGram(p, R, S)), ojrat = rnd(ojFull * (1 - d)), acc = rnd(+p.acc || 0);
+  const part = (oj) => { const pf = rnd((gold + oj) * PR); return { profit: pf, tax: rnd((oj + pf) * VT) }; };
+  const a = part(ojrat), total = gold + ojrat + a.profit + acc + a.tax;
+  let full = total; if (d) { const b = part(ojFull); full = gold + ojFull + b.profit + acc + b.tax; }
+  return { gold, ojrat, ojFull, profit: a.profit, tax: a.tax, acc, d, total, full, w, k: v.k, rate: R };
+}
+/* the cheapest available variant decides the listing price; range = sizes cost differently */
+function priceMin(p, S, C) {
+  const vs = varsOf(p), av = vs.filter((v) => !v.out), list = (av.length ? av : vs).map((v) => priceCalc(p, v, S, C));
+  const min = list.reduce((a, b) => (b.total < a.total ? b : a));
+  return Object.assign({}, min, { range: list.some((x) => x.total !== min.total) });
+}
+const priceParts = (p) => priceMin(p);
+const priceOf = (p) => p._pr || (p._pr = priceMin(p).total);
+const varPrice = (p, i) => priceCalc(p, varsOf(p)[i] || varsOf(p)[0]);
+/* what customers see instead of the making charge */
+const priceFormula = (S) => `وزن طلا × (قیمت روز طلا + اجرت) + ${toFa((S || SETTINGS).profit)}\u00a0% سود + متعلقات + ${toFa((S || SETTINGS).vat)}\u00a0% مالیات از سود و اجرت`;
+
+/* ---------- SEO helpers: shared by the store and the admin preview ---------- */
+const escH = (t) => String(t == null ? '' : t).replace(/[&<>"']/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' })[c]);
+const fillT = (t, m) => String(t || '').replace(/\{([^{}]+)\}/g, (x, k) => (m[k] != null && m[k] !== '' ? m[k] : x));
+const fwFa = (w) => toFa(String(w)).replace('.', '٫');
+const seoP = (p) => {
+  const c = catOf(p.cat) || {}, v = varsOf(p)[0], m = { 'نام': p.name, 'وزن': fwFa(v.w), 'عیار': toFa(v.k), 'دسته': c.name || '', 'دامنه': SETTINGS.domain };
+  return { title: p.seoTitle || fillT(SEO.tProduct, m), desc: p.seoDesc || fillT(SEO.dProduct, m) };
+};
+const seoC = (c) => {
+  const m = { 'دسته': c.name, 'تاریخ': jdate(Date.now()), 'تعداد': toFa(P.filter((p) => p.cat === c.slug).length), 'دامنه': SETTINGS.domain };
+  return { title: c.seoTitle || fillT(SEO.tCategory, m), desc: c.seoDesc || fillT(SEO.dCategory, m) };
+};
+const SITE = () => 'https://' + String(SETTINGS.domain || 'rastagold.ir').replace(/^https?:\/\//, '').replace(/\/+$/, '');
+/* stable id + readable slug; the canonical address is tied to the id so a rename never breaks links */
+const pPath = (p) => '/product/' + p.id + '/' + (p.slug || slugify(p.name));
+const todayISO = () => { try { return new Intl.DateTimeFormat('en-CA', { timeZone: 'Asia/Tehran' }).format(new Date()); } catch (e) { return new Date().toISOString().slice(0, 10); } };
+const AVAIL = { ready: 'InStock', order: 'MadeToOrder', out: 'OutOfStock' };
+/* Product + Offer; price in rials with currency IRR (never IRT), valid until the end of today because the gold rate changes daily */
+function ldProduct(p) {
+  const pp = priceParts(p), c = catOf(p.cat) || {}, s = seoP(p);
+  return {
+    '@context': 'https://schema.org', '@type': 'Product', name: p.name, description: p.desc || s.desc, sku: 'RASTA-' + p.id,
+    image: p.imgs.map((x) => (/^https?:/.test(IMG(x.src)) ? IMG(x.src) : SITE() + '/' + IMG(x.src))).filter((u) => !/^data:|^blob:/.test(u)),
+    brand: { '@type': 'Brand', name: SETTINGS.name }, category: c.name, material: 'طلای ' + toFa(pp.k) + ' عیار',
+    weight: { '@type': 'QuantitativeValue', value: pp.w, unitCode: 'GRM' },
+    offers: { '@type': 'Offer', url: SITE() + pPath(p), priceCurrency: 'IRR', price: pp.total * 10, priceValidUntil: todayISO(), availability: 'https://schema.org/' + (AVAIL[p.stock] || 'InStock'), itemCondition: 'https://schema.org/NewCondition', seller: { '@type': 'Organization', name: SETTINGS.name } }
+  };
+}
+const ldCrumbs = (items) => ({ '@context': 'https://schema.org', '@type': 'BreadcrumbList', itemListElement: items.map(([n, u], i) => ({ '@type': 'ListItem', position: i + 1, name: n, item: SITE() + u })) });
+const ldFaq = (faq) => (faq && faq.length ? { '@context': 'https://schema.org', '@type': 'FAQPage', mainEntity: faq.filter((f) => f.q && f.a).map((f) => ({ '@type': 'Question', name: f.q, acceptedAnswer: { '@type': 'Answer', text: f.a } })) } : null);
+const ldStore = () => {
+  const k = SETTINGS.contact || {};
+  return { '@context': 'https://schema.org', '@type': 'JewelryStore', name: SETTINGS.name, url: SITE(), telephone: k.tel || undefined, address: k.address ? { '@type': 'PostalAddress', streetAddress: k.address, addressCountry: 'IR' } : undefined, openingHours: k.hours || undefined, sameAs: k.instagram ? ['https://instagram.com/' + String(k.instagram).replace(/^@/, '')] : undefined };
+};
+
+/* simple text format used by pages, posts and category text: "## " heading, "- " list item, blank line = new paragraph */
+function mdLite(t) {
+  const out = []; let list = null;
+  const inl = (s) => escH(s).replace(/\*\*(.+?)\*\*/g, '<b>$1</b>').replace(/\[([^\]]+)\]\((#[^)\s]+|https?:\/\/[^)\s]+)\)/g, '<a href="$2">$1</a>');
+  String(t || '').split(/\n/).forEach((ln) => {
+    const s = ln.trim();
+    if (/^- /.test(s)) { if (!list) { list = []; out.push(list); } list.push(inl(s.slice(2))); return; }
+    list = null;
+    if (!s) out.push('\n'); else if (/^## /.test(s)) out.push(`<h2>${inl(s.slice(3))}</h2>`); else if (/^### /.test(s)) out.push(`<h3>${inl(s.slice(4))}</h3>`); else out.push(`<p>${inl(s)}</p>`);
+  });
+  return out.map((x) => (Array.isArray(x) ? `<ul>${x.map((i) => `<li>${i}</li>`).join('')}</ul>` : x)).join('').replace(/<\/p><p>/g, '<br>').replace(/\n/g, '');
+}
+const pubPosts = () => POSTS.filter((x) => x.status === 'pub').sort((a, b) => (b.at || 0) - (a.at || 0));
+const pubWorks = () => WORKS.filter((x) => x.status === 'pub').sort((a, b) => (b.at || 0) - (a.at || 0));
+const pageOf = (slug) => PAGES.find((x) => x.slug === slug);
+
+/* ---------- statuses and contact helpers shared with the admin ---------- */
+const RSTAT = [['new', 'ثبت شد'], ['review', 'در حال بررسی'], ['design', 'طراحی و مدل سه‌بعدی'], ['approve', 'در انتظار تأیید شما'], ['make', 'در حال ساخت'], ['done', 'آماده‌ی تحویل']];
+const OSTAT = [['new', 'ثبت شد'], ['paid', 'پرداخت شد'], ['prep', 'در حال آماده‌سازی'], ['sent', 'ارسال شد'], ['done', 'تحویل شد'], ['cancel', 'لغو شد']];
+const telNum = (t) => toEn(t).replace(/[^\d+]/g, '');
+const waNum = (t) => { const d = toEn(t).replace(/\D/g, ''); return /^09\d{9}$/.test(d) ? '98' + d.slice(1) : /^9\d{9}$/.test(d) ? '98' + d : d; };
+const numT = (v) => { const n = +toEn(v).replace(/[^\d.]/g, ''); return Number.isFinite(n) ? n : 0; };
+/* shipping cost in toman for a method; null = to be agreed by phone */
+const shipCost = (k, sum) => { const S = SETTINGS.ship, free = numT(S.free); if (k === 'gallery') return 0; if (free && sum >= free) return 0; const v = S[k]; return v === '' || v == null ? null : numT(v); };

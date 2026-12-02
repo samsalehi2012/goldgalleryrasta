@@ -60,6 +60,7 @@ p{margin:0}
 .strip a{text-decoration:underline;text-underline-offset:4px}
 .strip .x{position:absolute;left:8px;top:50%;transform:translateY(-50%);width:32px;height:32px;border:0;background:none;color:#fff;display:grid;place-items:center}
 .strip[hidden]{display:none}
+body.is-home .strip>span{display:none}
 
 /* header: transparent over the hero, white once scrolled */
 .hdr{position:sticky;top:0;z-index:30;color:var(--ink);background:#fff;transition:background-color .45s var(--ease),color .45s var(--ease),box-shadow .45s var(--ease)}
@@ -431,6 +432,43 @@ a,button{touch-action:manipulation}
 /* ---------- gold rate line, catalog (search, filters, sort), category banner ---------- */
 .rate-row{display:flex;align-items:center;justify-content:center;gap:10px;padding:16px var(--pad);border-bottom:1px solid var(--line);font-size:13.5px;color:var(--mute)}
 .rate-row b{font-weight:500;color:var(--ink)}
+.rate-row.rc{flex-wrap:wrap;gap:6px 24px}
+.rc-m,.rc-k,.rc-x{display:flex;align-items:center;gap:10px}
+.rc b small{font-size:inherit;font-weight:inherit}
+.rc-x{gap:16px;font-size:12.5px}
+.rc-d{font-weight:600;white-space:nowrap}
+.rc-d.up{color:#1E7A4F}
+.rc-d.dn{color:#B3261E}
+.rc-d i{font-style:normal;font-size:9px;margin-inline-end:4px;vertical-align:1px}
+.rc-d small{font-weight:400;font-size:inherit;color:var(--mute)}
+.rc-t{white-space:nowrap}
+.ralert{display:inline-flex;align-items:center;gap:6px;min-height:36px;padding:0 4px;border:0;background:none;font:inherit;font-size:12.5px;font-weight:600;color:var(--ink);text-decoration:underline;text-underline-offset:5px;cursor:pointer}
+.ralert svg{width:16px;height:16px}
+.ralert.on{text-decoration:none}
+.ralert.on svg{fill:currentColor}
+.seg2{position:relative;display:inline-grid;grid-template-columns:1fr 1fr;padding:4px;border:1px solid var(--ink);isolation:isolate}
+.seg2 button{position:relative;z-index:1;min-width:150px;height:46px;padding:0 22px;border:0;background:none;font:inherit;font-size:15px;color:var(--ink);cursor:pointer;transition:color .25s var(--ease)}
+.seg2 [aria-selected="true"]{color:#fff}
+.seg2 button:focus-visible{outline:2px solid var(--ink);outline-offset:3px}
+.seg2-th{position:absolute;z-index:0;inset-block:4px;inset-inline-start:4px;width:calc(50% - 4px);background:var(--ink);transition:transform .3s var(--ease)}
+.seg2.s2 .seg2-th{transform:translateX(-100%)}
+.hsec .seg2{margin-bottom:36px}
+.seg2 button:not([aria-selected="true"]):hover{background:var(--mist)}
+.hsec{text-align:center}
+.hsec .rail,.hsec .more{text-align:start}
+.hsec .more{text-align:center}
+#hrow.swap>*{animation:hswap .35s var(--ease) both}
+@keyframes hswap{from{opacity:0;transform:translateY(8px)}to{opacity:1;transform:none}}
+@media (prefers-reduced-motion:reduce){.seg2-th{transition:none}#hrow.swap>*{animation:none}}
+.al-f{display:flex;flex-direction:column;gap:18px}
+.bopts.a3{--c:1}
+.al-on{display:flex;gap:12px;align-items:flex-start;font-size:14px;line-height:2}
+.al-on svg{flex:none;width:22px;height:22px;margin-top:4px;fill:currentColor}
+.alist{margin-top:28px}
+.alist h2{font-size:17px;font-weight:600;margin-bottom:6px}
+.al{display:grid;grid-template-columns:auto minmax(0,1fr) auto auto;gap:6px 14px;align-items:center;padding:12px 0;border-bottom:1px solid var(--line);font-size:13px}
+.al b{direction:ltr}
+.al small{color:var(--mute)}
 .cbar{display:flex;align-items:center;gap:16px;padding-top:6px}
 .cq{position:relative;flex:1;min-width:0;max-width:520px}
 .cq>svg{position:absolute;inset-inline-start:0;top:50%;width:20px;height:20px;transform:translateY(-50%);color:var(--ink);pointer-events:none}
@@ -503,6 +541,35 @@ a,button{touch-action:manipulation}
 .bz-top{max-width:720px;margin:0 auto;padding-top:28px}
 .bz-head{display:flex;align-items:baseline;justify-content:space-between;gap:12px}
 .bz-head h1{font-size:15px;font-weight:600}
+.bz-head #bz-n{margin-inline-start:auto}
+.bz-help{display:inline-flex;align-items:center;gap:6px;min-height:36px;padding:0 14px;border:1px solid var(--line);border-radius:999px;background:#fff;font:inherit;font-size:12.5px;font-weight:600;color:var(--ink);cursor:pointer;transition:border-color .2s}
+.bz-help:hover{border-color:var(--ink)}
+.bz .fq[hidden]{display:none}
+.bz-help svg{width:16px;height:16px}
+.bz-resume{margin-top:12px;font-size:12.5px;color:var(--mute)}
+.bz-resume .linkbtn{font-size:12.5px}
+.chain-q{display:grid;grid-template-columns:210px minmax(0,1fr);gap:20px;align-items:center}
+.chain-fig{width:100%;height:auto}
+.chain-fig path,.chain-fig circle{fill:none;stroke-linecap:round}
+.chain-fig .body{stroke:#C9CACF;stroke-width:1.2}
+.chain-fig .ch{stroke:#E1E2E6;stroke-width:1.3;transition:stroke .25s}
+.chain-fig .pd{fill:#B98A3E;opacity:0;transition:opacity .25s}
+.chain-fig[data-on="40"] .ch[data-l="40"],.chain-fig[data-on="45"] .ch[data-l="45"],.chain-fig[data-on="50"] .ch[data-l="50"],.chain-fig[data-on="60"] .ch[data-l="60"]{stroke:#B98A3E;stroke-width:2}
+.chain-fig[data-on="40"] .pd[data-l="40"],.chain-fig[data-on="45"] .pd[data-l="45"],.chain-fig[data-on="50"] .pd[data-l="50"],.chain-fig[data-on="60"] .pd[data-l="60"]{opacity:1}
+.chain-q .bopts.w5{--c:2}
+.chain-q .bopts.w5 .bopt:last-child{grid-column:1/-1}
+.bopts.c3{--c:3}
+.bopts.sm .bopt>span{padding:11px 14px;flex-direction:row;align-items:baseline;flex-wrap:wrap;column-gap:8px;row-gap:0}
+.bopts.sm .bopt input:checked+span::after{top:50%;margin-top:-10px}
+.bz-after{padding:18px 0 4px;border-top:1px solid var(--line)}
+.bz-after h3{font-size:14px;font-weight:600;margin-bottom:16px}
+.bz-after ol{display:grid;grid-template-columns:repeat(6,minmax(0,1fr));list-style:none;counter-reset:ba}
+.bz-after li{position:relative;counter-increment:ba;display:flex;flex-direction:column;align-items:center;gap:8px;padding:0 4px;text-align:center;font-size:12px;line-height:1.7;color:var(--ink)}
+.bz-after li::before{content:counter(ba,persian);position:relative;z-index:1;display:grid;place-items:center;width:26px;height:26px;border:1px solid var(--ink);border-radius:50%;background:#fff;font-size:12px;font-weight:600}
+.bz-after li+li::after{content:"";position:absolute;top:13px;inset-inline-start:calc(13px - 50%);width:calc(100% - 26px);height:1px;background:var(--line)}
+.help-acts{display:flex;flex-direction:column;gap:10px}
+.help-acts .btn{display:flex;align-items:center;justify-content:center;gap:10px}
+.help-acts svg{width:20px;height:20px}
 #bz-n{font-size:12.5px;color:var(--mute)}
 .bz-bar{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:6px;margin-top:12px}
 .bz-bar i{height:2px;background:var(--line);transition:background-color .35s var(--ease)}
@@ -776,7 +843,7 @@ label.btn{cursor:pointer}
   .srow .field{flex:1;display:flex;align-items:center;gap:10px;height:52px;padding:0 16px;border-radius:var(--r-md);background:var(--pearl);color:#8B8C94;font-size:14.5px}
   .srow .field svg{width:20px;height:20px}
   .srow .sq{width:52px;height:52px;border-radius:var(--r-md);background:var(--ink);color:#fff}
-  .mhero{position:relative;height:100svh;min-height:560px;margin-top:calc(-62px - env(safe-area-inset-top,0px));background:#1A0509;color:#fff;overflow:hidden}
+  .mhero{position:relative;height:calc(100svh - 212px);min-height:500px;margin-top:calc(-62px - env(safe-area-inset-top,0px));background:#1A0509;color:#fff;overflow:hidden}
   .mtrack{display:flex;height:100%;overflow-x:auto;overflow-y:hidden;scroll-snap-type:x mandatory;scrollbar-width:none;overscroll-behavior-x:contain}
   .mtrack::-webkit-scrollbar{display:none}
   .mslide{position:relative;flex:0 0 100%;height:100%;scroll-snap-align:start;scroll-snap-stop:always;overflow:hidden;color:#fff}
@@ -827,6 +894,16 @@ label.btn{cursor:pointer}
   body.flow .toast{bottom:calc(86px + var(--sb))}
   .bz-top{padding:2px 16px 0}
   .bz-head h1{font-size:13px;font-weight:700;color:var(--mute)}
+  .bz-help{min-height:34px;padding:0 12px;border:0;background:var(--pearl)}
+  .chain-q{grid-template-columns:1fr;gap:12px}
+  .chain-fig{max-width:220px;margin:0 auto}
+  .bopts.sm .bopt>span{padding:11px 12px}
+  .bopts.c3{--c:3}
+  .bz-after{padding:16px 0 0}
+  .bz-after ol{grid-template-columns:1fr;gap:0}
+  .bz-after li{flex-direction:row;gap:12px;padding:0 0 12px;text-align:start;font-size:13px}
+  .bz-after li::before{flex:none;width:24px;height:24px;font-size:11.5px}
+  .bz-after li+li::after{top:-12px;inset-inline-start:11.5px;width:1px;height:12px}
   .bz-bar i{height:2px}
   .bz{padding:0 16px 20px}
   .bz-step{gap:20px;padding-top:22px}
@@ -1002,6 +1079,19 @@ label.btn{cursor:pointer}
 
   .rate-row{margin:20px 16px 0;padding:14px 16px;border:0;border-radius:var(--r-lg);background:var(--pearl);justify-content:flex-start;font-size:13px}
   .rate-row b{margin-inline-start:auto;font-weight:700}
+  .rate-row.rc{display:grid;grid-template-columns:minmax(0,1fr) auto;align-items:center;gap:6px 12px}
+  .rc-m{flex-direction:column;align-items:flex-start;gap:3px}
+  .rc-k{gap:8px;font-size:12.5px}
+  .rc b{margin:0;font-size:17px;font-weight:800;color:var(--ink)}
+  .rc b small{font-size:12px;font-weight:500}
+  .rc-x{grid-column:1;gap:12px;font-size:12px}
+  .ralert{grid-column:2;grid-row:1/3;flex-direction:column;justify-content:center;gap:3px;min-width:68px;min-height:60px;padding:6px 10px;border-radius:var(--r-md);background:#fff;text-decoration:none;font-size:11.5px}
+  .ralert svg{width:20px;height:20px}
+  .hah{align-items:center}
+  .seg2{padding:3px;border:0;border-radius:999px;background:var(--pearl)}
+  .seg2 button{min-width:0;height:40px;padding:0 18px;font-size:14.5px;font-weight:700}
+  .seg2 button:not([aria-selected="true"]):hover{background:none}
+  .seg2-th{inset-block:3px;inset-inline-start:3px;width:calc(50% - 3px);border-radius:999px}
   .trust-row{margin:28px 16px 0}
   .cbar{gap:10px;padding:4px 16px 0}
   .cq{max-width:none}
@@ -1164,8 +1254,82 @@ label.btn{cursor:pointer}
 }
 @media (max-width:899px){.d-only{display:none !important}}
 @media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none !important;transition:none !important}}
+
+/* campaign row (تخفیف اجرت با شمارش معکوس), discount and out-of-stock marks */
+.pc .off{position:absolute;top:8px;right:8px;z-index:2;background:var(--paper);color:var(--accent);font-size:11.5px;font-weight:600;line-height:1;padding:6px 8px;pointer-events:none}
+.pc .was,.pd-i .was,.det .was{color:var(--mute);font-weight:400;text-decoration:line-through;text-decoration-thickness:1px}
+.pc .was{font-size:12px;margin-top:2px}
+.pd-i .was{font-size:14px;margin-inline-start:6px}
+.pc.out .im img{opacity:.45}
+.pc .pr.na{color:var(--mute);font-weight:400}
+.offtag{align-self:flex-start;font-size:12.5px;color:var(--accent);border:1px solid currentColor;padding:4px 10px}
+.camp-h{display:flex;flex-direction:column;align-items:center;gap:12px;text-align:center;margin:0 auto 28px}
+.camp-h p{color:var(--mute);font-size:14.5px;margin:0}
+.cdown{display:inline-flex;gap:6px;font-variant-numeric:tabular-nums}
+.cdown .u{display:flex;flex-direction:column;align-items:center;gap:2px;min-width:54px;padding:8px 6px;border:1px solid var(--line);background:var(--paper)}
+.cdown b{font-size:20px;font-weight:600;line-height:1.15;color:var(--ink)}
+.cdown small{font-size:11px;color:var(--mute)}
+.camp-ph{display:flex;flex-direction:column;gap:10px;align-items:flex-start}
+.camp-ph p{color:var(--mute);margin:0}
+/* text pages, category text, blog, portfolio */
+.md{line-height:2;font-size:15px}
+.md h2{font-size:20px;font-weight:600;margin:28px 0 8px;line-height:1.5}
+.md h3{font-size:16.5px;font-weight:600;margin:20px 0 6px}
+.md p{margin:0 0 12px;color:#333}
+.md ul{margin:0 0 12px;padding-inline-start:22px}
+.md li{margin:2px 0}
+.md a{text-decoration:underline;text-underline-offset:3px}
+.doc{max-width:720px;padding-bottom:40px}
+.doc h1{font-size:28px;margin:6px 0 16px;line-height:1.4}
+.doc .cover{width:100%;aspect-ratio:16/9;object-fit:cover;margin:0 0 20px;background:var(--mist)}
+.cfoot{max-width:760px;padding-top:40px;padding-bottom:24px}
+.cfoot>h2:first-child{margin-top:0}
+.faq{margin-top:8px}
+.det .lnk{text-decoration:underline;text-underline-offset:3px}
+.posts{display:grid;grid-template-columns:repeat(auto-fill,minmax(260px,1fr));gap:28px 20px;padding-bottom:40px}
+.post{display:flex;flex-direction:column;gap:8px}
+.post .im{aspect-ratio:4/3;overflow:hidden;background:var(--mist);display:block}
+.post .im img{width:100%;height:100%;object-fit:cover}
+.post b{font-size:16px;font-weight:600;line-height:1.6}
+.post span{color:var(--mute);font-size:14px;line-height:1.8}
+.post small{color:var(--mute);font-size:12px}
+.lead{color:var(--mute);max-width:640px;line-height:2;margin-bottom:20px}
+/* checkout */
+.cofs{display:flex;flex-direction:column;gap:12px;margin-bottom:8px}
+.cofs .two{display:grid;grid-template-columns:1fr 1fr;gap:12px}
+.ordok{border:1px solid var(--ink);padding:16px;display:flex;flex-direction:column;gap:6px;line-height:1.9}
+.ordok b{font-size:15.5px}
+@media (max-width:899px){
+  .camp{margin-top:8px}
+  .camp .camp-h{align-items:flex-start;text-align:right;margin:-6px 16px 14px;gap:10px}
+  .camp .camp-h p{font-size:13px}
+  .cdown .u{min-width:46px;padding:7px 4px;border:0;border-radius:var(--r-sm);background:var(--pearl)}
+  .cdown b{font-size:16px;font-weight:700}
+  .pc .off{top:8px;right:8px;border-radius:999px;padding:5px 8px;font-size:11px}
+  .offtag{border-radius:999px}
+  .doc h1{font-size:23px}
+  .md{font-size:14.5px}
+  .ordok{border:0;border-radius:var(--r-lg);background:var(--pearl)}
+}
+
+/* product price: weight line, price, and the formula on hover/tap (the making charge itself is never shown) */
+.pbox{display:flex;flex-direction:column;gap:4px}
+.pbox .pw{font-size:13px;color:var(--mute)}
+.pbox .prow{display:flex;align-items:baseline;justify-content:space-between;gap:12px;flex-wrap:wrap}
+.pbox .price{font-size:19px;font-weight:600;font-variant-numeric:tabular-nums}
+.howp{position:relative;display:inline-flex}
+.howb{font-size:13.5px;color:var(--ink);background:none;border:0;border-bottom:1px solid currentColor;padding:2px 0;cursor:help;font-family:inherit}
+.howt{position:absolute;bottom:calc(100% + 10px);left:0;z-index:20;width:max-content;max-width:min(380px,86vw);background:#2B2B2D;color:#fff;font-size:13px;line-height:1.9;padding:10px 14px;border-radius:9px;box-shadow:0 10px 30px -10px rgba(0,0,0,.45);opacity:0;visibility:hidden;transform:translateY(4px);transition:opacity .18s,transform .18s,visibility 0s .18s;pointer-events:none}
+.howp:hover .howt,.howp:focus-within .howt,.howp.on .howt{opacity:1;visibility:visible;transform:none;transition:opacity .18s,transform .18s}
+.sizes .chip[disabled]{opacity:.38;text-decoration:line-through;cursor:not-allowed}
+
+/* nav: portfolio and magazine after a thin divider */
+#topnav .nsep{position:relative;margin-inline-start:14px}
+#topnav .nsep::before{content:"";position:absolute;right:-16px;top:50%;width:1px;height:14px;transform:translateY(-50%);background:var(--line)}
+/* admin homepage preview */
+html.pv .pv-hl{outline:4px solid #E0A526!important;outline-offset:-4px;box-shadow:0 0 0 9999px rgba(255,255,255,.55)}
 </style>
-<script>try{if(matchMedia('(max-width:899px)').matches){if(!localStorage.getItem('rasta2-onboarded')){document.documentElement.classList.add('onb-on');sessionStorage.setItem('rasta-splash','1')}else if(!matchMedia('(prefers-reduced-motion: reduce)').matches&&!sessionStorage.getItem('rasta-splash')){document.documentElement.classList.add('splash-on');sessionStorage.setItem('rasta-splash','1')}}}catch(e){}</script>
+<script>try{if(/[?&]preview=1/.test(location.search))document.documentElement.classList.add('pv');else if(matchMedia('(max-width:899px)').matches){if(!localStorage.getItem('rasta2-onboarded')){document.documentElement.classList.add('onb-on');sessionStorage.setItem('rasta-splash','1')}else if(!matchMedia('(prefers-reduced-motion: reduce)').matches&&!sessionStorage.getItem('rasta-splash')){document.documentElement.classList.add('splash-on');sessionStorage.setItem('rasta-splash','1')}}}catch(e){}</script>
 </head>
 <body>
 <div class="splash" aria-hidden="true"><svg viewBox="198 560 388 142" role="img" aria-hidden="true" focusable="false"><path fill="currentColor" d="M223 619.0H236Q240.4 619.0 244.3 620.1Q248.2 621.2 251 623.5Q253.9 625.7 255.5 629.1Q257.2 632.6 257.2 637.3Q257.2 641.6 255.3 645.8Q253.3 650 249.7 652.7Q246.1 655.5 241 655.8Q243.4 656.7 245.7 659Q248 661.3 249.5 663.6Q249.6 663.7 250.7 665.4Q251.9 667.1 253.6 669.6Q255.4 672.1 257.2 674.5Q259 677 260.4 678.6Q262.5 681.1 264.3 682.7Q266.2 684.3 268.3 685.2Q270.4 686 273 686V687.0H265.5Q260.6 687.0 256.8 685.9Q253 684.7 250.2 682.6Q247.4 680.5 245.4 677.6Q244.8 676.8 243.7 675Q242.6 673.2 241.2 670.9Q239.9 668.6 238.6 666.4Q237.3 664.2 236.3 662.6Q235.4 660.9 235.1 660.3Q233.6 657.5 231.6 655.7Q229.6 653.9 227.4 653.8V652.8Q227.6 652.8 228.7 652.8Q229.9 652.9 231.4 652.8Q234 652.7 236.7 651.9Q239.5 651 241.7 648.7Q244 646.4 245 642.1Q245.3 641.1 245.4 639.7Q245.6 638.4 245.5 636.9Q245.3 630.1 242.1 626.5Q238.9 622.9 233.8 622.7Q231.8 622.6 229.6 622.6Q227.4 622.7 225.8 622.7Q224.2 622.7 223.9 622.7Q223.9 622.6 223.7 621.7Q223.5 620.8 223.2 619.9Q223 619.0 223 619.0ZM224.2 619.0V687.0H213.5V619.0ZM213.8 679.9V687.0H206.0V686Q206.1 686 206.6 686Q207.2 686 207.3 686Q209.8 686 211.6 684.2Q213.4 682.4 213.5 679.9ZM213.8 626.1H213.5Q213.4 623.6 211.6 621.8Q209.8 620 207.3 620Q207.2 620 206.6 620Q206.1 620 206.0 620V619.0H213.8ZM223.9 679.9H224.2Q224.2 682.4 226.1 684.2Q227.9 686 230.4 686Q230.5 686 231 686Q231.6 686 231.6 686V687.0H223.9ZM290.7 617.3 321 686.4H307.9L286.7 631.6ZM269.8 679.9Q269.1 681.9 269.6 683.2Q270.1 684.6 271.2 685.3Q272.3 686 273.5 686H274.4V687.0H254.2V686Q254.2 686 254.6 686Q255 686 255 686Q257.3 686 259.7 684.6Q262 683.2 263.6 679.9ZM290.7 617.3 291.3 626.8 267.1 686.7H260.6L285.6 628.8Q285.8 628.5 286.4 627.1Q287 625.6 287.8 623.7Q288.6 621.8 289.2 620Q289.8 618.3 289.8 617.3ZM302.5 662.3V665.8H273.1V662.3ZM305.3 679.9H318.2Q319.7 683.2 322.1 684.6Q324.5 686 326.7 686Q326.7 686 327.1 686Q327.5 686 327.5 686V687.0H300.8V686H301.7Q303.5 686 305 684.4Q306.5 682.8 305.3 679.9ZM336.9 617.6Q338.7 617.6 341.1 617.8Q343.5 618 345.9 618.4Q348.3 618.7 350.2 619Q352.1 619.4 352.9 619.8L352.2 631.8H351.3Q351.3 626.9 347.8 624.1Q344.3 621.2 338.9 621.2Q333.4 621.2 330 624.2Q326.6 627.2 326.6 631.4Q326.5 633.8 327.9 636.1Q329.3 638.4 332 640.3L350.8 655Q354.5 657.7 356.2 661.3Q357.9 664.9 357.7 669.2Q357.5 678 351.6 683.2Q345.7 688.4 335.5 688.4Q332.1 688.4 328.5 687.7Q324.9 687.1 321.9 685.9Q318.8 684.6 316.9 682.7Q316.4 680.9 316.4 678.2Q316.5 675.4 317.1 672.6Q317.8 669.7 318.7 667.6H319.6Q319.2 672.6 321.1 676.6Q323.1 680.6 326.9 682.8Q330.8 684.9 335.9 684.8Q341.8 684.6 345.4 681.3Q349.1 678.1 349.1 672.9Q349.1 670 347.7 667.7Q346.3 665.3 343.2 663.4L325.5 649.3Q321.3 646.4 319.6 642.5Q317.8 638.5 318.1 634.4Q318.3 629.8 320.5 626Q322.8 622.1 326.9 619.9Q331.1 617.6 336.9 617.6ZM352.9 618.6 352.8 620.7H343.3V618.6ZM385.1 619.3V687.0H374.3V619.3ZM409.4 618.9V622.4H350V618.9ZM409.4 622.2V631.9L408.4 631.8V630.5Q408.4 626.9 406.2 624.7Q404 622.5 400.5 622.4V622.2ZM409.4 617.2V620L397.5 618.9Q399.7 618.9 402.1 618.6Q404.4 618.3 406.5 617.9Q408.5 617.5 409.4 617.2ZM374.6 679.9V687.0H366.9V686Q366.9 686 367.5 686Q368.1 686 368.1 686Q370.6 686 372.4 684.2Q374.2 682.4 374.3 679.9ZM384.8 679.9H385.1Q385.2 682.4 386.9 684.2Q388.7 686 391.3 686Q391.3 686 391.9 686Q392.5 686 392.5 686V687.0H384.8ZM358.9 622.2V622.4Q355.3 622.5 353.2 624.7Q351 626.9 351 630.5V631.8L350 631.9V622.2ZM350 617.2Q351 617.5 353 617.9Q355 618.3 357.4 618.6Q359.8 618.9 361.9 618.9L350 620ZM431.2 617.3 461.6 686.4H448.4L427.2 631.6ZM410.3 679.9Q409.6 681.9 410.1 683.2Q410.6 684.6 411.7 685.3Q412.9 686 414 686H414.9V687.0H394.7V686Q394.7 686 395.1 686Q395.6 686 395.6 686Q397.8 686 400.2 684.6Q402.6 683.2 404.1 679.9ZM431.2 617.3 431.8 626.8 407.6 686.7H401.1L426.1 628.8Q426.3 628.5 426.9 627.1Q427.5 625.6 428.3 623.7Q429.1 621.8 429.7 620Q430.3 618.3 430.4 617.3ZM443.1 662.3V665.8H413.6V662.3ZM445.9 679.9H458.7Q460.2 683.2 462.6 684.6Q465 686 467.2 686Q467.2 686 467.6 686Q468 686 468 686V687.0H441.3V686H442.2Q444.1 686 445.5 684.4Q447 682.8 445.9 679.9Z"/><rect x="478" y="610" width="2.6" height="84" fill="currentColor"/><g transform="translate(338.4 482.1) scale(0.3)"><path fill="currentColor" fill-rule="evenodd" d="M554.8 689.2C555.0 687.6 556.0 684.4 557.1 682.0C559.0 677.7 559.0 677.6 558.8 666.4C558.6 655.2 558.6 655.2 555.6 647.4C552.5 639.7 547.3 629.7 544.0 625.3C543.0 624.0 541.0 620.9 539.5 618.3C535.4 611.1 532.4 606.1 529.4 601.3C523.5 591.9 519.4 582.7 518.2 576.0C515.6 561.4 517.3 549.2 523.8 535.8C527.1 529.0 528.2 527.4 531.4 524.6C537.5 519.3 539.9 520.8 537.6 528.5C535.8 534.7 536.0 540.0 538.6 547.5C539.8 551.0 541.7 555.2 542.8 556.8C544.0 558.4 546.0 561.5 547.3 563.8C551.2 570.6 555.9 578.4 564.9 593.1C569.0 600.0 572.5 606.4 573.0 608.0C573.3 608.9 574.8 612.4 576.4 615.7C578.8 620.8 579.4 623.0 580.7 631.2C582.2 640.6 582.2 640.8 581.0 646.2C580.3 649.2 579.7 654.6 579.7 658.3C579.6 664.5 579.4 665.3 577.5 669.0C573.7 676.1 558.7 692.0 555.8 692.0C554.7 692.0 554.6 691.6 554.8 689.2ZM594.0 649.1C594.0 648.7 595.1 646.1 596.4 643.3C597.7 640.6 599.4 636.2 600.1 633.7C602.4 624.8 601.3 609.0 597.9 603.4C597.0 602.0 595.4 599.3 594.3 597.3C593.2 595.4 591.1 592.2 589.6 590.1C588.2 588.0 584.9 582.9 582.4 578.7C579.9 574.4 577.1 570.2 576.3 569.2C575.5 568.2 574.1 565.7 573.4 563.7C572.6 561.6 571.2 558.5 570.3 556.6C567.2 550.5 567.5 542.6 571.1 535.7C572.1 533.8 573.0 530.8 573.2 528.6C573.5 524.8 573.5 524.8 571.3 524.4C568.4 523.8 567.6 523.2 564.5 519.1C561.8 515.5 561.0 513.2 560.3 506.8C559.7 501.8 558.9 500.6 555.6 499.7C553.0 498.9 553.0 498.9 553.2 489.0C553.5 478.2 552.8 472.5 550.7 468.7C550.0 467.4 548.0 463.8 546.3 460.7C544.6 457.6 542.0 453.0 540.5 450.6C538.9 448.1 536.1 443.5 534.1 440.3C532.1 437.0 528.9 431.9 526.9 428.9C522.0 421.5 514.4 406.5 513.3 402.0C512.1 397.5 512.2 376.7 513.4 371.7C513.8 369.9 516.0 364.8 518.3 360.4C524.2 348.8 529.5 342.0 532.8 342.0C534.3 342.0 534.4 344.7 533.0 354.1C531.8 362.2 532.5 369.9 534.9 374.7C537.6 380.0 541.8 387.1 543.5 389.4C544.4 390.7 546.0 393.3 547.0 395.3C548.0 397.3 549.4 399.6 550.0 400.3C550.7 401.1 552.3 403.8 553.7 406.3C555.0 408.9 556.6 411.6 557.3 412.3C560.4 416.0 567.1 428.7 569.5 435.8C571.9 442.9 572.1 444.2 572.5 452.9C572.9 463.0 572.3 466.2 567.6 479.5C566.7 482.0 566.0 485.1 566.0 486.4C566.0 488.7 566.0 488.7 570.8 488.5C575.7 488.3 575.7 488.3 577.7 485.2C578.8 483.5 580.9 480.8 582.3 479.1C583.8 477.5 585.7 475.2 586.6 474.0C588.3 471.8 592.5 469.3 594.6 469.3C596.2 469.3 597.0 470.8 597.5 474.6C597.8 476.4 598.6 478.4 599.8 479.9C605.2 486.6 606.7 489.0 607.6 492.1C609.3 497.7 608.4 499.8 600.5 507.6C595.0 513.1 593.4 515.2 591.6 519.2C587.4 528.3 587.4 528.4 591.2 536.3C593.1 540.0 595.3 544.0 596.2 545.1C597.0 546.1 598.5 548.2 599.3 549.7C600.2 551.1 601.9 553.5 603.0 555.0C604.2 556.5 605.7 558.6 606.3 559.8C606.9 561.0 608.3 563.0 609.4 564.3C611.4 566.6 614.4 571.9 618.7 580.7C625.8 595.5 625.5 594.4 626.0 601.6C626.3 605.3 627.0 609.5 627.6 610.9C628.2 612.3 628.7 614.1 628.7 614.8C628.7 617.5 625.7 621.7 619.9 627.3C616.5 630.4 612.2 635.0 610.3 637.4C604.3 644.9 594.0 652.3 594.0 649.1ZM734.7 503.4C734.7 502.7 735.6 501.3 736.7 500.2C739.3 497.6 743.0 483.5 742.4 478.3C741.4 470.0 738.1 462.9 729.5 450.7C722.0 440.1 716.2 426.4 716.9 421.1C717.1 419.6 717.6 415.0 717.9 411.0C718.8 400.8 721.8 392.6 726.0 389.1C729.8 385.9 731.6 386.9 732.8 392.9C733.3 395.6 734.2 397.7 735.8 399.6C737.0 401.1 738.8 403.8 739.7 405.7C740.7 407.5 742.2 409.9 743.1 410.9C744.0 412.0 745.3 414.0 746.0 415.4C746.7 416.8 749.8 421.1 752.7 425.1C755.7 429.0 759.3 434.5 760.6 437.3C762.0 440.1 763.6 443.3 764.3 444.5C766.7 449.0 767.3 463.2 765.4 469.9C764.4 473.2 758.3 482.4 754.0 487.1C751.9 489.3 749.2 492.5 748.1 494.1C746.9 495.8 744.8 497.8 743.4 498.6C742.0 499.4 740.0 501.0 739.0 502.3C737.1 504.9 734.7 505.5 734.7 503.4ZM771.3 478.1C771.3 477.4 771.8 475.4 772.3 473.7C773.7 468.9 774.3 455.9 773.4 450.1C772.7 446.2 772.1 444.7 770.0 442.0C768.4 440.1 767.0 437.3 766.4 435.0C765.8 432.6 764.6 430.3 763.5 429.1C762.4 427.9 760.7 425.6 759.7 424.0C758.7 422.3 757.1 420.2 756.3 419.3C755.5 418.4 754.3 416.3 753.6 414.7C753.0 413.0 751.7 410.7 750.8 409.4C749.2 407.2 746.9 403.3 741.0 392.5C739.4 389.7 737.2 386.6 736.1 385.6C734.5 384.3 734.0 383.3 734.0 381.5C734.0 380.1 733.6 375.8 733.2 371.9C732.6 366.4 732.6 362.7 733.1 356.4C733.8 348.7 734.1 347.7 736.9 341.8C738.6 338.3 740.0 335.2 740.0 335.0C740.0 334.1 746.7 323.9 748.6 321.8C750.5 319.7 753.8 319.3 754.5 321.1C754.7 321.7 754.4 324.4 753.8 327.3C751.8 336.5 752.6 345.6 756.0 352.1C756.8 353.6 759.3 357.8 761.5 361.4C763.8 365.0 766.5 369.3 767.5 371.1C768.5 372.9 770.0 375.3 770.9 376.5C771.7 377.7 774.1 381.7 776.3 385.5C778.4 389.2 781.2 393.9 782.4 395.8C786.2 401.7 791.1 412.2 792.1 416.3C793.5 422.5 793.3 443.2 791.7 448.3C791.1 450.5 790.2 452.7 789.9 453.1C789.5 453.6 788.4 456.2 787.3 459.0C785.7 463.3 783.6 467.4 778.9 475.2C776.9 478.4 771.3 480.6 771.3 478.1ZM748.0 295.8C748.0 293.5 750.9 288.4 752.6 287.6C754.6 286.6 756.9 287.4 757.2 289.1C757.3 290.0 756.2 291.6 753.7 293.9C749.8 297.6 748.0 298.2 748.0 295.8Z"/><line x1="540" y1="713" x2="773" y2="480" stroke="currentColor" stroke-width="4.6" stroke-linecap="round"/><line x1="757" y1="283" x2="717" y2="337" stroke="currentColor" stroke-width="4.2" stroke-linecap="round"/></g></svg></div>
@@ -1209,7 +1373,7 @@ label.btn{cursor:pointer}
     <div class="fbot">
       <div class="soc"><a class="ib" href="#home" aria-label="اینستاگرام رستا"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.2" aria-hidden="true"><rect x="3.5" y="3.5" width="17" height="17" rx="5"/><circle cx="12" cy="12" r="4"/><circle cx="17.2" cy="6.8" r=".6"/></svg></a><a class="ib" href="#home" aria-label="تلگرام رستا"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.2" stroke-linejoin="round" aria-hidden="true"><path d="M20.5 4.5 3.5 11l5.5 2 2 6 3-4 4.5 3.5z"/><path d="m9 13 8-5.5"/></svg></a></div>
       <div style="display:flex;gap:8px"><span class="mark">[نماد اعتماد]</span><span class="mark">[نشان ساماندهی]</span></div>
-      <div><button class="linkbtn" type="button" data-act="install-help">نصب اپ رستا</button> · <a class="linkbtn" href="#panel">پنل مدیریت (نمایشی)</a> · © ۱۴۰۵ گالری طلای رستا</div>
+      <div><button class="linkbtn" type="button" data-act="install-help">نصب اپ رستا</button> · <a class="linkbtn" href="admin.html">پنل مدیریت</a> · © ۱۴۰۵ گالری طلای رستا</div>
     </div>
   </div>
 </footer>
@@ -1235,12 +1399,12 @@ label.btn{cursor:pointer}
 
 <div class="toast" id="toast" role="status" aria-live="polite"></div>
 
+<script src="assets/js/data.js"></script>
 <script>
 (() => {
 'use strict';
 const $ = (s) => document.querySelector(s);
 const fa = (n) => String(n).replace(/\d/g, (d) => '۰۱۲۳۴۵۶۷۸۹'[d]);
-const IMG = (n) => 'assets/img/' + n + '.webp';
 const esc = (t) => String(t == null ? '' : t).replace(/[&<>"']/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' })[c]);
 const LOGO = document.getElementById('logo').innerHTML;
 const ic = (d, w = 20) => `<svg width="${w}" height="${w}" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">${d}</svg>`;
@@ -1269,90 +1433,9 @@ const I = {
   play: '<svg class="play" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M17 5v14L6 12z"/></svg>'
 };
 
-const CATS = [
-  { slug: 'halghe', name: 'حلقه', img: 'pr/1' }, { slug: 'angoshtar', name: 'انگشتر', img: 'pr/3' },
-  { slug: 'dastband', name: 'دستبند', img: 'pr/6' }, { slug: 'bangle', name: 'بنگل', img: 'pr/14' },
-  { slug: 'alangoo', name: 'النگو', img: 'pr/16' }, { slug: 'goshvare', name: 'گوشواره', img: 'pr/17' },
-  { slug: 'gardanband', name: 'گردنبند', img: 'pr/20' }, { slug: 'pelak', name: 'پلاک', img: 'pr/29' },
-  { slug: 'accessory', name: 'اکسسوری', img: 'pr/35' }
-];
-/* [id, name, category, note, ring sizes?] — photo pr/<id>.webp on white, on-model pr/<id>m.webp */
-const P = [
-  [1, 'حلقه‌ی گره دوردیفه', 'halghe', 'دو رشته‌ی طلای زرد که در میانه گره می‌خورند.', 1],
-  [2, 'حلقه‌ی سیمی دوسر', 'halghe', 'حلقه‌ی ظریف سیمی با دو سر تخت.', 1],
-  [3, 'انگشتر گره نگین‌دار', 'angoshtar', 'گره‌ی طلای زرد با ردیفی از نگین روی آن.', 1],
-  [4, 'انگشتر گره', 'angoshtar', 'گره‌ی ساده و براق طلای زرد.', 1],
-  [5, 'انگشتر ضربدری دورنگ', 'angoshtar', 'ضربدرهای طلای زرد روی رکاب طلای سفید.', 1],
-  [6, 'دستبند زنجیر', 'dastband', 'حلقه‌های زنجیری درشت با گوی‌های طلا.'],
-  [7, 'دستبند زنجیر ریز', 'dastband', 'زنجیر ظریف با حلقه‌های گوی‌دار.'],
-  [8, 'دستبند زنجیر دوردور', 'dastband', 'زنجیر درشت که دو دور دور مچ می‌چرخد.'],
-  [9, 'دستبند خط', 'dastband', 'میله‌ی باریک طلا روی زنجیر ظریف.'],
-  [10, 'دستبند خط طلای رز', 'dastband', 'میله‌ی باریک طلای رز روی زنجیر ظریف.'],
-  [11, 'دستبند گره طلای رز', 'dastband', 'گره‌ی کوچک طلای رز روی زنجیر ظریف.'],
-  [12, 'دستبند نگین‌های پراکنده', 'dastband', 'زنجیر ظریف با نگین‌هایی در فاصله‌های برابر.'],
-  [13, 'دستبند قلب باز', 'dastband', 'آویز قلب باز روی زنجیر ظریف.'],
-  [14, 'بنگل سیمی پهن', 'bangle', 'بنگل سیمی با دو سر تخت و پهن.'],
-  [15, 'بنگل گره', 'bangle', 'بنگل سیمی با گره‌ی طلا در میانه.'],
-  [16, 'النگوی سیمی', 'alangoo', 'النگوی دوسیمه‌ی ظریف با دو سر تخت.'],
-  [17, 'گوشواره‌ی زنجیری', 'goshvare', 'دو حلقه‌ی زنجیری با گوی‌های طلا.'],
-  [18, 'گوشواره‌ی زنجیری بزرگ', 'goshvare', 'حلقه‌های زنجیری درشت با گوی‌های طلا.'],
-  [19, 'گوشواره‌ی قطره', 'goshvare', 'قطره‌ی براق طلا که دور لاله‌ی گوش می‌پیچد.'],
-  [20, 'گردنبند زنجیر درشت', 'gardanband', 'حلقه‌های زنجیری که به سمت میانه درشت‌تر می‌شوند.'],
-  [21, 'گردنبند زنجیر', 'gardanband', 'حلقه‌های زنجیری هم‌اندازه با گوی‌های طلا.'],
-  [22, 'گردنبند قلب و مروارید', 'gardanband', 'قلب باز و آویز مروارید روی زنجیر بلند.'],
-  [23, 'گردنبند گره نگین‌دار', 'gardanband', 'گره‌ی نگین‌دار روی زنجیر ظریف.'],
-  [24, 'گردنبند گره بلند', 'gardanband', 'گره‌ی طلا با دو سر نگین‌دار.'],
-  [25, 'گردنبند زنجیری طلای رز', 'gardanband', 'حلقه‌ی زنجیری طلای رز روی زنجیر دوتایی.'],
-  [26, 'گردنبند لبخند', 'gardanband', 'خط خمیده‌ی ظریف، مثل یک لبخند.'],
-  [27, 'گردنبند لبخند پهن', 'gardanband', 'خط خمیده‌ی پهن‌تر با دو سر تخت.'],
-  [28, 'گردنبند لبخند طلای رز', 'gardanband', 'خط خمیده‌ی طلای رز با دو سر تخت.'],
-  [29, 'پلاک قلب باز', 'pelak', 'قلب باز طلای زرد روی زنجیر ظریف.'],
-  [30, 'پلاک قلب باز کوچک', 'pelak', 'قلب باز کوچک روی زنجیر ظریف.'],
-  [31, 'پلاک دوحلقه', 'pelak', 'دو حلقه‌ی زنجیری در هم، روی زنجیر دوتایی.'],
-  [32, 'پلاک حرف', 'pelak', 'حرف دلخواه شما با طلای زرد.'],
-  [33, 'پلاک دانه', 'pelak', 'دانه‌ی توپر و براق طلا.'],
-  [34, 'پلاک دانه‌ی کوچک', 'pelak', 'دانه‌ی کوچک و براق طلا.'],
-  [35, 'دستبند بند قرمز با قلب', 'accessory', 'بند قرمز با قلب باز طلا.']
-].map(([id, name, cat, note, sizes]) => ({ id, name, cat, note, sizes: !!sizes, img: 'pr/' + id, alt: id === 29 ? null : 'pr/' + id + 'm' }));
-const COLS = [
-  { slug: 'iran-bastan', name: 'ایران باستان', img: 'feature_iran', ids: [14, 20, 8, 18, 33, 5, 6], feat: true, story: ['الهام این کالکشن از نقش‌برجسته‌ها، زنجیرها و زیورهای ایران باستان است؛ فرم‌هایی که هزاران سال پیش نشانه‌ی جایگاه و هویت بودند.', 'طراحان رستا این نقش‌ها را ساده‌تر و سبک‌تر کرده‌اند تا بشود هر روز به تن کرد. همه‌ی قطعه‌ها با طلای ۱۸ عیار در کارگاه رستا ساخته می‌شوند.'] },
-  { slug: 'baluchestan', name: 'بلوچستان', img: 'feature_baluch', ids: [35, 22, 12, 19, 30, 25, 13], feat: true, story: ['رنگ‌ها و نقش‌های سوزن‌دوزی بلوچ، هنری که نسل به نسل دست‌به‌دست شده، الهام این کالکشن است.', 'بافت‌های ریز و تکرار نقش‌ها در طلا ترجمه شده‌اند؛ ظریف، دست‌ساز و ماندگار.'] },
-  { slug: 'zanjir', name: 'زنجیر', img: 'banner_m', ids: [6, 17, 20, 7, 18, 21, 8, 25, 31], story: ['زنجیر ساده‌ترین و قدیمی‌ترین فرم جواهر است. در این کالکشن حلقه‌ها درشت و ریز می‌شوند، گوی می‌گیرند و دور مچ و گردن می‌پیچند.'] },
-  { slug: 'gereh', name: 'گره', img: 'pr/4m', ids: [3, 23, 1, 24, 15, 4, 11], story: ['گره نشانه‌ی پیوند است. قطعه‌های این کالکشن با یک گره‌ی طلا، ساده یا نگین‌دار، شکل گرفته‌اند.'] },
-  { slug: 'ghalb', name: 'قلب', img: 'p4', ids: [29, 22, 13, 30, 35], story: ['قلب‌های باز و سبک روی زنجیرهای ظریف؛ برای هدیه دادن، یا برای به یاد داشتن کسی که دوستش دارید.'] },
-  { slug: 'minimal', name: 'مینیمال', img: 'pr/26m', ids: [26, 9, 2, 33, 16, 27, 12, 19, 14, 32, 28, 10, 34, 5], story: ['خط‌های ساده و فرم‌های کوچک و براق؛ قطعه‌هایی که هر روز به تن می‌کنید و کنار هم خوب می‌نشینند.'] }
-];
-const LISTS = {
-  loved: [23, 29, 6, 17, 3, 20, 19, 13, 33, 14, 22, 12],
-  best: [26, 29, 17, 3, 6, 16, 32, 19, 13, 24, 2],
-  fresh: [24, 25, 15, 11, 10, 28, 18, 31, 1],
-  gifts: [29, 26, 13, 35, 32, 17, 19, 23, 30, 12]
-};
-const byId = (id) => P.find((p) => p.id === +id);
-const colOf = (slug) => COLS.find((c) => c.slug === slug);
-const catOf = (slug) => CATS.find((c) => c.slug === slug);
 /* ---------- catalog: demo product data, strong search, filters, sort ---------- */
-/* demo weights (g); in the real store weight, stone, colours and stock come from the panel and price = weight × live rate */
-const WT = [0, 3.4, 1.9, 4.1, 3.6, 4.8, 14.5, 5.2, 18.6, 2.4, 2.4, 2.9, 2.1, 3.3, 9.8, 8.7, 6.4, 6.2, 9.4, 3.1, 24.5, 16.8, 5.6, 4.4, 5.1, 7.9, 3.2, 4.6, 3.4, 4.2, 2.3, 5.7, 1.8, 2.6, 1.4, 1.1];
-const STONED = [3, 12, 22, 23, 24], ALLCOLORS = [2, 9, 12, 16, 19, 23, 26, 29, 30, 32, 33, 34], TO_ORDER = [5, 6, 8, 14, 18, 20, 21];
-P.forEach((p) => {
-  p.w = WT[p.id];
-  p.stone = STONED.includes(p.id);
-  p.metal = /رز/.test(p.name) ? 'roz' : /دورنگ/.test(p.name) ? 'sefid' : 'zard';
-  p.metals = ALLCOLORS.includes(p.id) ? ['zard', 'sefid', 'roz'] : /دورنگ/.test(p.name) ? ['zard', 'sefid'] : [p.metal];
-  p.ready = !TO_ORDER.includes(p.id);
-});
 const fw = (w) => fa(String(w)).replace('.', '٫');
-/* demo rate: 18k gold per gram in toman (Tehran market, 26 Aban 1405). In the real store this comes from the live gold-price API. */
-const RATE = 24700000, PROFIT = 0.07, VAT = 0.1;
 const tmn = (n) => { try { return new Intl.NumberFormat('fa-IR').format(n); } catch (e) { return fa(String(n)); } };
-const rnd = (x) => Math.round(x / 1000) * 1000;
-function priceParts(p) {
-  const o = (p.w < 3 ? 0.28 : p.w < 6 ? 0.22 : p.w < 12 ? 0.18 : 0.14) + (p.stone ? 0.08 : 0);
-  const gold = rnd(p.w * RATE), ojrat = rnd(gold * o), profit = rnd((gold + ojrat) * PROFIT), tax = rnd((ojrat + profit) * VAT);
-  return { gold, ojrat, profit, tax, o, total: gold + ojrat + profit + tax };
-}
-const priceOf = (p) => p._pr || (p._pr = priceParts(p).total);
 const money = (n) => `${tmn(n)} <small>تومان</small>`;
 const mil = (x) => (x >= 1e9 ? fa(String(+(x / 1e9).toFixed(1))).replace('.', '٫') + ' میلیارد' : fa(Math.round(x / 1e6)) + ' میلیون');
 /* price slider: from the cheapest to the most expensive piece on the current page, on a log scale */
@@ -1370,27 +1453,15 @@ const pfmt = (x) => pnum(x) + ' ' + punit(x);
 const plabel = (s) => { const r = CTX.range, a = s.pmin, b = s.pmax; if (a != null && b != null) return (punit(a) === punit(b) ? pnum(a) : pfmt(a)) + ' تا ' + pfmt(b) + ' تومان'; return a != null ? 'از ' + pfmt(a) + ' تومان' : 'تا ' + pfmt(b) + ' تومان'; };
 
 const REC = [...new Set(LISTS.loved.concat(LISTS.best, P.map((p) => p.id)))];
-const PLURAL = { halghe: 'حلقه‌ها', angoshtar: 'انگشترها', dastband: 'دستبندها', bangle: 'بنگل‌ها', alangoo: 'النگوها', goshvare: 'گوشواره‌ها', gardanband: 'گردنبندها', pelak: 'پلاک‌ها', accessory: 'اکسسوری‌ها' };
-/* default banner per category: image, focus, short text (all editable in the panel) */
-const CATDEF = {
-  shop: ['edit_life', 'center 38%', 'همه‌ی جواهرات طلای ۱۸ عیار رستا، از انگشتر و گردنبند تا دستبند و گوشواره؛ با فاکتور رسمی و قیمت بر اساس نرخ روز.', 'center 22%'],
-  halghe: ['pr/2m', 'center 38%', 'حلقه‌های ساده و گره‌دار طلای ۱۸ عیار؛ برای هر روز، یا برای پیوندی که می‌ماند.'],
-  angoshtar: ['pr/1m', 'center 45%', 'انگشترهای طلای ۱۸ عیار، ساده یا نگین‌دار، ساخت کارگاه رستا. سایز یا طرح دیگری می‌خواهید؟ سفارش دهید.'],
-  dastband: ['pr/12m', 'center 55%', 'از زنجیرهای ظریف تا حلقه‌های درشت؛ دستبندهای طلای ۱۸ عیار با فاکتور رسمی.'],
-  bangle: ['pr/14m', 'center 60%', 'بنگل‌های سیمی و پهن طلا که تنها یا کنار هم به دست می‌آیند.'],
-  alangoo: ['pr/16m', 'center 55%', 'النگوهای ظریف طلای ۱۸ عیار؛ برای هر روز، یا کنار بنگل و دستبند.'],
-  goshvare: ['pr/18m', 'center 40%', 'گوشواره‌های حلقه‌ای، زنجیری و قطره‌ای طلای ۱۸ عیار.'],
-  gardanband: ['pr/20m', 'center 42%', 'گردنبندهای زنجیری، آویزدار و ظریف طلای ۱۸ عیار؛ قیمت هر قطعه بر اساس وزن و نرخ روز طلا.'],
-  pelak: ['pr/30m', 'center 45%', 'آویزهای طلای ۱۸ عیار؛ قلب، دانه، حلقه و طرح‌های دلخواه شما.'],
-  accessory: ['pr/35m', 'center 55%', 'بندها و قطعه‌های سبک با جزئیات طلا، برای هدیه یا هر روز.']
-};
 const POS = { top: 'center 15%', center: 'center 50%', bottom: 'center 85%' };
-function banHTML(slug, title, kick, n, cta) {
-  const o = (cms().cats || {})[slug] || {}, d = CATDEF[slug], txt = o.txt || d[2];
-  return `<section class="cban" aria-labelledby="cban-t"><div class="tx"><span class="kick">${kick}</span><h1 id="cban-t">${title}</h1><p>${esc(txt)}</p><span class="n">${fa(n)} قطعه، طلای ۱۸ عیار</span>${cta}</div><div class="im"><img src="${o.img || IMG(d[0])}" alt="" style="--pos:${POS[o.pos] || d[1]};--mpos:${POS[o.pos] || d[3] || d[1]}"></div></section>
-<p class="cintro">${esc(txt)}</p>`;
+/* page banner: text + picture on desktop, picture with the title over it on phones; set per page in the panel (بنرها) */
+const banRaw = (img, pos, mpos, kick, title, txt, n, cta) => `<section class="cban" aria-labelledby="cban-t"><div class="tx">${kick ? `<span class="kick">${kick}</span>` : ''}<h1 id="cban-t">${title}</h1>${txt ? `<p>${esc(txt)}</p>` : ''}${n != null ? `<span class="n">${fa(n)} قطعه</span>` : ''}${cta || ''}</div><div class="im"><img src="${IMG(img)}" alt="" style="--pos:${pos};--mpos:${mpos || pos}"></div></section>
+${txt ? `<p class="cintro">${esc(txt)}</p>` : ''}`;
+function banHTML(slug, title, kick, n, cta, txtDef) {
+  const o = (cms().cats || {})[slug] || {}, d = CATDEF[slug] || [CATIMG[slug] || 'edit_life', 'center 50%', ''], txt = o.txt || d[2] || txtDef || '';
+  return banRaw(o.img || d[0], POS[o.pos] || d[1], POS[o.pos] || d[3] || d[1], kick, title, txt, n, cta);
 }
-const catNav = (active) => `<div class="chips catnav"><a class="chip ${active === 'all' ? 'on' : ''}" href="#all"${active === 'all' ? ' aria-current="page"' : ''}>همه</a>${CATS.map((x) => `<a class="chip ${x.slug === active ? 'on' : ''}" href="#cat-${x.slug}"${x.slug === active ? ' aria-current="page"' : ''}>${x.name}</a>`).join('')}</div>`;
+const catNav = (active) => `<div class="chips catnav"><a class="chip ${active === 'all' ? 'on' : ''}" href="#all"${active === 'all' ? ' aria-current="page"' : ''}>همه</a>${[CATS[0], WED].concat(CATS.slice(1)).map((x) => `<a class="chip ${x.slug === active ? 'on' : ''}" href="${catHref(x.slug)}"${x.slug === active ? ' aria-current="page"' : ''}>${x.name}</a>`).join('')}</div>`;
 const catBan = (c) => banHTML(c.slug, c.name, 'جواهرات', P.filter((p) => p.cat === c.slug).length, `<a class="cta" href="#bespoke" data-btype="${CAT2TYPE[c.slug]}">${c.name} دلخواهتان را سفارش دهید</a>`) + catNav(c.slug);
 const shopBan = (title, kick) => banHTML('shop', title, kick, P.length, '<a class="cta" href="#bespoke">طلای دلخواهتان را سفارش دهید</a>');
 
@@ -1531,7 +1602,7 @@ ${o.browse ? `<div id="browse">${o.browse}</div>` : ''}
 <div class="wrap cmeta"><span id="ccount" aria-live="polite"></span><label class="csort"><span class="sr">مرتب‌سازی</span><select id="csort">${SORTS.map(([k, n]) => `<option value="${k}"${k === s.sort ? ' selected' : ''}>${n}</option>`).join('')}</select>${I.chev}</label></div>
 <div class="wrap fchips" id="fchips"></div>
 <div class="wrap grid" id="cgrid"></div>
-${nudge(o.fixed)}`;
+${nudge(o.fixed)}${o.foot || ''}`;
 }
 function renderCatalog() {
   const g = $('#cgrid'); if (!CTX || !g) return;
@@ -1546,21 +1617,17 @@ function renderCatalog() {
   const x = view.querySelector('.cq-x'); if (x) x.hidden = !s.q;
   markLoaded(); syncSheet();
 }
-const shopBrowse = () => `<div class="wrap"><h2 class="sh">دسته‌ها</h2></div><div class="cats scats">${CATS.map(catTile).join('')}</div>
+/* story, portfolio and magazine cards on the shop tab */
+const moreRow = () => { const w = pubWorks()[0], b = pubPosts()[0], cards = [w && ['#work', 'نمونه‌کارها', (w.imgs[0] || {}).src || 'feature_iran', fa(pubWorks().length) + ' قطعه‌ی سفارشی'], b && ['#blog', 'مجله', b.cover || 'edit_life', fa(pubPosts().length) + ' مطلب'], pageOf('about') && ['#page-about', 'داستان رستا', ((cms().cats || {})['page-about'] || {}).img || CATDEF['page-about'][0], 'گالری و کارگاه']].filter(Boolean); return cards.length ? `<div class="wrap"><h2 class="sh">از رستا</h2></div><div class="crow sm">${cards.map(([h, t, im, sub]) => `<a class="ccard" href="${h}"><img src="${IMG(im)}" alt="" loading="lazy"><span class="ct"><span><b>${t}</b><small>${sub}</small></span><i>${I.arrow}</i></span></a>`).join('')}</div>` : ''; };
+const shopBrowse = () => `<div class="wrap"><h2 class="sh">دسته‌ها</h2></div><div class="cats scats">${catTile(CATS[0])}<a class="cat" href="#wedding"><span class="im"><img class="wb" src="${IMG(WED.img)}" alt="" loading="lazy"></span><span>${WED.name}</span></a>${CATS.slice(1).map(catTile).join('')}</div>
 <div class="wrap"><h2 class="sh">کالکشن‌ها</h2></div><div class="crow sm">${COLS.map(colBig).join('')}</div>
-<div class="wrap"><h2 class="sh" style="margin-bottom:0">همه‌ی جواهرات</h2></div>`;
+${moreRow()}<div class="wrap"><h2 class="sh" style="margin-bottom:0">همه‌ی جواهرات</h2></div>`;
 const phead = (t, k) => `<div class="page-head wrap">${k ? `<span class="kick">${k}</span>` : ''}<h1>${t}</h1></div>`;
 
 const app = matchMedia('(max-width: 899px)');
 const reduced = matchMedia('(prefers-reduced-motion: reduce)');
 const standalone = matchMedia('(display-mode: standalone)').matches || navigator.standalone === true;
 const ROOTS = ['home', 'shop', 'wish', 'bag', 'account'];
-const SLIDES = [
-  { t: 'هدیه‌های یلدا', s: 'قطعه‌های منتخب برای بلندترین شب سال، در جعبه‌ی رستا و با کارت پیام.', c: 'دیدن هدیه‌ها', href: '#gifts-list', d: 'hero_d', m: 'poster_hero', video: true, alt: 'گردنبند طلا با آویز پرنده‌ی نگین‌دار' },
-  { t: 'کالکشن ایران باستان', s: 'نقش‌ها و فرم‌های کهن، با طلای ۱۸ عیار.', c: 'دیدن کالکشن', href: '#col-iran-bastan', d: 'hero_iran_d', m: 'feature_iran', mp: '64% 50%', alt: 'دو انگشتر زنجیری طلا روی ساتن فیروزه‌ای' },
-  { t: 'سفارش اختصاصی', s: 'طرح یا ایده‌ی شما، با اسکچ و مدل سه‌بعدی، ساخته‌شده در کارگاه رستا.', c: 'شروع سفارش', href: '#bespoke', d: 'hero_bespoke_d', m: 'hero_bespoke_m', mp: '54% 50%', alt: 'دستبند پهن طلا روی پارچه‌ی زرشکی' }
-];
-const METALS = [{ k: 'zard', n: 'زرد', c: 'linear-gradient(135deg,#F3DA9B,#C9A24F)' }, { k: 'sefid', n: 'سفید', c: 'linear-gradient(135deg,#F6F6F7,#BFC1C6)' }, { k: 'roz', n: 'رز', c: 'linear-gradient(135deg,#F4C9B6,#C98C74)' }];
 const metalName = (k) => (METALS.find((m) => m.k === k) || METALS[0]).n;
 
 const store = {
@@ -1579,15 +1646,19 @@ function counts() {
 const buzz = () => { try { if (navigator.vibrate) navigator.vibrate(8); } catch (e) {} };
 
 /* ---------- pieces ---------- */
+/* «عقد و عروسی» is not a product type but sits with the categories: in the shop, the category chips, and as a choice for the homepage tiles */
+const WED = { slug: 'wedding', name: 'عقد و عروسی', img: 'pr/2' };
+const catHref = (slug) => (slug === 'wedding' ? '#wedding' : '#cat-' + slug);
 const catTile = (c) => `<a class="cat" href="#cat-${c.slug}"><span class="im"><img class="wb" src="${IMG(c.img)}" alt="" loading="lazy"></span><span>${c.name}</span></a>`;
-const pcard = (p, o = {}) => `
-<article class="pc">
-  <a class="im" href="#p-${p.id}"><img class="wb" src="${IMG(p.img)}" alt="${p.name}" loading="lazy">${p.alt ? `<img class="alt" src="${IMG(p.alt)}" alt="" loading="lazy">` : ''}</a>
+const pcard = (p, o = {}) => { const pp = priceParts(p), out = p.stock === 'out'; return `
+<article class="pc${out ? ' out' : ''}">
+  <a class="im" href="#p-${p.id}"><img class="wb" src="${IMG(p.img)}" alt="${esc(p.imgAlt || p.name)}" loading="lazy">${p.alt ? `<img class="alt" src="${IMG(p.alt)}" alt="" loading="lazy">` : ''}${pp.d && !out ? `<span class="off">${fa(Math.round(pp.d * 100))}٪ تخفیف اجرت</span>` : ''}</a>
   ${o.rm ? `<button class="heart rm" type="button" data-act="wish-rm" data-id="${p.id}" aria-label="حذف ${p.name} از علاقه‌مندی‌ها">${I.x}</button>` : `<button class="heart" type="button" data-act="wish" data-id="${p.id}" aria-pressed="${wish.includes(p.id)}" aria-label="افزودن ${p.name} به علاقه‌مندی‌ها">${I.heart}</button>`}
   <a href="#p-${p.id}" class="nm">${p.name}</a>
-  <span class="sub">${catOf(p.cat).name}، ${fw(p.w)} گرم</span>
-  <div class="buy-row"><span class="pr">${money(priceOf(p))}</span><a class="buy" href="#p-${p.id}" tabindex="-1" aria-hidden="true">خرید</a></div>
-</article>`;
+  <span class="sub">${(catOf(p.cat) || {}).name || ''}، ${fw(p.w)} گرم</span>
+  ${pp.d && !out ? `<s class="was">${tmn(pp.full)}</s>` : ''}
+  <div class="buy-row"><span class="pr${out ? ' na' : ''}">${out ? 'ناموجود' : (pp.range ? 'از ' : '') + money(pp.total)}</span><a class="buy" href="#p-${p.id}" tabindex="-1" aria-hidden="true">${out ? 'مشابه' : 'خرید'}</a></div>
+</article>`; };
 const colTile = (c) => `<a class="tile col" href="#col-${c.slug}"><span class="im"><img src="${IMG(c.img)}" alt="" loading="lazy"></span><h3 class="t-cap">${c.name}</h3><span class="cta">خرید کنید</span></a>`;
 const colBig = (c) => `<a class="ccard" href="#col-${c.slug}"><img src="${IMG(c.img)}" alt="" loading="lazy"><span class="ct"><span><b>${c.name}</b><small>${fa(c.ids.length)} قطعه</small></span><i>${I.arrow}</i></span></a>`;
 const rail = (id, ids) => `
@@ -1607,22 +1678,29 @@ const lrow = (label, o = {}) => {
 const empty = (msg, href, cta) => `<div class="wrap empty"><p style="color:var(--mute)">${msg}</p><a class="btn" href="${href}">${cta}</a></div>`;
 
 /* ---------- views ---------- */
-const CATIMG = { angoshtar: 'pr/3m', gardanband: 'pr/21m', goshvare: 'pr/17m', dastband: 'pr/9m', halghe: 'pr/1m', bangle: 'pr/14m', alangoo: 'pr/16m', pelak: 'pr/30m', accessory: 'pr/35m' };
-const DEF_TRUST = ['فاکتور رسمی', 'ارسال بیمه‌شده', 'ضمانت اصالت طلا'];
-const DEF_MAIN = ['angoshtar', 'gardanband', 'dastband', 'goshvare'];
+
 /* homepage content: defaults merged with what the (demo) admin panel saved */
 function cms() {
   const o = store.get('cms', {}) || {};
   return {
-    slides: SLIDES.map((s, k) => Object.assign({ on: true }, s, (o.slides || [])[k] || {})),
+    slides: o.v === 2 && Array.isArray(o.slides) ? o.slides.map((s) => Object.assign({ on: true }, s)) : SLIDES.map((s, k) => Object.assign({ on: true }, s, (o.slides || [])[k] || {})),
     trust: o.trust && o.trust.length ? o.trust : DEF_TRUST,
-    main: o.main && o.main.length === 4 ? o.main : DEF_MAIN,
+    main: (o.main && o.main.length === 4 ? o.main : DEF_MAIN).filter((x) => x === 'wedding' || catOf(x)),
     cats: o.cats || {}
   };
 }
 const rateRow = `<div class="rate-row"><i class="live" aria-hidden="true"></i><span>طلای ۱۸ عیار امروز</span><b>هر گرم ${tmn(RATE)} تومان</b></div>`;
-const trustRow = (c) => `<div class="trust-row" role="list">${c.trust.map((t, k) => `<div class="ti" role="listitem">${[I.doc, I.box, I.shield][k % 3]}<span>${esc(t)}</span></div>`).join('')}</div>`;
-const catTiles = (c) => `<div class="ctiles">${c.main.map((slug) => { const ct = catOf(slug); return ct ? `<a class="ctile" href="#cat-${slug}"><img src="${IMG(CATIMG[slug] || ct.img)}" alt="" loading="lazy"><span class="ct"><b>${ct.name}</b><small>${fa(P.filter((p) => p.cat === slug).length)} قطعه</small></span></a>` : ''; }).join('')}</div>`;
+/* today's rate, change since yesterday, last update, price alert */
+const myAlert = () => store.get('alert', null);
+function rateCard() {
+  const d = (RATE - RATE_Y) / RATE_Y * 100, up = d >= 0, al = myAlert();
+  return `<div class="rate-row rc" data-blk="rate"><div class="rc-m"><span class="rc-k"><i class="live" aria-hidden="true"></i>طلای ۱۸ عیار امروز، هر گرم</span><b>${tmn(RATE)} <small>تومان</small></b></div><div class="rc-x"><span class="rc-d ${up ? 'up' : 'dn'}"><i aria-hidden="true">${up ? '▲' : '▼'}</i>${fa(Math.abs(d).toFixed(1)).replace('.', '٫')}٪ <small>${up ? 'بیشتر' : 'کمتر'} از دیروز</small></span><span class="rc-t">به‌روز ${RATE_AT}</span></div><button class="ralert${al ? ' on' : ''}" type="button" data-act="alert">${I.bell}<span>${al ? 'هشدار فعال' : 'خبرم کن'}</span></button></div>`;
+}
+/* newest and most-loved share one row: a two-option switch that reads as buttons, not as a heading */
+const HTABS = [['fresh', 'تازه‌ها', '#new-list'], ['loved', 'محبوب‌ترین‌ها', '#loved-list']];
+const htabs = () => `<div class="seg2" role="tablist" aria-label="تازه‌ها و محبوب‌ترین‌ها">${HTABS.map(([k, t], i) => `<button type="button" role="tab" id="ht-${k}" aria-selected="${!i}" aria-controls="hrow"${i ? ' tabindex="-1"' : ''} data-act="htab" data-k="${k}">${t}</button>`).join('')}<i class="seg2-th" aria-hidden="true"></i></div>`;
+const trustRow = (c) => `<div class="trust-row" data-blk="trust" role="list">${c.trust.map((t, k) => `<div class="ti" role="listitem">${[I.doc, I.box, I.shield][k % 3]}<span>${esc(t)}</span></div>`).join('')}</div>`;
+const catTiles = (c) => `<div class="ctiles">${c.main.map((slug) => { const ct = slug === 'wedding' ? WED : catOf(slug); return ct ? `<a class="ctile" href="${catHref(slug)}"><img src="${IMG(CATIMG[slug] || ct.img)}" alt="" loading="lazy"><span class="ct"><b>${ct.name}</b><small>${fa(slug === 'wedding' ? LISTS.wedding.length : P.filter((p) => p.cat === slug).length)} قطعه</small></span></a>` : ''; }).join('')}</div>`;
 const BTILES = [['انگشتر', 'pr/3'], ['حلقه', 'pr/1'], ['گردنبند', 'pr/21'], ['دستبند', 'pr/6'], ['گوشواره', 'pr/17']];
 const boPick = () => `<div class="bsel-card">
   <p class="bsel-k">ساخت در کارگاه رستا، با طلای ۱۸ عیار</p>
@@ -1631,66 +1709,78 @@ const boPick = () => `<div class="bsel-card">
   <a class="bt-photo" href="#bespoke" data-bfocus="upl"><span class="ic">${I.img}</span><span><b>عکس طرح دلخواه را دارید؟</b><small>بفرستید؛ طراحان رستا مثل همان را برایتان می‌سازند.</small></span>${I.arrow}</a>
   <ol class="bsteps"><li>انتخاب نوع قطعه</li><li>طراحی و تأیید شما</li><li>ساخت و تحویل</li></ol>
 </div>`;
-const aboutBlock = `<section class="about" aria-labelledby="about-t"><h1 id="about-t">گالری طلای رستا</h1><p>رستا گالری ساخت جواهرات سفارشی و طلای ۱۸ عیار است. هر قطعه با فاکتور رسمی عرضه می‌شود و قیمتش بر اساس نرخ لحظه‌ای طلا محاسبه می‌شود. از میان کالکشن‌ها خرید کنید یا طرح خودتان را سفارش دهید.</p></section>`;
+const aboutBlock = () => `<section class="about" data-blk="about" aria-labelledby="about-t"><h1 id="about-t">${esc(SETTINGS.about.title)}</h1><p>${esc(SETTINGS.about.body)}</p></section>`;
+
+/* campaign row above the categories: on/off, items and end date come from the admin panel */
+const campIds = () => { const c = campLive(); return c ? c.items.map((x) => +x.id).filter((id) => { const p = byId(id); return p && p.stock !== 'out'; }) : []; };
+const cdParts = (end) => { let t = Math.max(0, Math.floor((+end - Date.now()) / 1000)); const d = Math.floor(t / 86400), z = (n) => fa(String(n).padStart(2, '0')); t %= 86400; return { d: fa(d), h: z(Math.floor(t / 3600)), m: z(Math.floor((t % 3600) / 60)), s: z(t % 60) }; };
+const cdown = (end) => { if (!end) return ''; const q = cdParts(end); return `<div class="cdown" data-end="${end}" role="timer" aria-label="زمان باقی‌مانده تا پایان تخفیف">${[['d', 'روز'], ['h', 'ساعت'], ['m', 'دقیقه'], ['s', 'ثانیه']].map(([k, n]) => `<span class="u"><b data-u="${k}">${q[k]}</b><small>${n}</small></span>`).join('')}</div>`; };
+function campRow(web) {
+  const c = campLive(), ids = campIds(); if (!c || !ids.length) return '';
+  const end = c.end ? Date.parse(c.end) : 0;
+  return web ? `<section class="sec camp" data-blk="camp" aria-labelledby="camp-t"><div class="wrap camp-h"><h2 id="camp-t" class="t-sec">${esc(c.title)}</h2>${c.sub ? `<p>${esc(c.sub)}</p>` : ''}${cdown(end)}</div>${rail('r-camp', ids)}<div class="more"><a class="cta" href="#offers">همه‌ی تخفیف‌ها</a></div></section>`
+    : `<section class="camp" data-blk="camp" aria-labelledby="camp-t"><div class="ah"><h2 id="camp-t">${esc(c.title)}</h2><a href="#offers">همه</a></div><div class="camp-h">${c.sub ? `<p>${esc(c.sub)}</p>` : ''}${cdown(end)}</div><div class="hrow">${ids.map((i) => pcard(byId(i))).join('')}</div></section>`;
+}
+setInterval(() => {
+  const els = document.querySelectorAll('.cdown[data-end]'); if (!els.length) return;
+  let ended = false;
+  els.forEach((el) => { const end = +el.dataset.end; if (end <= Date.now()) { ended = true; return; } const q = cdParts(end); el.querySelectorAll('[data-u]').forEach((b) => { if (b.textContent !== q[b.dataset.u]) b.textContent = q[b.dataset.u]; }); });
+  if (ended) { P.forEach((p) => { delete p._pr; }); rerender(); }
+}, 1000);
 
 function homeWeb() {
   const c = cms(), sl = c.slides.filter((s) => s.on !== false), n = sl.length;
   return `
-<section class="hero" id="hero" aria-roledescription="carousel" aria-label="معرفی‌های رستا">
+<section class="hero" id="hero" data-blk="slides" aria-roledescription="carousel" aria-label="معرفی‌های رستا">
 ${sl.map((s, k) => `  <div class="slide${k ? '' : ' on'}" role="group" aria-roledescription="slide" aria-label="${fa(k + 1)} از ${fa(n)}"${k ? ' aria-hidden="true"' : ''}><img src="${IMG(s.d)}" alt="${s.alt}"${k ? ' loading="lazy"' : ''}><div class="hero-copy"><h2 class="t-hero">${esc(s.t)}</h2>${s.s ? `<p>${esc(s.s)}</p>` : ''}<a class="gbtn" href="${s.href}"${k ? ' tabindex="-1"' : ''}>${esc(s.c)}<i>${I.arrow}</i></a></div></div>`).join('\n')}
   ${n > 1 ? `<div class="hero-ctl"><div class="bars">${sl.map((s, k) => `<button type="button" class="${k ? '' : 'run'}" data-act="slide" data-k="${k}" aria-label="نمایش ${esc(s.t)}"><i></i></button>`).join('')}</div><button class="hp" type="button" data-act="hero-pause" aria-label="توقف نمایش خودکار" aria-pressed="false">${I.pause}${I.play}</button></div>` : ''}
 </section>
-${rateRow}
-<section class="sec wrap" aria-labelledby="cat-t">
+${rateCard()}
+${campRow(true)}
+<section class="sec wrap" data-blk="cats" aria-labelledby="cat-t">
   <h2 id="cat-t" class="t-sec">دسته‌ها</h2>
   ${catTiles(c)}
   <div class="more"><a class="cta" href="#shop">همه‌ی دسته‌ها</a></div>
 </section>
-<section class="sec" aria-labelledby="loved-t">
-  <h2 id="loved-t" class="t-sec">محبوب‌ترین‌ها</h2>
-  ${rail('r-loved', LISTS.loved)}
-  <div class="more"><a class="cta" href="#loved-list">مشاهده‌ی همه</a></div>
+<section class="sec hsec" data-blk="lists" aria-label="تازه‌ها و محبوب‌ترین‌ها">
+  ${htabs()}
+  ${rail('hrow', LISTS.fresh)}
+  <div class="more"><a class="cta" id="hmore" href="#new-list">همه‌ی تازه‌ها</a></div>
 </section>
-<section class="sec" aria-labelledby="bo-t"><div class="feat bespoke-blk">
-  <div class="im"><img src="${IMG('hero_bespoke_m')}" alt="دستبند پهن طلا ساخت کارگاه رستا" loading="lazy"></div>
-  <div class="tx"><h2 id="bo-t" class="t-feat">سفارش اختصاصی</h2><p class="t-body">نوع طلا، رنگ، نگین و وزن دلخواهتان را انتخاب کنید و اگر عکس نمونه دارید بفرستید. طراحان رستا پیش از ساخت، طرح نهایی را برای تأیید شما می‌فرستند.</p><p class="bq">چه چیزی برایتان بسازیم؟</p><div class="bchips">${BTILES.map(([t]) => `<a class="fo" href="#bespoke" data-btype="${t}">${t}</a>`).join('')}<a class="fo" href="#bespoke">طرح دیگر</a></div><a class="cta" href="#bespoke" data-bfocus="upl">عکس طرح دلخواه را دارید؟ بفرستید</a></div>
+<section class="sec" data-blk="bo" aria-labelledby="bo-t"><div class="feat bespoke-blk">
+  <div class="im"><img src="${IMG(SETTINGS.bo.img)}" alt="${esc(SETTINGS.bo.alt)}" loading="lazy"></div>
+  <div class="tx"><h2 id="bo-t" class="t-feat">${esc(SETTINGS.bo.title)}</h2><p class="t-body">${esc(SETTINGS.bo.body)}</p><p class="bq">چه چیزی برایتان بسازیم؟</p><div class="bchips">${BTILES.map(([t]) => `<a class="fo" href="#bespoke" data-btype="${t}">${t}</a>`).join('')}<a class="fo" href="#bespoke">طرح دیگر</a></div><a class="cta" href="#bespoke" data-bfocus="upl">عکس طرح دلخواه را دارید؟ بفرستید</a></div>
 </div></section>
-<section class="sec" aria-labelledby="f1-t"><div class="feat">
-  <div class="tx"><h2 id="f1-t" class="t-feat">کالکشن ایران باستان</h2><p class="t-body">نقش‌ها و فرم‌های کهن ایران، با طلای ۱۸ عیار.</p><a class="cta" href="#col-iran-bastan">دیدن کالکشن</a></div>
-  <div class="im"><img src="${IMG('feature_iran')}" alt="دو انگشتر زنجیری طلا روی ساتن فیروزه‌ای" loading="lazy"></div>
-</div></section>
-<section class="sec" aria-labelledby="f2-t"><div class="feat">
-  <div class="im"><img src="${IMG('feature_baluch')}" alt="دستبند بافت طلا با سگک نگین‌دار و گل‌های زرد" loading="lazy"></div>
-  <div class="tx"><h2 id="f2-t" class="t-feat">کالکشن بلوچستان</h2><p class="t-body">بافت و رنگ سوزن‌دوزی بلوچ، در قطعه‌هایی از طلای ۱۸ عیار.</p><a class="cta" href="#col-baluchestan">دیدن کالکشن</a></div>
-</div></section>
-<section class="sec wrap" aria-labelledby="col-t">
+${COLS.filter((x) => x.feat).slice(0, 2).map((x, k) => { const im = `<div class="im"><img src="${IMG(x.featImg || x.img)}" alt="${esc(x.featAlt || '')}" loading="lazy"></div>`, tx = `<div class="tx"><h2 id="f${k + 1}-t" class="t-feat">کالکشن ${esc(x.name)}</h2><p class="t-body">${esc(x.featText || (x.story || [])[0] || '')}</p><a class="cta" href="#col-${x.slug}">دیدن کالکشن</a></div>`; return `<section class="sec" data-blk="feat" aria-labelledby="f${k + 1}-t"><div class="feat">${k ? im + tx : tx + im}</div></section>`; }).join('\n')}
+<section class="sec wrap" data-blk="cols" aria-labelledby="col-t">
   <h2 id="col-t" class="t-sec">کالکشن‌ها</h2>
   <div class="cols">${COLS.filter((x) => !x.feat).map(colTile).join('')}</div>
 </section>
 ${trustRow(c)}
-${aboutBlock}`;
+${aboutBlock()}`;
 }
 
 function homeApp() {
   const c = cms(), sl = c.slides.filter((s) => s.on !== false), n = sl.length;
   return `
 <header class="appbar over" id="appbar"><a class="logo" href="#home" aria-label="گالری طلای رستا، صفحه‌ی اصلی">${LOGO}</a><div class="acts"><a class="sq" href="#search" aria-label="جست‌وجو">${I.search}</a><button class="sq" type="button" data-act="notes" aria-label="اعلان‌ها">${I.bellLg}<span class="dot" aria-hidden="true"></span></button></div></header>
-<section class="mhero" id="mhero" aria-roledescription="carousel" aria-label="معرفی‌های رستا">
+<section class="mhero" id="mhero" data-blk="slides" aria-roledescription="carousel" aria-label="معرفی‌های رستا">
   <div class="mtrack" id="mtrack">
 ${sl.map((s, k) => `    <a class="mslide" href="${s.href}" role="group" aria-roledescription="slide" aria-label="${fa(k + 1)} از ${fa(n)}: ${esc(s.t)}">${s.video ? `<video id="hero-vid" muted loop playsinline preload="none" poster="${IMG(s.m)}" aria-hidden="true"></video>` : `<img src="${IMG(s.m)}" alt=""${s.mp ? ` style="object-position:${s.mp}"` : ''}${k ? ' loading="lazy"' : ''}>`}<span class="dc"><b>${esc(s.t)}</b>${s.s ? `<span>${esc(s.s)}</span>` : ''}<span class="ibtn">${esc(s.c)}<i>${I.arrow}</i></span></span></a>`).join('\n')}
   </div>
   ${n > 1 ? `<div class="mbars">${sl.map((s, k) => `<button type="button" class="${k ? '' : 'run'}" data-act="mslide" data-k="${k}" aria-label="نمایش ${esc(s.t)}"><i></i></button>`).join('')}</div>` : ''}
 </section>
-${rateRow}
-<div class="ah"><h2>دسته‌ها</h2><a href="#shop">همه‌ی دسته‌ها</a></div>
-${catTiles(c)}
-<div class="ah"><h2>محبوب‌ترین‌ها</h2><a href="#loved-list">مشاهده‌ی همه</a></div>
-<div class="hrow">${LISTS.loved.map((i) => pcard(byId(i))).join('')}</div>
-<section class="bsel" aria-labelledby="bsel-t"><div class="ah"><h2 id="bsel-t">سفارش اختصاصی</h2><a href="#bespoke">چطور کار می‌کند</a></div>${boPick()}</section>
-<div class="ah"><h2>کالکشن‌ها</h2><a href="#shop">همه‌ی کالکشن‌ها</a></div>
-<div class="crow">${COLS.map(colBig).join('')}</div>
+${rateCard()}
+${campRow(false)}
+<div class="ah" data-blk="cats"><h2>دسته‌ها</h2><a href="#shop">همه‌ی دسته‌ها</a></div>
+${catTiles(c).replace('<div class="ctiles"', '<div data-blk="cats" class="ctiles"')}
+<div class="ah hah" data-blk="lists">${htabs()}<a id="hmore" href="#new-list">همه</a></div>
+<div class="hrow" id="hrow" data-blk="lists" role="tabpanel" aria-labelledby="ht-fresh">${LISTS.fresh.map((i) => pcard(byId(i))).join('')}</div>
+<section class="bsel" data-blk="bo" aria-labelledby="bsel-t"><div class="ah"><h2 id="bsel-t">سفارش اختصاصی</h2><a href="#bespoke">چطور کار می‌کند</a></div>${boPick()}</section>
+<div class="ah" data-blk="cols"><h2>کالکشن‌ها</h2><a href="#shop">همه‌ی کالکشن‌ها</a></div>
+<div class="crow" data-blk="cols">${COLS.map(colBig).join('')}</div>
 ${trustRow(c)}
-${aboutBlock}`;
+${aboutBlock()}`;
 }
 
 function collectionView(c) {
@@ -1700,54 +1790,59 @@ function collectionView(c) {
 <div class="wrap grid">${items.map(pcard).join('')}</div>`;
 }
 
+/* product variants (size or karat) and the price box */
+let pdpVi = 0, pdpPid = null;
+const vlab = (v, hasSize, multiK) => [hasSize && v.size ? fa(v.size) : '', multiK || !hasSize ? fa(v.k) + ' عیار' : ''].filter(Boolean).join('، ');
+const pboxHTML = (v, pp) => `<span class="pw">${fw(v.w)} گرم طلای ${fa(v.k)} عیار</span><div class="prow"><span class="price">${money(pp.total)}${pp.d ? ` <s class="was">${tmn(pp.full)}</s>` : ''}</span><span class="howp"><button class="howb" type="button" data-act="howp" aria-describedby="howt">نحوه محاسبه قیمت</button><span class="howt" id="howt" role="tooltip">${priceFormula()}</span></span></div>`;
+const bagVar = (b) => { const p = byId(b.id), vs = p ? varsOf(p) : []; let i = b.v != null ? b.v : vs.findIndex((v) => b.size && toLatin(v.size) === toLatin(String(b.size))); if (!(i >= 0 && i < vs.length)) i = 0; return vs[i]; };
+const bagPrice = (b) => { const p = byId(b.id); return p ? priceCalc(p, bagVar(b)).total : 0; };
 function product(p) {
   const c = catOf(p.cat);
-  const SZL = [50, 52, 54, 56, 58, 60], my = pdpSize || ((store.get('sizes', {}) || {}).ring || {}).v, pick = my ? SZL.reduce((b, x) => (Math.abs(x - my) < Math.abs(b - my) || (Math.abs(x - my) === Math.abs(b - my) && x > b) ? x : b), SZL[0]) : 54;
-  const sizes = p.sizes ? `<div style="display:flex;flex-direction:column;gap:8px"><span class="kick" id="sz-l">سایز${my ? ` <span style="font-weight:400">(سایز شما ${fa(my)})</span>` : ''}</span><div class="sizes" role="group" aria-labelledby="sz-l">${SZL.map((s) => `<button class="chip ${s === pick ? 'on' : ''}" type="button" data-act="size" aria-pressed="${s === pick}">${fa(s)}</button>`).join('')}</div><a class="szlink" href="#sizer" data-szfrom="pdp" data-pid="${p.id}" data-szkind="ring">${I.ruler}سایزم را نمی‌دانم</a></div>` : '';
+  const vs = varsOf(p), hasSize = vs.some((v) => v.size), multiK = new Set(vs.map((v) => v.k)).size > 1;
+  const my = pdpSize || ((store.get('sizes', {}) || {}).ring || {}).v;
+  let vi = vs.findIndex((v) => !v.out); if (vi < 0) vi = 0;
+  if (hasSize && my) { let best = Infinity; vs.forEach((v, i) => { const d = Math.abs(+toLatin(v.size) - my); if (!v.out && d < best) { best = d; vi = i; } }); }
+  else if (hasSize && !my) { const i54 = vs.findIndex((v) => +toLatin(v.size) === 54 && !v.out); if (i54 >= 0) vi = i54; }
+  pdpVi = vi; pdpPid = p.id;
+  const sizes = vs.length > 1 ? `<div style="display:flex;flex-direction:column;gap:8px"><span class="kick" id="sz-l">${hasSize ? 'سایز' : 'عیار'}${hasSize && my ? ` <span style="font-weight:400">(سایز شما ${fa(my)})</span>` : ''}</span><div class="sizes" role="radiogroup" aria-labelledby="sz-l">${vs.map((v, i) => `<button class="chip ${i === vi ? 'on' : ''}" type="button" role="radio" data-act="pvar" data-i="${i}" aria-checked="${i === vi}"${v.out ? ' disabled aria-disabled="true" title="ناموجود"' : ''}>${vlab(v, hasSize, multiK)}</button>`).join('')}</div>${hasSize ? `<a class="szlink" href="#sizer" data-szfrom="pdp" data-pid="${p.id}" data-szkind="ring">${I.ruler}سایزم را نمی‌دانم</a>` : ''}</div>` : '';
   const others = P.filter((x) => x.id !== p.id && x.cat === p.cat).concat(P.filter((x) => x.id !== p.id && x.cat !== p.cat)).slice(0, 8).map((x) => x.id);
-  const inWish = wish.includes(p.id), pp = priceParts(p);
-  const defMetal = p.metal;
+  const inWish = wish.includes(p.id), pp = priceCalc(p, vs[vi]);
+  const defMetal = p.metal, out = p.stock === 'out', camp = pp.d ? campLive() : null;
+  const ks = [...new Set(vs.map((v) => v.k))].map((k) => fa(k)).join(' و ');
   return `
 <div class="wrap crumbs"><a href="#all">جواهرات</a> / <a href="#cat-${c.slug}">${c.name}</a> / <span>${p.name}</span></div>
 <div class="wrap pd">
-  <div class="gal-wrap"><div class="ov"><button class="sq" type="button" data-act="back" aria-label="بازگشت">${I.backLg}</button><button class="sq" type="button" data-act="share" aria-label="اشتراک‌گذاری">${I.share}</button></div><div class="gal" id="gal" tabindex="0" aria-label="تصویرهای ${p.name}"><div class="im"><img class="wb" src="${IMG(p.img)}" alt="${p.name}"></div>${p.alt ? `<div class="im"><img src="${IMG(p.alt)}" alt="${p.name} روی مدل" loading="lazy"></div>` : ''}</div>${p.alt ? '<div class="dots" aria-hidden="true"><span class="on"></span><span></span></div>' : ''}</div>
+  <div class="gal-wrap"><div class="ov"><button class="sq" type="button" data-act="back" aria-label="بازگشت">${I.backLg}</button><button class="sq" type="button" data-act="share" aria-label="اشتراک‌گذاری">${I.share}</button></div><div class="gal" id="gal" tabindex="0" aria-label="تصویرهای ${p.name}">${p.imgs.map((x, k) => `<div class="im"><img${k ? '' : ' class="wb"'} src="${IMG(x.src)}" alt="${esc(x.alt || (k ? p.name + '، تصویر ' + fa(k + 1) : p.name))}"${k ? ' loading="lazy"' : ''}></div>`).join('')}</div>${p.imgs.length > 1 ? `<div class="dots" aria-hidden="true">${p.imgs.map((x, k) => `<span${k ? '' : ' class="on"'}></span>`).join('')}</div>` : ''}</div>
   <div class="pd-i">
     <span class="kick">${c.name}</span>
     <h1>${p.name}</h1>
-    <span class="price" style="font-size:17px">${money(pp.total)} <span class="kick" style="font-weight:400">بر اساس نرخ امروز</span></span>
-    <span class="avail${p.ready ? ' ok' : ''}">${p.ready ? 'آماده‌ی ارسال' : 'ساخت پس از سفارش در کارگاه رستا'}</span>
-    <p style="color:var(--mute);font-size:14.5px">${p.note} طلای ۱۸ عیار، ${fw(p.w)} گرم.</p>
-    <div style="display:flex;flex-direction:column;gap:10px"><span class="kick" id="metal-l">رنگ طلا: ${metalName(defMetal)}</span><div class="metal" role="radiogroup" aria-labelledby="metal-l">${METALS.map((m) => `<button type="button" role="radio" data-act="metal" data-m="${m.k}" aria-checked="${m.k === defMetal}" aria-label="طلای ${m.n}" style="--c:${m.c}"></button>`).join('')}</div></div>
+    <div class="pbox" id="pbox">${pboxHTML(vs[vi], pp)}</div>
+    ${camp && !out ? `<span class="offtag">${fa(Math.round(pp.d * 100))}٪ تخفیف اجرت، ${esc(camp.title)}</span>` : ''}
+    <span class="avail${p.ready ? ' ok' : ''}">${out ? 'ناموجود؛ می‌توانیم مشابهش را برایتان بسازیم' : p.ready ? 'آماده‌ی ارسال' : 'ساخت پس از سفارش در کارگاه رستا'}</span>
+    <p style="color:var(--mute);font-size:14.5px;line-height:1.9">${p.desc ? esc(p.desc) : `${esc(p.note || '')} طلای ${ks} عیار.`}</p>
+    <div style="display:flex;flex-direction:column;gap:10px"><span class="kick" id="metal-l">رنگ طلا: ${metalName(defMetal)}</span><div class="metal" role="radiogroup" aria-labelledby="metal-l">${METALS.filter((m) => p.metals.includes(m.k)).map((m) => `<button type="button" role="radio" data-act="metal" data-m="${m.k}" aria-checked="${m.k === defMetal}" aria-label="طلای ${m.n}" style="--c:${m.c}"></button>`).join('')}</div></div>
     ${sizes}
     <div style="display:flex;flex-direction:column;gap:10px;margin-top:6px">
-      <button class="btn block add-inline" type="button" data-act="add" data-id="${p.id}">افزودن به سبد خرید</button>
+      ${out ? `<a class="btn block add-inline" href="#bespoke" data-from="${p.id}">سفارش ساخت مشابه</a>` : `<button class="btn block add-inline" type="button" data-act="add" data-id="${p.id}">افزودن به سبد خرید</button>`}
       <button class="btn o block wish-inline" type="button" data-act="wish" data-id="${p.id}" aria-pressed="${inWish}">${inWish ? 'در علاقه‌مندی‌ها' : 'افزودن به علاقه‌مندی‌ها'}</button>
-      <a class="cta" href="#bespoke" data-from="${p.id}" style="align-self:center">سفارش این طرح با تغییرات دلخواه</a>
+      ${out ? '' : `<a class="cta" href="#bespoke" data-from="${p.id}" style="align-self:center">سفارش این طرح با تغییرات دلخواه</a>`}
     </div>
     <div class="dgroup" style="margin-top:8px">
-      <details open><summary>ریز قیمت</summary><div class="det">
-        <div class="row"><span>طلا (${fw(p.w)} گرم × نرخ روز)</span><span>${tmn(pp.gold)}</span></div>
-        <div class="row"><span>اجرت ساخت (${fa(Math.round(pp.o * 100))}٪)</span><span>${tmn(pp.ojrat)}</span></div>
-        <div class="row"><span>سود (${fa(Math.round(PROFIT * 100))}٪)</span><span>${tmn(pp.profit)}</span></div>
-        <div class="row"><span>مالیات بر ارزش افزوده (${fa(Math.round(VAT * 100))}٪ اجرت و سود)</span><span>${tmn(pp.tax)}</span></div>
-        <div class="row total"><span>قیمت نهایی</span><span>${money(pp.total)}</span></div>
-        <p style="margin-top:8px;font-size:12px">نرخ روز: هر گرم طلای ۱۸ عیار ${tmn(RATE)} تومان، به‌روزرسانی خودکار</p>
-      </div></details>
-      <details><summary>جزئیات قطعه</summary><div class="det">${p.note} عیار ۷۵۰، با فاکتور رسمی.</div></details>
-      <details><summary>ارسال، بازگشت و ضمانت</summary><div class="det">[شرایط ارسال، مهلت بازگشت و ضمانت رستا]</div></details>
+      <details><summary>جزئیات قطعه</summary><div class="det">${p.note ? esc(p.note) + ' ' : ''}طلای ${ks} عیار، ${vs.length > 1 ? 'وزن: ' + vs.map((v) => `${vlab(v, hasSize, multiK)}، ${fw(v.w)} گرم`).join('؛ ') : 'وزن ' + fw(vs[0].w) + ' گرم'}${+p.acc ? '، همراه متعلقات' : ''}. با فاکتور رسمی.</div></details>
+      <details><summary>ارسال، بازگشت و ضمانت</summary><div class="det">ارسال بیمه‌شده${numT(SETTINGS.ship.free) ? '، رایگان برای خریدهای بالای ' + tmn(numT(SETTINGS.ship.free)) + ' تومان' : ''}. همه‌ی قطعه‌ها با فاکتور رسمی فروخته می‌شوند.<br>${pageOf('shipping') ? '<a class="lnk" href="#page-shipping">شرایط ارسال و بازگشت</a><br>' : ''}${pageOf('warranty') ? '<a class="lnk" href="#page-warranty">ضمانت و اصالت</a>' : ''}</div></details>
     </div>
   </div>
 </div>
 <section class="sec"><h2 class="t-sec">شاید بپسندید</h2>${rail('r-more', others)}</section>
-<div class="buybar"><button class="sq" type="button" data-act="wish" data-id="${p.id}" aria-pressed="${inWish}" aria-label="افزودن به علاقه‌مندی‌ها">${I.heartLg}</button><button class="btn" type="button" data-act="add" data-id="${p.id}">افزودن به سبد خرید</button></div>`;
+<div class="buybar"><button class="sq" type="button" data-act="wish" data-id="${p.id}" aria-pressed="${inWish}" aria-label="افزودن به علاقه‌مندی‌ها">${I.heartLg}</button>${out ? `<a class="btn" href="#bespoke" data-from="${p.id}">سفارش ساخت مشابه</a>` : `<button class="btn" type="button" data-act="add" data-id="${p.id}">افزودن به سبد خرید</button>`}</div>`;
 }
 
 function bagView() {
   if (!bag.length) return `<div class="page-head wrap"><h1>سبد خرید</h1></div>${empty('سبد خرید شما خالی است.', '#shop', 'خرید کنید')}`;
-  const sum = bag.reduce((a, b) => a + priceOf(byId(b.id)) * b.qty, 0);
+  const sum = bag.reduce((a, b) => a + bagPrice(b) * b.qty, 0);
   const items = bag.map((b, i) => { const p = byId(b.id); return `
 <div class="bag-item"><a class="im" href="#p-${p.id}"><img class="wb" src="${IMG(p.img)}" alt="${p.name}"></a>
-  <div style="display:flex;flex-direction:column;gap:4px;min-width:0"><a href="#p-${p.id}" style="font-size:14px">${p.name}</a><span class="kick" style="font-weight:400">طلای ${metalName(b.metal)} ۱۸ عیار${b.size ? '، سایز ' + fa(b.size) : ''}</span><span style="font-size:13.5px">${money(priceOf(p))}</span>
+  <div style="display:flex;flex-direction:column;gap:4px;min-width:0"><a href="#p-${p.id}" style="font-size:14px">${p.name}</a><span class="kick" style="font-weight:400">طلای ${metalName(b.metal)} ${fa(bagVar(b).k)} عیار${b.size ? '، سایز ' + fa(b.size) : ''}</span><span style="font-size:13.5px">${money(bagPrice(b))}</span>
   <span style="display:flex;align-items:center;gap:14px;margin-top:6px"><span class="qty"><button type="button" data-act="qty" data-i="${i}" data-d="1" aria-label="یکی بیشتر">+</button><span style="min-width:24px;text-align:center">${fa(b.qty)}</span><button type="button" data-act="qty" data-i="${i}" data-d="-1" aria-label="یکی کمتر">−</button></span><button class="cta" type="button" data-act="remove" data-i="${i}" style="border:0;background:none;padding:0">حذف</button></span></div></div>`; }).join('');
   return `<div class="page-head wrap"><h1>سبد خرید</h1><span class="kick" style="font-weight:400">${fa(bagCount())} قطعه</span></div>
 <div class="wrap bag-wrap" style="display:flex;flex-direction:column;gap:20px;padding-bottom:24px"><div>${items}</div>
@@ -1755,17 +1850,48 @@ function bagView() {
 </div><div class="bag-cta"><a class="btn block" href="#checkout">ادامه‌ی خرید</a></div></div>`;
 }
 const opt = (name, val, title, sub, price, on) => `<label class="opt"><input type="radio" name="${name}" value="${val}"${on ? ' checked' : ''}><span class="oi"><b>${title}</b><span>${sub}</span></span>${price ? `<span class="op">${price}</span>` : ''}<span class="rd" aria-hidden="true"></span></label>`;
-const checkoutView = () => !bag.length ? `<div class="page-head wrap"><h1>تکمیل خرید</h1></div>${empty('سبد خرید شما خالی است.', '#shop', 'رفتن به فروشگاه')}` : `<div class="page-head wrap"><h1>تکمیل خرید</h1><span class="kick" style="font-weight:400">${fa(bagCount())} قطعه</span></div>
-<div class="wrap bag-wrap" style="padding-bottom:24px">
-<h2 class="sh">نشانی تحویل</h2>
-<div class="addr"><span class="li">${I.pin}</span><div><b>[نام گیرنده]</b><span>[نشانی کامل و کد پستی]</span></div><button class="cta" type="button" data-act="soon" style="border:0;background:none;padding:0">تغییر</button></div>
+const bagSum = () => bag.reduce((a, b) => a + bagPrice(b) * b.qty, 0);
+const shipLab = (k, sum) => { const c = shipCost(k, sum); return c === null ? 'با هماهنگی' : c ? tmn(c) + ' تومان' : 'رایگان'; };
+const coSum = (sum, sk) => { const c = shipCost(sk, sum), tot = sum + (c || 0); return `<div class="row"><span style="color:var(--mute)">جمع قطعه‌ها</span><span>${money(sum)}</span></div><div class="row"><span style="color:var(--mute)">ارسال</span><span>${c === null ? 'با هماهنگی' : c ? money(c) : 'رایگان'}</span></div><div class="row total"><span>قابل پرداخت</span><span>${money(tot)}</span></div><p class="kick" style="font-weight:400">مبلغ نهایی هنگام پرداخت با نرخ روز طلا محاسبه می‌شود.</p>`; };
+const checkoutView = () => {
+  if (!bag.length) return `<div class="page-head wrap"><h1>تکمیل خرید</h1></div>${empty('سبد خرید شما خالی است.', '#shop', 'رفتن به فروشگاه')}`;
+  const sum = bagSum(), a = store.get('addr', {}) || {}, sk = ['courier', 'post', 'gallery'].includes(a.ship) ? a.ship : 'courier', K = SETTINGS.contact;
+  return `<div class="page-head wrap"><h1>تکمیل خرید</h1><span class="kick" style="font-weight:400">${fa(bagCount())} قطعه</span></div>
+<form class="wrap bag-wrap" id="co-form" novalidate style="padding-bottom:24px">
+<h2 class="sh">گیرنده</h2>
+<div class="cofs"><label class="fld">نام و نام خانوادگی<input name="name" autocomplete="name" value="${esc(a.name || '')}"></label><span class="err" id="e-co-name" role="alert"></span>
+<label class="fld">شماره‌ی موبایل<input name="phone" type="tel" inputmode="numeric" autocomplete="tel" placeholder="۰۹۱۲ ۰۰۰ ۰۰۰۰" value="${esc(a.phone || '')}"></label><span class="err" id="e-co-phone" role="alert"></span></div>
 <h2 class="sh">روش ارسال</h2>
-<div class="opts" role="radiogroup" aria-label="روش ارسال">${opt('ship', 'courier', 'پیک بیمه‌شده', '[زمان تحویل]', '[مبلغ] تومان', true)}${opt('ship', 'post', 'پست بیمه‌شده', '[زمان تحویل]', '[مبلغ] تومان')}${opt('ship', 'gallery', 'تحویل در گالری', '[نشانی گالری]', 'رایگان')}</div>
+<div class="opts" role="radiogroup" aria-label="روش ارسال">${opt('ship', 'courier', 'پیک بیمه‌شده', 'داخل شهر', shipLab('courier', sum), sk === 'courier')}${opt('ship', 'post', 'پست بیمه‌شده', 'همه‌ی شهرها', shipLab('post', sum), sk === 'post')}${opt('ship', 'gallery', 'تحویل در گالری', esc(K.address || 'نشانی گالری بعد از ثبت سفارش پیامک می‌شود'), 'رایگان', sk === 'gallery')}</div>
+<div class="cofs" id="co-addr"${sk === 'gallery' ? ' hidden' : ''}><h2 class="sh">نشانی تحویل</h2>
+<div class="two"><label class="fld">استان<input name="prov" autocomplete="address-level1" value="${esc(a.prov || '')}"></label><label class="fld">شهر<input name="city" autocomplete="address-level2" value="${esc(a.city || '')}"></label></div><span class="err" id="e-co-city" role="alert"></span>
+<label class="fld">نشانی کامل<textarea name="address" rows="3" autocomplete="street-address" style="min-height:90px">${esc(a.address || '')}</textarea></label><span class="err" id="e-co-address" role="alert"></span>
+<label class="fld">کد پستی<input name="postal" inputmode="numeric" autocomplete="postal-code" value="${esc(a.postal || '')}"></label></div>
 <h2 class="sh">روش پرداخت</h2>
 <div class="opts" role="radiogroup" aria-label="روش پرداخت">${opt('pay', 'gateway', 'درگاه بانکی', 'همه‌ی کارت‌های عضو شتاب', '', true)}${opt('pay', 'gallery', 'پرداخت در گالری', 'هنگام تحویل حضوری', '')}</div>
-<div class="sumcard"><div class="row"><span style="color:var(--mute)">جمع قطعه‌ها</span><span>${money(bag.reduce((a, b) => a + priceOf(byId(b.id)) * b.qty, 0))}</span></div><div class="row"><span style="color:var(--mute)">ارسال</span><span>[مبلغ] تومان</span></div><div class="row total"><span>قابل پرداخت</span><span>[قیمت] تومان</span></div><p class="kick" style="font-weight:400">مبلغ نهایی هنگام پرداخت با نرخ روز طلا محاسبه می‌شود.</p></div>
-<div class="bag-cta"><button class="btn block" type="button" data-act="pay">پرداخت [قیمت] تومان</button></div>
-</div>`;
+<label class="fld" style="margin-top:12px">یادداشت برای گالری (اختیاری)<input name="note" value=""></label>
+<div class="sumcard" id="co-sum">${coSum(sum, sk)}</div>
+<div class="bag-cta"><button class="btn block" type="submit">ثبت سفارش و پرداخت</button></div>
+</form>`;
+};
+function placeOrder(f) {
+  const fd = new FormData(f), v = (k) => String(fd.get(k) || '').trim(), ship = v('ship') || 'courier';
+  let phone = toLatin(v('phone')).replace(/\D/g, ''); if (/^98\d{10}$/.test(phone)) phone = '0' + phone.slice(2);
+  let first = null;
+  const check = (id, msg, name) => { const el = f.querySelector(`[name="${name}"]`); $('#' + id).textContent = msg; if (el) el.setAttribute('aria-invalid', msg ? 'true' : 'false'); if (msg && !first) first = el; };
+  check('e-co-name', v('name') ? '' : 'نام گیرنده را بنویسید.', 'name');
+  check('e-co-phone', /^09\d{9}$/.test(phone) ? '' : 'شماره‌ی موبایل را کامل بنویسید؛ مثل ۰۹۱۲۰۰۰۰۰۰۰.', 'phone');
+  if (ship !== 'gallery') { check('e-co-city', v('city') ? '' : 'شهر را بنویسید.', 'city'); check('e-co-address', v('address').length > 8 ? '' : 'نشانی کامل را بنویسید؛ خیابان، کوچه و پلاک.', 'address'); }
+  if (first) { first.scrollIntoView({ block: 'center', behavior: reduced.matches ? 'auto' : 'smooth' }); first.focus({ preventScroll: true }); return; }
+  const sum = bagSum(), sc = shipCost(ship, sum);
+  const o = { id: String(Date.now()).slice(-6), at: Date.now(), status: 'new', items: bag.map((b) => { const p = byId(b.id); const v = bagVar(b); return { id: b.id, name: p.name, img: p.img, metal: b.metal || 'zard', size: b.size || null, qty: b.qty, price: bagPrice(b), w: v.w, k: v.k }; }), sum, ship, shipCost: sc, pay: v('pay') || 'gateway', total: sum + (sc || 0), name: v('name'), phone, prov: v('prov'), city: v('city'), address: v('address'), postal: toLatin(v('postal')), note: v('note'), rate: RATE };
+  store.set('orders', [o].concat(store.get('orders', [])));
+  store.set('addr', { name: o.name, phone, prov: o.prov, city: o.city, address: o.address, postal: o.postal, ship });
+  bag = []; saveBag(); justOrdered = o.id;
+  if (stack[stack.length - 1] === 'checkout') stack.pop();
+  location.hash = '#orders';
+}
+let justOrdered = null;
 const wishView = () => {
   const items = wish.map(byId).filter(Boolean);
   return items.length ? `<div class="page-head wrap"><h1>علاقه‌مندی‌ها</h1><span class="kick" style="font-weight:400">${fa(items.length)} قطعه</span></div><div class="wrap grid">${items.map((p) => pcard(p, { rm: true })).join('')}</div>`
@@ -1782,23 +1908,23 @@ ${lrow('سفارش‌های من', { href: '#orders', icon: I.box })}${lrow('ع�
 ${lrow('سفارش اختصاصی', { href: '#bespoke', icon: I.pen })}${lrow('تماس با گالری', { href: '#visit', icon: I.chat })}
 </div>
 <h2 class="sh">مدیریت</h2><div class="list">
-${lrow('پنل مدیریت (نمایشی)', { href: '#panel', icon: I.grid })}
+${lrow('پنل مدیریت', { href: 'admin.html', icon: I.grid })}
 </div>
 <h2 class="sh">تنظیمات</h2><div class="list">
 ${lrow('اعلان تغییر نرخ طلا', { act: 'notify', icon: I.bell, sw: true, on: store.get('notify', false) })}${standalone ? '' : lrow('نصب اپ رستا', { act: 'install-help', icon: I.phone })}${lrow('معرفی اپ', { act: 'onb-show', icon: I.spark })}
 </div>
 <h2 class="sh">درباره</h2><div class="list">
-${lrow('داستان رستا', { act: 'soon', icon: I.info })}${lrow('ضمانت و اصالت', { act: 'soon', icon: I.shield })}${lrow('قوانین و حریم خصوصی', { act: 'soon', icon: I.doc })}
+${[['داستان رستا', 'about', I.info], ['پرسش‌های متداول', 'faq', I.chat], ['ضمانت و اصالت', 'warranty', I.shield], ['شرایط استفاده', 'terms', I.doc], ['حریم خصوصی', 'privacy', I.doc]].filter((x) => pageOf(x[1])).map(([n, k, ic]) => lrow(n, { href: '#page-' + k, icon: ic })).join('')}${pubPosts().length ? lrow('مجله', { href: '#blog', icon: I.doc }) : ''}${pubWorks().length ? lrow('نمونه‌کارها', { href: '#work', icon: I.spark }) : ''}
 </div>
 <div class="trust"><span>[نماد اعتماد]</span><span>[نشان ساماندهی]</span></div>
 <p class="ver">نسخه‌ی ۱.۰ · © ۱۴۰۵ گالری طلای رستا</p>
 </div>`;
 const visitView = () => `<div class="page-head wrap"><span class="kick">گالری رستا</span><h1>گالری ساخت سفارش‌های اختصاصی</h1></div>
-<div class="wrap" style="max-width:640px;display:flex;flex-direction:column;gap:16px;padding-bottom:24px"><p style="color:var(--mute);line-height:2">رستا گالری و کارگاه ساخت جواهرات سفارشی است. قطعه‌ها را می‌توانید در گالری ببینید، یا طرح دلخواهتان را از همین‌جا سفارش دهید.</p><p>[نشانی گالری]<br>[ساعات کار]، [تلفن]</p><div class="acts"><button class="btn o" type="button" data-act="call">تماس با گالری</button><a class="btn" href="#bespoke">سفارش اختصاصی</a></div></div>`;
+<div class="wrap" style="max-width:640px;display:flex;flex-direction:column;gap:16px;padding-bottom:24px"><p style="color:var(--mute);line-height:2">رستا گالری و کارگاه ساخت جواهرات سفارشی است. قطعه‌ها را می‌توانید در گالری ببینید، یا طرح دلخواهتان را از همین‌جا سفارش دهید.</p><p style="line-height:2">${esc(SETTINGS.contact.address || '[نشانی گالری]')}<br>${esc(SETTINGS.contact.hours || '[ساعات کار]')}، ${RASTA_CONTACT.tel ? `<a href="tel:${RASTA_CONTACT.tel}" dir="ltr">${fa(SETTINGS.contact.tel)}</a>` : '[تلفن]'}</p><div class="acts"><button class="btn o" type="button" data-act="call">تماس با گالری</button><a class="btn" href="#bespoke">سفارش اختصاصی</a></div></div>`;
 
 /* ---------- custom order (سفارش اختصاصی): form, request page, my orders, demo admin panel ---------- */
 const STATUS = [['new', 'ثبت شد'], ['review', 'در حال بررسی'], ['design', 'طراحی و مدل سه‌بعدی'], ['approve', 'در انتظار تأیید شما'], ['make', 'در حال ساخت'], ['done', 'آماده‌ی تحویل']];
-const statusName = (k) => (STATUS.find((s) => s[0] === k) || STATUS[0])[1];
+const statusName = (k) => (k === 'cancel' ? 'بسته شد' : (STATUS.find((s) => s[0] === k) || STATUS[0])[1]);
 const BO = {
   type: ['انگشتر', 'حلقه', 'گردنبند', 'آویز', 'دستبند', 'بنگل', 'النگو', 'گوشواره', 'سرویس کامل', 'سایر'],
   karat: ['۱۸ عیار', '۲۱ عیار'],
@@ -1821,10 +1947,11 @@ const STONE_IC = {
   q: '<circle cx="12" cy="12" r="7.5"/><path d="M10 10.1a2 2 0 1 1 2.7 1.9c-.5.2-.7.6-.7 1v.6"/><circle cx="12" cy="16" r=".55" fill="currentColor"/>'
 };
 const bopt = (name, val, label, sub, on, cls = '', pre = '') => `<label class="bopt${cls}"><input type="radio" name="${name}" value="${val}"${on ? ' checked' : ''}><span>${pre}<b>${label}</b>${sub ? `<small>${sub}</small>` : ''}</span></label>`;
-const CAT2TYPE = { angoshtar: 'انگشتر', halghe: 'حلقه', gardanband: 'گردنبند', pelak: 'آویز', dastband: 'دستبند', bangle: 'بنگل', alangoo: 'النگو', goshvare: 'گوشواره', accessory: 'سایر' };
 const toLatin = (s) => String(s).replace(/[۰-۹]/g, (d) => '۰۱۲۳۴۵۶۷۸۹'.indexOf(d)).replace(/[٠-٩]/g, (d) => '٠١٢٣٤٥٦٧٨٩'.indexOf(d));
 const fdate = (t) => { try { return new Intl.DateTimeFormat('fa-IR', { day: 'numeric', month: 'long', hour: '2-digit', minute: '2-digit' }).format(t); } catch (e) { return fa(new Date(t).toLocaleDateString()); } };
-const getReqs = () => { const r = store.get('requests', []); return Array.isArray(r) ? r : []; };
+/* the admin's «sample» records are for trying the panel; customers never see them */
+const allReqs = () => { const r = store.get('requests', []); return Array.isArray(r) ? r : []; };
+const getReqs = () => allReqs().filter((x) => !x.sample);
 function putReqs(list) { try { localStorage.setItem('rasta2-requests', JSON.stringify(list)); return true; } catch (e) { return false; } }
 let uploads = [], justSent = null, bespokeRef = null, bespokeType = null, bespokeIdea = null, bespokeFocus = null, panelTab = 'req';
 
@@ -1847,6 +1974,7 @@ function renderUploads() {
   u.innerHTML = uploads.map((src, k) => `<span class="th"><img src="${src}" alt="عکس نمونه‌ی ${fa(k + 1)}"><button type="button" data-act="upl-del" data-k="${k}" aria-label="حذف عکس ${fa(k + 1)}">${I.x}</button></span>`).join('')
     + (uploads.length < 4 ? (uploads.length ? `<button class="add" type="button" data-act="upl-add">${I.img}<span>عکس دیگر</span></button>` : `<button class="add wide" type="button" data-act="upl-add">${I.img}<b>افزودن عکس نمونه</b><span>از گالری گوشی یا دوربین؛ عکس طرحی که دیده‌اید یا دوستش دارید</span></button>`) : '');
   if (bzStep === 3 && $('#bz-sum')) bzGo(3, false);
+  if (bzDraft) bzPersist();
 }
 const ochips = (name, list, on) => list.map((t, k) => `<label class="ochip"><input type="radio" name="${name}" value="${t}"${k === on ? ' checked' : ''}><span>${t}</span></label>`).join('');
 
@@ -2103,15 +2231,39 @@ let pdpSize = null;
 const BZ_TYPES = [['انگشتر', 'pr/3'], ['حلقه', 'pr/1'], ['گردنبند', 'pr/21'], ['آویز', 'pr/29'], ['دستبند', 'pr/6'], ['بنگل', 'pr/14'], ['النگو', 'pr/16'], ['گوشواره', 'pr/17'], ['سرویس کامل', 'set'], ['سایر', 'other']];
 const BZ_STEPS = [['چه قطعه‌ای برایتان بسازیم؟', 'هر قطعه فقط برای شما، در کارگاه رستا ساخته می‌شود.'], ['طلا و نگین', 'هر انتخاب را بعداً هم می‌شود با کارشناس رستا عوض کرد.'], ['طرحتان را نشان دهید', 'یک عکس نمونه یا چند خط توضیح کافی است.'], ['کجا خبرتان کنیم؟', 'کارشناس رستا برای طرح و قیمت با شما تماس می‌گیرد.']];
 const SIZE_TYPES = ['انگشتر', 'حلقه', 'دستبند', 'بنگل', 'النگو'];
+const CHAIN_TYPES = ['گردنبند', 'آویز', 'سرویس کامل'];
+/* chain length: value, where it sits, length in cm for the drawing (0 = not sure) */
+const BZ_CHAIN = [['۴۰ سانتی‌متر', 'پایه‌ی گردن', 40], ['۴۵ سانتی‌متر', 'روی ترقوه؛ رایج‌ترین', 45], ['۵۰ سانتی‌متر', 'کمی پایین‌تر از ترقوه', 50], ['۶۰ سانتی‌متر', 'بلند، روی یقه', 60], ['هنوز نمی‌دانم', 'کارشناس کمک می‌کند', 0]];
+const CHAIN_ARC = { 40: ['M99 34C102 58 138 58 141 34', 52], 45: ['M97 38C100 76 140 76 143 38', 66.5], 50: ['M95 41C96 96 144 96 145 41', 82.3], 60: ['M93 42C90 132 150 132 147 42', 109.5] };
+const chainFig = () => `<svg class="chain-fig" id="chain-fig" viewBox="0 0 240 140" aria-hidden="true" data-on="0"><path class="body" d="M100 0C100 22 98 34 92 42C76 52 40 56 6 66M140 0C140 22 142 34 148 42C164 52 200 56 234 66M84 57C97 61 108 61 116 59M156 57C143 61 132 61 124 59"/>${Object.entries(CHAIN_ARC).map(([l, [d, y]]) => `<path class="ch" data-l="${l}" d="${d}"/><circle class="pd" data-l="${l}" cx="120" cy="${y}" r="3.4"/>`).join('')}</svg>`;
+const BZ_CH = ['تماس تلفنی', 'واتس‌اپ', 'تلگرام'];
+const BZ_TIME = [['فرقی نمی‌کند', ''], ['صبح', '۹ تا ۱۲'], ['ظهر', '۱۲ تا ۱۶'], ['عصر', '۱۶ تا ۲۰']];
+const BZ_AFTER = ['تماس کارشناس', 'طرح برای تأیید شما', 'پیش‌پرداخت', 'ساخت', 'عکس قبل از ارسال', 'ارسال بیمه‌شده'];
+/* Rasta's numbers for «سؤال دارید؟»: phone like '02100000000', WhatsApp like '989120000000'. Empty = demo message */
+const RASTA_CONTACT = { tel: telNum(SETTINGS.contact.tel), wa: waNum(SETTINGS.contact.wa) };
+let bzAfter = null, bzT = 0, bzTouched = false;
 let bzStep = 0, bzDraft = null, bzAdv = 0, lastPointer = 0, bzKeep = [];
 const bzIm = (im, t) => (im === 'set' ? `<span class="im duo"><img class="wb" src="${IMG('pr/3')}" alt=""><img class="wb" src="${IMG('pr/21')}" alt=""></span>` : im === 'other' ? `<span class="im ic">${I.plus}</span>` : `<span class="im"><img class="wb" src="${IMG(im)}" alt=""></span>`);
 function bespokeView() {
+  let resumed = false;
+  /* a draft kept on the device: closing the app or reloading keeps the answers */
+  if (!bzDraft) {
+    const sd = store.get('bzdraft', null);
+    if (sd && sd.v && Date.now() - (sd.at || 0) < 30 * 864e5) {
+      bzDraft = { v: sd.v, step: sd.step || 0 };
+      if (!uploads.length && Array.isArray(sd.photos)) uploads = sd.photos.slice(0, 4);
+      if (!bespokeRef && !bespokeType && !bespokeIdea && bespokeFocus !== 'upl' && sd.ref) bespokeRef = sd.ref;
+      resumed = true;
+    }
+  }
+  bzTouched = resumed;
   const ref = bespokeRef && byId(bespokeRef), preType = ref ? CAT2TYPE[ref.cat] : bespokeType;
   bzKeep = [preType ? 'type' : '', (ref || bespokeIdea) ? 'desc' : ''].filter(Boolean);
-  bzStep = bespokeFocus === 'upl' ? 2 : bzDraft && bzDraft.ret ? bzDraft.step : preType ? 1 : bzDraft ? bzDraft.step : 0;
+  const hs = history.state && typeof history.state.bz === 'number' ? history.state.bz : null;
+  bzStep = hs !== null && bzDraft && !bzDraft.ret ? hs : bespokeFocus === 'upl' ? 2 : bzDraft && bzDraft.ret ? bzDraft.step : preType ? 1 : bzDraft ? bzDraft.step : 0;
   if (bzDraft) bzDraft.ret = false;
   const head = (k) => `<div class="bz-q"><h2 id="bzq-${k}" tabindex="-1">${BZ_STEPS[k][0]}</h2><p>${BZ_STEPS[k][1]}</p></div>`;
-  return `<div class="bz-top wrap"><div class="bz-head"><h1>سفارش اختصاصی</h1><span id="bz-n" aria-live="polite"></span></div><div class="bz-bar" aria-hidden="true">${BZ_STEPS.map(() => '<i></i>').join('')}</div></div>
+  return `<div class="bz-top wrap"><div class="bz-head"><h1>سفارش اختصاصی</h1><span id="bz-n" aria-live="polite"></span><button class="bz-help" type="button" data-act="bz-help">${I.chat}<span>سؤال دارید؟</span></button></div><div class="bz-bar" aria-hidden="true">${BZ_STEPS.map(() => '<i></i>').join('')}</div>${resumed ? '<p class="bz-resume" id="bz-resume">پاسخ‌های دفعه‌ی قبل‌تان را نگه داشتیم. <button type="button" class="linkbtn" data-act="bz-fresh">شروع از اول</button></p>' : ''}</div>
 <form class="bz" id="bespoke-form" novalidate>
 <section class="bz-step" data-step="0" aria-labelledby="bzq-0">${head(0)}
   ${ref ? `<div class="bref"><span class="im"><img class="wb" src="${IMG(ref.img)}" alt=""></span><span><small>بر اساس طرح</small><b>${ref.name}</b></span><button type="button" class="ib" data-act="ref-del" aria-label="حذف طرح مبنا">${I.x}</button></div>` : ''}
@@ -2130,11 +2282,15 @@ function bespokeView() {
   <div class="fq"><label class="lb" for="b-desc">توضیح <span class="opt-note">(اختیاری)</span></label><div class="fld"><textarea id="b-desc" name="desc" maxlength="1200" placeholder="مثلاً نقش گل دوازده‌پر به اندازه‌ی یک سکه، روی زنجیر ظریف ۴۵ سانتی">${ref ? esc('مثل «' + ref.name + '»، با این تغییرها: ') : bespokeIdea ? esc(bespokeIdea) : ''}</textarea></div></div>
   <fieldset class="fq"><legend>وزن تقریبی</legend><div class="bopts w5">${BZ_WEIGHT.map(([v, d], k) => bopt('weight', v, v, d, k === 4)).join('')}</div></fieldset>
   <div class="fq" id="bz-size"><label class="lb" for="b-size">سایز <span class="opt-note">(اختیاری)</span></label><div class="fld"><input id="b-size" name="size" maxlength="40" placeholder="مثلاً سایز ۵۴، یا دور مچ ۱۷ سانتی‌متر"></div><a class="szlink" href="#sizer" data-szfrom="bespoke">${I.ruler}سایزم را نمی‌دانم؛ با سایزیاب پیدا می‌کنم</a></div>
+  <fieldset class="fq" id="bz-chain" hidden><legend>طول زنجیر</legend><div class="chain-q">${chainFig()}<div class="bopts w5">${BZ_CHAIN.map(([v, d, l], k) => bopt('chain', v, v, d, k === 4, '', '').replace('<input ', `<input data-l="${l}" `)).join('')}</div></div></fieldset>
 </section>
 <section class="bz-step" data-step="3" aria-labelledby="bzq-3" hidden>${head(3)}
   <div class="bz-sum" id="bz-sum"></div>
   <fieldset class="fq"><legend>زمان تحویل</legend><div class="bopts m4">${BZ_WHEN.map(([v, d], k) => bopt('when', v, v, d, !k)).join('')}</div></fieldset>
   <div class="frow"><label class="fld">نام و نام خانوادگی<input name="fullname" autocomplete="name" maxlength="60" enterkeyhint="next"><span class="err" id="e-name"></span></label><label class="fld">شماره‌ی موبایل<input name="phone" type="tel" inputmode="numeric" autocomplete="tel" maxlength="16" placeholder="۰۹۱۲ ۰۰۰ ۰۰۰۰" enterkeyhint="send"><span class="err" id="e-phone"></span></label></div>
+  <fieldset class="fq"><legend>از چه راهی با شما در تماس باشیم؟</legend><div class="bopts sm c3">${BZ_CH.map((v, k) => bopt('channel', v, v, '', !k)).join('')}</div></fieldset>
+  <fieldset class="fq"><legend>چه ساعتی بهتر است؟</legend><div class="bopts sm m4">${BZ_TIME.map(([v, d], k) => bopt('ctime', v, v, d, !k)).join('')}</div></fieldset>
+  <div class="bz-after" role="group" aria-labelledby="bza-h"><h3 id="bza-h">بعد از ثبت چه می‌شود؟</h3><ol>${BZ_AFTER.map((t) => `<li>${t}</li>`).join('')}</ol></div>
   <p class="opt-note">قیمت نهایی پس از طراحی و بر اساس وزن و نرخ روز طلا اعلام می‌شود.</p>
 </section>
 <div class="bz-act"><button class="btn o" type="button" data-act="bz-prev">قبلی</button><button class="btn" type="button" data-act="bz-next" id="bz-next">ادامه</button></div>
@@ -2142,7 +2298,38 @@ function bespokeView() {
 }
 const bzForm = () => $('#bespoke-form');
 const bzVal = (n) => { const f = bzForm(), el = f && f.querySelector(`[name="${n}"]:checked`) || f && f.querySelector(`[name="${n}"]:not([type=radio])`); return el ? String(el.value || '').trim() : ''; };
-function bzSave() { const f = bzForm(); if (!f) return; const v = {}; new FormData(f).forEach((x, k) => { v[k] = String(x); }); bzDraft = { v, step: bzStep }; }
+function bzSave() { const f = bzForm(); if (!f) return; const v = {}; new FormData(f).forEach((x, k) => { v[k] = String(x); }); bzDraft = { v, step: bzStep }; bzPersist(); }
+function bzPersist() {
+  if (!bzDraft || !bzTouched) return; /* only once the person has answered something */
+  const d = { v: bzDraft.v, step: bzDraft.step, ref: bespokeRef || null, photos: uploads.slice(0, 4), at: Date.now() };
+  try { localStorage.setItem('rasta2-bzdraft', JSON.stringify(d)); } catch (e) { d.photos = []; try { localStorage.setItem('rasta2-bzdraft', JSON.stringify(d)); } catch (e2) { /* storage full: the draft lives only in this session */ } }
+}
+/* every step is a history entry, so the top back button and the phone's back button go back one step */
+function bzTo(k) {
+  k = Math.max(0, Math.min(3, k)); if (k === bzStep) return;
+  const hs = history.state && typeof history.state.bz === 'number' ? history.state.bz : null;
+  if (k < bzStep) { if (hs !== null && hs >= bzStep - k) history.go(k - bzStep); else { bzGo(k); history.replaceState({ bz: k }, ''); } return; }
+  bzTouched = true; bzGo(k); history.pushState({ bz: k }, '');
+}
+function bzHelp() {
+  const t = bzVal('type'), msg = 'سلام، درباره‌ی سفارش اختصاصی' + (t ? ' (' + [t, bzVal('metal'), bzVal('karat')].filter(Boolean).join('، ') + ')' : '') + ' سؤال دارم.';
+  const btn = (k, href, icon, label) => (href ? `<a class="btn${k === 'tel' ? ' o' : ''}" href="${href}"${k === 'wa' ? ' target="_blank" rel="noopener"' : ''}>${icon}<span>${label}</span></a>` : `<button class="btn${k === 'tel' ? ' o' : ''}" type="button" data-act="help-demo" data-k="${k}">${icon}<span>${label}</span></button>`);
+  openSheet('سؤال دارید؟', `<div class="al-f"><p class="opt-note">کارشناس رستا در انتخاب نوع قطعه، وزن یا طرح کمکتان می‌کند. پاسخ‌هایتان همین‌جا می‌ماند و بعد از گفت‌وگو می‌توانید ادامه دهید.</p><div class="help-acts">${btn('wa', RASTA_CONTACT.wa && `https://wa.me/${RASTA_CONTACT.wa}?text=${encodeURIComponent(msg)}`, I.chat, 'پیام در واتس‌اپ')}${btn('tel', RASTA_CONTACT.tel && 'tel:' + RASTA_CONTACT.tel, I.phone, 'تماس تلفنی')}</div>${RASTA_CONTACT.tel ? `<p class="opt-note">شماره‌ی گالری: <span dir="ltr">${fa(RASTA_CONTACT.tel)}</span></p>` : ''}</div>`, !app.matches);
+}
+function bzFresh() {
+  const f = bzForm(); if (!f) return;
+  store.set('bzdraft', null); bzDraft = null; uploads = []; bespokeRef = null; bespokeIdea = null;
+  f.reset(); bzTouched = false; const dsc = $('#b-desc'); if (dsc) dsc.value = ''; renderUploads(); const n = $('#bz-resume'); if (n) n.remove();
+  const ref = f.querySelector('.bref'); if (ref) ref.remove();
+  if (bzStep > 0) bzTo(0); else bzGo(0);
+  toast('فرم خالی شد؛ از اول شروع کنید.');
+}
+addEventListener('popstate', (e) => {
+  if (key() !== 'bespoke' || cur !== 'bespoke' || !bzForm()) return;
+  if (bzAfter) { const to = bzAfter; bzAfter = null; location.replace(to); return; }
+  closeSheet();
+  bzGo(e.state && typeof e.state.bz === 'number' ? e.state.bz : 0);
+});
 function bzRestore() {
   const f = bzForm(); if (!f || !bzDraft) return;
   Object.entries(bzDraft.v).forEach(([k, val]) => {
@@ -2162,8 +2349,10 @@ function bzGo(k, focus = true) {
   if (bzStep === 1) $('#bz-chosen').innerHTML = type ? `${bzIm(tdef[1])}<span><small>قطعه‌ی شما</small><b>${tdef[1] === 'other' ? 'طرح دیگر' : type}</b></span><button type="button" class="linkbtn" data-act="bz-go" data-k="0">تغییر</button>` : '';
   $('#bz-chosen').hidden = !type;
   $('#bz-size').hidden = !!type && !SIZE_TYPES.includes(type);
+  $('#bz-chain').hidden = !CHAIN_TYPES.includes(type);
+  const cf = $('#chain-fig'), cl = f.querySelector('[name="chain"]:checked'); if (cf) cf.dataset.on = cl ? cl.dataset.l : '0';
   if (bzStep === 3) {
-    const desc = bzVal('desc'), extra = [uploads.length ? fa(uploads.length) + ' عکس نمونه' : '', desc ? 'توضیح نوشته شده' : '', 'وزن: ' + bzVal('weight'), bzVal('size') ? 'سایز ' + bzVal('size') : ''].filter(Boolean).join('، ');
+    const desc = bzVal('desc'), ch = CHAIN_TYPES.includes(type) && bzVal('chain') !== 'هنوز نمی‌دانم' ? 'زنجیر ' + bzVal('chain') : '', extra = [uploads.length ? fa(uploads.length) + ' عکس نمونه' : '', desc ? 'توضیح نوشته شده' : '', 'وزن: ' + bzVal('weight'), bzVal('size') ? 'سایز ' + bzVal('size') : '', ch].filter(Boolean).join('، ');
     const row = (k, t, b) => `<div class="r"><small>${t}</small><b>${esc(b)}</b><button type="button" class="linkbtn" data-act="bz-go" data-k="${k}">ویرایش</button></div>`;
     const name = type ? (tdef[1] === 'other' ? 'طرح دیگر' : type) : uploads.length ? 'طبق عکس نمونه' : 'قطعه انتخاب نشده';
     const pic = uploads.length ? `<span class="im ph"><img src="${uploads[0]}" alt=""></span>` : bzIm(tdef[1]);
@@ -2176,29 +2365,31 @@ function bzGo(k, focus = true) {
 function bzNext() {
   if (bzStep === 0 && !bzVal('type')) { $('#e-type').textContent = 'نوع قطعه را انتخاب کنید.'; const r = bzForm().querySelector('[name="type"]'); if (r) r.focus(); return; }
   if (bzStep === 3) { submitBespoke(bzForm()); return; }
-  bzGo(bzStep + 1);
+  bzTo(bzStep + 1);
 }
 function submitBespoke(f) {
   const fd = new FormData(f), v = (k) => String(fd.get(k) || '').trim();
   let phone = toLatin(v('phone')).replace(/\D/g, ''); if (/^98\d{10}$/.test(phone)) phone = '0' + phone.slice(2);
   let first = null;
   const check = (errId, msg, el) => { $('#' + errId).textContent = msg; if (el) el.setAttribute('aria-invalid', msg ? 'true' : 'false'); if (msg && !first) first = el; };
-  if (!v('type') && !uploads.length) { bzGo(0); $('#e-type').textContent = 'نوع قطعه را انتخاب کنید، یا یک عکس نمونه بفرستید.'; return; }
+  if (!v('type') && !uploads.length) { bzTo(0); $('#e-type').textContent = 'نوع قطعه را انتخاب کنید، یا یک عکس نمونه بفرستید.'; return; }
   check('e-name', v('fullname') ? '' : 'نام خود را بنویسید.', f.querySelector('[name="fullname"]'));
   check('e-phone', /^09\d{9}$/.test(phone) ? '' : 'شماره‌ی موبایل را کامل بنویسید؛ مثل ۰۹۱۲۰۰۰۰۰۰۰.', f.querySelector('[name="phone"]'));
   if (first) { first.scrollIntoView({ block: 'center', behavior: reduced.matches ? 'auto' : 'smooth' }); first.focus({ preventScroll: true }); return; }
-  const r = { id: String(Date.now()).slice(-6), at: Date.now(), status: 'new', type: v('type') || 'طبق عکس نمونه', karat: v('karat'), metal: v('metal'), stone: v('stone'), weight: v('weight'), size: v('size'), desc: v('desc'), when: v('when'), name: v('fullname'), phone, ref: bespokeRef || null, photos: uploads.slice() };
-  const list = getReqs(); list.unshift(r);
+  const r = { id: String(Date.now()).slice(-6), at: Date.now(), status: 'new', type: v('type') || 'طبق عکس نمونه', karat: v('karat'), metal: v('metal'), stone: v('stone'), weight: v('weight'), size: v('size'), chain: CHAIN_TYPES.includes(v('type')) ? v('chain') : '', desc: v('desc'), when: v('when'), channel: v('channel'), ctime: v('ctime'), name: v('fullname'), phone, ref: bespokeRef || null, photos: uploads.slice() };
+  const list = allReqs(); list.unshift(r);
   let ok = putReqs(list);
   if (!ok && r.photos.length) { r.photos = []; r.noPhotos = true; ok = putReqs(list); }
   if (!ok) { toast('ذخیره‌ی درخواست ممکن نشد. دوباره امتحان کنید.'); return; }
-  uploads = []; bespokeRef = null; bespokeType = null; bespokeIdea = null; bzDraft = null; bzStep = 0; justSent = r.id;
+  uploads = []; bespokeRef = null; bespokeType = null; bespokeIdea = null; bzDraft = null; bzStep = 0; justSent = r.id; store.set('bzdraft', null);
   if (stack[stack.length - 1] === 'bespoke') stack.pop();
-  location.replace('#req-' + r.id);
+  /* step back over this form's own history entries first, so «back» on the request page leaves the form */
+  const hs = history.state && typeof history.state.bz === 'number' ? history.state.bz : 0;
+  if (hs > 0) { bzAfter = '#req-' + r.id; history.go(-hs); } else location.replace('#req-' + r.id);
 }
 function specRows(r, admin) {
   const ref = r.ref && byId(r.ref);
-  return [['نوع قطعه', r.type], ['عیار', r.karat], ['رنگ طلا', r.metal], ['نگین', r.stone], ['وزن تقریبی', r.weight], ['سایز', r.size], ['زمان تحویل', r.when], ['طرح مبنا', ref ? ref.name : ''], ['توضیح', r.desc], admin ? ['', ''] : ['ثبت', fdate(r.at)]]
+  return [['نوع قطعه', r.type], ['عیار', r.karat], ['رنگ طلا', r.metal], ['نگین', r.stone], ['وزن تقریبی', r.weight], ['سایز', r.size], ['طول زنجیر', r.chain], ['زمان تحویل', r.when], ['راه تماس', r.channel ? r.channel + (r.ctime && r.ctime !== 'فرقی نمی‌کند' ? '، ' + r.ctime : '') : ''], ['طرح مبنا', ref ? ref.name : ''], ['توضیح', r.desc], admin ? ['', ''] : ['ثبت', fdate(r.at)]]
     .filter(([, x]) => x).map(([k, x]) => `<dt>${k}</dt><dd${k === 'توضیح' ? ' style="white-space:pre-line"' : ''}>${esc(x)}</dd>`).join('');
 }
 const photosRow = (r) => (r.photos && r.photos.length ? `<div class="rthumbs">${r.photos.map((p, k) => `<img src="${p}" alt="عکس نمونه‌ی ${fa(k + 1)}">`).join('')}</div>` : '');
@@ -2206,91 +2397,26 @@ function requestView(r) {
   const si = Math.max(0, STATUS.findIndex((s) => s[0] === r.status)), fresh = justSent === r.id;
   return `<div class="page-head wrap"><span class="kick">سفارش اختصاصی</span><h1>درخواست ${fa(r.id)}</h1><span class="rstat" data-s="${r.status}">${statusName(r.status)}</span></div>
 <div class="bform">
-  ${fresh ? `<div class="okbox" role="status">${I.check}<div><b>درخواست شما ثبت شد.</b><br>کارشناسان رستا برای بررسی طرح و قیمت با شماره‌ی ${fa(r.phone)} تماس می‌گیرند. وضعیت درخواست را همین‌جا و در «سفارش‌های من» دنبال کنید.${r.noPhotos ? '<br>عکس‌ها به‌خاطر حجم زیاد ذخیره نشدند؛ هنگام تماس می‌توانید بفرستید.' : ''}</div></div>` : ''}
+  ${fresh ? `<div class="okbox" role="status">${I.check}<div><b>درخواست شما ثبت شد.</b><br>کارشناسان رستا برای بررسی طرح و قیمت ${!r.channel || r.channel === 'تماس تلفنی' ? `با شماره‌ی ${fa(r.phone)} تماس می‌گیرند` : `در ${r.channel} به شماره‌ی ${fa(r.phone)} پیام می‌دهند`}${r.ctime && r.ctime !== 'فرقی نمی‌کند' ? '، ترجیحاً ' + r.ctime : ''}. وضعیت درخواست را همین‌جا و در «سفارش‌های من» دنبال کنید.${r.noPhotos ? '<br>عکس‌ها به‌خاطر حجم زیاد ذخیره نشدند؛ هنگام تماس می‌توانید بفرستید.' : ''}</div></div>` : ''}
   <section aria-labelledby="st-h"><h2 class="sh" id="st-h">وضعیت</h2><ol class="tline">${STATUS.map(([, n], i) => `<li class="${i < si ? 'past' : i === si ? 'now' : ''}"${i === si ? ' aria-current="step"' : ''}><i></i>${n}</li>`).join('')}</ol></section>
   <section aria-labelledby="sp-h"><h2 class="sh" id="sp-h">مشخصات</h2><dl class="specs">${specRows(r)}</dl></section>
   ${r.photos && r.photos.length ? `<section aria-labelledby="ph-h"><h2 class="sh" id="ph-h">عکس‌های نمونه</h2>${photosRow(r)}</section>` : ''}
   <div class="acts"><a class="btn o" href="#orders">سفارش‌های من</a><a class="btn" href="#home">بازگشت به فروشگاه</a></div>
 </div>`;
 }
+const RCARD = (r) => `<a class="rcard" href="#req-${r.id}"><span class="top"><b>${esc(r.type)}، ${esc(r.metal)}</b><span class="rstat" data-s="${r.status}">${statusName(r.status)}</span></span><small>درخواست ${fa(r.id)}، ${fdate(r.at)}</small>${r.desc ? `<p>${esc(r.desc.length > 110 ? r.desc.slice(0, 110) + '…' : r.desc)}</p>` : ''}</a>`;
+const ostatName = (k) => (OSTAT.find((x) => x[0] === k) || OSTAT[0])[1];
 const ordersView = () => {
-  const rs = getReqs();
-  if (!rs.length) return `<div class="page-head wrap"><h1>سفارش‌های من</h1></div><div class="wrap empty"><p style="color:var(--mute)">هنوز سفارشی ثبت نکرده‌اید. خریدها و سفارش‌های اختصاصی، با وضعیتشان، اینجا دیده می‌شوند.</p><a class="btn" href="#bespoke">سفارش اختصاصی</a><a class="cta" href="#shop">رفتن به فروشگاه</a></div>`;
-  return `<div class="page-head wrap"><h1>سفارش‌های من</h1><span class="kick" style="font-weight:400">${fa(rs.length)} درخواست</span></div>
-<div class="wrap bag-wrap" style="display:flex;flex-direction:column;gap:12px;padding-bottom:24px"><h2 class="sh" style="margin-top:8px">سفارش‌های اختصاصی</h2>
-${rs.map((r) => `<a class="rcard" href="#req-${r.id}"><span class="top"><b>${esc(r.type)}، ${esc(r.metal)}</b><span class="rstat" data-s="${r.status}">${statusName(r.status)}</span></span><small>درخواست ${fa(r.id)}، ${fdate(r.at)}</small>${r.desc ? `<p>${esc(r.desc.length > 110 ? r.desc.slice(0, 110) + '…' : r.desc)}</p>` : ''}</a>`).join('')}
+  const rs = getReqs(), os = store.get('orders', []).filter((o) => !o.sample);
+  if (!rs.length && !os.length) return `<div class="page-head wrap"><h1>سفارش‌های من</h1></div><div class="wrap empty"><p style="color:var(--mute)">هنوز سفارشی ثبت نکرده‌اید. خریدها و سفارش‌های اختصاصی، با وضعیتشان، اینجا دیده می‌شوند.</p><a class="btn" href="#shop">خرید کنید</a></div>`;
+  const ok = justOrdered && os.find((o) => o.id === justOrdered); justOrdered = null;
+  return `<div class="page-head wrap"><h1>سفارش‌های من</h1><span class="kick" style="font-weight:400">${fa(rs.length + os.length)} مورد</span></div>
+<div class="wrap bag-wrap" style="display:flex;flex-direction:column;gap:12px;padding-bottom:24px">
+${ok ? `<div class="ordok" role="status"><b>سفارش ${fa(ok.id)} ثبت شد</b><span>${ok.pay === 'gateway' ? 'در نسخه‌ی نهایی، اینجا به درگاه بانک می‌روید و بعد از پرداخت، سفارش آماده‌ی ارسال می‌شود.' : 'هنگام تحویل در گالری پرداخت می‌کنید.'} کارشناس رستا برای هماهنگی با ${fa(ok.phone)} تماس می‌گیرد.</span></div>` : ''}
+${os.length ? `<h2 class="sh" style="margin-top:8px">خریدها</h2>${os.map((o) => `<div class="rcard"><span class="top"><b>سفارش ${fa(o.id)}</b><span class="rstat" data-s="${o.status}">${ostatName(o.status)}</span></span><small>${fdate(o.at)}، ${fa(o.items.reduce((a, b) => a + b.qty, 0))} قطعه</small><p>${o.items.map((i) => esc(i.name)).join('، ')}</p><span>${money(o.total)}</span></div>`).join('')}` : ''}
+${rs.length ? `<h2 class="sh" style="margin-top:8px">سفارش‌های اختصاصی</h2>${rs.map((r) => RCARD(r)).join('')}` : ''}
 <a class="btn o block" href="#bespoke" style="margin-top:8px">سفارش اختصاصی تازه</a></div>`;
 };
-const DEST = () => [['#bespoke', 'سفارش اختصاصی'], ['#gifts-list', 'هدیه‌ها'], ['#loved-list', 'محبوب‌ترین‌ها'], ['#all', 'همه‌ی جواهرات']]
-  .concat(COLS.map((x) => ['#col-' + x.slug, 'کالکشن ' + x.name]), CATS.map((x) => ['#cat-' + x.slug, 'دسته‌ی ' + x.name]));
-function cmsForm() {
-  const c = cms(), dest = DEST();
-  return `<form class="pform" id="cms-form" novalidate>
-<p class="opt-note">هر چیزی که در صفحه‌ی اصلی می‌بینید از همین‌جا تغییر می‌کند. نرخ طلا و قیمت قطعه‌ها خودکار از API نرخ لحظه‌ای می‌آیند؛ در این نسخه‌ی نمایشی نرخ ثابتِ نمونه (هر گرم ۲۴٬۷۰۰٬۰۰۰ تومان) است.</p>
-${c.slides.map((s, k) => `<fieldset><legend>اسلاید ${fa(k + 1)}${s.video ? ' (ویدیو در گوشی)' : ''}</legend>
-  <label class="chk"><input type="checkbox" name="on${k}"${s.on !== false ? ' checked' : ''}>نمایش در صفحه‌ی اصلی</label>
-  <label class="fld">عنوان<input name="t${k}" value="${esc(s.t)}" maxlength="40"></label>
-  <label class="fld">متن کوتاه<textarea name="s${k}" maxlength="140" style="min-height:76px">${esc(s.s || '')}</textarea></label>
-  <div class="frow"><label class="fld">متن دکمه<input name="c${k}" value="${esc(s.c)}" maxlength="24"></label><label class="fld">مقصد دکمه<select name="h${k}">${dest.map(([v, n]) => `<option value="${v}"${v === s.href ? ' selected' : ''}>${n}</option>`).join('')}</select></label></div>
-  <span class="opt-note">در نسخه‌ی نهایی، تصویر دسکتاپ و گوشی هر اسلاید هم از همین‌جا بارگذاری می‌شود.</span></fieldset>`).join('')}
-<fieldset><legend>نشان‌های اعتماد (زیر بلوک سفارش اختصاصی)</legend>${[0, 1, 2].map((k) => `<label class="fld">مورد ${fa(k + 1)}<input name="tr${k}" value="${esc(c.trust[k] || '')}" maxlength="40"></label>`).join('')}</fieldset>
-<fieldset><legend>چهار دسته‌ی اصلی</legend><div class="frow">${c.main.map((m, k) => `<label class="fld">کاشی ${fa(k + 1)}<select name="m${k}">${CATS.map((x) => `<option value="${x.slug}"${x.slug === m ? ' selected' : ''}>${x.name}</option>`).join('')}</select></label>`).join('')}</div></fieldset>
-<span class="err" id="e-cms" role="alert"></span>
-<div class="acts"><button class="btn o" type="button" data-act="cms-reset">بازگرداندن پیش‌فرض</button><button class="btn" type="submit">ذخیره‌ی تغییرات</button></div>
-</form>`;
-}
-const adminCard = (r) => `<article class="rcard" data-rid="${r.id}">
-  <div class="top"><b>${esc(r.type)} برای ${esc(r.name)}</b><span class="rstat" data-s="${r.status}">${statusName(r.status)}</span></div>
-  <small>درخواست ${fa(r.id)}، ${fdate(r.at)}، <a href="tel:${r.phone}" dir="ltr" style="text-decoration:underline">${fa(r.phone)}</a></small>
-  <dl class="specs">${specRows(r, true)}</dl>${photosRow(r)}
-  <div class="acts2"><label class="sr" for="st-${r.id}">وضعیت درخواست ${fa(r.id)}</label><select id="st-${r.id}" data-req="${r.id}">${STATUS.map(([k, n]) => `<option value="${k}"${k === r.status ? ' selected' : ''}>${n}</option>`).join('')}</select><button class="btn sm" type="button" data-act="tasks" data-rid="${r.id}">ارسال به Rasta Tasks</button><button class="linkbtn" type="button" data-act="req-del" data-rid="${r.id}">حذف</button></div>
-</article>`;
-function panelView() {
-  const rs = getReqs(), cmsOn = panelTab === 'cms', catsOn = panelTab === 'cats', reqOn = !cmsOn && !catsOn;
-  return `<div class="page-head wrap"><span class="kick">رستا</span><h1>پنل مدیریت</h1></div>
-<div class="pwrap">
-  <div class="pnote">${I.info}<span>این پنل نمایشی است و فقط داده‌های همین مرورگر را نشان می‌دهد. در نسخه‌ی نهایی درخواست‌ها روی سرور ذخیره می‌شوند و با «ارسال به Rasta Tasks» به یکی از اعضای تیم سپرده می‌شوند.</span></div>
-  <div class="tabs" role="tablist" aria-label="بخش‌های پنل"><button type="button" role="tab" id="tab-req" aria-selected="${reqOn}" aria-controls="pane-req" data-act="pane"${reqOn ? '' : ' tabindex="-1"'}>درخواست‌ها${rs.length ? ' (' + fa(rs.length) + ')' : ''}</button><button type="button" role="tab" id="tab-cms" aria-selected="${cmsOn}" aria-controls="pane-cms" data-act="pane"${cmsOn ? '' : ' tabindex="-1"'}>صفحه‌ی اصلی</button><button type="button" role="tab" id="tab-cats" aria-selected="${catsOn}" aria-controls="pane-cats" data-act="pane"${catsOn ? '' : ' tabindex="-1"'}>دسته‌ها</button></div>
-  <div role="tabpanel" id="pane-req" aria-labelledby="tab-req" class="pane-in"${reqOn ? '' : ' hidden'}>${rs.length ? rs.map(adminCard).join('') : '<p style="color:var(--mute);font-size:14px;line-height:2">هنوز درخواستی ثبت نشده است. از صفحه‌ی <a href="#bespoke" style="text-decoration:underline">سفارش اختصاصی</a> یک درخواست آزمایشی بفرستید تا اینجا دیده شود.</p>'}</div>
-  <div role="tabpanel" id="pane-cms" aria-labelledby="tab-cms" class="pane-in"${cmsOn ? '' : ' hidden'}>${cmsForm()}</div>
-  <div role="tabpanel" id="pane-cats" aria-labelledby="tab-cats" class="pane-in"${catsOn ? '' : ' hidden'}>${catsForm()}</div>
-</div>`;
-}
-let catDraft = {}, cbSlug = null;
-const BANS = () => [{ slug: 'shop', name: 'فروشگاه و همه‌ی جواهرات' }].concat(CATS);
-function catsForm() {
-  const c = cms().cats || {};
-  return `<form class="pform" id="cats-form" novalidate>
-<p class="opt-note">بنر بالای صفحه‌ی فروشگاه و هر دسته. عکس با کیفیت و نزدیک به مربع یا افقی بهتر است؛ در دسکتاپ کنار متن و در گوشی با گوشه‌های گرد و نام دسته روی عکس نمایش داده می‌شود.</p>
-${BANS().map((x) => { const o = c[x.slug] || {}, d = CATDEF[x.slug]; return `<fieldset><legend>${x.name}</legend>
-  <div class="cbprev"><img id="cbp-${x.slug}" src="${o.img || IMG(d[0])}" alt="" style="object-position:${POS[o.pos] || d[1]}"><span><button class="btn o sm" type="button" data-act="cb-up" data-s="${x.slug}">بارگذاری عکس تازه</button><button class="linkbtn" type="button" data-act="cb-def" data-s="${x.slug}">عکس پیش‌فرض</button></span></div>
-  <label class="fld">تمرکز عکس<select name="pos-${x.slug}" data-cbpos="${x.slug}">${[['', 'پیش‌فرض'], ['top', 'بالا'], ['center', 'وسط'], ['bottom', 'پایین']].map(([v, n]) => `<option value="${v}"${(o.pos || '') === v ? ' selected' : ''}>${n}</option>`).join('')}</select></label>
-  <label class="fld">متن کوتاه<textarea name="txt-${x.slug}" maxlength="220" style="min-height:76px">${esc(o.txt || d[2])}</textarea></label></fieldset>`; }).join('')}
-<input type="file" id="cb-file" accept="image/*" hidden>
-<span class="err" id="e-cats" role="alert"></span>
-<div class="acts"><button class="btn o" type="button" data-act="cats-reset">بازگرداندن پیش‌فرض</button><button class="btn" type="submit">ذخیره‌ی بنرها</button></div>
-</form>`;
-}
-function putCms(o) { try { localStorage.setItem('rasta2-cms', JSON.stringify(o)); return true; } catch (e) { return false; } }
-function saveCats(f) {
-  const fd = new FormData(f), old = store.get('cms', {}) || {}, prev = old.cats || {}, cats = {};
-  BANS().forEach((x) => {
-    const p = prev[x.slug] || {}, img = x.slug in catDraft ? catDraft[x.slug] : p.img || '', txt = String(fd.get('txt-' + x.slug) || '').trim();
-    const o = { img: img || '', pos: String(fd.get('pos-' + x.slug) || ''), txt: txt === CATDEF[x.slug][2] ? '' : txt };
-    if (o.img || o.pos || o.txt) cats[x.slug] = o;
-  });
-  if (!putCms(Object.assign({}, old, { cats }))) { $('#e-cats').textContent = 'حجم عکس‌ها برای این نسخه‌ی نمایشی زیاد است؛ عکس کوچک‌تری انتخاب کنید.'; return; }
-  catDraft = {}; $('#e-cats').textContent = '';
-  toast('بنرها ذخیره شدند. <a href="#cat-gardanband">دیدن یک دسته</a>');
-}
-function saveCms(f) {
-  const fd = new FormData(f), g = (k) => String(fd.get(k) || '').trim();
-  const slides = SLIDES.map((s, k) => ({ on: fd.get('on' + k) === 'on', t: g('t' + k) || s.t, s: g('s' + k), c: g('c' + k) || s.c, href: g('h' + k) || s.href }));
-  if (!slides.some((s) => s.on)) { $('#e-cms').textContent = 'دست‌کم یک اسلاید باید در صفحه‌ی اصلی نمایش داده شود.'; return; }
-  $('#e-cms').textContent = '';
-  store.set('cms', Object.assign({}, store.get('cms', {}), { slides, trust: [0, 1, 2].map((k) => g('tr' + k)).filter(Boolean), main: [0, 1, 2, 3].map((k) => g('m' + k)) }));
-  toast('ذخیره شد. <a href="#home">دیدن صفحه‌ی اصلی</a>');
-}
 
 /* ---------- header + status-bar colour ---------- */
 const hdr = $('#hdr'), themeMeta = $('meta[name="theme-color"]');
@@ -2320,7 +2446,26 @@ function parentOf(h) {
 let stack = [], mem = {}, cur = null, forced = null, io = null, heroT = null;
 const LISTPAGES = { 'new-list': ['تازه‌ها', LISTS.fresh], 'loved-list': ['محبوب‌ترین‌ها', LISTS.loved], 'best-list': ['پرفروش‌ترین‌ها', LISTS.best], 'gifts-list': ['هدیه‌ها', LISTS.gifts] };
 
+/* ---------- content: text pages, category text, blog, portfolio ---------- */
+const faqHTML = (faq) => { const f = (faq || []).filter((x) => x.q && x.a); return f.length ? `<div class="dgroup faq">${f.map((x) => `<details><summary>${esc(x.q)}</summary><div class="det">${esc(x.a)}</div></details>`).join('')}</div>` : ''; };
+const catFoot = (c) => (c.content || (c.faq || []).length ? `<section class="wrap cfoot md" aria-label="درباره‌ی ${esc(c.plural)}">${mdLite(c.content)}${(c.faq || []).some((x) => x.q && x.a) ? `<h2>پرسش‌های متداول ${esc(c.name)}</h2>${faqHTML(c.faq)}` : ''}</section>` : '');
+const pageView = (pg) => `${banHTML('page-' + pg.slug, esc(pg.title), 'گالری طلای رستا', null, '')}<article class="wrap md doc" style="padding-top:28px">${mdLite(pg.body)}${faqHTML(pg.faq)}${pg.slug === 'faq' ? '<p style="margin-top:20px">پاسخ سؤالتان را پیدا نکردید؟ <a href="#visit">با گالری تماس بگیرید</a>.</p>' : ''}</article>`;
+const blogView = () => `${banHTML('blog', 'مجله‌ی رستا', 'راهنمای خرید و نگهداری طلا', null, '')}<div class="wrap posts" style="padding-top:28px">${pubPosts().map((x) => `<a class="post" href="#post-${x.slug}">${x.cover ? `<span class="im"><img src="${IMG(x.cover)}" alt="${esc(x.coverAlt || '')}" loading="lazy"></span>` : ''}<b>${esc(x.title)}</b>${x.excerpt ? `<span>${esc(x.excerpt)}</span>` : ''}<small>${jdate(x.at, true)}</small></a>`).join('')}</div>`;
+const postView = (x) => `${banRaw(x.cover || 'edit_life', POS[x.pos] || 'center 50%', '', 'مجله‌ی رستا، ' + jdate(x.at, true), esc(x.title), x.excerpt || '', null, '')}<article class="wrap md doc" style="padding-top:28px">${mdLite(x.body)}<p style="margin-top:28px"><a href="#blog">همه‌ی مطالب مجله</a></p></article>`;
+const wimg = (w) => w.imgs && w.imgs[0] ? w.imgs[0] : { src: '', alt: '' };
+const worksView = () => `${banHTML('work', 'نمونه‌کارها', 'ساخت سفارشی', null, '<a class="cta" href="#bespoke">طرح خودتان را سفارش دهید</a>')}<div class="wrap grid" style="padding-top:28px">${pubWorks().map((w) => `<article class="pc"><a class="im" href="#work-${w.slug}"><img src="${IMG(wimg(w).src)}" alt="${esc(wimg(w).alt || w.title)}" loading="lazy"></a><a class="nm" href="#work-${w.slug}">${esc(w.title)}</a><span class="sub">${w.w ? fw(w.w) + ' گرم، ' : ''}ساخت سفارشی</span></article>`).join('')}</div>`;
+const workView = (w) => `<div class="wrap crumbs"><a href="#work">نمونه‌کارها</a> / <span>${esc(w.title)}</span></div>
+<div class="wrap pd"><div class="gal-wrap"><div class="gal" id="gal" tabindex="0" aria-label="تصویرهای ${esc(w.title)}">${(w.imgs || []).map((x, k) => `<div class="im"><img src="${IMG(x.src)}" alt="${esc(x.alt || w.title)}"${k ? ' loading="lazy"' : ''}></div>`).join('')}</div>${(w.imgs || []).length > 1 ? `<div class="dots" aria-hidden="true">${w.imgs.map((x, k) => `<span${k ? '' : ' class="on"'}></span>`).join('')}</div>` : ''}</div>
+<div class="pd-i"><span class="kick">نمونه‌کار ساخت سفارشی</span><h1>${esc(w.title)}</h1>${w.w ? `<span style="color:var(--mute)">طلای ۱۸ عیار، ${fw(w.w)} گرم</span>` : ''}<div class="md">${mdLite(w.story)}</div><a class="btn block" href="#bespoke"${w.btype ? ` data-btype="${esc(w.btype)}"` : ''}>طرح خودتان را سفارش دهید</a>${pubWorks().length > 1 ? '<a class="cta" href="#work" style="align-self:center">نمونه‌کارهای دیگر</a>' : ''}</div></div>`;
+const META_D = (document.querySelector('meta[name="description"]') || {}).content || '';
+function setHead(desc, ld) {
+  const m = document.querySelector('meta[name="description"]'); if (m) m.setAttribute('content', desc || META_D);
+  let el = document.getElementById('ld'); if (!el) { el = document.createElement('script'); el.type = 'application/ld+json'; el.id = 'ld'; document.head.appendChild(el); }
+  const list = (ld || []).filter(Boolean); el.textContent = list.length ? JSON.stringify(list.length === 1 ? list[0] : list) : '';
+}
+
 function route(h, y) {
+  let desc = '', ld = null;
   let html, bar = null, title = 'گالری طلای رستا', pdp = false;
   CTX = null;
   onHome = false;
@@ -2329,10 +2474,11 @@ function route(h, y) {
   else if (h === 'shop') { bar = ['فروشگاه', { root: true, float: true }]; html = catalogView({ key: 'shop', base: REC, ph: 'جست‌وجو در همه‌ی جواهرات', head: shopBan('فروشگاه', 'گالری طلای رستا'), browse: shopBrowse() }); title = 'فروشگاه · رستا'; }
   else if (h === 'all') { bar = ['همه‌ی جواهرات']; html = catalogView({ key: 'all', base: REC, ph: 'جست‌وجو در همه‌ی جواهرات', head: shopBan('همه‌ی جواهرات', 'جواهرات') + catNav('all') }); title = 'همه‌ی جواهرات · رستا'; }
   else if (h === 'search') { bar = ['جست‌وجو']; html = catalogView({ key: 'search', base: REC, ph: 'نام قطعه، دسته، رنگ یا نگین', head: phead('جست‌وجو'), sugg: true }); title = 'جست‌وجو · رستا'; }
-  else if (LISTPAGES[h]) { const [t, ids] = LISTPAGES[h]; bar = [t]; html = catalogView({ key: h, base: ids, ph: 'جست‌وجو در ' + t, head: phead(t, 'جواهرات') }); title = t + ' · رستا'; }
+  else if (h === 'wedding') { bar = ['عقد و عروسی']; html = catalogView({ key: h, base: LISTS.wedding, ph: 'جست‌وجو در عقد و عروسی', head: banHTML('wedding', 'عقد و عروسی', 'جواهرات', LISTS.wedding.length, '<a class="cta" href="#bespoke">حلقه یا سرویس دلخواهتان را سفارش دهید</a>') + catNav('wedding') }); title = 'حلقه و سرویس عقد طلا · رستا'; }
+  else if (LISTPAGES[h]) { const [t, ids] = LISTPAGES[h]; bar = [t]; html = catalogView({ key: h, base: ids, ph: 'جست‌وجو در ' + t, head: banHTML(h, t, 'جواهرات', ids.length, '<a class="cta" href="#bespoke">طلای دلخواهتان را سفارش دهید</a>') }); title = t + ' · رستا'; }
   else if (h.startsWith('col-') && colOf(h.slice(4))) { const c = colOf(h.slice(4)); bar = ['کالکشن ' + c.name, { action: searchBtn }]; html = collectionView(c); title = 'کالکشن ' + c.name + ' · رستا'; }
-  else if (h.startsWith('cat-') && catOf(h.slice(4))) { const c = catOf(h.slice(4)); bar = [c.name]; html = catalogView({ key: h, base: REC.filter((id) => byId(id).cat === c.slug), fixed: c.slug, ph: 'جست‌وجو در ' + PLURAL[c.slug], head: catBan(c) }); title = 'خرید ' + c.name + ' طلا · رستا'; }
-  else if (h.startsWith('p-') && byId(h.slice(2))) { const p = byId(h.slice(2)); bar = [p.name, { action: `<button class="ib" type="button" data-act="share" aria-label="اشتراک‌گذاری">${I.share}</button>` }]; html = product(p); title = p.name + ' · رستا'; pdp = true; }
+  else if (h.startsWith('cat-') && catOf(h.slice(4))) { const c = catOf(h.slice(4)), so = seoC(c); bar = [c.name]; html = catalogView({ key: h, base: REC.filter((id) => byId(id).cat === c.slug), fixed: c.slug, ph: 'جست‌وجو در ' + PLURAL[c.slug], head: catBan(c), foot: catFoot(c) }); title = so.title; desc = so.desc; ld = [ldCrumbs([['جواهرات', '/all'], [c.name, '/' + c.slug]]), ldFaq(c.faq)]; }
+  else if (h.startsWith('p-') && byId(h.slice(2))) { const p = byId(h.slice(2)); bar = [p.name, { action: `<button class="ib" type="button" data-act="share" aria-label="اشتراک‌گذاری">${I.share}</button>` }]; html = product(p); const so = seoP(p), pc = catOf(p.cat) || { name: '', slug: '' }; title = so.title; desc = so.desc; ld = [ldProduct(p), ldCrumbs([['جواهرات', '/all'], [pc.name, '/' + pc.slug], [p.name, pPath(p)]])]; pdp = true; }
   else if (h === 'wish') { bar = ['علاقه‌مندی‌ها', { root: true }]; html = wishView(); title = 'علاقه‌مندی‌ها · رستا'; }
   else if (h === 'bag') { bar = ['سبد خرید', { root: true }]; html = bagView(); title = 'سبد خرید · رستا'; }
   else if (h === 'account') { bar = ['حساب من', { root: true }]; html = accountView(); title = 'حساب من · رستا'; }
@@ -2341,12 +2487,20 @@ function route(h, y) {
   else if (h === 'sizer') { bar = ['سایزیاب']; html = '<div class="sz wrap" id="sz"></div>'; title = 'سایزیاب: سایز انگشتر و دستبند · رستا'; }
   else if (h === 'bespoke') { bar = ['سفارش اختصاصی']; html = bespokeView(); title = 'سفارش اختصاصی · رستا'; }
   else if (h.startsWith('req-') && getReqs().some((r) => r.id === h.slice(4))) { const r = getReqs().find((x) => x.id === h.slice(4)); bar = ['درخواست ' + fa(r.id)]; html = requestView(r); title = 'درخواست سفارش اختصاصی · رستا'; }
-  else if (h === 'panel') { bar = ['پنل مدیریت']; html = panelView(); title = 'پنل مدیریت · رستا'; }
+  else if (h === 'panel') { location.replace('admin.html'); return; }
+  else if (h === 'offers' && campLive()) { const c = campLive(); bar = [c.title]; html = catalogView({ key: h, base: campIds(), ph: 'جست‌وجو در تخفیف‌ها', head: banHTML('offers', esc(c.title), 'تخفیف اجرت', campIds().length, cdown(c.end ? Date.parse(c.end) : 0), c.sub) }); title = c.title + ' · رستا'; }
+  else if (h.startsWith('page-') && pageOf(h.slice(5))) { const pg = pageOf(h.slice(5)); bar = [pg.title]; html = pageView(pg); title = pg.seoTitle || pg.title + ' | گالری طلای رستا'; desc = pg.seoDesc || ''; ld = [ldFaq(pg.faq)]; }
+  else if (h === 'blog' && pubPosts().length) { bar = ['مجله']; html = blogView(); title = 'مجله‌ی رستا | گالری طلای رستا'; }
+  else if (h.startsWith('post-') && pubPosts().some((x) => x.slug === h.slice(5))) { const x = pubPosts().find((q) => q.slug === h.slice(5)); bar = ['مجله']; html = postView(x); title = x.seoTitle || x.title + ' | مجله‌ی رستا'; desc = x.seoDesc || x.excerpt || ''; ld = [{ '@context': 'https://schema.org', '@type': 'Article', headline: x.title, datePublished: new Date(x.at || Date.now()).toISOString(), author: { '@type': 'Organization', name: SETTINGS.name } }]; }
+  else if (h === 'work' && pubWorks().length) { bar = ['نمونه‌کارها']; html = worksView(); title = 'نمونه‌کارهای ساخت طلای سفارشی | گالری طلای رستا'; }
+  else if (h.startsWith('work-') && pubWorks().some((x) => x.slug === h.slice(5))) { const w = pubWorks().find((q) => q.slug === h.slice(5)); bar = [w.title]; html = workView(w); title = w.seoTitle || w.title + ' | ساخت سفارشی رستا'; desc = w.seoDesc || ''; pdp = true; }
   else if (h === 'checkout') { bar = ['تکمیل خرید']; html = checkoutView(); title = 'تکمیل خرید · رستا'; }
   else { html = app.matches ? homeApp() : homeWeb(); onHome = true; }
+  if (onHome) ld = [ldStore(), { '@context': 'https://schema.org', '@type': 'WebSite', name: SETTINGS.name, url: SITE() }];
   view.innerHTML = (bar ? abar(bar[0], bar[1]) : '') + html;
   if (!h.startsWith('req-')) justSent = null;
   document.title = title;
+  setHead(desc, ld);
   document.body.classList.toggle('is-home', onHome);
   document.body.classList.toggle('pdp', pdp);
   document.body.classList.toggle('flow', h === 'bespoke' || h === 'sizer');
@@ -2360,6 +2514,7 @@ function route(h, y) {
   if (h === 'sizer') szRender(false);
   if (h === 'bespoke') {
     bzRestore(); renderUploads(); bzGo(bzStep, false);
+    if (!(history.state && typeof history.state.bz === 'number')) { history.replaceState({ bz: 0 }, ''); for (let i = 1; i <= bzStep; i++) history.pushState({ bz: i }, ''); }
     if (bespokeFocus === 'upl') {
       bespokeFocus = null;
       setTimeout(() => { const u = $('#upl'); if (!u) return; u.scrollIntoView({ block: 'center', behavior: reduced.matches ? 'auto' : 'smooth' }); const ad = u.querySelector('.add'); if (ad) { ad.focus({ preventScroll: true }); ad.classList.add('hl'); setTimeout(() => ad.classList.remove('hl'), 1800); } }, 380);
@@ -2478,6 +2633,40 @@ function bindHero() {
 const toastEl = $('#toast'); let toastT;
 function toast(html) { toastEl.innerHTML = html; toastEl.classList.add('show'); clearTimeout(toastT); toastT = setTimeout(() => toastEl.classList.remove('show'), 3200); }
 
+/* price alert: a buyer waiting for a lower gold price leaves a number; the real store sends the SMS from the server */
+const alertOpts = () => [2, 5, 10].map((pc) => [pc, Math.round(RATE * (1 - pc / 100) / 1e5) * 1e5]);
+function alertSheet(edit) {
+  const a = myAlert(), last = getReqs()[0], side = !app.matches;
+  if (a && !edit) {
+    openSheet('هشدار قیمت', `<div class="al-f"><p class="al-on">${I.bell}<span>وقتی هر گرم طلای ۱۸ عیار به <b>${tmn(a.target)} تومان</b> برسد، به ${fa(a.phone)} پیامک می‌زنیم.</span></p><p class="opt-note">قیمت امروز: هر گرم ${tmn(RATE)} تومان.</p><div class="acts"><button class="btn o" type="button" data-act="alert-off">لغو هشدار</button><button class="btn" type="button" data-act="alert-edit">تغییر قیمت</button></div></div>`, side);
+    return;
+  }
+  openSheet('وقتی طلا ارزان‌تر شد خبرتان می‌کنیم', `<form class="al-f" id="alert-f" novalidate><p class="opt-note">امروز هر گرم طلای ۱۸ عیار ${tmn(RATE)} تومان است. قیمتی را که منتظرش هستید انتخاب کنید؛ هر وقت رسید، پیامک می‌زنیم.</p>
+<fieldset class="fq"><legend>هر گرم رسید به</legend><div class="bopts a3">${alertOpts().map(([pc, v]) => bopt('apct', pc, tmn(v) + ' تومان', fa(pc) + '٪ کمتر از امروز', a ? a.pct === pc : pc === 5)).join('')}</div></fieldset>
+<label class="fld">شماره‌ی موبایل<input name="aphone" type="tel" inputmode="numeric" autocomplete="tel" placeholder="۰۹۱۲ ۰۰۰ ۰۰۰۰" value="${esc((a && a.phone) || (last && last.phone) || '')}"></label><span class="err" id="e-aphone" role="alert"></span>
+<button class="btn" type="submit">${a ? 'ذخیره‌ی هشدار' : 'فعال کردن هشدار'}</button></form>`, side);
+}
+const paintAlert = () => { const on = !!myAlert(); document.querySelectorAll('.ralert').forEach((b) => { b.classList.toggle('on', on); b.querySelector('span').textContent = on ? 'هشدار فعال' : 'خبرم کن'; }); };
+function saveAlert(f) {
+  const fd = new FormData(f), el = f.querySelector('[name="aphone"]');
+  let phone = toLatin(String(fd.get('aphone') || '')).replace(/\D/g, ''); if (/^98\d{10}$/.test(phone)) phone = '0' + phone.slice(2);
+  if (!/^09\d{9}$/.test(phone)) { $('#e-aphone').textContent = 'شماره‌ی موبایل را کامل بنویسید؛ مثل ۰۹۱۲۰۰۰۰۰۰۰.'; el.setAttribute('aria-invalid', 'true'); el.focus(); return; }
+  const pct = +fd.get('apct') || 5, target = Math.round(RATE * (1 - pct / 100) / 1e5) * 1e5, old = myAlert();
+  const a = { id: old ? old.id : String(Date.now()).slice(-6), at: Date.now(), pct, target, phone };
+  store.set('alert', a); store.set('alerts', [a].concat(store.get('alerts', []).filter((x) => x.id !== a.id)));
+  closeSheet(); paintAlert(); toast(`هشدار فعال شد. وقتی هر گرم به ${tmn(target)} تومان برسد پیامک می‌زنیم.`);
+}
+
+function htabGo(b) {
+  const k = b.dataset.k, t = HTABS.find((x) => x[0] === k), tr = $('#hrow');
+  if (!t || !tr || b.getAttribute('aria-selected') === 'true') return;
+  b.parentElement.querySelectorAll('[role="tab"]').forEach((x) => { x.setAttribute('aria-selected', String(x === b)); x.tabIndex = x === b ? 0 : -1; });
+  b.parentElement.classList.toggle('s2', k !== HTABS[0][0]); tr.setAttribute('aria-labelledby', b.id);
+  tr.innerHTML = LISTS[k].map((i) => pcard(byId(i))).join(''); tr.scrollLeft = 0; tr.dispatchEvent(new Event('scroll')); markLoaded();
+  tr.classList.remove('swap'); void tr.offsetWidth; tr.classList.add('swap');
+  const m = $('#hmore'); if (m) { m.setAttribute('href', t[2]); if (m.classList.contains('cta')) m.textContent = 'همه‌ی ' + t[1]; }
+}
+
 /* bottom sheet */
 const sheetBg = $('#sheet'), sheetEl = sheetBg.querySelector('.sheet'); let lastFocus = null;
 function openSheet(title, body, side) {
@@ -2512,16 +2701,23 @@ if (standalone) {
   addEventListener('touchend', (e) => { if (sx === null) return; const t = e.changedTouches[0]; if (sx - t.clientX > 70 && Math.abs(t.clientY - sy) < 60 && !ROOTS.includes(cur)) goBack(); sx = null; }, { passive: true });
 }
 
+document.addEventListener('click', (e) => { if (!e.target.closest('.howp')) document.querySelectorAll('.howp.on').forEach((x) => x.classList.remove('on')); });
 document.addEventListener('click', (e) => {
   const tabLink = e.target.closest('.tabbar a');
   if (tabLink && tabLink.getAttribute('href') === '#' + cur) { e.preventDefault(); window.scrollTo({ top: 0, behavior: reduced.matches ? 'auto' : 'smooth' }); return; }
-  const tl = e.target.closest('.bzt'); if (tl && bzStep === 0 && Date.now() - lastPointer < 900 && !bzAdv) bzAdv = setTimeout(() => { bzAdv = 0; if (bzVal('type')) bzGo(1); }, 280);
+  const tl = e.target.closest('.bzt'); if (tl && bzStep === 0 && Date.now() - lastPointer < 900 && !bzAdv) bzAdv = setTimeout(() => { bzAdv = 0; if (bzVal('type') && bzStep === 0) bzTo(1); }, 280);
   const szl = e.target.closest('a[href="#sizer"]');
   if (szl) { const t = szl.dataset.szfrom === 'bespoke' ? bzVal('type') : ''; Object.assign(SZ, { from: szl.dataset.szfrom || null, pid: +szl.dataset.pid || null, kind: szl.dataset.szkind || (/دستبند|بنگل|النگو/.test(t) ? 'wrist' : 'ring'), mode: /بنگل|النگو/.test(t) ? 'bangle' : 'wrist', screen: 'home', res: null }); if (t) bzSave(); }
   const bl = e.target.closest('a[href="#bespoke"]'); if (bl) { bespokeRef = bl.dataset.from ? +bl.dataset.from : null; bespokeType = bl.dataset.btype || null; bespokeIdea = bl.dataset.idea || null; bespokeFocus = bl.dataset.bfocus || null; }
   const b = e.target.closest('[data-act],[data-rail]'); if (!b) return;
   if (b.dataset.rail) { const t = document.getElementById(b.dataset.rail); if (t) t.scrollBy({ left: t.clientWidth * 0.8 * (b.dataset.dir === 'next' ? -1 : 1), behavior: 'smooth' }); return; }
   const act = b.dataset.act, id = +b.dataset.id;
+  if (act === 'alert') { alertSheet(); return; }
+  if (act === 'alert-edit') { alertSheet(true); return; }
+  if (act === 'alert-off') { const a = myAlert(); store.set('alert', null); if (a) store.set('alerts', store.get('alerts', []).filter((x) => x.id !== a.id)); closeSheet(); paintAlert(); toast('هشدار قیمت لغو شد.'); return; }
+  if (act === 'al-del') { const id = b.dataset.id, a = myAlert(); store.set('alerts', store.get('alerts', []).filter((x) => x.id !== id)); if (a && a.id === id) store.set('alert', null); panelTab = 'req'; rerender(); toast('هشدار حذف شد.'); return; }
+  if (act === 'htab') { htabGo(b); return; }
+  if (act === 'back' && cur === 'bespoke' && bzStep > 0) { bzTo(bzStep - 1); return; }
   if (act === 'back') { if (cur === 'sizer' && SZ.screen !== 'home') szGo(SZ.screen === 'ruler' ? 'strip' : 'home'); else goBack(); }
   else if (act === 'sz-go') szGo(b.dataset.s, b.dataset.m);
   else if (act === 'sz-step') { const r = $('#sz-r'); if (r) { r.value = +r.value + (+b.dataset.d) * (SZ.screen === 'cal' ? 3 : SZ.screen === 'ruler' ? 5 : 1); szPaint(); } }
@@ -2532,9 +2728,12 @@ document.addEventListener('click', (e) => {
   else if (act === 'cam-f') { if (!SZ.cam.lm) return; SZ.cam.f = b.dataset.f; fingerEdges(); szRender(); }
   else if (act === 'cam-reset') { if (SZ.cam.pts.length) { SZ.cam.pts = []; szRender(); } else szGo('cam'); }
   else if (act === 'bz-next') bzNext();
-  else if (act === 'bz-prev') bzGo(bzStep - 1);
-  else if (act === 'bz-go') bzGo(+b.dataset.k);
-  else if (act === 'pane') { selectTab(b); if (/^tab-(req|cms|cats)$/.test(b.id)) panelTab = b.id.slice(4); }
+  else if (act === 'bz-prev') bzTo(bzStep - 1);
+  else if (act === 'bz-go') bzTo(+b.dataset.k);
+  else if (act === 'bz-help') bzHelp();
+  else if (act === 'bz-fresh') bzFresh();
+  else if (act === 'help-demo') toast(b.dataset.k === 'wa' ? 'در نسخه‌ی نهایی، این دکمه واتس‌اپ رستا را با پیامی آماده درباره‌ی همین سفارش باز می‌کند.' : 'در نسخه‌ی نهایی، این دکمه شماره‌ی گالری را می‌گیرد.');
+  else if (act === 'pane') { selectTab(b); if (/^tab-(req|cms|cats)$/.test(b.id)) panelTab = b.id.slice(4); const al = $('#pane-al'); if (al) al.hidden = panelTab !== 'req' || !store.get('alerts', []).length; }
   else if (act === 'strip-close') { $('#strip').hidden = true; }
   else if (act === 'wish') {
     const on = !wish.includes(id); wish = on ? wish.concat(id) : wish.filter((x) => x !== id); saveWish(); buzz();
@@ -2545,14 +2744,15 @@ document.addEventListener('click', (e) => {
     });
     toast(on ? 'به علاقه‌مندی‌ها اضافه شد <a href="#wish">دیدن</a>' : 'از علاقه‌مندی‌ها برداشته شد');
   }
-  else if (act === 'size') b.parentElement.querySelectorAll('.chip').forEach((c) => { c.classList.toggle('on', c === b); c.setAttribute('aria-pressed', String(c === b)); });
+  else if (act === 'pvar') { const p = byId(pdpPid); if (!p || b.disabled) return; pdpVi = +b.dataset.i; b.parentElement.querySelectorAll('.chip').forEach((c) => { c.classList.toggle('on', c === b); c.setAttribute('aria-checked', String(c === b)); }); const v = varsOf(p)[pdpVi], bx = $('#pbox'); if (bx) bx.innerHTML = pboxHTML(v, priceCalc(p, v)); }
+  else if (act === 'howp') { const w = b.closest('.howp'); w.classList.toggle('on'); }
   else if (act === 'add') {
-    const p = byId(id), sel = view.querySelector('.sizes .chip.on'), mt = view.querySelector('.metal [aria-checked="true"]');
-    const size = sel ? sel.textContent.replace(/[۰-۹]/g, (d) => '۰۱۲۳۴۵۶۷۸۹'.indexOf(d)) : null, metal = mt ? mt.dataset.m : 'zard';
-    const ex = bag.find((x) => x.id === id && x.size === size && (x.metal || 'zard') === metal); if (ex) ex.qty++; else bag.push({ id, qty: 1, size, metal });
+    const p = byId(id), mt = view.querySelector('.metal [aria-checked="true"]'), vi = pdpPid === p.id ? pdpVi : 0, v = varsOf(p)[vi] || varsOf(p)[0];
+    const size = v.size ? toLatin(v.size) : null, metal = mt ? mt.dataset.m : 'zard';
+    const ex = bag.find((x) => x.id === id && (x.v || 0) === vi && (x.metal || 'zard') === metal); if (ex) ex.qty++; else bag.push({ id, qty: 1, size, metal, v: vi });
     saveBag(); buzz();
     document.querySelectorAll('.tabbar [data-bag-count]').forEach((el) => { el.classList.remove('bump'); void el.offsetWidth; el.classList.add('bump'); });
-    openSheet('به سبد خرید اضافه شد', `<div class="added"><span class="im"><img class="wb ld" src="${IMG(p.img)}" alt=""></span><div><b>${p.name}</b><span>طلای ${metalName(metal)} ۱۸ عیار${size ? '، سایز ' + fa(size) : ''}</span><span>${money(priceOf(p))}</span></div></div>
+    openSheet('به سبد خرید اضافه شد', `<div class="added"><span class="im"><img class="wb ld" src="${IMG(p.img)}" alt=""></span><div><b>${p.name}</b><span>طلای ${metalName(metal)} ${fa(v.k)} عیار${size ? '، سایز ' + fa(size) : ''}</span><span>${money(priceCalc(p, v).total)}</span></div></div>
 <div class="acts"><button class="btn o" type="button" data-act="sheet-close">ادامه‌ی خرید</button><a class="btn" href="#bag" data-act="sheet-close">دیدن سبد خرید</a></div>`);
   }
   else if (act === 'qty') { const it = bag[+b.dataset.i]; it.qty = Math.max(1, it.qty + (+b.dataset.d)); saveBag(); rerender(); }
@@ -2565,17 +2765,13 @@ document.addEventListener('click', (e) => {
   else if (act === 'notes') notesSheet();
   else if (act === 'onb-done' || act === 'onb-login') endOnboarding(act === 'onb-login');
   else if (act === 'onb-show') { const o = $('#onb'); o.classList.remove('bye'); document.documentElement.classList.add('onb-on'); }
-  else if (act === 'call') toast('در نسخه‌ی نهایی، این دکمه شماره‌ی گالری را می‌گیرد.');
+  else if (act === 'call') { if (RASTA_CONTACT.tel) location.href = 'tel:' + RASTA_CONTACT.tel; else toast('در نسخه‌ی نهایی، این دکمه شماره‌ی گالری را می‌گیرد.'); }
   else if (act === 'upl-add') $('#b-file').click();
-  else if (act === 'upl-del') { uploads.splice(+b.dataset.k, 1); renderUploads(); const a = view.querySelector('[data-act="upl-add"]'); if (a) a.focus(); }
+  else if (act === 'upl-del') { uploads.splice(+b.dataset.k, 1); bzTouched = true; renderUploads(); const a = view.querySelector('[data-act="upl-add"]'); if (a) a.focus(); }
   else if (act === 'ref-del') { bespokeRef = null; const r = b.closest('.bref'); if (r) r.remove(); }
   else if (act === 'tasks') toast('در نسخه‌ی نهایی، این درخواست در Rasta Tasks یک کار می‌شود و مدیر آن را به یکی از اعضای تیم می‌سپارد.');
   else if (act === 'req-del') openSheet('حذف درخواست ' + fa(b.dataset.rid) + '؟', `<p style="color:var(--mute)">این درخواست از فهرست حذف می‌شود و قابل بازگشت نیست.</p><div class="acts"><button class="btn o" type="button" data-act="sheet-close">انصراف</button><button class="btn" type="button" data-act="req-del-ok" data-rid="${b.dataset.rid}">حذف درخواست</button></div>`);
-  else if (act === 'req-del-ok') { putReqs(getReqs().filter((r) => r.id !== b.dataset.rid)); closeSheet(); rerender(); toast('درخواست حذف شد.'); }
-  else if (act === 'cms-reset') { const o = store.get('cms', {}) || {}; store.set('cms', o.cats ? { cats: o.cats } : {}); panelTab = 'cms'; rerender(); toast('محتوای پیش‌فرض صفحه‌ی اصلی برگشت.'); }
-  else if (act === 'cats-reset') { const o = store.get('cms', {}) || {}; delete o.cats; store.set('cms', o); catDraft = {}; panelTab = 'cats'; rerender(); toast('بنرهای پیش‌فرض دسته‌ها برگشت.'); }
-  else if (act === 'cb-up') { cbSlug = b.dataset.s; $('#cb-file').click(); }
-  else if (act === 'cb-def') { catDraft[b.dataset.s] = ''; const im = $('#cbp-' + b.dataset.s); if (im) im.src = IMG(CATDEF[b.dataset.s][0]); }
+  else if (act === 'req-del-ok') { putReqs(allReqs().filter((r) => r.id !== b.dataset.rid)); closeSheet(); rerender(); toast('درخواست حذف شد.'); }
   else if (act === 'filters') { openSheet('فیلترها', filterBody(), true); setRange(); syncSheet(); }
   else if (act === 'f') {
     if (b.getAttribute('aria-disabled') === 'true') return;
@@ -2634,6 +2830,8 @@ function selectTab(b) {
   });
 }
 document.addEventListener('keydown', (e) => {
+  const tb = e.target.closest && e.target.closest('.seg2 [role="tab"]');
+  if (tb && (e.key === 'ArrowLeft' || e.key === 'ArrowRight')) { const o = [...tb.parentElement.querySelectorAll('[role="tab"]')].find((x) => x !== tb); if (o) { o.focus(); htabGo(o); } e.preventDefault(); return; }
   if (e.key === 'Escape') { closeSheet(); return; }
   if (e.key === 'Enter' && e.target.form && e.target.form.id === 'bespoke-form' && e.target.tagName === 'INPUT' && e.target.type !== 'radio') { e.preventDefault(); if (e.target.name === 'fullname') e.target.form.querySelector('[name="phone"]').focus(); else bzNext(); return; }
   if (e.key === 'Enter' && e.target.id === 'cq') { e.preventDefault(); if (app.matches) e.target.blur(); return; }
@@ -2646,14 +2844,17 @@ document.addEventListener('keydown', (e) => {
 });
 document.addEventListener('pointerdown', () => { lastPointer = Date.now(); }, { passive: true });
 document.addEventListener('submit', (e) => {
-  if (e.target.id === 'news-form') { e.preventDefault(); toast('این فرم نمایشی است؛ در نسخه‌ی نهایی شماره ثبت می‌شود.'); }
+  if (e.target.id === 'news-form') { e.preventDefault(); const el = $('#news-phone'); let ph = toLatin(el.value).replace(/\D/g, ''); if (/^98\d{10}$/.test(ph)) ph = '0' + ph.slice(2); if (!/^09\d{9}$/.test(ph)) { el.setAttribute('aria-invalid', 'true'); toast('شماره‌ی موبایل را کامل بنویسید.'); return; } el.setAttribute('aria-invalid', 'false'); store.set('news', [{ phone: ph, at: Date.now() }].concat(store.get('news', []).filter((x) => x.phone !== ph))); el.value = ''; toast('عضو شدید. تازه‌ها و تخفیف‌ها را پیامک می‌کنیم.'); }
+  if (e.target.id === 'co-form') { e.preventDefault(); placeOrder(e.target); }
   if (e.target.id === 'login-form') { e.preventDefault(); toast('در نسخه‌ی نهایی، کد ورود به این شماره پیامک می‌شود.'); }
   if (e.target.id === 'bespoke-form') { e.preventDefault(); submitBespoke(e.target); }
-  if (e.target.id === 'cms-form') { e.preventDefault(); saveCms(e.target); }
-  if (e.target.id === 'cats-form') { e.preventDefault(); saveCats(e.target); }
+  if (e.target.id === 'alert-f') { e.preventDefault(); saveAlert(e.target); }
 });
 document.addEventListener('change', async (e) => {
   const t = e.target;
+  if (t.name === 'ship' && t.closest('#co-form')) { const ad = $('#co-addr'); if (ad) ad.hidden = t.value === 'gallery'; const sm = $('#co-sum'); if (sm) sm.innerHTML = coSum(bagSum(), t.value); }
+  if (t.name === 'chain') { const cf = $('#chain-fig'); if (cf) cf.dataset.on = t.dataset.l; }
+  if (t.closest && t.closest('#bespoke-form')) { bzTouched = true; if (t.type === 'radio') bzSave(); }
   if (t.id === 'b-file') {
     const all = [...t.files], files = all.filter((f) => /^image\//.test(f.type)).slice(0, 4 - uploads.length);
     t.value = '';
@@ -2661,7 +2862,7 @@ document.addEventListener('change', async (e) => {
     for (const f of files) { const d = await shrink(f); if (d) uploads.push(d); }
     renderUploads();
   } else if (t.dataset.req) {
-    const list = getReqs(), r = list.find((x) => x.id === t.dataset.req); if (!r) return;
+    const list = allReqs(), r = list.find((x) => x.id === t.dataset.req); if (!r) return;
     r.status = t.value; putReqs(list);
     const st = t.closest('.rcard').querySelector('.rstat'); st.textContent = statusName(r.status); st.dataset.s = r.status;
     toast('وضعیت درخواست ' + fa(r.id) + ' شد «' + statusName(r.status) + '».');
@@ -2670,17 +2871,10 @@ document.addEventListener('change', async (e) => {
   else if (t.id === 'csort') { cstate().sort = t.value; renderCatalog(); }
   else if (t.name === 'szk') { SZ.kind = t.value; szRender(); }
   else if (t.name === 'szf') { SZ.fold = +t.value; szPaint(); }
-  else if (t.dataset.cbpos) { const sl = t.dataset.cbpos, im = $('#cbp-' + sl); if (im) im.style.objectPosition = POS[t.value] || CATDEF[sl][1]; }
-  else if (t.id === 'cb-file') {
-    const f = t.files[0]; t.value = ''; if (!f || !cbSlug) return;
-    if (!/^image\//.test(f.type)) { toast('فقط فایل عکس قابل بارگذاری است.'); return; }
-    const d = await shrink(f, 1400, 0.8); if (!d) return;
-    catDraft[cbSlug] = d; const im = $('#cbp-' + cbSlug); if (im) im.src = d;
-    toast('عکس آماده است؛ برای اعمال «ذخیره‌ی بنرها» را بزنید.');
-  }
 });
 document.addEventListener('input', (e) => {
   const t = e.target;
+  if (t.closest && t.closest('#bespoke-form')) { bzTouched = true; clearTimeout(bzT); bzT = setTimeout(bzSave, 350); }
   if (t.id === 'sz-r') { szPaint(); return; }
   if (t.id === 'pr-lo' || t.id === 'pr-hi') {
     const lo = $('#pr-lo'), hi = $('#pr-hi'); let a = +lo.value, b = +hi.value;
@@ -2712,18 +2906,18 @@ function installHelp() {
 }
 
 /* ---------- static chrome ---------- */
-$('#topnav').innerHTML = CATS.map((c) => `<a href="#cat-${c.slug}">${c.name}</a>`).join('') + '<a href="#gifts-list">هدیه</a><a href="#bespoke">سفارش اختصاصی</a>';
+$('#topnav').innerHTML = CATS.map((c) => `<a href="#cat-${c.slug}">${c.name}</a>`).join('') + '<a href="#wedding">عقد و عروسی</a><a href="#gifts-list">هدیه</a><a href="#bespoke">سفارش اختصاصی</a>' + (pubWorks().length ? '<a class="nsep" href="#work">نمونه‌کارها</a>' : '') + (pubPosts().length ? `<a${pubWorks().length ? '' : ' class="nsep"'} href="#blog">مجله</a>` : '');
 $('#foot-cols').innerHTML = [
-  ['خدمات مشتریان', [['تماس با ما', '#visit'], ['پیگیری سفارش', '#orders'], ['ارسال و بازگشت', '#bag'], ['پرسش‌های متداول', '#home']]],
-  ['خدمات', [['سفارش اختصاصی', '#bespoke'], ['گالری رستا', '#visit'], ['سایزیاب', '#sizer']]],
-  ['دنیای رستا', [['کالکشن‌ها', '#shop'], ['داستان رستا', '#home'], ['مجله', '#home']]],
-  ['قوانین', [['شرایط استفاده', '#home'], ['حریم خصوصی', '#home'], ['ضمانت و اصالت', '#home']]]
-].map(([t, links]) => `<details ${app.matches ? '' : 'open'}><summary>${t}</summary><div class="in">${links.map(([n, hh]) => `<a href="${hh}">${n}</a>`).join('')}</div></details>`).join('');
+  ['خدمات مشتریان', [['تماس با ما', '#visit'], ['پیگیری سفارش', '#orders'], ['ارسال و بازگشت', '#page-shipping'], ['پرسش‌های متداول', '#page-faq']]],
+  ['خدمات', [['سفارش اختصاصی', '#bespoke'], ['گالری رستا', '#visit'], ['سایزیاب', '#sizer']].concat(pubWorks().length ? [['نمونه‌کارها', '#work']] : [])],
+  ['دنیای رستا', [['کالکشن‌ها', '#shop'], ['داستان رستا', '#page-about']].concat(pubPosts().length ? [['مجله', '#blog']] : [])],
+  ['قوانین', [['شرایط استفاده', '#page-terms'], ['حریم خصوصی', '#page-privacy'], ['ضمانت و اصالت', '#page-warranty']]]
+].map(([t, links]) => [t, links.filter(([, hh]) => !hh.startsWith('#page-') || pageOf(hh.slice(6)))]).filter(([, links]) => links.length).map(([t, links]) => `<details ${app.matches ? '' : 'open'}><summary>${t}</summary><div class="in">${links.map(([n, hh]) => `<a href="${hh}">${n}</a>`).join('')}</div></details>`).join('');
 
 addEventListener('hashchange', onNav);
 app.addEventListener('change', () => { if (cur) route(cur, 0); });
-counts(); onNav();
-try { if ('serviceWorker' in navigator && location.protocol === 'https:') navigator.serviceWorker.register('sw.js').catch(() => {}); } catch (e) {}
+counts(); mediaReady.then(onNav, onNav); /* uploaded pictures (IndexedDB) are ready before the first page */
+try { if (!/[?&]preview=1/.test(location.search) && 'serviceWorker' in navigator && location.protocol === 'https:') navigator.serviceWorker.register('sw.js').catch(() => {}); } catch (e) {}
 })();
 </script>
 </body>

@@ -1,8 +1,9 @@
 /* Rasta PWA service worker: app shell offline, images cache-first, video always from network. */
-const VERSION = 'rasta-v25';
+const VERSION = 'rasta-v31';
 const SHELL = [
   './',
   './index.html',
+  './assets/js/data.js',
   './manifest.webmanifest',
   './assets/img/logo.svg',
   './assets/fonts/vazirmatn-arabic.woff2',
