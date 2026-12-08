@@ -712,6 +712,21 @@ a,button{touch-action:manipulation}
 .sz-ctl{display:grid;grid-template-columns:46px minmax(0,1fr) 46px;align-items:center;gap:12px}
 .sz-ctl .sq{display:grid;place-items:center;width:46px;height:46px;border:1px solid var(--line);background:#fff;color:var(--ink);cursor:pointer}
 .sz-ctl .sq svg{width:20px;height:20px}
+.sz-stage,.sz-ctl,.sz-ctl *{touch-action:none}
+.sz-ctl{-webkit-user-select:none;user-select:none;-webkit-touch-callout:none}
+.sz-how{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+.sz-how>div{display:flex;align-items:center;gap:10px;padding:8px 12px;background:var(--mist)}
+.sz-how svg{flex:none;width:44px;height:44px}
+.sz-how p{margin:0;font-size:12px;line-height:1.75;color:var(--mute)}
+.sz-how b{display:flex;align-items:center;gap:4px;font-size:13px;color:var(--ink)}
+.sz-how b svg{width:14px;height:14px}
+.sz-how .ok b{color:#1E7A4C}
+.sz-how .no b{color:var(--accent)}
+.sz-warn{padding:6px 10px;background:#FBEFF1;color:var(--accent)!important}
+.sz-tag{position:absolute;top:10px;inset-inline-start:12px;padding:2px 10px;background:#fff;font-size:13px;font-weight:600;color:var(--ink);pointer-events:none}
+.sz-hint2{margin:0;font-size:12.5px;line-height:1.85;color:var(--mute);text-align:center}
+@media (max-height:600px){.sz-stage:not(.cal){min-height:168px!important}}
+@media (max-width:420px){.sz-how{gap:8px}.sz-how>div{gap:8px;padding:6px 10px}.sz-how svg{width:36px;height:36px}.sz-how p{font-size:11.5px;line-height:1.6}}
 .szr{width:100%;height:30px;margin:0;background:none;-webkit-appearance:none;appearance:none}
 .szr::-webkit-slider-runnable-track{height:4px;border-radius:2px;background:#E2E3E8}
 .szr::-webkit-slider-thumb{-webkit-appearance:none;width:26px;height:26px;margin-top:-11px;border-radius:50%;background:#fff;border:1.5px solid var(--ink);box-shadow:0 2px 8px rgba(0,0,0,.18)}
@@ -886,6 +901,7 @@ label.btn{cursor:pointer}
   .szm b{font-weight:800}
   .sz-saved{border:0;border-radius:var(--r-md);background:var(--pearl)}
   .sz-stage{border-radius:var(--r-lg);background:var(--pearl)}
+  .sz-how>div{border-radius:var(--r-lg);background:var(--pearl)}
   .sz-stage.cal{background:none}
   .sz-ctl .sq{border:0;border-radius:14px;background:var(--pearl)}
   .sz-read b,.sz-res b{font-weight:800}
@@ -894,6 +910,9 @@ label.btn{cursor:pointer}
   .sz-ruler{height:calc(100svh - 244px - var(--sb));margin:0 -16px;background-color:var(--pearl)}
   .sz-ruler.h{height:150px;margin:0 min(-16px,calc(50% - 50vw + 8px))}
   body.flow{padding-bottom:calc(86px + var(--sb))}
+  body.flow .install{display:none!important}
+  .sz-stage:not(.cal){min-height:196px}
+  .sz-tag{border-radius:999px}
   body.flow .toast{bottom:calc(86px + var(--sb))}
   .bz-top{padding:2px 16px 0}
   .bz-head h1{font-size:13px;font-weight:700;color:var(--mute)}
@@ -2410,16 +2429,18 @@ function szPhone(b, i) {
   const k = sh * z / row[1];
   if ((port && innerWidth > sh * 1.05) || !(k > 3.5 && k < 10)) { toast('در این نمایشگر اندازه‌ی صفحه از مدل گوشی درست درنمی‌آید؛ با کارت تنظیم کنید.'); szGo('cal'); return; }
   ppmSave(k, row[0]);
-  const nx = SZ.next; SZ.next = null; szGo(nx || 'home'); toast(`صفحه برای ${row[0]} تنظیم شد.`);
+  const nx = SZ.next; SZ.next = null; szGo(nx || 'home'); /* no toast: it would sit on − and +; the screen names the phone */
 }
 /* a phone is a touch screen whose short side is phone-sized, not a narrow browser window on a laptop */
 const szIsPhone = () => (matchMedia('(pointer: coarse)').matches || navigator.maxTouchPoints > 0) && scrShort() < 520;
 const szSetup = () => (szIsPhone() ? 'model' : 'cal'); /* phones start from the model; laptops, tablets and desktops use the card */
 /* hold − or + to keep stepping */
-let szHoldT = 0, szHeld = false;
+let szHoldT = 0, szHeld = false, szHoldId = null;
 function szStepBy(b) { const r = $('#sz-r'); if (r) { r.value = +r.value + (+b.dataset.d) * (SZ.screen === 'cal' ? 3 : SZ.screen === 'ruler' ? 5 : 1); szPaint(); } }
-document.addEventListener('pointerdown', (e) => { const b = e.target.closest('[data-act="sz-step"]'); if (!b) return; szHeld = false; clearTimeout(szHoldT); szHoldT = setTimeout(function rep() { szHeld = true; szStepBy(b); szHoldT = setTimeout(rep, 70); }, 380); });
-['pointerup', 'pointercancel'].forEach((ev) => document.addEventListener(ev, () => clearTimeout(szHoldT)));
+/* step on pointerdown, not click: phones send no click for a tap while another finger is on the screen (holding the ring) */
+document.addEventListener('keydown', () => { szHeld = false; });
+document.addEventListener('pointerdown', (e) => { const b = e.target.closest('[data-act="sz-step"]'); if (!b) return; e.preventDefault(); szHeld = true; szHoldId = e.pointerId; szStepBy(b); clearTimeout(szHoldT); szHoldT = setTimeout(function rep() { szStepBy(b); szHoldT = setTimeout(rep, 70); }, 380); });
+['pointerup', 'pointercancel'].forEach((ev) => document.addEventListener(ev, (e) => { if (e.pointerId === szHoldId) { clearTimeout(szHoldT); szHoldId = null; } }));
 
 
 const szRow = (r, br, i, tag) => `<button class="szp" type="button" data-act="sz-phone" data-b="${br}" data-i="${i}"><span><b>${esc(r[0])}</b>${tag ? `<small>${PHONES[br][0]}</small>` : ''}</span>${I.fwd}</button>`;
@@ -2469,10 +2490,15 @@ ${szCtl(200, 1400, Math.round((s.tp || k || (app.matches ? 6.2 : 3.8)) * 100), '
 <div class="bz-act one"><button class="btn" type="button" data-act="sz-cal-ok">تنظیم شد</button></div>`;
   }
   if (s.screen === 'ring') {
-    return `<div class="sz-head"><h2>انگشترتان را روی دایره بگذارید</h2><p>دایره را آن‌قدر بزرگ یا کوچک کنید که روی لبه‌ی <b>داخلی</b> انگشتر بیفتد.</p></div>${szCalLine()}
-<div class="sz-stage"><div class="sz-cross" aria-hidden="true"></div><div class="sz-circle" id="szc"></div></div>
-<div class="sz-read" aria-live="polite"><b id="sz-v"></b><small id="sz-sub"></small></div>
+    return `<div class="sz-head"><h2>انگشترتان را روی دایره بگذارید</h2></div>
+<div class="sz-how" role="group" aria-label="خط قرمز کجا بیفتد">
+<div class="ok">${szRingPic(false)}<p><b>${I.check || '✓'} درست</b>خط روی لبه‌ی داخلی، جای انگشت</p></div>
+<div class="no">${szRingPic(true)}<p><b>✕ غلط</b>خط دور بیرون فلز</p></div>
+</div>
+<div class="sz-stage"><div class="sz-cross" aria-hidden="true"></div><div class="sz-circle" id="szc"></div><span class="sz-tag" id="sz-tag" aria-hidden="true"></span></div>
 ${szCtl(130, 240, Math.round(s.d * 10), 'قطر دایره')}
+<div class="sz-read" aria-live="polite"><b id="sz-v"></b><small id="sz-sub"></small><small class="sz-warn" id="sz-warn" hidden>این سایز از بیشتر انگشترها بزرگ‌تر است. خط قرمز باید داخل سوراخ باشد، نه دور فلز.</small></div>
+<p class="sz-hint2">انگشتر را با یک انگشت روی صفحه نگه دارید و با انگشت دیگر «−» و «+» را بزنید؛ با نگه داشتن دکمه، پشت‌سرهم عوض می‌شود.</p>${szCalLine()}
 <div class="bz-act one"><button class="btn" type="button" data-act="sz-done">همین سایز است</button></div>
 <p class="sz-note"><button class="linkbtn" type="button" data-act="sz-go" data-s="${szSetup()}">دایره با انگشتر جور نیست؟ صفحه را دوباره تنظیم کنید</button></p>`;
   }
@@ -2504,6 +2530,8 @@ ${ppm() ? szCalLine() : ''}<div class="bz-act one"><button class="btn" type="but
   s.screen = 'home'; return szScreen();
 }
 const szCalLine = () => `<p class="sz-calok">${store.get('ppmSrc', '') ? `صفحه برای <span dir="ltr">${esc(store.get('ppmSrc', ''))}</span> تنظیم شده است` : 'صفحه‌ی این دستگاه با کارت تنظیم شده است'} · <button class="linkbtn" type="button" data-act="sz-go" data-s="${szSetup()}">تنظیم دوباره</button></p>`;
+/* a ring seen from above: the gold band and where the red line goes (inner edge, or wrongly the outer edge) */
+const szRingPic = (outer) => `<svg viewBox="0 0 64 64" aria-hidden="true"><circle cx="32" cy="32" r="22" fill="none" stroke="#D9BC7A" stroke-width="8"/><circle cx="32" cy="32" r="22" fill="none" stroke="#B8963F" stroke-width="8" stroke-dasharray="1 5" opacity=".35"/><circle cx="32" cy="32" r="${outer ? 26.5 : 17.5}" fill="none" stroke="var(--accent)" stroke-width="2"/></svg>`;
 const szCtl = (min, max, val, label) => `<div class="sz-ctl"><button class="sq" type="button" data-act="sz-step" data-d="-1" aria-label="کمتر">${I.minus || '−'}</button><input class="szr" id="sz-r" type="range" min="${min}" max="${max}" step="1" value="${val}" aria-label="${label}"><button class="sq" type="button" data-act="sz-step" data-d="1" aria-label="بیشتر">${I.plus}</button></div>`;
 
 function szRender(focus) {
@@ -2533,7 +2561,7 @@ function szPaint() { /* draws the live measurement for the current screen from i
   const v = +r.value / 10, k = ppm(), s = SZ;
   if (s.screen === 'cal' && app.matches) { s.tp = +r.value / 100; $('#szcard').style.width = CARD_W * s.tp + 'px'; return; }
   if (s.screen === 'cal') { s.tp = +r.value / 100; const c = $('#szcard'); c.style.width = CARD_W * s.tp + 'px'; c.style.height = CARD_L * 0.55 * s.tp + 'px'; c.style.borderRadius = (3.18 * s.tp) + 'px ' + (3.18 * s.tp) + 'px 0 0'; return; }
-  if (s.screen === 'ring') { s.d = v; const c = $('#szc'); c.style.width = c.style.height = v * k + 'px'; $('#sz-v').textContent = 'سایز ' + fa(ringOf(Math.PI * v)); $('#sz-sub').textContent = `قطر داخلی ${fmm(v)} میلی‌متر، دور ${fmm(Math.PI * v)} میلی‌متر`; return; }
+  if (s.screen === 'ring') { s.d = v; const c = $('#szc'); c.style.width = c.style.height = v * k + 'px'; $('#sz-v').textContent = 'سایز ' + fa(ringOf(Math.PI * v)); $('#sz-sub').textContent = `قطر داخلی ${fmm(v)} میلی‌متر، دور ${fmm(Math.PI * v)} میلی‌متر`; const w = $('#sz-warn'); if (w) w.hidden = ringOf(Math.PI * v) < 67; const t = $('#sz-tag'); if (t) t.textContent = 'سایز ' + fa(ringOf(Math.PI * v)); return; }
   if (s.screen === 'finger') { s.w = v; $('#szb').style.width = v * k + 'px'; $('#sz-v').textContent = 'حدود سایز ' + fa(ringOf(Math.PI * v * 0.97)); $('#sz-sub').textContent = `پهنای انگشت ${fmm(v)} میلی‌متر؛ اگر بند انگشتتان درشت است، یک سایز بزرگ‌تر بگیرید.`; return; }
   if (s.screen === 'ruler') {
     const rl = $('#szr'), hz = rl.classList.contains('h'), L = szLen(), x = Math.min(v, L - 1), full = x * s.fold, m = $('#szm');
