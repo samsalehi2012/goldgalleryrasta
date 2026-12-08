@@ -96,7 +96,7 @@ function persist() {
 }
 /* store records */
 const REC = {
-  reqs: () => { const r = LS.get('requests', []); return Array.isArray(r) ? r : []; },
+  reqs: () => { const r = LS.get('requests', []); return Array.isArray(r) ? r.map((x) => (x && x.status === 'new' ? Object.assign(x, { status: 'review' }) : x)) : []; },
   orders: () => { const r = LS.get('orders', []); return Array.isArray(r) ? r : []; },
   alerts: () => { const r = LS.get('alerts', []); return Array.isArray(r) ? r : []; },
   news: () => { const r = LS.get('news', []); return Array.isArray(r) ? r : []; },
@@ -180,7 +180,7 @@ const dataUrlToBlob = async (u) => (await fetch(u)).blob();
 
 /* ---------- shell: navigation, router, editor, save bar ---------- */
 const NAV = [
-  ['فروش', [['dash', 'داشبورد', I.dash], ['requests', 'سفارش‌های اختصاصی', I.pen, () => REC.reqs().filter((r) => r.status === 'new').length], ['orders', 'سفارش‌های فروشگاه', I.bag, () => REC.orders().filter((o) => o.status === 'new').length], ['customers', 'مشتریان', I.users], ['alerts', 'هشدارهای قیمت', I.bell]]],
+  ['فروش', [['dash', 'داشبورد', I.dash], ['requests', 'سفارش‌های اختصاصی', I.pen, () => REC.reqs().filter((r) => designOkd(r) || r.status === 'done').length], ['orders', 'سفارش‌های فروشگاه', I.bag, () => REC.orders().filter((o) => o.status === 'new').length], ['customers', 'مشتریان', I.users], ['alerts', 'هشدارهای قیمت', I.bell]]],
   ['فروشگاه', [['products', 'محصولات', I.ring], ['cats', 'دسته‌ها', I.folder], ['cols', 'کالکشن‌ها', I.layers], ['home', 'صفحه‌ی اصلی', I.home], ['bans', 'بنرها', I.banner]]],
   ['محتوا', [['pages', 'صفحه‌ها', I.file], ['blog', 'مجله', I.book], ['works', 'نمونه‌کارها', I.image]]],
   ['رشد', [['seo', 'سئو (گوگل)', I.seo], ['settings', 'تنظیمات', I.gear]]]
@@ -328,10 +328,52 @@ function mdInsert(btn) {
 }
 
 /* ---------- sales: dashboard, custom-order requests, orders, customers, price alerts ---------- */
-const RST = RSTAT.map(([k, n]) => [k, k === 'approve' ? 'در انتظار تأیید مشتری' : n]).concat([['cancel', 'بسته شد']]);
+const RST = RSTAT.map(([k, n]) => [k, k === 'approve' ? 'در انتظار تأیید مشتری' : n]).concat([['cancel', 'لغو شد']]);
+/* review and design move only on Rasta automation's events; the store admin takes over from «approve» */
+const R_AUTO = { review: ['design', 'کار در اتوماسیون رستا پذیرفته شد'], design: ['approve', 'طرح در اتوماسیون رستا برای مشتری فرستاده شد'] };
+const R_ADMIN = ['make', 'done', 'sent'];
+/* demo picture for a design with no render yet; in the final version the renders come from Rasta automation */
+const DESIGN_PH = 'data:image/svg+xml;utf8,' + encodeURIComponent('<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 600 600"><rect width="600" height="600" fill="#F6F6F6"/><circle cx="300" cy="320" r="150" fill="none" stroke="#C9A55C" stroke-width="30"/><circle cx="300" cy="320" r="150" fill="none" stroke="#E8D3A2" stroke-width="6"/><path d="M300 128l40 46-40 46-40-46z" fill="#fff" stroke="#9AA0A6" stroke-width="4"/><text x="300" y="560" font-family="Vazirmatn, Tahoma, sans-serif" font-size="26" fill="#6B6B6B" text-anchor="middle">رندر طرح، نمایشی</text></svg>');
+const designImgs = (r) => { const p = r.ref && prod(r.ref); return p && pimg(p) ? [pimg(p)] : (r.photos || []).length ? r.photos.slice(0, 2) : [DESIGN_PH]; };
+const freshReq = (r) => REC.reqs().find((q) => q.id === r.id) || r;
+const designOkd = (r) => r.status === 'approve' && !!r.design && !!r.design.approvedAt;
+const reqChip = (r) => (designOkd(r) ? chip('st-ok', 'طرح تأیید شد') : chip(`st-${r.status}`, rstName(r.status)));
+/* the customer's account, as the store keeps it */
+const accRows = (phone) => {
+  const a = accGet(normPhone(phone)); if (!a) return '<dt>حساب</dt><dd class="mute">ثبت‌نام نکرده</dd>';
+  const m = accMissing(a), ad = a.addr || {};
+  return `<dt>حساب</dt><dd>${m.length ? `${chip('st-draft', 'ناقص')}<small class="mute" style="display:block;margin-top:4px;line-height:1.8">مانده: ${m.join('، ')}</small>` : chip('st-ok', 'کامل')}</dd>${a.birth ? `<dt>تاریخ تولد</dt><dd>${birthFa(a.birth)}</dd>` : ''}${ad.address ? `<dt>نشانی</dt><dd style="line-height:1.9">${esc([ad.prov, ad.city, ad.address].filter(Boolean).join('، '))}${ad.postal ? `<br><span class="mute small">کد پستی ${fa(ad.postal)}</span>` : ''}</dd>` : ''}`;
+};
+/* Rasta automation's «design sent to the customer» comes with a product name, renders and a note; the demo asks for them */
+function designModal(r) {
+  return new Promise((res) => {
+    const first = String(r.name || '').trim().split(/\s+/)[0] || '', base = r.type === 'طبق عکس نمونه' || r.type === 'سایر' ? 'طرح' : r.type, imgs = designImgs(r);
+    const s = modal('طرح از اتوماسیون رستا', `<div class="stack"><p class="fh" style="margin:0">نمایشی: در نسخه‌ی نهایی، اتوماسیون رستا اسم محصول، رندرها و توضیح طرح را همراه همین خبر می‌فرستد. مشتری طرح را در حسابش می‌بیند و همان‌جا تأیید می‌کند.</p>
+<label class="f"><span class="fl">اسم محصول</span><input id="dm-t" maxlength="80" value="${esc(base + (first ? ' ' + first : ''))}"></label>
+<label class="f"><span class="fl">توضیح برای مشتری</span><textarea id="dm-n" rows="3">${esc(`${r.metal || ''}، ${r.karat || ''}، طبق خواسته‌ی شما. اگر تغییری لازم است، پیش از تأیید با ما در میان بگذارید.`)}</textarea></label>
+<div><span class="fl">تصویرهای طرح</span><div class="photos" style="margin-top:6px">${imgs.map((u) => `<img src="${esc(u)}" alt="">`).join('')}</div></div></div>`,
+      '<button class="btn" type="button" data-ok>فرستادن طرح برای مشتری</button><button class="btn o" type="button" data-no>انصراف</button>');
+    s.querySelector('[data-ok]').onclick = () => { const t = s.querySelector('#dm-t'); if (!t.value.trim()) { t.focus(); return; } const note = s.querySelector('#dm-n').value.trim(); closeModal(); res({ title: t.value.trim(), note, imgs, sentAt: Date.now() }); };
+    s.querySelector('[data-no]').onclick = () => { closeModal(); res(null); };
+    s._onclose = () => res(null);
+  });
+}
+function reqDesignCard(r) {
+  const x = freshReq(r), D = x.design; if (!D) return '';
+  const sms = smsLog().find((m) => m.kind === 'design-ok' && m.ref === x.id), st = x.shipTo;
+  return card('طرح فرستاده‌شده برای مشتری', `از اتوماسیون رستا، ${when(D.sentAt)}`, `<p style="margin:0 0 10px"><b>${esc(D.title)}</b></p>${(D.imgs || []).length ? `<div class="photos">${D.imgs.map((u) => `<a href="#" data-act="zoom" data-src="${esc(u)}"><img src="${esc(u)}" alt="${esc(D.title)}"></a>`).join('')}</div>` : ''}${D.note ? `<p class="small" style="line-height:2;margin-top:10px;white-space:pre-wrap">${esc(D.note)}</p>` : ''}<div style="margin-top:12px">${D.approvedAt
+    ? noteBox(`مشتری طرح را ${when(D.approvedAt)} در حسابش تأیید کرد.${sms ? ` پیامک به ${sms.to ? phoneFa(sms.to) : 'مدیر (شماره‌ی مدیر در تنظیمات خالی است)'}: «${esc(sms.text)}»` : ''}`)
+    : noteBox('منتظر تأیید مشتری؛ مشتری طرح را در حسابش می‌بیند و همان‌جا تأیید می‌کند.', 1)}</div>${st && st.address ? `<div class="sep"></div><dl class="kv" style="grid-template-columns:88px 1fr"><dt>ارسال به</dt><dd style="line-height:1.9">${esc(st.name || '')}، <span class="ltr">${phoneFa(st.phone)}</span><br>${esc([st.prov, st.city, st.address].filter(Boolean).join('، '))}، کد پستی ${fa(st.postal || '')}</dd></dl>` : ''}`);
+}
+const reqEvents = (r) => {
+  const x = freshReq(r), D = x.design;
+  return (x.history || []).map((h) => ({ at: h.at, t: `${rstName(h.s)}${h.by === 'auto' ? '، از اتوماسیون رستا' : h.by === 'admin' ? '، با دست ادمین' : ''}` }))
+    .concat(D && D.approvedAt ? [{ at: D.approvedAt, t: 'مشتری طرح را در حسابش تأیید کرد' }] : []).sort((a, b) => b.at - a.at);
+};
+
 const rstName = (k) => (RST.find((x) => x[0] === k) || RST[0])[1];
 const ostName = (k) => (OSTAT.find((x) => x[0] === k) || OSTAT[0])[1];
-const RHINT = { new: 'با مشتری تماس بگیرید و جزئیات را بپرسید.', review: 'وزن، قیمت تقریبی و زمان ساخت را به مشتری بگویید.', design: 'اسکچ یا مدل سه‌بعدی را آماده کنید و برای مشتری بفرستید.', approve: 'طرح فرستاده شده؛ منتظر تأیید و پیش‌پرداخت مشتری هستید.', make: 'قطعه در کارگاه ساخته می‌شود. پیش از ارسال از آن عکس بگیرید و برای مشتری بفرستید.', done: 'قطعه آماده است. اگر مشتری اجازه داد، آن را در نمونه‌کارها منتشر کنید.', cancel: 'این درخواست بسته شده است.' };
+const RHINT = { review: 'درخواست به اتوماسیون رستا رفته است. وقتی کار آنجا پذیرفته شود، وضعیت خودکار «طراحی و مدل سه‌بعدی» می‌شود.', design: 'طراحی در اتوماسیون رستا انجام می‌شود. وقتی طرح برای مشتری فرستاده شود، وضعیت خودکار «در انتظار تأیید مشتری» می‌شود.', approve: 'طرح برای مشتری فرستاده شده و او آن را در حسابش می‌بیند و تأیید می‌کند. بعد از تأیید و پیش‌پرداخت، «در حال ساخت» را بزنید.', make: 'قطعه در کارگاه ساخته می‌شود. پیش از ارسال از آن عکس بگیرید و برای مشتری بفرستید.', done: 'قطعه آماده است. بعد از ارسال یا تحویل در گالری، «ارسال شد» را بزنید.', sent: 'قطعه به مشتری رسیده یا در راه است. اگر مشتری اجازه داد، آن را در نمونه‌کارها منتشر کنید.', cancel: 'این درخواست لغو شده است.' };
 const OHINT = { new: 'پرداخت هنوز تأیید نشده؛ با مشتری هماهنگ کنید.', paid: 'پرداخت انجام شده. قطعه را آماده و بسته‌بندی کنید.', prep: 'پس از ارسال، کد رهگیری را وارد کنید و وضعیت را «ارسال شد» بگذارید.', sent: 'قطعه در راه است.', done: 'سفارش تحویل شده است.', cancel: 'سفارش لغو شده است.' };
 const waLink = (phone, text) => `https://wa.me/${waNum(phone)}?text=${encodeURIComponent(text)}`;
 const contactBtns = (phone, text) => `<div class="contact"><a class="btn o sm" href="tel:${phone}">${I.phone}تماس</a><a class="btn o sm" href="${waLink(phone, text)}" target="_blank" rel="noopener">${I.chat}واتس‌اپ</a><a class="btn o sm" href="sms:${phone}?body=${encodeURIComponent(text)}">${I.sms}پیامک</a><button class="btn g sm" type="button" data-act="copy" data-copy="${phone}">${I.copy}کپی شماره</button></div>`;
@@ -346,14 +388,17 @@ function customers() {
   REC.orders().forEach((o) => { const c = get(o.phone); if (!c) return; c.orders.push(o); c.name = c.name || o.name || ''; c.city = c.city || o.city || ''; if (o.status !== 'cancel') c.spent += o.total || 0; c.sample = c.sample || !!o.sample; seen(c, o.at); });
   REC.alerts().forEach((a) => { const c = get(a.phone); if (!c) return; c.alerts.push(a); seen(c, a.at); });
   REC.news().forEach((n) => { const c = get(n.phone); if (!c) return; c.news = true; seen(c, n.at); });
+  Object.values(accAll()).forEach((a) => { const c = get(a.phone); if (!c) return; c.acct = a; if (a.name) c.name = a.name; c.city = c.city || (a.addr || {}).city || ''; c.sample = c.sample || !!a.sample; seen(c, a.at); });
   return [...m.values()].map((c) => Object.assign(c, { note: (crm[c.phone] || {}).note || '', tags: (crm[c.phone] || {}).tags || [] })).sort((a, b) => b.last - a.last);
 }
 
 /* dashboard */
+/* the store's outgoing SMS (demo: a log; final: the SMS panel) */
+const smsCard = (S) => { const sm = smsLog().slice(0, 5), mgr = S.contact.manager; return card('پیامک‌های فروشگاه', mgr ? `به مدیر: ${phoneFa(mgr)}` : '', `${mgr ? '' : noteBox('موبایل مدیر فروشگاه ثبت نشده؛ پیامک تأیید طرح‌ها به کسی نمی‌رسد. <a href="#settings">ثبت در تنظیمات</a>', 1)}${sm.length ? `<div class="todo">${sm.map((m) => `<a href="${m.ref ? '#req-' + esc(m.ref) : '#dash'}"><span class="tx"><b style="font-weight:400;line-height:1.9">${esc(m.text)}${m.sample ? '<span class="sample">نمونه</span>' : ''}</b><small>${m.to ? phoneFa(m.to) : 'بدون گیرنده'}، ${ago(m.at)}</small></span></a>`).join('')}</div>` : '<p class="mute small">هنوز پیامکی فرستاده نشده است.</p>'}<p class="fh" style="margin-top:8px">نمایشی: پیامک واقعاً فرستاده نمی‌شود؛ در نسخه‌ی نهایی از پنل پیامک می‌رود.</p>`); };
 VIEWS.dash = () => {
   head('داشبورد', null, `<a class="btn o sm d-only" href="index.html" target="_blank" rel="noopener">${I.ext}دیدن فروشگاه</a>`);
   const rs = REC.reqs(), os = REC.orders(), al = REC.alerts(), S = db.settings, C = db.camp, rate = numT(S.rate), ry = numT(S.rateY) || rate;
-  const nR = rs.filter((r) => r.status === 'new').length, aR = rs.filter((r) => r.status === 'approve').length, mR = rs.filter((r) => ['design', 'make'].includes(r.status)).length;
+  const nR = rs.filter((r) => ['review', 'design'].includes(r.status)).length, aR = rs.filter((r) => r.status === 'approve').length, aOk = rs.filter(designOkd).length, mR = rs.filter((r) => r.status === 'make').length, dR = rs.filter((r) => r.status === 'done').length;
   const nO = os.filter((o) => o.status === 'new').length, sO = os.filter((o) => ['paid', 'prep'].includes(o.status)).length;
   const monthSales = os.filter((o) => o.status !== 'cancel' && sameJMonth(o.at)).reduce((a, o) => a + (o.total || 0), 0);
   const hit = al.filter((a) => rate && rate <= a.target).length, issues = seoIssues(), errs = issues.filter((x) => x.lv === 'e').length;
@@ -361,20 +406,22 @@ VIEWS.dash = () => {
   let today = jdate(Date.now(), true); try { today = new Intl.DateTimeFormat('fa-IR', { timeZone: 'Asia/Tehran', weekday: 'long' }).format(new Date()) + '، ' + today; } catch (e) { /* date only */ }
   const live = C.on && C.items.length && (!C.end || Date.parse(C.end) > Date.now()), left = C.end ? Math.ceil((Date.parse(C.end) - Date.now()) / 864e5) : 0;
   const todo = [
-    [nR, 'درخواست سفارش اختصاصی تازه', 'منتظر تماس کارشناس', '#requests', 1],
     [nO, 'سفارش تازه‌ی فروشگاه', 'پرداخت و هماهنگی ارسال', '#orders', 1],
     [sO, 'سفارش آماده‌ی ارسال', 'بسته‌بندی و ارسال بیمه‌شده', '#orders'],
-    [aR, 'طرح در انتظار تأیید مشتری', 'اگر خبری نشد پیگیری کنید', '#requests'],
-    [mR, 'سفارش اختصاصی در دست طراحی یا ساخت', '', '#requests'],
+    [aOk, 'طرحی که مشتری در حسابش تأیید کرده', 'بعد از پیش‌پرداخت، «در حال ساخت» را بزنید', '#requests', 1],
+    [aR - aOk, 'طرح در انتظار تأیید مشتری', 'مشتری طرح را در حسابش می‌بیند و تأیید می‌کند', '#requests'],
+    [dR, 'سفارش اختصاصی آماده‌ی تحویل', 'ارسال یا تحویل در گالری', '#requests', 1],
+    [mR, 'سفارش اختصاصی در دست ساخت', '', '#requests'],
+    [nR, 'سفارش اختصاصی در اتوماسیون رستا', 'بررسی و طراحی؛ وضعیت خودکار به‌روز می‌شود', '#requests'],
     [hit, 'هشدار قیمتی که به نرخ هدف رسیده', 'به این مشتری‌ها خبر بدهید', '#alerts', 1],
     [errs, 'مورد سئو که امتیاز را پایین آورده', 'توضیح محصول، توضیح عکس یا متن صفحه‌ها', '#seo'],
     [ph + miss, 'متن یا اطلاعاتی که هنوز باید نوشته شود', ph ? 'متن‌های داخل [ ] در صفحه‌ها' : 'تلفن یا نشانی گالری', ph ? '#pages' : '#settings']
   ].filter((x) => x[0] > 0);
-  const recent = rs.map((r) => ({ t: r.at, h: '#req-' + r.id, b: `${esc(r.name || 'مشتری')}، ${esc(r.type)}`, s: 'سفارش اختصاصی', c: chip('st-' + r.status, rstName(r.status)), sm: r.sample }))
+  const recent = rs.map((r) => ({ t: r.at, h: '#req-' + r.id, b: `${esc(r.name || 'مشتری')}، ${esc(r.type)}`, s: 'سفارش اختصاصی', c: reqChip(r), sm: r.sample }))
     .concat(os.map((o) => ({ t: o.at, h: '#order-' + o.id, b: `${esc(o.name)}، ${fa(o.items.reduce((a, b) => a + b.qty, 0))} قطعه`, s: money(o.total), c: chip('st-' + o.status, ostName(o.status)), sm: o.sample }))).sort((a, b) => b.t - a.t).slice(0, 6);
   show(`<div class="hello"><div><h2>سلام</h2><p>${today}</p></div></div>
 <div class="kpis">
-<a class="kpi${nR ? ' hot' : ''}" href="#requests"><small>سفارش اختصاصی تازه</small><b>${fa(nR)}</b><span>${fa(rs.length)} درخواست در کل</span></a>
+<a class="kpi${aOk + dR ? ' hot' : ''}" href="#requests"><small>سفارش اختصاصی در جریان</small><b>${fa(nR + aR + mR + dR)}</b><span>${fa(aOk + dR)} منتظر کار شما، ${fa(rs.length)} در کل</span></a>
 <a class="kpi${nO ? ' hot' : ''}" href="#orders"><small>سفارش فروشگاه در جریان</small><b>${fa(nO + sO)}</b><span>${fa(os.length)} سفارش در کل</span></a>
 <a class="kpi" href="#orders"><small>فروش این ماه</small><b style="font-size:20px">${tmn(monthSales)}</b><span>تومان، بدون لغوشده‌ها</span></a>
 <a class="kpi" href="#customers"><small>مشتریان</small><b>${fa(customers().length)}</b><span>از سفارش‌ها، درخواست‌ها و هشدارها</span></a>
@@ -383,6 +430,7 @@ VIEWS.dash = () => {
 ${card('کارهای امروز', todo.length ? '' : 'کار عقب‌افتاده‌ای نیست.', todo.length ? `<div class="todo">${todo.map(([n, t, s, h, hot]) => `<a href="${h}"><span class="n${hot ? ' hot' : ''}">${fa(n)}</span><span class="tx"><b>${t}</b>${s ? `<small>${s}</small>` : ''}</span>${I.left}</a>`).join('')}</div>` : '')}
 ${card('آخرین فعالیت‌ها', '', recent.length ? `<div class="todo">${recent.map((x) => `<a href="${x.h}"><span class="tx"><b>${x.b}${x.sm ? '<span class="sample">نمونه</span>' : ''}</b><small>${x.s}، ${ago(x.t)}</small></span>${x.c}</a>`).join('')}</div>` : `<p class="mute small">هنوز سفارش یا درخواستی ثبت نشده است. برای دیدن پنل با داده‌ی نمونه، از <a href="#settings" style="text-decoration:underline">تنظیمات</a> «افزودن داده‌ی نمونه» را بزنید.</p>`)}
 </div><div class="col">
+${smsCard(S)}
 ${S.rateSrc.mode === 'auto' ? card('نرخ طلای ۱۸ عیار', `خودکار از ${esc((RATE_PRESETS[S.rateSrc.provider] || {}).n || 'وب‌سرویس')}`, `<div class="rnow"><b>${tmn(rate)}</b><span>تومان برای هر گرم</span></div><p class="small mute" style="margin-top:4px">${S.rateSrc.okAt ? 'به‌روزرسانی ' + ago(S.rateSrc.okAt) : 'هنوز از وب‌سرویس دریافت نشده'}${ry && rate !== ry ? `، ${rate > ry ? 'بالاتر' : 'پایین‌تر'} از دیروز` : ''}</p>${S.rateSrc.pending ? `<div class="note w" style="margin-top:10px">${I.warn}<span>نرخ تازه‌ی وب‌سرویس (${tmn(S.rateSrc.pending)}) بیش از ۸٪ با نرخ فعلی فرق دارد و منتظر تأیید شماست.</span></div><button class="btn sm" type="button" data-act="rate-accept" style="margin-top:8px">تأیید نرخ تازه</button>` : S.rateSrc.err ? `<div style="margin-top:10px">${noteBox(esc(S.rateSrc.err), 1)}</div>` : ''}<div class="row" style="margin-top:12px"><button class="btn o sm" type="button" data-act="rate-now">${I.clock}به‌روزرسانی الان</button><a class="btn g sm" href="#settings">تنظیمات نرخ</a></div>`)
   : card('نرخ طلای ۱۸ عیار', `دستی؛ آخرین ثبت: ${esc(fa(S.rateAt || '—'))}${ry && rate !== ry ? `، ${rate > ry ? 'بالاتر' : 'پایین‌تر'} از دیروز` : ''}`, `<form class="rateq" id="rate-q"><label class="f"><span class="fl">هر گرم، به تومان</span><span class="unit"><input id="rq" inputmode="numeric" value="${tmn(rate)}" aria-describedby="rq-h"><span>تومان</span></span></label><button class="btn" type="submit">ثبت نرخ امروز</button></form><small class="fh" id="rq-h" style="display:block;margin-top:8px">قیمت همه‌ی قطعه‌ها با این نرخ حساب می‌شود. <a href="#settings" style="text-decoration:underline">اتصال به وب‌سرویس قیمت طلا</a> تا نرخ خودکار به‌روز شود.</small>`)}
 ${card('ردیف تخفیف صفحه‌ی اصلی', live ? `${esc(C.title)}، ${left > 0 ? fa(left) + ' روز مانده' : 'امروز تمام می‌شود'}` : C.on ? 'روشن است ولی زمانش تمام شده یا قطعه‌ای ندارد' : 'خاموش است', `<div class="row sb">${fSwQuick('camp-on', 'نمایش در صفحه‌ی اصلی', C.on)}<a class="btn o sm" href="#home" data-act="go-camp">ویرایش</a></div>`)}
@@ -409,8 +457,8 @@ VIEWS.requests = () => {
   if (q) { const n = toEn(q); list = list.filter((r) => [r.name, r.phone, r.id, r.type, r.desc].join(' ').includes(q) || String(r.phone).includes(n) || String(r.id).includes(n)); }
   show(`<div class="tabs" role="tablist">${[['all', 'همه', all.length]].concat(RST.map(([k, n]) => [k, n, cnt(k)])).map(([k, n, c]) => `<button type="button" role="tab" aria-selected="${k === st}" class="${k === st ? 'on' : ''}" data-act="rst" data-k="${k}">${n}${c ? ` <small>${fa(c)}</small>` : ''}</button>`).join('')}</div>
 <div class="tools"><label class="search"><span class="vh">جست‌وجو</span>${I.search}<input id="rq-s" placeholder="نام، شماره‌ی موبایل یا شماره‌ی درخواست" value="${esc(q)}"></label></div>
-${list.length ? `<table class="tbl"><thead><tr><th>درخواست</th><th>مشتری</th><th>قطعه</th><th>وضعیت</th><th>زمان</th></tr></thead><tbody>${list.map((r) => `<tr data-href="#req-${r.id}"><td class="num">${fa(r.id)}${r.sample ? '<span class="sample">نمونه</span>' : ''}</td><td><b class="nm">${esc(r.name || '—')}</b><div class="mute small ltr" style="text-align:right">${phoneFa(r.phone)}</div></td><td>${esc(r.type)}${r.metal ? '، ' + esc(r.metal) : ''}${r.photos && r.photos.length ? ` <span class="mute small">(${fa(r.photos.length)} عکس)</span>` : ''}</td><td>${chip('st-' + r.status, rstName(r.status))}</td><td class="mute small">${ago(r.at)}</td></tr>`).join('')}</tbody></table>
-<div class="list m-only">${list.map((r) => `<a class="li" href="#req-${r.id}"><span class="tx"><b>${esc(r.name || 'مشتری')}، ${esc(r.type)}${r.sample ? '<span class="sample">نمونه</span>' : ''}</b><small>درخواست ${fa(r.id)}، ${ago(r.at)}</small></span><span class="end">${chip('st-' + r.status, rstName(r.status))}</span></a>`).join('')}</div>`
+${list.length ? `<table class="tbl"><thead><tr><th>درخواست</th><th>مشتری</th><th>قطعه</th><th>وضعیت</th><th>زمان</th></tr></thead><tbody>${list.map((r) => `<tr data-href="#req-${r.id}"><td class="num">${fa(r.id)}${r.sample ? '<span class="sample">نمونه</span>' : ''}</td><td><b class="nm">${esc(r.name || '—')}</b><div class="mute small ltr" style="text-align:right">${phoneFa(r.phone)}</div></td><td>${esc(r.type)}${r.metal ? '، ' + esc(r.metal) : ''}${r.photos && r.photos.length ? ` <span class="mute small">(${fa(r.photos.length)} عکس)</span>` : ''}</td><td>${reqChip(r)}</td><td class="mute small">${ago(r.at)}</td></tr>`).join('')}</tbody></table>
+<div class="list m-only">${list.map((r) => `<a class="li" href="#req-${r.id}"><span class="tx"><b>${esc(r.name || 'مشتری')}، ${esc(r.type)}${r.sample ? '<span class="sample">نمونه</span>' : ''}</b><small>درخواست ${fa(r.id)}، ${ago(r.at)}</small></span><span class="end">${reqChip(r)}</span></a>`).join('')}</div>`
     : empty(all.length ? 'درخواستی با این فیلتر نیست.' : 'هنوز درخواست سفارش اختصاصی نرسیده است.', all.length ? '' : 'درخواست‌هایی که مشتری‌ها از فرم «سفارش اختصاصی» می‌فرستند اینجا می‌آیند.', all.length ? '' : '<a class="btn o" href="index.html#bespoke" target="_blank" rel="noopener">دیدن فرم در فروشگاه</a>')}`);
   const s = $('#rq-s'); s.oninput = () => { VIEWSTATE.rq = s.value; clearTimeout(s._t); s._t = setTimeout(() => { VIEWS.requests(); const n = $('#rq-s'); n.focus(); n.setSelectionRange(n.value.length, n.value.length); }, 250); };
 };
@@ -423,29 +471,66 @@ VIEWS['req-'] = (id) => {
   const p = r.ref && prod(r.ref), msg = `سلام ${r.name || ''}، از گالری رستا تماس می‌گیریم درباره‌ی درخواست سفارش اختصاصی شماره‌ی ${fa(r.id)} (${r.type}).`;
   const rows = [['نوع قطعه', r.type], ['عیار', r.karat], ['رنگ طلا', r.metal], ['نگین', r.stone], ['وزن تقریبی', r.weight], ['سایز', r.size], ['طول زنجیر', r.chain], ['زمان لازم', r.when]].filter((x) => x[1]);
   editor({
-    data: { status: r.status || 'new', adminNote: r.adminNote || '', quote: r.quote || '', deposit: r.deposit || '' },
+    data: { status: r.status || 'review', adminNote: r.adminNote || '', quote: r.quote || '', deposit: r.deposit || '' },
     view: (d) => `<div class="grid2"><div class="col">
 ${card('جزئیات درخواست', `ثبت‌شده ${when(r.at)}${r.sample ? '، داده‌ی نمونه' : ''}`, `<dl class="kv">${rows.map(([k, v]) => `<dt>${k}</dt><dd>${esc(v)}</dd>`).join('')}</dl>${r.desc ? `<div class="sep"></div><p style="line-height:2;white-space:pre-wrap">${esc(r.desc)}</p>` : ''}`)}
 ${r.photos && r.photos.length ? card('عکس‌های مشتری', 'برای دیدن بزرگ‌تر روی عکس بزنید.', `<div class="photos">${r.photos.map((u) => `<a href="#" data-act="zoom" data-src="${esc(u)}"><img src="${esc(u)}" alt="عکس نمونه‌ی مشتری"></a>`).join('')}</div>`) : r.noPhotos ? card('عکس‌های مشتری', '', noteBox('مشتری عکس فرستاده بود ولی حجمش برای ذخیره در مرورگر زیاد بود. در نسخه‌ی نهایی عکس‌ها روی سرور ذخیره می‌شوند.', 1)) : ''}
+${reqDesignCard(r)}
 ${p ? card('بر اساس این محصول', '', `<a class="li" style="border:1px solid var(--line);border-radius:10px" href="index.html#p-${p.id}" target="_blank" rel="noopener">${thumb(pimg(p))}<span class="tx"><b>${esc(p.name)}</b><small>${catName(p.cat)}، ${fw(p.w)} گرم</small></span>${I.ext}</a>`) : ''}
 ${card('قیمت و یادداشت داخلی', 'فقط مدیر و کارشناس‌ها این بخش را می‌بینند.', `<div class="cols2">${fIn('قیمت پیشنهادی', 'quote', d.quote ? tmn(d.quote) : '', { t: 'n', unit: 'تومان', im: 'numeric', opt: 1 })}${fIn('پیش‌پرداخت دریافت‌شده', 'deposit', d.deposit ? tmn(d.deposit) : '', { t: 'n', unit: 'تومان', im: 'numeric', opt: 1 })}</div><div style="margin-top:14px">${fTa('یادداشت', 'adminNote', d.adminNote, { ph: 'مثلاً: وزن نهایی ۶ گرم، طرح دوم را پسندید، پنجشنبه تماس دوباره.', rows: 4 })}</div>`)}
-${(r.history || []).length ? card('تاریخچه', '', `<ul class="hist">${r.history.slice().reverse().map((x) => `<li>${rstName(x.s)}، ${when(x.at)}</li>`).join('')}<li>ثبت درخواست، ${when(r.at)}</li></ul>`) : ''}
+${reqEvents(r).length ? card('تاریخچه', '', `<ul class="hist">${reqEvents(r).map((e) => `<li>${e.t}، ${when(e.at)}</li>`).join('')}<li>ثبت درخواست، ${when(r.at)}</li></ul>`) : ''}
 </div><div class="col">
-${card('وضعیت', '', `${(() => { const i = RSTAT.findIndex((x) => x[0] === d.status), nx = i >= 0 && i < RSTAT.length - 1 ? RSTAT[i + 1] : null; return nx ? `<button class="btn block" type="button" data-act="req-next" data-s="${nx[0]}" style="margin-bottom:12px">رفتن به مرحله‌ی بعد: ${rstName(nx[0])}</button>` : ''; })()}${fSel('یا انتخاب دستی', 'status', d.status, RST)}<p class="fh" style="margin-top:8px"><b>کار بعدی:</b> ${RHINT[d.status] || ''}</p><p class="fh">مشتری وضعیت را در «سفارش‌های من» می‌بیند. بعد از تغییر، «ذخیره» را بزنید.</p>`)}
-${card('مشتری', '', `<dl class="kv" style="grid-template-columns:88px 1fr"><dt>نام</dt><dd>${esc(r.name || '—')}</dd><dt>موبایل</dt><dd class="ltr" style="text-align:right">${phoneFa(r.phone)}</dd>${r.channel ? `<dt>راه تماس</dt><dd>${esc(r.channel)}</dd>` : ''}${r.ctime ? `<dt>زمان تماس</dt><dd>${esc(r.ctime)}</dd>` : ''}</dl><div class="sep"></div>${contactBtns(r.phone, msg)}<a class="btn g sm" style="margin-top:8px" href="#cust-${normPhone(r.phone)}">${I.users}پرونده‌ی مشتری</a>`)}
-${card('نمونه‌کار', 'قطعه‌های تمام‌شده، با اجازه‌ی مشتری، بهترین محتوای سایت‌اند.', r.workId && db.works.some((w) => w.id === r.workId) ? `<a class="btn o sm" href="#work-${r.workId}">${I.image}دیدن نمونه‌کار</a>` : `<button class="btn o sm" type="button" data-act="req-work" data-id="${r.id}"${d.status !== 'done' ? ' disabled' : ''}>${I.image}انتشار به‌عنوان نمونه‌کار</button>${d.status !== 'done' ? '<p class="fh" style="margin-top:8px">وقتی وضعیت «آماده‌ی تحویل» شد فعال می‌شود.</p>' : ''}`)}
+${card('وضعیت', R_AUTO[d.status] ? 'این مرحله را اتوماسیون رستا جلو می‌برد' : '', reqStatusBody(r, d))}
+${card('مشتری', '', `<dl class="kv" style="grid-template-columns:88px 1fr"><dt>نام</dt><dd>${esc(r.name || '—')}</dd><dt>موبایل</dt><dd class="ltr" style="text-align:right">${phoneFa(r.phone)}</dd>${r.channel ? `<dt>راه تماس</dt><dd>${esc(r.channel)}</dd>` : ''}${r.ctime ? `<dt>زمان تماس</dt><dd>${esc(r.ctime)}</dd>` : ''}${accRows(r.phone)}</dl><div class="sep"></div>${contactBtns(r.phone, msg)}<a class="btn g sm" style="margin-top:8px" href="#cust-${normPhone(r.phone)}">${I.users}پرونده‌ی مشتری</a>`)}
+${card('نمونه‌کار', 'قطعه‌های تمام‌شده، با اجازه‌ی مشتری، بهترین محتوای سایت‌اند.', r.workId && db.works.some((w) => w.id === r.workId) ? `<a class="btn o sm" href="#work-${r.workId}">${I.image}دیدن نمونه‌کار</a>` : `<button class="btn o sm" type="button" data-act="req-work" data-id="${r.id}"${!['done', 'sent'].includes(d.status) ? ' disabled' : ''}>${I.image}انتشار به‌عنوان نمونه‌کار</button>${!['done', 'sent'].includes(d.status) ? '<p class="fh" style="margin-top:8px">وقتی وضعیت «آماده‌ی تحویل» شد فعال می‌شود.</p>' : ''}`)}
 </div></div>`,
     re: /^status$/,
     save: (d) => {
       const l = REC.reqs(), x = l.find((q) => q.id === id); if (!x) return { err: 'این درخواست دیگر وجود ندارد.' };
-      if (x.status !== d.status) (x.history = x.history || []).push({ at: Date.now(), s: d.status });
+      if (x.status !== d.status) (x.history = x.history || []).push({ at: Date.now(), s: d.status, by: 'admin' });
       Object.assign(x, { status: d.status, adminNote: d.adminNote, quote: d.quote, deposit: d.deposit });
       if (!putReqs(l)) return { err: 'ذخیره نشد؛ فضای مرورگر پر است.' };
       return { msg: 'ذخیره شد. مشتری وضعیت تازه را در «سفارش‌های من» می‌بیند.' };
     }
   });
 };
-ACT['req-next'] = (b) => { if (!ED) return; ED.draft.status = b.dataset.s; setDirty(true); paint(true); };
+/* the record as stored now: automation events and saves add history after the view was built */
+const reqHist = (r) => ((REC.reqs().find((q) => q.id === r.id) || r).history || []);
+/* status card: read-only while Rasta automation owns the request, then the admin's own steps */
+function reqStatusBody(r, d) {
+  const s = d.status, ok = s === 'approve' && designOkd(freshReq(r)), hint = `<p class="fh" style="margin-top:8px"><b>کار بعدی:</b> ${ok ? 'مشتری طرح را در حسابش تأیید کرد. بعد از دریافت پیش‌پرداخت، «در حال ساخت» را بزنید.' : RHINT[s] || ''}</p>`;
+  if (R_AUTO[s]) {
+    const [, ev] = R_AUTO[s];
+    return `<p style="margin:0 0 4px">${chip('st-' + s, rstName(s))}</p>${hint}`
+      + `<div class="sep"></div><p class="fh"><b>نمایشی:</b> در نسخه‌ی نهایی این خبر از اتوماسیون رستا می‌رسد. برای امتحان:</p><button class="btn o sm" type="button" data-act="req-auto" data-id="${r.id}" style="margin-top:6px">${I.refresh || ''}${ev}</button>`
+      + `<div class="sep"></div><button class="btn g sm" type="button" data-act="req-cancel" data-id="${r.id}">${I.x || ''}لغو درخواست</button>`;
+  }
+  const i = R_ADMIN.indexOf(s), nx = s === 'approve' ? 'make' : i >= 0 && i < R_ADMIN.length - 1 ? R_ADMIN[i + 1] : null;
+  const opts = s === 'cancel' ? RST : RST.filter(([k]) => k === s || R_ADMIN.includes(k) || k === 'cancel');
+  return `${nx ? `<button class="btn block" type="button" data-act="req-next" data-s="${nx}" data-id="${r.id}" style="margin-bottom:12px">رفتن به مرحله‌ی بعد: ${rstName(nx)}</button>` : ''}${fSel(nx ? 'یا انتخاب دستی' : 'انتخاب دستی', 'status', s, opts)}${hint}<p class="fh">مشتری وضعیت را در «سفارش‌های من» می‌بیند. ${nx ? 'دکمه‌ی مرحله‌ی بعد پس از تأیید شما خودکار ذخیره می‌شود؛ انتخاب دستی را با «ذخیره» ثبت کنید.' : 'انتخاب دستی را با «ذخیره» ثبت کنید.'}</p>`;
+}
+/* a step changes what the customer sees: ask first, then save at once, so a stray tap never moves a request */
+ACT['req-next'] = async (b) => {
+  if (!ED) return; const from = ED.draft.status, to = b.dataset.s;
+  if (!(await ask('رفتن به مرحله‌ی بعد', `وضعیت درخواست ${fa(b.dataset.id)} از «${rstName(from)}» به «${rstName(to)}» تغییر می‌کند و مشتری آن را در «سفارش‌های من» می‌بیند. مطمئنید؟`, `بله، «${rstName(to)}»`)) || !ED) return;
+  ED.draft.status = to; setDirty(true); await doSave();
+};
+ACT['req-cancel'] = async (b) => {
+  if (!ED) return;
+  if (!(await ask('لغو درخواست', `درخواست ${fa(b.dataset.id)} لغو می‌شود و مشتری «لغو شد» را در «سفارش‌های من» می‌بیند. مطمئنید؟`, 'بله، لغو شود', 1)) || !ED) return;
+  ED.draft.status = 'cancel'; setDirty(true); await doSave();
+};
+/* demo stand-in for Rasta automation's event: writes the record directly, as the server would, and keeps any unsaved notes */
+ACT['req-auto'] = async (b) => {
+  const x0 = REC.reqs().find((q) => q.id === b.dataset.id); if (!x0 || !R_AUTO[x0.status]) return;
+  const design = x0.status === 'design' ? await designModal(x0) : null; if (x0.status === 'design' && !design) return;
+  const l = REC.reqs(), x = l.find((q) => q.id === b.dataset.id); if (!x || x.status !== x0.status) return;
+  const to = R_AUTO[x.status][0];
+  x.status = to; (x.history = x.history || []).push({ at: Date.now(), s: to, by: 'auto' }); if (design) x.design = design;
+  if (!putReqs(l)) { toast('ذخیره نشد؛ فضای مرورگر پر است.', true); return; }
+  if (ED) { ED.data.status = to; ED.draft.status = to; paint(true); }
+  paintNav(); toast('اتوماسیون رستا: وضعیت شد «' + rstName(to) + '».');
+};
 ACT['req-del'] = async (b) => {
   if (!(await ask('حذف درخواست', 'این درخواست و عکس‌هایش برای همیشه حذف می‌شوند.', 'حذف', 1))) return;
   putReqs(REC.reqs().filter((r) => r.id !== b.dataset.id)); setDirty(false); ED = null; toast('درخواست حذف شد.'); location.hash = '#requests';
@@ -536,11 +621,11 @@ VIEWS['cust-'] = (phone) => {
   editor({
     data: { note: c.note, tags: c.tags },
     view: (d) => `<div class="grid2"><div class="col">
-${card('سفارش‌ها و درخواست‌ها', '', c.orders.length + c.reqs.length ? `<div class="todo">${c.orders.map((o) => `<a href="#order-${o.id}"><span class="tx"><b>سفارش ${fa(o.id)}، ${tmn(o.total)} تومان</b><small>${o.items.map((i) => esc(i.name)).join('، ')}، ${when(o.at)}</small></span>${chip('st-' + o.status, ostName(o.status))}</a>`).join('')}${c.reqs.map((r) => `<a href="#req-${r.id}"><span class="tx"><b>سفارش اختصاصی ${fa(r.id)}، ${esc(r.type)}</b><small>${when(r.at)}</small></span>${chip('st-' + r.status, rstName(r.status))}</a>`).join('')}</div>` : '<p class="mute small">سفارشی ندارد.</p>')}
+${card('سفارش‌ها و درخواست‌ها', '', c.orders.length + c.reqs.length ? `<div class="todo">${c.orders.map((o) => `<a href="#order-${o.id}"><span class="tx"><b>سفارش ${fa(o.id)}، ${tmn(o.total)} تومان</b><small>${o.items.map((i) => esc(i.name)).join('، ')}، ${when(o.at)}</small></span>${chip('st-' + o.status, ostName(o.status))}</a>`).join('')}${c.reqs.map((r) => `<a href="#req-${r.id}"><span class="tx"><b>سفارش اختصاصی ${fa(r.id)}، ${esc(r.type)}</b><small>${when(r.at)}</small></span>${reqChip(r)}</a>`).join('')}</div>` : '<p class="mute small">سفارشی ندارد.</p>')}
 ${c.alerts.length ? card('هشدار قیمت', '', `<div class="todo">${c.alerts.map((a) => `<a href="#alerts"><span class="tx"><b>هر گرم ${tmn(a.target)} تومان</b><small>${fa(a.pct)}٪ زیر نرخ روز ثبت، ${when(a.at)}</small></span></a>`).join('')}</div>`) : ''}
 ${card('یادداشت و برچسب', 'برچسب‌ها برای دسته‌بندی مشتری‌هاست؛ مثل «مشتری ویژه» یا «عروس».', `${fIn('برچسب‌ها', 'tags', d.tags.join('، '), { t: 'list', ph: 'با ویرگول جدا کنید', opt: 1 })}<div style="margin-top:14px">${fTa('یادداشت', 'note', d.note, { rows: 4, opt: 1, ph: 'سلیقه، سایز انگشتر، مناسبت‌ها…' })}</div>`)}
 </div><div class="col">
-${card('اطلاعات تماس', '', `<dl class="kv" style="grid-template-columns:90px 1fr"><dt>نام</dt><dd>${esc(c.name || '—')}</dd><dt>موبایل</dt><dd class="ltr" style="text-align:right">${phoneFa(c.phone)}</dd>${lastO && lastO.address ? `<dt>نشانی</dt><dd>${esc([lastO.city, lastO.address].filter(Boolean).join('، '))}</dd>` : ''}<dt>اولین آشنایی</dt><dd>${jdate(c.first, true)}</dd><dt>جمع خرید</dt><dd>${c.spent ? money(c.spent) : '—'}</dd><dt>خبرنامه</dt><dd>${c.news ? 'عضو است' : 'عضو نیست'}</dd></dl><div class="sep"></div>${contactBtns(c.phone, `سلام ${c.name || ''}، از گالری رستا پیام می‌دهیم.`)}`)}
+${card('اطلاعات تماس', '', `<dl class="kv" style="grid-template-columns:90px 1fr"><dt>نام</dt><dd>${esc(c.name || '—')}</dd><dt>موبایل</dt><dd class="ltr" style="text-align:right">${phoneFa(c.phone)}</dd>${accRows(c.phone)}${!(c.acct && (c.acct.addr || {}).address) && lastO && lastO.address ? `<dt>نشانی</dt><dd>${esc([lastO.city, lastO.address].filter(Boolean).join('، '))}</dd>` : ''}<dt>اولین آشنایی</dt><dd>${jdate(c.first, true)}</dd><dt>جمع خرید</dt><dd>${c.spent ? money(c.spent) : '—'}</dd><dt>خبرنامه</dt><dd>${c.news ? 'عضو است' : 'عضو نیست'}</dd></dl><div class="sep"></div>${contactBtns(c.phone, `سلام ${c.name || ''}، از گالری رستا پیام می‌دهیم.`)}`)}
 </div></div>`,
     save: (d) => { const crm = REC.crm(); crm[phone] = { note: d.note, tags: d.tags }; LS.set('crm', crm); return { msg: 'یادداشت مشتری ذخیره شد.' }; }
   });
@@ -1350,7 +1435,7 @@ ${card('اجرت و قیمت‌گذاری', 'اجرت و سود هیچ‌جا ب
 <div class="f"><span class="fl">آنچه مشتری زیر «نحوه محاسبه قیمت» می‌بیند</span><div class="howprev">${esc(priceFormula(d))}</div></div>
 ${noteBox(`نمونه: قطعه‌ی ۵ گرمی ۱۸ عیار با اجرت پیش‌فرض امروز <b>${money(ex.total)}</b> می‌شود (طلا ${tmn(ex.gold)}، اجرت ${tmn(ex.ojrat)}، سود ${tmn(ex.profit)}، مالیات ${tmn(ex.tax)}).`)}</div>`, { id: 'st-price' })}
 ${card('ارسال', 'مبلغ‌ها به تومان. خالی بماند، در صفحه‌ی خرید «با هماهنگی» نوشته می‌شود.', `<div class="cols3">${fIn('پیک بیمه‌شده (داخل شهر)', 'ship.courier', d.ship.courier === '' ? '' : tmn(numT(d.ship.courier)), { t: 'n', unit: 'تومان', im: 'numeric', opt: 1 })}${fIn('پست بیمه‌شده', 'ship.post', d.ship.post === '' ? '' : tmn(numT(d.ship.post)), { t: 'n', unit: 'تومان', im: 'numeric', opt: 1 })}${fIn('ارسال رایگان برای خرید بالای', 'ship.free', d.ship.free === '' ? '' : tmn(numT(d.ship.free)), { t: 'n', unit: 'تومان', im: 'numeric', opt: 1 })}</div>`, { id: 'st-ship' })}
-${card('اطلاعات تماس گالری', 'در صفحه‌ی گالری، دکمه‌های تماس و واتس‌اپ و اطلاعاتی که گوگل از فروشگاه نشان می‌دهد.', `<div class="stack"><div class="cols2">${fIn('تلفن گالری', 'contact.tel', d.contact.tel, { ltr: 1, type: 'tel', ph: '۰۷۶ ۰۰۰۰ ۰۰۰۰' })}${fIn('شماره‌ی واتس‌اپ', 'contact.wa', d.contact.wa, { ltr: 1, type: 'tel', ph: '۰۹۱۲ ۰۰۰ ۰۰۰۰' })}</div>${fTa('نشانی گالری', 'contact.address', d.contact.address, { rows: 2 })}<div class="cols2">${fIn('ساعات کار', 'contact.hours', d.contact.hours, { ph: 'شنبه تا پنجشنبه، ۱۰ تا ۲۱' })}${fIn('اینستاگرام', 'contact.instagram', d.contact.instagram, { ltr: 1, ph: '@rastagold', opt: 1 })}</div>${fTa('کد نماد اعتماد الکترونیکی (اینماد)', 'contact.enamad', d.contact.enamad, { rows: 2, opt: 1, hint: 'کدی که سایت اینماد می‌دهد؛ پایین سایت نمایش داده می‌شود.' })}</div>`, { id: 'st-contact' })}
+${card('اطلاعات تماس گالری', 'در صفحه‌ی گالری، دکمه‌های تماس و واتس‌اپ و اطلاعاتی که گوگل از فروشگاه نشان می‌دهد.', `<div class="stack"><div class="cols2">${fIn('تلفن گالری', 'contact.tel', d.contact.tel, { ltr: 1, type: 'tel', ph: '۰۷۶ ۰۰۰۰ ۰۰۰۰' })}${fIn('شماره‌ی واتس‌اپ', 'contact.wa', d.contact.wa, { ltr: 1, type: 'tel', ph: '۰۹۱۲ ۰۰۰ ۰۰۰۰' })}</div>${fIn('موبایل مدیر فروشگاه', 'contact.manager', d.contact.manager, { ltr: 1, type: 'tel', ph: '۰۹۱۲ ۰۰۰ ۰۰۰۰', hint: 'پیامک‌های فروشگاه به این شماره می‌رود؛ مثلاً وقتی مشتری طرحی را در حسابش تأیید می‌کند. به مشتری نشان داده نمی‌شود.' })}${fTa('نشانی گالری', 'contact.address', d.contact.address, { rows: 2 })}<div class="cols2">${fIn('ساعات کار', 'contact.hours', d.contact.hours, { ph: 'شنبه تا پنجشنبه، ۱۰ تا ۲۱' })}${fIn('اینستاگرام', 'contact.instagram', d.contact.instagram, { ltr: 1, ph: '@rastagold', opt: 1 })}</div>${fTa('کد نماد اعتماد الکترونیکی (اینماد)', 'contact.enamad', d.contact.enamad, { rows: 2, opt: 1, hint: 'کدی که سایت اینماد می‌دهد؛ پایین سایت نمایش داده می‌شود.' })}</div>`, { id: 'st-contact' })}
 ${card('فروشگاه', '', `<div class="cols2">${fIn('نام فروشگاه', 'name', d.name)}${fIn('دامنه', 'domain', d.domain, { ltr: 1, ph: 'rastagold.ir' })}</div>`, { id: 'st-store' })}
 ${card('پشتیبان‌گیری و داده‌ها', 'همه‌ی داده‌های این نسخه‌ی نمایشی در همین مرورگر است. پیش از پاک کردن مرورگر یا رفتن به دستگاه دیگر، پشتیبان بگیرید.', `<div class="row"><button class="btn o sm" type="button" data-act="bk-out">${I.download}گرفتن پشتیبان</button><label class="btn o sm" style="position:relative;overflow:hidden">${I.upload}بازگرداندن پشتیبان<input type="file" accept="application/json,.json" id="bk-in" style="position:absolute;inset:0;opacity:0;cursor:pointer"></label></div><div class="sep"></div><div class="row"><button class="btn o sm" type="button" data-act="sample-add">${I.spark}پر کردن دوباره با داده‌ی نمونه</button><button class="btn g sm" type="button" data-act="sample-rm">پاک کردن داده‌ی نمونه</button><span class="grow"></span><button class="btn bad sm" type="button" data-act="reset">برگرداندن محتوا به پیش‌فرض</button></div><small class="fh" style="display:block;margin-top:8px">داده‌ی نمونه (سفارش، درخواست، مشتری، مطلب و نمونه‌کار با برچسب «نمونه») برای امتحان پنل است و مشتری‌ها در «سفارش‌های من» آن را نمی‌بینند.</small>`, { id: 'st-backup' })}
 </div>`;
@@ -1364,6 +1449,8 @@ ${card('پشتیبان‌گیری و داده‌ها', 'همه‌ی داده‌�
       if (!(d.profit >= 0 && d.profit <= 50)) return { err: 'سود باید بین ۰ تا ۵۰ درصد باشد.', f: 'profit' };
       if (!(d.vat >= 0 && d.vat <= 30)) return { err: 'مالیات باید بین ۰ تا ۳۰ درصد باشد.', f: 'vat' };
       if (d.contact.wa && !/^09\d{9}$/.test(normPhone(d.contact.wa))) return { err: 'شماره‌ی واتس‌اپ را کامل بنویسید؛ مثل ۰۹۱۲۰۰۰۰۰۰۰.', f: 'contact.wa' };
+      if (d.contact.manager && !/^09\d{9}$/.test(normPhone(d.contact.manager))) return { err: 'موبایل مدیر را کامل بنویسید؛ مثل ۰۹۱۲۰۰۰۰۰۰۰.', f: 'contact.manager' };
+      d.contact.manager = d.contact.manager ? normPhone(d.contact.manager) : '';
       d.domain = String(d.domain || '').replace(/^https?:\/\//, '').replace(/\/+$/, '');
       const cur = db.settings, keep = R.mode === 'auto' ? { rate: cur.rate, rateY: cur.rateY, rateAt: cur.rateAt, rateTs: cur.rateTs } : { rateTs: d.rate !== cur.rate ? Date.now() : cur.rateTs };
       const wasAuto = cur.rateSrc.mode === 'auto';
@@ -1449,13 +1536,22 @@ function seedContent() {
 function seedRecords() {
   const N = [['سارا محمدی', 'تهران'], ['نگار احمدی', 'شیراز'], ['مریم رضایی', 'اصفهان'], ['علی کریمی', 'بندرعباس'], ['پریسا موسوی', 'تهران'], ['حمید نوری', 'مشهد'], ['الهام صادقی', 'کرج'], ['رضا حسینی', 'تبریز'], ['آیدا فرهادی', 'رشت']];
   const ph = (i) => '0912' + String(4300000 + i * 13579).padStart(7, '0'), now = Date.now(), H = 36e5, R = numT(db.settings.rate);
-  const RQ = [['آویز', 'پلاک طلا با نقش فروهر، حدود ۴ گرم، برای هدیه‌ی تولد همسرم.', 'زرد', 'review', 'pr/30m', ''], ['انگشتر', 'انگشتر نگین‌دار شبیه عکس، فقط نگین کوچک‌تر باشد.', 'سفید', 'new', 'pr/3m', '۵۴'], ['حلقه', 'دو حلقه‌ی ست برای عقد؛ یکی زرد و یکی سفید، ساده و ظریف.', 'زرد', 'approve', 'pr/2m', '۵۲ و ۶۰'], ['گردنبند', 'گردنبند با نقش گل دوازده‌پر، زنجیر ظریف.', 'رز', 'make', 'pr/21m', ''], ['دستبند', 'دستبند بافت پهن مثل کالکشن بلوچستان، کمی سبک‌تر.', 'زرد', 'done', 'pr/12m', ''], ['گوشواره', 'گوشواره‌ی قطره‌ای بلند برای عروسی.', 'زرد', 'design', 'pr/19m', ''], ['بنگل', 'بنگل ساده برای هدیه، اگر بشود تا آخر هفته.', 'سفید', 'new', 'pr/14m', ''], ['انگشتر', 'انگشتر مردانه با سنگ عقیق؛ منصرف شدم.', 'زرد', 'cancel', 'pr/5m', '۶۴']];
-  const reqs = RQ.map(([type, desc, metal, status, img, size], i) => ({ id: String(900100 + i), at: now - (i * 17 + 2) * H, status, type, karat: '۱۸ عیار', metal, stone: i === 1 ? 'برلیان' : '', weight: ['۴ گرم', '۳ گرم', '۵ گرم', '۶ گرم', '۱۲ گرم', '۴ گرم', '۸ گرم', '۷ گرم'][i], size, chain: type === 'گردنبند' || type === 'آویز' ? '۴۵ سانتی‌متر' : '', desc, when: i === 2 ? 'تا دو هفته‌ی دیگر' : i === 6 ? 'هرچه زودتر' : '', channel: ['تماس تلفنی', 'واتس‌اپ', 'تلگرام'][i % 3], ctime: ['عصر', 'صبح', 'فرقی نمی‌کند'][i % 3], name: N[i][0], phone: ph(i), ref: i === 1 ? 3 : null, photos: ['assets/img/' + img + '.webp'], sample: true, quote: i >= 2 && i <= 4 ? [98000000, 182000000, 345000000][i - 2] : '', deposit: i === 4 ? 150000000 : i === 3 ? 90000000 : '', adminNote: i === 2 ? 'طرح دوم را پسندیدند؛ منتظر پیش‌پرداخت.' : '', history: status === 'new' ? [] : [{ at: now - (i * 17) * H, s: status }], workId: i === 4 ? 'sw1' : undefined }));
+  const RQ = [['آویز', 'پلاک طلا با نقش فروهر، حدود ۴ گرم، برای هدیه‌ی تولد همسرم.', 'زرد', 'review', 'pr/30m', ''], ['انگشتر', 'انگشتر نگین‌دار شبیه عکس، فقط نگین کوچک‌تر باشد.', 'سفید', 'review', 'pr/3m', '۵۴'], ['حلقه', 'دو حلقه‌ی ست برای عقد؛ یکی زرد و یکی سفید، ساده و ظریف.', 'زرد', 'approve', 'pr/2m', '۵۲ و ۶۰'], ['گردنبند', 'گردنبند با نقش گل دوازده‌پر، زنجیر ظریف.', 'رز', 'make', 'pr/21m', ''], ['دستبند', 'دستبند بافت پهن مثل کالکشن بلوچستان، کمی سبک‌تر.', 'زرد', 'sent', 'pr/12m', ''], ['گوشواره', 'گوشواره‌ی قطره‌ای بلند برای عروسی.', 'زرد', 'design', 'pr/19m', ''], ['بنگل', 'بنگل ساده برای هدیه، اگر بشود تا آخر هفته.', 'سفید', 'done', 'pr/14m', ''], ['انگشتر', 'انگشتر مردانه با سنگ عقیق؛ منصرف شدم.', 'زرد', 'cancel', 'pr/5m', '۶۴']];
+  const reqs = RQ.map(([type, desc, metal, status, img, size], i) => ({ id: String(900100 + i), at: now - (i * 17 + 2) * H, status, type, karat: '۱۸ عیار', metal, stone: i === 1 ? 'برلیان' : '', weight: ['۴ گرم', '۳ گرم', '۵ گرم', '۶ گرم', '۱۲ گرم', '۴ گرم', '۸ گرم', '۷ گرم'][i], size, chain: type === 'گردنبند' || type === 'آویز' ? '۴۵ سانتی‌متر' : '', desc, when: i === 2 ? 'تا دو هفته‌ی دیگر' : i === 6 ? 'هرچه زودتر' : '', channel: ['تماس تلفنی', 'واتس‌اپ', 'تلگرام'][i % 3], ctime: ['عصر', 'صبح', 'فرقی نمی‌کند'][i % 3], name: N[i][0], phone: ph(i), ref: i === 1 ? 3 : null, photos: ['assets/img/' + img + '.webp'], sample: true, quote: i >= 2 && i <= 4 ? [98000000, 182000000, 345000000][i - 2] : '', deposit: i === 4 ? 150000000 : i === 3 ? 90000000 : '', adminNote: i === 2 ? 'طرح دوم را پسندیدند؛ منتظر پیش‌پرداخت.' : '', history: status === 'cancel' ? [{ at: now - (i * 17) * H, s: status, by: 'admin' }] : RSTAT.slice(1, RSTAT.findIndex((x) => x[0] === status) + 1).map(([s], k, a) => ({ at: now - (i * 17 + 2) * H + (k + 1) * ((i * 17 + 2) * H / (a.length + 1)), s, by: R_AUTO.review[0] === s || R_AUTO.design[0] === s ? 'auto' : 'admin' })), workId: i === 4 ? 'sw1' : undefined }));
   const OP = [[[29, 0]], [[26, 0], [13, 0]], [[3, 2]], [[23, 0]], [[6, 0]], [[19, 0], [32, 0]], [[1, 3]]], OS = ['new', 'paid', 'prep', 'sent', 'done', 'done', 'cancel'];
   const orders = OP.map((its, i) => { const c = N[(i + 2) % N.length], items = its.map(([id, vi]) => { const p = prod(id) || db.products[0], v = varsOf(p)[vi] || varsOf(p)[0]; return { id: p.id, name: p.name, img: (p.imgs[0] || {}).src, metal: p.metal, size: v.size || null, qty: 1, price: priceCalc(p, v, db.settings, db.camp).total, w: v.w, k: v.k }; }), sum = items.reduce((a, b) => a + b.price, 0), ship = i === 4 ? 'gallery' : i % 2 ? 'post' : 'courier', sc = ship === 'gallery' ? 0 : null;
     return { id: String(800200 + i), at: now - (i * 29 + 1) * H, status: OS[i], items, sum, ship, shipCost: sc, pay: i === 4 ? 'gallery' : 'gateway', total: sum, name: c[0], phone: ph((i + 2) % N.length), prov: '', city: c[1], address: 'خیابان نمونه، کوچه‌ی ۳، پلاک ۱۲', postal: '1234567890', note: i === 1 ? 'لطفاً بسته‌بندی هدیه' : '', track: i === 3 ? '284019573641' : '', rate: R, sample: true, history: OS[i] === 'new' ? [] : [{ at: now - (i * 29) * H, s: OS[i] }] }; });
   const alerts = [[0, 3, 1.01], [5, 5, 0.95], [6, 10, 0.9], [8, 2, 1.02]].map(([i, pct, f], k) => ({ id: String(700300 + k), at: now - (k + 1) * 40 * H, pct, target: Math.round((R * f) / 1e5) * 1e5, phone: ph(i), sample: true }));
   const news = [6, 7, 8, 1].map((i) => ({ phone: ph(i), at: now - i * 50 * H, sample: true }));
+  reqs.forEach((r) => {
+    if (!['approve', 'make', 'done', 'sent'].includes(r.status)) return;
+    const ap = r.history.find((h) => h.s === 'approve'), nx = r.history.find((h) => h.s === 'make'), sent = ap ? ap.at : r.at;
+    r.design = { title: r.type + ' ' + r.name.split(' ')[0], imgs: r.photos.slice(0, 1), note: `طلای ${r.metal}، ۱۸ عیار، طبق خواسته‌ی شما.`, sentAt: sent, approvedAt: nx ? (sent + nx.at) / 2 : Math.min(now - H, sent + 3 * H), approvedBy: r.phone };
+  });
+  const accs = accAll(); Object.keys(accs).forEach((k) => { if (accs[k].sample) delete accs[k]; });
+  [0, 1, 2, 3, 4].forEach((i) => { const p = ph(i); if (accs[p]) return; accs[p] = { phone: p, name: N[i][0], at: now - (i * 17 + 40) * H, verifiedAt: now - (i * 17 + 2) * H, birth: ['1368-11-04', '1372-02-19', '1370-07-08', '1365-04-27', ''][i], addr: i === 4 ? {} : { prov: ['تهران', 'فارس', 'اصفهان', 'هرمزگان'][i], city: N[i][1], address: `خیابان نمونه، کوچه‌ی ${fa(i + 2)}، پلاک ${fa(10 + i)}`, postal: i === 1 ? '' : String(7134567890 + i) }, sample: true }; });
+  try { localStorage.setItem(ACC_KEY, JSON.stringify(accs)); } catch (e) { /* demo */ }
+  const r2 = reqs[2]; try { localStorage.setItem(SMS_KEY, JSON.stringify(smsLog().filter((m) => !m.sample).concat([{ at: r2.design.approvedAt, to: db.settings.contact.manager || '', text: smsDesignOk(r2, r2.name), kind: 'design-ok', ref: r2.id, sample: true }]).sort((a, b) => b.at - a.at))); } catch (e) { /* demo */ }
   const keep = (k) => REC[k]().filter((x) => !x.sample);
   LS.set('requests', keep('reqs').concat(reqs)); LS.set('orders', keep('orders').concat(orders)); LS.set('alerts', keep('alerts').concat(alerts)); LS.set('news', keep('news').concat(news));
   const crm = REC.crm(); crm[ph(0)] = { tags: ['مشتری ویژه'], note: 'سایز انگشتر ۵۴. سالگرد ازدواجشان اسفند است.', sample: true }; crm[ph(2)] = { tags: ['عروس'], note: 'عقد اردیبهشت؛ حلقه‌ی ست و سرویس می‌خواهند.', sample: true }; crm[ph(4)] = { tags: ['مشتری ویژه', 'همکار'], note: '', sample: true }; LS.set('crm', crm);
@@ -1469,6 +1565,7 @@ ACT['sample-rm'] = async () => {
   if (!(await ask('پاک کردن داده‌ی نمونه', 'سفارش‌ها، درخواست‌ها، هشدارها، مطالب و نمونه‌کارهای نمونه پاک می‌شوند. متن محصولات و دسته‌ها می‌ماند (برای برگرداندن آن‌ها «برگرداندن محتوا به پیش‌فرض» را بزنید).', 'پاک کن'))) return;
   LS.set('requests', REC.reqs().filter((x) => !x.sample)); LS.set('orders', REC.orders().filter((x) => !x.sample)); LS.set('alerts', REC.alerts().filter((x) => !x.sample)); LS.set('news', REC.news().filter((x) => !x.sample));
   const crm = REC.crm(); Object.keys(crm).forEach((k) => { if (crm[k].sample) delete crm[k]; }); LS.set('crm', crm);
+  const accs = accAll(); Object.keys(accs).forEach((k) => { if (accs[k].sample) delete accs[k]; }); try { localStorage.setItem(ACC_KEY, JSON.stringify(accs)); localStorage.setItem(SMS_KEY, JSON.stringify(smsLog().filter((m) => !m.sample))); } catch (e) { /* demo */ }
   db.posts = db.posts.filter((x) => !x.sample); db.works = db.works.filter((x) => !x.sample); persist();
   setDirty(false); ED = null; paintNav(); toast('داده‌ی نمونه پاک شد.'); route();
 };

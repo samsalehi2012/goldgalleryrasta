@@ -170,7 +170,7 @@ const SETTINGS_DEF = {
   ojratDef: { t: 'pct', v: 18 },
   profit: 7, vat: 10,
   ship: { courier: '', post: '', free: '' },
-  contact: { tel: '', wa: '', address: '', hours: '', instagram: '', enamad: '' },
+  contact: { tel: '', wa: '', address: '', hours: '', instagram: '', enamad: '', manager: '' },
   about: { title: 'گالری طلای رستا', body: 'رستا گالری ساخت جواهرات سفارشی و طلای ۱۸ عیار است. هر قطعه با فاکتور رسمی عرضه می‌شود و قیمتش بر اساس نرخ لحظه‌ای طلا محاسبه می‌شود. از میان کالکشن‌ها خرید کنید یا طرح خودتان را سفارش دهید.' },
   bo: { title: 'سفارش اختصاصی', body: 'نوع طلا، رنگ، نگین و وزن دلخواهتان را انتخاب کنید و اگر عکس نمونه دارید بفرستید. طراحان رستا پیش از ساخت، طرح نهایی را برای تأیید شما می‌فرستند.', img: 'hero_bespoke_m', alt: 'دستبند پهن طلا ساخت کارگاه رستا' }
 };
@@ -335,10 +335,31 @@ const pubWorks = () => WORKS.filter((x) => x.status === 'pub').sort((a, b) => (b
 const pageOf = (slug) => PAGES.find((x) => x.slug === slug);
 
 /* ---------- statuses and contact helpers shared with the admin ---------- */
-const RSTAT = [['new', 'ثبت شد'], ['review', 'در حال بررسی'], ['design', 'طراحی و مدل سه‌بعدی'], ['approve', 'در انتظار تأیید شما'], ['make', 'در حال ساخت'], ['done', 'آماده‌ی تحویل']];
+/* custom-order path: review, design and approve come from Rasta automation; make, done and sent are the store admin's; cancel sits outside the path */
+const RSTAT = [['review', 'در حال بررسی'], ['design', 'طراحی و مدل سه‌بعدی'], ['approve', 'در انتظار تأیید شما'], ['make', 'در حال ساخت'], ['done', 'آماده‌ی تحویل'], ['sent', 'ارسال شد']];
 const OSTAT = [['new', 'ثبت شد'], ['paid', 'پرداخت شد'], ['prep', 'در حال آماده‌سازی'], ['sent', 'ارسال شد'], ['done', 'تحویل شد'], ['cancel', 'لغو شد']];
 const telNum = (t) => toEn(t).replace(/[^\d+]/g, '');
 const waNum = (t) => { const d = toEn(t).replace(/\D/g, ''); return /^09\d{9}$/.test(d) ? '98' + d.slice(1) : /^9\d{9}$/.test(d) ? '98' + d : d; };
 const numT = (v) => { const n = +toEn(v).replace(/[^\d.]/g, ''); return Number.isFinite(n) ? n : 0; };
 /* shipping cost in toman for a method; null = to be agreed by phone */
 const shipCost = (k, sum) => { const S = SETTINGS.ship, free = numT(S.free); if (k === 'gallery') return 0; if (free && sum >= free) return 0; const v = S[k]; return v === '' || v == null ? null : numT(v); };
+
+/* ---------- customer accounts and the store's outgoing SMS ----------
+   One account per verified mobile number. Demo: kept in this browser. Final version: on the server. */
+const ACC_KEY = 'rasta2-accounts', SMS_KEY = 'rasta2-sms';
+const lsJSON = (k, d) => { try { const v = JSON.parse(localStorage.getItem(k) || 'null'); return v == null ? d : v; } catch (e) { return d; } };
+const accAll = () => { const a = lsJSON(ACC_KEY, {}); return a && typeof a === 'object' && !Array.isArray(a) ? a : {}; };
+const accGet = (phone) => accAll()[phone] || null;
+function accPut(a) { const all = accAll(); all[a.phone] = a; try { localStorage.setItem(ACC_KEY, JSON.stringify(all)); return true; } catch (e) { return false; } }
+/* what an account needs before a custom piece is made and sent. birth: Jalali, «1370-05-12» */
+const ACC_NEED = [['name', 'نام و نام خانوادگی'], ['birth', 'تاریخ تولد'], ['prov', 'استان'], ['city', 'شهر'], ['address', 'نشانی کامل'], ['postal', 'کد پستی']];
+const accMissing = (a) => ACC_NEED.filter(([k]) => {
+  const v = String((a ? (k === 'name' || k === 'birth' ? a[k] : (a.addr || {})[k]) : '') || '').trim();
+  return k === 'postal' ? !/^\d{10}$/.test(v) : k === 'birth' ? !/^1[34]\d\d-\d\d-\d\d$/.test(v) : k === 'address' ? v.length < 9 : !v;
+}).map((x) => x[1]);
+const JMONTHS = ['فروردین', 'اردیبهشت', 'خرداد', 'تیر', 'مرداد', 'شهریور', 'مهر', 'آبان', 'آذر', 'دی', 'بهمن', 'اسفند'];
+const birthFa = (b) => { const m = /^(\d{4})-(\d{2})-(\d{2})$/.exec(b || ''); return m ? `${toFa(+m[3])} ${JMONTHS[+m[2] - 1]} ${toFa(m[1])}` : ''; };
+const smsLog = () => { const l = lsJSON(SMS_KEY, []); return Array.isArray(l) ? l : []; };
+function smsSend(to, text, kind, ref) { const l = [{ at: Date.now(), to: to || '', text, kind, ref }].concat(smsLog()).slice(0, 200); try { localStorage.setItem(SMS_KEY, JSON.stringify(l)); } catch (e) { /* demo log only */ } }
+/* SMS to the store manager when a customer approves the design Rasta automation sent */
+const smsDesignOk = (r, name) => `محصول «${(r.design || {}).title || r.type}» توسط مشتری ${name || r.name || ''} تأیید شد. درخواست ${toFa(r.id)}`;

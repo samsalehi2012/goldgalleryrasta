@@ -4,6 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <title>گالری طلای رستا</title>
+<meta name="claude:search" content="Persian online jewelry store prototype for a gold gallery, with an app-like phone layout and an admin panel. Shoppers browse gold pieces priced from the live gold rate, request custom-made pieces, sign in with an SMS code, and approve their final design in their account. Clean white luxury look in the style of a high-end jeweler; also called a gold shop PWA or e-commerce demo.">
 <meta name="robots" content="noindex, nofollow">
 <meta name="description" content="گالری طلای رستا: ساخت جواهرات سفارشی و خرید طلای ۱۸ عیار با قیمت لحظه‌ای، فاکتور رسمی">
 <meta name="theme-color" content="#820D1F">
@@ -383,7 +384,8 @@ a,button{touch-action:manipulation}
 .upl .th button svg{width:14px;height:14px}
 .rstat{display:inline-flex;align-items:center;gap:6px;height:28px;padding:0 12px;border-radius:999px;background:var(--mist);font-size:12px;font-weight:600;color:var(--ink);white-space:nowrap}
 .rstat::before{content:"";width:7px;height:7px;border-radius:50%;background:var(--accent)}
-.rstat[data-s="done"]::before{background:#2E7D4F}
+.rstat[data-s="done"]::before,.rstat[data-s="sent"]::before{background:#2E7D4F}
+.rstat[data-s="cancel"]::before{background:#9A9A9A}
 .tline{list-style:none;margin:0;padding:0;display:flex;flex-direction:column}
 .tline li{position:relative;display:flex;align-items:center;gap:12px;padding:9px 0;font-size:14px;color:#9A9A9A}
 .tline li i{flex:none;width:12px;height:12px;border-radius:50%;border:1.5px solid #C4C4CB;background:#fff;z-index:1}
@@ -694,6 +696,7 @@ a,button{touch-action:manipulation}
 .sz-saved small{display:block;font-size:11.5px;color:var(--mute)}
 .sz-saved b{font-size:14px;font-weight:600}
 .sz-note{font-size:12.5px;line-height:1.9;color:var(--mute);text-align:center}
+.sz-calok{font-size:12.5px;line-height:1.8;color:var(--mute);text-align:center;margin:-4px auto 10px;padding:6px 12px;border-radius:999px;background:color-mix(in srgb,var(--mute) 9%,transparent);width:fit-content;max-width:100%}
 .sz-err{padding:12px 14px;background:#FBEFF1;color:var(--accent);font-size:13.5px;line-height:1.9}
 .sz-tip{padding:10px 14px;background:var(--mist);font-size:13px;line-height:1.9}
 .sz-stage{position:relative;display:grid;place-items:center;min-height:230px;background:var(--mist);overflow:hidden}
@@ -1328,6 +1331,106 @@ label.btn{cursor:pointer}
 #topnav .nsep::before{content:"";position:absolute;right:-16px;top:50%;width:1px;height:14px;transform:translateY(-50%);background:var(--line)}
 /* admin homepage preview */
 html.pv .pv-hl{outline:4px solid #E0A526!important;outline-offset:-4px;box-shadow:0 0 0 9999px rgba(255,255,255,.55)}
+/* account, SMS code, design approval */
+.hp{position:absolute!important;width:1px;height:1px;margin:-1px;padding:0;border:0;overflow:hidden;clip-path:inset(50%);opacity:0;pointer-events:none}
+.acc{display:flex;flex-direction:column;gap:10px;margin-bottom:8px}
+.acc-me{display:flex;align-items:center;gap:14px;padding:16px;background:var(--mist)}
+.acc-me .av{flex:none;width:48px;height:48px;border-radius:50%;display:grid;place-items:center;background:var(--ink);color:#fff;font-size:19px}
+.acc-me .av svg{width:22px;height:22px}
+.acc-me div{flex:1;display:flex;flex-direction:column;gap:2px;min-width:0}
+.acc-me b{font-weight:500;font-size:16px}
+.acc-me small{color:var(--mute);font-size:13px;text-align:right}
+.acc-need,.acc-design{display:flex;align-items:center;gap:12px;width:100%;padding:14px 16px;border:1px solid var(--line);background:#fff;color:inherit;text-decoration:none;font:inherit;text-align:right;cursor:pointer}
+.acc-need>span,.acc-design>span:not(.im){flex:1;display:flex;flex-direction:column;gap:4px;min-width:0}
+.acc-need b,.acc-design b{font-weight:500;font-size:14.5px}
+.acc-need small,.acc-design small{color:var(--mute);font-size:12.5px;line-height:1.8}
+.acc-need .meter{flex:none;width:64px;height:4px;background:var(--line);border-radius:2px;overflow:hidden}
+.acc-need .meter i{display:block;height:100%;background:var(--accent)}
+.acc-design{border-color:var(--ink)}
+.acc-design .im{flex:none;width:52px;height:52px;overflow:hidden;background:var(--mist)}
+.acc-design .im img{width:100%;height:100%;object-fit:cover}
+.acc-need>svg,.acc-design>svg{flex:none;width:18px;height:18px;color:var(--mute)}
+.otp{display:flex;flex-direction:column;gap:12px}
+.otp p{font-size:14px;line-height:1.9;color:var(--mute)}
+.otp p b{color:var(--ink);font-weight:500}
+.otp .otp-demo{padding:10px 12px;background:var(--mist);font-size:13px}
+.otp #otp-in{letter-spacing:.35em;text-align:center;font-size:22px}
+.otp-row{display:flex;justify-content:space-between;align-items:center;gap:8px}
+.otp-row .linkbtn:disabled{text-decoration:none;cursor:default}
+.pf-msg{display:flex;gap:10px;align-items:flex-start;padding:14px 16px;background:var(--mist);font-size:14px;line-height:1.9;margin-bottom:8px}
+.pf-msg svg{flex:none;width:20px;height:20px;margin-top:4px}
+.pf-ph{display:flex;align-items:center;justify-content:space-between;gap:10px;padding:12px 14px;background:var(--mist);color:var(--ink)}
+.pf-ph b{font-weight:500;font-size:15px}
+.pf-ph small{display:flex;align-items:center;gap:4px;color:#1F5C3A;font-size:12px}
+.pf-ph small svg{width:15px;height:15px}
+.pf-bd{border:0;padding:0;margin:0;min-width:0}
+.pf-bd legend{padding:0;margin-bottom:6px}
+.three{display:grid;grid-template-columns:1fr 1.4fr 1.2fr;gap:8px}
+.co-acc{display:flex;align-items:center;gap:10px;padding:12px 14px;background:var(--mist);font-size:13.5px;line-height:1.8;margin-bottom:6px}
+.co-acc svg{flex:none;width:19px;height:19px}
+.co-acc span{flex:1}
+.chk{display:flex;align-items:center;gap:10px;font-size:13.5px;cursor:pointer;padding:4px 0}
+.chk input{width:18px;height:18px;accent-color:var(--ink)}
+.dcard{display:flex;flex-direction:column;border:1px solid var(--line);background:#fff;overflow:hidden}
+.dsec.wait .dcard{border-color:var(--ink)}
+.dimgs{display:flex;overflow-x:auto;scroll-snap-type:x mandatory;gap:2px;background:var(--mist)}
+.dimgs img{flex:none;width:100%;max-height:420px;aspect-ratio:1;object-fit:contain;scroll-snap-align:center;background:#fff}
+.dtx{display:flex;flex-direction:column;gap:8px;padding:16px}
+.dtx small{color:var(--mute);font-size:12.5px}
+.dtx b{font-weight:500;font-size:17px}
+.dtx p{font-size:14px;line-height:1.9;color:var(--mute);white-space:pre-line}
+.dtx .dok{display:flex;gap:8px;align-items:flex-start;color:#1F5C3A;background:#EEF6F1;padding:12px;font-size:13.5px;white-space:normal}
+.dtx .dok svg{flex:none;width:19px;height:19px;margin-top:3px}
+.dconf{display:flex;flex-direction:column;gap:12px;font-size:14.5px;line-height:1.9}
+.rstat[data-s="wait"]::before{background:var(--accent)}
+.demo-add{align-self:flex-start;font-size:13px;color:var(--mute);padding:4px 0;text-align:right}
+@media (max-width:899px){
+  .acc-me,.pf-msg,.co-acc,.otp .otp-demo{border-radius:var(--r-lg);background:var(--pearl)}
+  .pf-ph{border-radius:var(--r-sm);background:var(--pearl)}
+  .acc-need,.acc-design,.dcard{border-radius:var(--r-lg)}
+  .dtx .dok{border-radius:var(--r-sm)}
+}
+/* sizer on phones: screen from the phone model, card screen with controls the card can't reach */
+.sz-brand{grid-template-columns:repeat(3,1fr);max-width:none}
+.sz-phones{display:flex;flex-direction:column;gap:8px}
+.szp{display:flex;align-items:center;justify-content:space-between;gap:12px;width:100%;min-height:52px;padding:12px 16px;border:1px solid var(--line);background:#fff;font:inherit;font-size:14px;color:var(--ink);text-align:right;cursor:pointer}
+.szp b{font-weight:500;direction:ltr;unicode-bidi:plaintext}
+.szp:hover{border-color:var(--ink)}
+.szp:active{transform:scale(.985)}
+.szp svg{flex:none;width:18px;height:18px;color:var(--mute)}
+.sz-sug{display:flex;flex-direction:column;gap:8px;padding:14px;background:var(--mist)}
+.sz-find{position:relative;display:block}
+.sz-find svg{position:absolute;inset-inline-start:14px;top:50%;transform:translateY(-50%);width:18px;height:18px;color:var(--mute);pointer-events:none}
+.sz-find input{width:100%;height:50px;padding-inline:44px 14px;border:1px solid var(--line);background:#fff;font:inherit;font-size:16px;color:var(--ink);outline:none}
+.sz-find input:focus{border-color:var(--ink)}
+.sz-find input::placeholder{color:var(--mute)}
+#szlist{display:flex;flex-direction:column;gap:14px}
+.szp>span{display:flex;flex-direction:column;align-items:flex-start;gap:2px;min-width:0}
+.szp small{font-size:11.5px;color:var(--mute)}
+.sz-none{display:flex;flex-direction:column;gap:6px;padding:18px;background:var(--mist);font-size:13.5px;line-height:1.9;text-align:center}
+.sz-none span{color:var(--mute);font-size:12.5px}
+.sz-sug small{font-size:12.5px;color:var(--mute)}
+.sz-sug .szp{border-color:var(--ink)}
+.szcal{position:fixed;inset:0;z-index:90;display:flex;flex-direction:column;height:100vh;height:100dvh;background:#fff}
+.szcal-zone{flex:0 0 38%;display:flex;justify-content:center;overflow:hidden;touch-action:none;overscroll-behavior:contain}
+.szcal-lines{position:relative;flex:none;height:100%;margin:0 auto;border-inline:2px solid var(--accent);background:repeating-linear-gradient(135deg,rgba(130,13,31,.07) 0 8px,transparent 8px 16px)}
+.szcal-lines span{position:absolute;inset-inline:0;bottom:10px;text-align:center;font-size:12px;color:var(--accent)}
+.szcal-lines::after{content:"";position:absolute;inset-inline:-14px;bottom:0;height:2px;background:linear-gradient(90deg,var(--accent) 12px,transparent 12px calc(100% - 12px),var(--accent) calc(100% - 12px))}
+.szcal-panel{flex:1 1 auto;display:flex;flex-direction:column;gap:12px;padding:14px 18px calc(14px + env(safe-area-inset-bottom));border-top:1px solid var(--line);background:#fff;overflow-y:auto}
+.szcal-panel p{font-size:13.5px;line-height:1.9;margin:0}
+.szcal-panel>:first-child{margin-top:auto}
+.szcal-panel .hint{display:flex;flex-direction:column;gap:2px;padding:10px 12px;background:var(--mist);font-size:12.5px;color:var(--mute);border-radius:var(--r-sm, 0)}
+.szcal-panel .sz-ctl{grid-template-columns:56px minmax(0,1fr) 56px}
+.szcal-panel .sz-ctl .sq{width:56px;height:56px}
+.szcal-acts{display:grid;grid-template-columns:1fr 2fr;gap:10px}
+.sz-ctl .sq{-webkit-touch-callout:none;-webkit-user-select:none;user-select:none;touch-action:manipulation}
+@media (max-width:899px){
+  .szp{border:0;border-radius:var(--r-lg);background:var(--pearl);min-height:56px}
+  .sz-sug{border-radius:var(--r-lg)}
+  .sz-find input{border:0;border-radius:var(--r-lg);background:var(--pearl)}
+  .sz-none{border-radius:var(--r-lg)}
+  .sz-sug .szp{background:#fff}
+}
 </style>
 <script>try{if(/[?&]preview=1/.test(location.search))document.documentElement.classList.add('pv');else if(matchMedia('(max-width:899px)').matches){if(!localStorage.getItem('rasta2-onboarded')){document.documentElement.classList.add('onb-on');sessionStorage.setItem('rasta-splash','1')}else if(!matchMedia('(prefers-reduced-motion: reduce)').matches&&!sessionStorage.getItem('rasta-splash')){document.documentElement.classList.add('splash-on');sessionStorage.setItem('rasta-splash','1')}}}catch(e){}</script>
 </head>
@@ -1855,9 +1958,11 @@ const shipLab = (k, sum) => { const c = shipCost(k, sum); return c === null ? '�
 const coSum = (sum, sk) => { const c = shipCost(sk, sum), tot = sum + (c || 0); return `<div class="row"><span style="color:var(--mute)">جمع قطعه‌ها</span><span>${money(sum)}</span></div><div class="row"><span style="color:var(--mute)">ارسال</span><span>${c === null ? 'با هماهنگی' : c ? money(c) : 'رایگان'}</span></div><div class="row total"><span>قابل پرداخت</span><span>${money(tot)}</span></div><p class="kick" style="font-weight:400">مبلغ نهایی هنگام پرداخت با نرخ روز طلا محاسبه می‌شود.</p>`; };
 const checkoutView = () => {
   if (!bag.length) return `<div class="page-head wrap"><h1>تکمیل خرید</h1></div>${empty('سبد خرید شما خالی است.', '#shop', 'رفتن به فروشگاه')}`;
-  const sum = bagSum(), a = store.get('addr', {}) || {}, sk = ['courier', 'post', 'gallery'].includes(a.ship) ? a.ship : 'courier', K = SETTINGS.contact;
+  const acc = me(), last = store.get('addr', {}) || {}, a = acc ? Object.assign({}, last, { name: acc.name || last.name || '', phone: acc.phone }, acc.addr || {}) : last;
+  const sum = bagSum(), sk = ['courier', 'post', 'gallery'].includes(a.ship) ? a.ship : 'courier', K = SETTINGS.contact;
   return `<div class="page-head wrap"><h1>تکمیل خرید</h1><span class="kick" style="font-weight:400">${fa(bagCount())} قطعه</span></div>
 <form class="wrap bag-wrap" id="co-form" novalidate style="padding-bottom:24px">
+${acc ? `<p class="co-acc">${I.user}<span>خرید با حساب <b dir="ltr">${phFa(acc.phone)}</b></span><button class="linkbtn" type="button" data-act="logout">خروج</button></p>` : `<p class="co-acc">${I.info}<span>برای ثبت سفارش، شماره‌ی موبایلتان با یک کد پیامکی تأیید می‌شود و حساب رستا با همین شماره ساخته می‌شود تا سفارش را دنبال کنید.</span></p>`}
 <h2 class="sh">گیرنده</h2>
 <div class="cofs"><label class="fld">نام و نام خانوادگی<input name="name" autocomplete="name" value="${esc(a.name || '')}"></label><span class="err" id="e-co-name" role="alert"></span>
 <label class="fld">شماره‌ی موبایل<input name="phone" type="tel" inputmode="numeric" autocomplete="tel" placeholder="۰۹۱۲ ۰۰۰ ۰۰۰۰" value="${esc(a.phone || '')}"></label><span class="err" id="e-co-phone" role="alert"></span></div>
@@ -1865,31 +1970,44 @@ const checkoutView = () => {
 <div class="opts" role="radiogroup" aria-label="روش ارسال">${opt('ship', 'courier', 'پیک بیمه‌شده', 'داخل شهر', shipLab('courier', sum), sk === 'courier')}${opt('ship', 'post', 'پست بیمه‌شده', 'همه‌ی شهرها', shipLab('post', sum), sk === 'post')}${opt('ship', 'gallery', 'تحویل در گالری', esc(K.address || 'نشانی گالری بعد از ثبت سفارش پیامک می‌شود'), 'رایگان', sk === 'gallery')}</div>
 <div class="cofs" id="co-addr"${sk === 'gallery' ? ' hidden' : ''}><h2 class="sh">نشانی تحویل</h2>
 <div class="two"><label class="fld">استان<input name="prov" autocomplete="address-level1" value="${esc(a.prov || '')}"></label><label class="fld">شهر<input name="city" autocomplete="address-level2" value="${esc(a.city || '')}"></label></div><span class="err" id="e-co-city" role="alert"></span>
-<label class="fld">نشانی کامل<textarea name="address" rows="3" autocomplete="street-address" style="min-height:90px">${esc(a.address || '')}</textarea></label><span class="err" id="e-co-address" role="alert"></span>
-<label class="fld">کد پستی<input name="postal" inputmode="numeric" autocomplete="postal-code" value="${esc(a.postal || '')}"></label></div>
+<label class="fld">نشانی کامل<textarea name="address" rows="3" autocomplete="street-address" style="min-height:90px" placeholder="خیابان، کوچه، پلاک، واحد">${esc(a.address || '')}</textarea></label><span class="err" id="e-co-address" role="alert"></span>
+<label class="fld">کد پستی<input name="postal" inputmode="numeric" autocomplete="postal-code" maxlength="12" dir="ltr" placeholder="۱۰ رقم" value="${esc(a.postal ? fa(a.postal) : '')}"></label><span class="err" id="e-co-postal" role="alert"></span>
+<label class="chk"><input type="checkbox" name="saveaddr" checked><span>این نشانی در حساب من بماند</span></label></div>
 <h2 class="sh">روش پرداخت</h2>
 <div class="opts" role="radiogroup" aria-label="روش پرداخت">${opt('pay', 'gateway', 'درگاه بانکی', 'همه‌ی کارت‌های عضو شتاب', '', true)}${opt('pay', 'gallery', 'پرداخت در گالری', 'هنگام تحویل حضوری', '')}</div>
 <label class="fld" style="margin-top:12px">یادداشت برای گالری (اختیاری)<input name="note" value=""></label>
+<input class="hp" name="website" tabindex="-1" autocomplete="off" aria-hidden="true">
 <div class="sumcard" id="co-sum">${coSum(sum, sk)}</div>
 <div class="bag-cta"><button class="btn block" type="submit">ثبت سفارش و پرداخت</button></div>
 </form>`;
 };
 function placeOrder(f) {
   const fd = new FormData(f), v = (k) => String(fd.get(k) || '').trim(), ship = v('ship') || 'courier';
-  let phone = toLatin(v('phone')).replace(/\D/g, ''); if (/^98\d{10}$/.test(phone)) phone = '0' + phone.slice(2);
+  if (v('website')) return; /* a field only bots fill */
+  const phone = normPh(v('phone')), postal = toLatin(v('postal')).replace(/\D/g, '');
   let first = null;
   const check = (id, msg, name) => { const el = f.querySelector(`[name="${name}"]`); $('#' + id).textContent = msg; if (el) el.setAttribute('aria-invalid', msg ? 'true' : 'false'); if (msg && !first) first = el; };
   check('e-co-name', v('name') ? '' : 'نام گیرنده را بنویسید.', 'name');
   check('e-co-phone', /^09\d{9}$/.test(phone) ? '' : 'شماره‌ی موبایل را کامل بنویسید؛ مثل ۰۹۱۲۰۰۰۰۰۰۰.', 'phone');
-  if (ship !== 'gallery') { check('e-co-city', v('city') ? '' : 'شهر را بنویسید.', 'city'); check('e-co-address', v('address').length > 8 ? '' : 'نشانی کامل را بنویسید؛ خیابان، کوچه و پلاک.', 'address'); }
+  if (ship !== 'gallery') {
+    check('e-co-city', v('prov') && v('city') ? '' : 'استان و شهر را بنویسید.', v('prov') ? 'city' : 'prov');
+    check('e-co-address', v('address').length > 8 ? '' : 'نشانی کامل را بنویسید؛ خیابان، کوچه، پلاک و واحد.', 'address');
+    check('e-co-postal', /^\d{10}$/.test(postal) ? '' : 'کد پستی ۱۰ رقمی را بنویسید.', 'postal');
+  }
   if (first) { first.scrollIntoView({ block: 'center', behavior: reduced.matches ? 'auto' : 'smooth' }); first.focus({ preventScroll: true }); return; }
-  const sum = bagSum(), sc = shipCost(ship, sum);
-  const o = { id: String(Date.now()).slice(-6), at: Date.now(), status: 'new', items: bag.map((b) => { const p = byId(b.id); const v = bagVar(b); return { id: b.id, name: p.name, img: p.img, metal: b.metal || 'zard', size: b.size || null, qty: b.qty, price: bagPrice(b), w: v.w, k: v.k }; }), sum, ship, shipCost: sc, pay: v('pay') || 'gateway', total: sum + (sc || 0), name: v('name'), phone, prov: v('prov'), city: v('city'), address: v('address'), postal: toLatin(v('postal')), note: v('note'), rate: RATE };
-  store.set('orders', [o].concat(store.get('orders', [])));
-  store.set('addr', { name: o.name, phone, prov: o.prov, city: o.city, address: o.address, postal: o.postal, ship });
-  bag = []; saveBag(); justOrdered = o.id;
-  if (stack[stack.length - 1] === 'checkout') stack.pop();
-  location.hash = '#orders';
+  const finish = () => {
+    const sum = bagSum(), sc = shipCost(ship, sum);
+    const o = { id: String(Date.now()).slice(-6), at: Date.now(), status: 'new', items: bag.map((b) => { const p = byId(b.id); const vv = bagVar(b); return { id: b.id, name: p.name, img: p.img, metal: b.metal || 'zard', size: b.size || null, qty: b.qty, price: bagPrice(b), w: vv.w, k: vv.k }; }), sum, ship, shipCost: sc, pay: v('pay') || 'gateway', total: sum + (sc || 0), name: v('name'), phone, prov: v('prov'), city: v('city'), address: v('address'), postal, note: v('note'), rate: RATE, buyer: session() };
+    store.set('orders', [o].concat(store.get('orders', [])));
+    store.set('addr', { name: o.name, phone, prov: o.prov, city: o.city, address: o.address, postal, ship });
+    const a = me();
+    if (a && ship !== 'gallery' && fd.get('saveaddr')) { a.addr = { prov: o.prov, city: o.city, address: o.address, postal }; if (!a.name) a.name = o.name; accPut(a); }
+    bag = []; saveBag(); justOrdered = o.id;
+    if (stack[stack.length - 1] === 'checkout') stack.pop();
+    location.hash = '#orders';
+  };
+  if (session()) finish();
+  else otpStart(phone, 'برای ثبت سفارش، شماره‌ی موبایلتان را تأیید کنید. حساب رستای شما با همین شماره ساخته می‌شود.', (p) => { logIn(p, v('name')); finish(); });
 }
 let justOrdered = null;
 const wishView = () => {
@@ -1899,10 +2017,9 @@ const wishView = () => {
 };
 const accountView = () => `<div class="page-head wrap"><h1>حساب من</h1></div>
 <div class="wrap" style="padding-bottom:16px">
-<form class="login" id="login-form" novalidate><b style="font-weight:500;font-size:16px">ورود یا ثبت‌نام</b><p>با شماره‌ی موبایل وارد شوید تا سفارش‌ها و علاقه‌مندی‌ها روی همه‌ی دستگاه‌هایتان همراهتان باشد.</p>
-<label for="login-phone">شماره‌ی موبایل<input id="login-phone" type="tel" inputmode="numeric" autocomplete="tel" placeholder="۰۹۱۲ ۰۰۰ ۰۰۰۰"></label><button class="btn block" type="submit">دریافت کد ورود</button></form>
+${accHead()}
 <h2 class="sh">خرید</h2><div class="list">
-${lrow('سفارش‌های من', { href: '#orders', icon: I.box })}${lrow('علاقه‌مندی‌ها', { href: '#wish', icon: I.heartS, extra: wish.length ? `<span class="cnt">${fa(wish.length)}</span>` : '' })}${lrow('نشانی‌ها', { act: 'soon', icon: I.home })}
+${lrow('سفارش‌های من', { href: '#orders', icon: I.box })}${lrow('علاقه‌مندی‌ها', { href: '#wish', icon: I.heartS, extra: wish.length ? `<span class="cnt">${fa(wish.length)}</span>` : '' })}${me() ? lrow('اطلاعات حساب و نشانی', { href: '#profile', icon: I.home }) + lrow('خروج از حساب', { act: 'logout', icon: I.out }) : ''}
 </div>
 <h2 class="sh">گالری رستا</h2><div class="list">
 ${lrow('سفارش اختصاصی', { href: '#bespoke', icon: I.pen })}${lrow('تماس با گالری', { href: '#visit', icon: I.chat })}
@@ -1923,8 +2040,8 @@ const visitView = () => `<div class="page-head wrap"><span class="kick">گالر
 <div class="wrap" style="max-width:640px;display:flex;flex-direction:column;gap:16px;padding-bottom:24px"><p style="color:var(--mute);line-height:2">رستا گالری و کارگاه ساخت جواهرات سفارشی است. قطعه‌ها را می‌توانید در گالری ببینید، یا طرح دلخواهتان را از همین‌جا سفارش دهید.</p><p style="line-height:2">${esc(SETTINGS.contact.address || '[نشانی گالری]')}<br>${esc(SETTINGS.contact.hours || '[ساعات کار]')}، ${RASTA_CONTACT.tel ? `<a href="tel:${RASTA_CONTACT.tel}" dir="ltr">${fa(SETTINGS.contact.tel)}</a>` : '[تلفن]'}</p><div class="acts"><button class="btn o" type="button" data-act="call">تماس با گالری</button><a class="btn" href="#bespoke">سفارش اختصاصی</a></div></div>`;
 
 /* ---------- custom order (سفارش اختصاصی): form, request page, my orders, demo admin panel ---------- */
-const STATUS = [['new', 'ثبت شد'], ['review', 'در حال بررسی'], ['design', 'طراحی و مدل سه‌بعدی'], ['approve', 'در انتظار تأیید شما'], ['make', 'در حال ساخت'], ['done', 'آماده‌ی تحویل']];
-const statusName = (k) => (k === 'cancel' ? 'بسته شد' : (STATUS.find((s) => s[0] === k) || STATUS[0])[1]);
+const STATUS = RSTAT;
+const statusName = (k) => (k === 'cancel' ? 'لغو شد' : (STATUS.find((s) => s[0] === k) || STATUS[0])[1]);
 const BO = {
   type: ['انگشتر', 'حلقه', 'گردنبند', 'آویز', 'دستبند', 'بنگل', 'النگو', 'گوشواره', 'سرویس کامل', 'سایر'],
   karat: ['۱۸ عیار', '۲۱ عیار'],
@@ -1950,9 +2067,171 @@ const bopt = (name, val, label, sub, on, cls = '', pre = '') => `<label class="b
 const toLatin = (s) => String(s).replace(/[۰-۹]/g, (d) => '۰۱۲۳۴۵۶۷۸۹'.indexOf(d)).replace(/[٠-٩]/g, (d) => '٠١٢٣٤٥٦٧٨٩'.indexOf(d));
 const fdate = (t) => { try { return new Intl.DateTimeFormat('fa-IR', { day: 'numeric', month: 'long', hour: '2-digit', minute: '2-digit' }).format(t); } catch (e) { return fa(new Date(t).toLocaleDateString()); } };
 /* the admin's «sample» records are for trying the panel; customers never see them */
-const allReqs = () => { const r = store.get('requests', []); return Array.isArray(r) ? r : []; };
+const allReqs = () => { const r = store.get('requests', []); return Array.isArray(r) ? r.map((x) => (x && x.status === 'new' ? Object.assign(x, { status: 'review' }) : x)) : []; };
 const getReqs = () => allReqs().filter((x) => !x.sample);
 function putReqs(list) { try { localStorage.setItem('rasta2-requests', JSON.stringify(list)); return true; } catch (e) { return false; } }
+
+/* ---------- account: one per verified mobile (demo: this browser; final: the server) ---------- */
+Object.assign(I, {
+  user: ic('<circle cx="12" cy="8.5" r="3.8"/><path d="M4.5 20c1.2-3.8 4-5.5 7.5-5.5s6.3 1.7 7.5 5.5"/>'),
+  out: ic('<path d="M10 5H5v14h5"/><path d="M14 8l4 4-4 4M18 12H9"/>'),
+  info: ic('<circle cx="12" cy="12" r="8.5"/><path d="M12 11v5M12 8h.01"/>')
+});
+const normPh = (v) => { let p = toLatin(String(v || '')).replace(/\D/g, ''); if (/^98\d{10}$/.test(p)) p = '0' + p.slice(2); if (/^9\d{9}$/.test(p)) p = '0' + p; return p; };
+const phFa = (p) => fa(String(p || '').replace(/^(\d{4})(\d{3})(\d{4})$/, '$1 $2 $3'));
+const session = () => { const s = store.get('session', null); return s && /^09\d{9}$/.test(s.phone || '') ? s.phone : ''; };
+const me = () => (session() ? accGet(session()) || { phone: session() } : null);
+function logIn(phone, name) {
+  const a = accGet(phone) || { phone, at: Date.now() };
+  if (name && !a.name) a.name = name;
+  a.verifiedAt = Date.now();
+  accPut(a); store.set('session', { phone, at: Date.now() });
+  return a;
+}
+let afterProfile = null, newAcct = null;
+const myReqs = () => (session() ? getReqs().filter((r) => r.phone === session()) : []);
+const designWait = (r) => r.status === 'approve' && !!r.design && !r.design.approvedAt;
+const reqStatusName = (r) => (r.status === 'approve' && r.design && r.design.approvedAt ? 'طرح را تأیید کردید' : statusName(r.status));
+
+/* SMS code. Final version: the server sends it and enforces every limit; the demo shows the code on screen */
+const OTP_LEN = 5, OTP_TTL = 120e3, OTP_WAIT = 60e3, OTP_TRIES = 5, OTP_HOUR = 5;
+let OTP = null, otpTick = null;
+function otpStart(phone, why, done) {
+  const all = store.get('otp-log', {}) || {}, log = (all[phone] || []).filter((t) => Date.now() - t < 36e5);
+  if (log.length >= OTP_HOUR) { toast('برای این شماره در یک ساعت گذشته کد زیادی خواسته شده. کمی بعد دوباره امتحان کنید.'); return; }
+  all[phone] = log.concat(Date.now()); store.set('otp-log', all);
+  OTP = { phone, why, done, code: String(10 ** (OTP_LEN - 1) + Math.floor(Math.random() * 9 * 10 ** (OTP_LEN - 1))), exp: Date.now() + OTP_TTL, sent: Date.now(), tries: 0 };
+  openSheet('کد تأیید', `<form class="otp" id="otp-f" novalidate><p>${why}<br>کد ${fa(OTP_LEN)} رقمی را که به <b dir="ltr">${phFa(phone)}</b> پیامک شد بنویسید.</p>
+<p class="otp-demo">نسخه‌ی نمایشی: پیامکی فرستاده نمی‌شود؛ کد <b dir="ltr">${fa(OTP.code)}</b> است.</p>
+<label class="fld">کد تأیید<input id="otp-in" inputmode="numeric" autocomplete="one-time-code" maxlength="${OTP_LEN + 2}" dir="ltr"></label><span class="err" id="e-otp" role="alert"></span>
+<button class="btn block" type="submit">تأیید</button>
+<div class="otp-row"><button class="linkbtn" type="button" data-act="otp-again" id="otp-again" disabled></button><button class="linkbtn" type="button" data-act="sheet-close">تغییر شماره</button></div></form>`, !app.matches);
+  otpTimer(); setTimeout(() => { const i = $('#otp-in'); if (i) i.focus(); }, 150);
+}
+function otpTimer() {
+  clearInterval(otpTick);
+  const paint = () => {
+    const b = $('#otp-again'); if (!b || !OTP) { clearInterval(otpTick); return; }
+    const s = Math.ceil((OTP.sent + OTP_WAIT - Date.now()) / 1000);
+    b.disabled = s > 0; b.textContent = s > 0 ? `ارسال دوباره‌ی کد تا ${fa(Math.floor(s / 60))}:${fa(String(s % 60).padStart(2, '0'))}` : 'ارسال دوباره‌ی کد';
+  };
+  paint(); otpTick = setInterval(paint, 1000);
+}
+function otpCheck() {
+  const el = $('#otp-in'); if (!OTP || !el) return;
+  const v = toLatin(el.value).replace(/\D/g, ''), err = (m) => { $('#e-otp').textContent = m; el.setAttribute('aria-invalid', 'true'); el.select(); };
+  if (Date.now() > OTP.exp) return err('کد منقضی شده؛ «ارسال دوباره‌ی کد» را بزنید.');
+  if (OTP.tries >= OTP_TRIES) return err('این کد چند بار اشتباه وارد شد و باطل شد؛ کد تازه بگیرید.');
+  if (v.length !== OTP_LEN) return err(`کد ${fa(OTP_LEN)} رقمی را کامل بنویسید.`);
+  if (v !== OTP.code) { OTP.tries++; return err(OTP.tries >= OTP_TRIES ? 'کد باطل شد؛ کد تازه بگیرید.' : `کد درست نیست. ${fa(OTP_TRIES - OTP.tries)} بار دیگر می‌توانید امتحان کنید.`); }
+  const o = OTP; OTP = null; clearInterval(otpTick); closeSheet(); o.done(o.phone);
+}
+const loginForm = (t, p) => `<form class="login" id="login-form" novalidate><b style="font-weight:500;font-size:16px">${t}</b><p>${p}</p>
+<label for="login-phone">شماره‌ی موبایل<input id="login-phone" type="tel" inputmode="numeric" autocomplete="tel" placeholder="۰۹۱۲ ۰۰۰ ۰۰۰۰"></label><input class="hp" name="website" tabindex="-1" autocomplete="off" aria-hidden="true"><span class="err" id="e-login" role="alert"></span><button class="btn block" type="submit">دریافت کد ورود</button></form>`;
+function loginSubmit(f) {
+  if (f.querySelector('[name="website"]').value) return;
+  const el = f.querySelector('#login-phone'), ph = normPh(el.value);
+  if (!/^09\d{9}$/.test(ph)) { $('#e-login').textContent = 'شماره‌ی موبایل را کامل بنویسید؛ مثل ۰۹۱۲۰۰۰۰۰۰۰.'; el.setAttribute('aria-invalid', 'true'); el.focus(); return; }
+  $('#e-login').textContent = ''; el.setAttribute('aria-invalid', 'false');
+  otpStart(ph, 'برای ورود یا ساخت حساب رستا، شماره‌تان را تأیید کنید.', (p) => { const isNew = !accGet(p); logIn(p); rerender(); toast(isNew ? 'حساب رستای شما ساخته شد.' : 'وارد شدید.'); });
+}
+function accHead() {
+  const a = me();
+  if (!a) return loginForm('ورود یا ثبت‌نام', 'با شماره‌ی موبایل وارد شوید تا سفارش‌ها، طرح‌ها و اطلاعات حسابتان همراهتان باشد.');
+  const miss = accMissing(a), done = ACC_NEED.length - miss.length, waits = myReqs().filter(designWait);
+  return `<div class="acc">
+<div class="acc-me"><span class="av" aria-hidden="true">${a.name ? esc(a.name.trim()[0]) : I.user}</span><div><b>${esc(a.name || 'حساب رستا')}</b><small dir="ltr">${phFa(a.phone)}</small></div><a class="linkbtn" href="#profile">ویرایش</a></div>
+${waits.map((r) => `<a class="acc-design" href="#req-${r.id}">${(r.design.imgs || [])[0] ? `<span class="im"><img src="${esc(r.design.imgs[0])}" alt=""></span>` : ''}<span><b>طرح «${esc(r.design.title)}» آماده است</b><small>ببینید و تأیید کنید</small></span>${I.fwd}</a>`).join('')}
+${waits.length ? '' : '<button class="linkbtn demo-add" type="button" data-act="demo-design">نمایشی: یک سفارش اختصاصی با طرح آماده‌ی تأیید به این حساب اضافه کن</button>'}
+${miss.length ? `<a class="acc-need" href="#profile"><span><b>حسابتان را کامل کنید</b><small>برای ساخت و ارسال سفارش لازم است: ${miss.join('، ')}</small></span><i class="meter" aria-hidden="true"><i style="width:${Math.round(done / ACC_NEED.length * 100)}%"></i></i></a>` : ''}
+</div>`;
+}
+function profileView() {
+  const a = me();
+  if (!a) return `<div class="page-head wrap"><h1>اطلاعات حساب</h1></div><div class="wrap" style="padding-bottom:24px">${loginForm('ورود به حساب', 'برای دیدن و کامل کردن اطلاعات حساب، با شماره‌ی موبایلتان وارد شوید.')}</div>`;
+  const ad = a.addr || {}, miss = accMissing(a), [by, bm, bd] = String(a.birth || '--').split('-');
+  const opts = (list, v, ph) => `<option value="">${ph}</option>${list.map(([k, t]) => `<option value="${k}"${k === v ? ' selected' : ''}>${t}</option>`).join('')}`;
+  const days = Array.from({ length: 31 }, (_, i) => [String(i + 1).padStart(2, '0'), fa(i + 1)]), months = JMONTHS.map((m, i) => [String(i + 1).padStart(2, '0'), m]), years = Array.from({ length: 96 }, (_, i) => [String(1395 - i), fa(1395 - i)]);
+  return `<div class="page-head wrap"><h1>اطلاعات حساب</h1><span class="kick" style="font-weight:400">${miss.length ? fa(miss.length) + ' مورد مانده' : 'کامل'}</span></div>
+<form class="wrap bag-wrap" id="pf-form" novalidate style="padding-bottom:24px">
+${afterProfile ? `<div class="pf-msg" role="status">${I.info}<span>${esc(afterProfile.msg)}</span></div>` : miss.length ? `<div class="pf-msg">${I.info}<span>برای ساخت و ارسال سفارش‌ها این اطلاعات لازم است: ${miss.join('، ')}.</span></div>` : `<div class="okbox" role="status">${I.check}<div>حساب شما کامل است.</div></div>`}
+<h2 class="sh">مشخصات</h2>
+<div class="cofs">
+<label class="fld">نام و نام خانوادگی<input name="name" autocomplete="name" maxlength="60" value="${esc(a.name || '')}"></label><span class="err" id="e-pf-name" role="alert"></span>
+<div class="fld">شماره‌ی موبایل<span class="pf-ph"><b dir="ltr">${phFa(a.phone)}</b><small>${I.check}تأییدشده با کد پیامکی</small></span></div>
+<fieldset class="fld pf-bd"><legend>تاریخ تولد</legend><div class="three"><select name="bd" aria-label="روز تولد">${opts(days, bd, 'روز')}</select><select name="bm" aria-label="ماه تولد">${opts(months, bm, 'ماه')}</select><select name="by" aria-label="سال تولد">${opts(years, by, 'سال')}</select></div></fieldset><span class="err" id="e-pf-birth" role="alert"></span>
+</div>
+<h2 class="sh">نشانی ارسال</h2>
+<div class="cofs">
+<div class="two"><label class="fld">استان<input name="prov" autocomplete="address-level1" value="${esc(ad.prov || '')}"></label><label class="fld">شهر<input name="city" autocomplete="address-level2" value="${esc(ad.city || '')}"></label></div><span class="err" id="e-pf-city" role="alert"></span>
+<label class="fld">نشانی کامل<textarea name="address" rows="3" autocomplete="street-address" style="min-height:90px" placeholder="خیابان، کوچه، پلاک، واحد">${esc(ad.address || '')}</textarea></label><span class="err" id="e-pf-address" role="alert"></span>
+<label class="fld">کد پستی<input name="postal" inputmode="numeric" autocomplete="postal-code" maxlength="12" dir="ltr" placeholder="۱۰ رقم" value="${esc(ad.postal ? fa(ad.postal) : '')}"></label><span class="err" id="e-pf-postal" role="alert"></span>
+</div>
+<div class="bag-cta"><button class="btn block" type="submit">ذخیره</button></div>
+</form>`;
+}
+function saveProfile(f) {
+  const a = me(); if (!a) return;
+  const fd = new FormData(f), v = (k) => String(fd.get(k) || '').trim();
+  let first = null;
+  const check = (id, msg, name) => { const el = f.querySelector(`[name="${name}"]`); $('#' + id).textContent = msg; if (el) el.setAttribute('aria-invalid', msg ? 'true' : 'false'); if (msg && !first) first = el; };
+  const by = v('by'), bm = v('bm'), bd = v('bd'), postal = toLatin(v('postal')).replace(/\D/g, '');
+  const bdOk = by && bm && bd && +bd <= (+bm <= 6 ? 31 : 30);
+  check('e-pf-name', v('name') ? '' : 'نام و نام خانوادگی را بنویسید.', 'name');
+  check('e-pf-birth', bdOk ? '' : by || bm || bd ? 'روز، ماه و سال تولد را درست انتخاب کنید.' : 'تاریخ تولد را انتخاب کنید.', !bd ? 'bd' : !bm ? 'bm' : 'by');
+  check('e-pf-city', v('prov') && v('city') ? '' : 'استان و شهر را بنویسید.', v('prov') ? 'city' : 'prov');
+  check('e-pf-address', v('address').length > 8 ? '' : 'نشانی کامل را بنویسید؛ خیابان، کوچه، پلاک و واحد.', 'address');
+  check('e-pf-postal', /^\d{10}$/.test(postal) ? '' : 'کد پستی ۱۰ رقمی را بنویسید.', 'postal');
+  if (first) { first.scrollIntoView({ block: 'center', behavior: reduced.matches ? 'auto' : 'smooth' }); first.focus({ preventScroll: true }); return; }
+  Object.assign(a, { name: v('name'), birth: `${by}-${bm}-${bd}`, addr: { prov: v('prov'), city: v('city'), address: v('address'), postal } });
+  if (!accPut(a)) { toast('ذخیره نشد. دوباره امتحان کنید.'); return; }
+  const nx = afterProfile; afterProfile = null;
+  if (nx) { if (stack[stack.length - 1] === 'profile') stack.pop(); toast('اطلاعات حساب کامل شد.'); location.hash = nx.h; if (nx.then) setTimeout(() => designOk(nx.then), 380); }
+  else { toast('اطلاعات حساب ذخیره شد.'); rerender(); }
+}
+
+/* the design Rasta automation sent: the customer sees it in the account and approves it here */
+const designSec = (r) => {
+  const D = r.design, wait = designWait(r), imgs = D.imgs || [];
+  return `<section class="dsec${wait ? ' wait' : ''}" aria-labelledby="ds-h"><h2 class="sh" id="ds-h">${wait ? 'طرح شما آماده است' : 'طرح شما'}</h2>
+<div class="dcard">${imgs.length ? `<div class="dimgs" tabindex="0" aria-label="تصویرهای طرح">${imgs.map((s, k) => `<img src="${esc(s)}" alt="طرح ${esc(D.title)}، تصویر ${fa(k + 1)}"${k ? ' loading="lazy"' : ''}>`).join('')}</div>` : ''}
+<div class="dtx"><small>از طراحان رستا، ${fdate(D.sentAt)}</small><b>${esc(D.title)}</b>${D.note ? `<p>${esc(D.note)}</p>` : ''}
+${D.approvedAt ? `<p class="dok">${I.check}<span>این طرح را ${fdate(D.approvedAt)} تأیید کردید. کارشناس رستا برای پیش‌پرداخت و شروع ساخت با شما تماس می‌گیرد.</span></p>` : wait ? `<div class="acts"><button class="btn" type="button" data-act="design-ok" data-rid="${r.id}">تأیید طرح</button><button class="btn o" type="button" data-act="design-help" data-rid="${r.id}">سؤال یا تغییر</button></div>` : ''}
+</div></div></section>`;
+};
+function designOk(rid) {
+  const r = getReqs().find((x) => x.id === rid); if (!r || !designWait(r)) return;
+  if (session() !== r.phone) { otpStart(r.phone, 'برای تأیید طرح، شماره‌ی موبایلی را که با آن سفارش داده‌اید تأیید کنید.', (p) => { logIn(p, r.name); rerender(); designOk(rid); }); return; }
+  const a = me(), miss = accMissing(a);
+  if (miss.length) { afterProfile = { h: '#req-' + rid, then: rid, msg: `برای تأیید طرح و ارسال قطعه، این‌ها را کامل کنید: ${miss.join('، ')}.` }; location.hash = '#profile'; return; }
+  const ad = a.addr;
+  openSheet('تأیید طرح', `<div class="dconf"><p>طرح «<b>${esc(r.design.title)}</b>» را تأیید می‌کنید؟ پس از تأیید، کارشناس رستا برای پیش‌پرداخت و شروع ساخت با شما تماس می‌گیرد.</p><p class="opt-note">نشانی ارسال: ${esc([ad.prov, ad.city, ad.address].join('، '))}، کد پستی ${fa(ad.postal)}. <button class="linkbtn" type="button" data-act="pf-go" data-h="#req-${rid}">تغییر نشانی</button></p><div class="acts"><button class="btn o" type="button" data-act="sheet-close">انصراف</button><button class="btn" type="button" data-act="design-ok-yes" data-rid="${rid}">بله، طرح را تأیید می‌کنم</button></div></div>`, !app.matches);
+}
+function designOkYes(rid) {
+  const list = allReqs(), r = list.find((x) => x.id === rid), a = me();
+  if (!r || !designWait(r) || !a || a.phone !== r.phone) { closeSheet(); return; }
+  r.design.approvedAt = Date.now(); r.design.approvedBy = a.phone;
+  r.shipTo = Object.assign({ name: a.name, phone: a.phone }, a.addr);
+  if (!putReqs(list)) { toast('ذخیره نشد. دوباره امتحان کنید.'); return; }
+  smsSend(SETTINGS.contact.manager, smsDesignOk(r, a.name), 'design-ok', r.id);
+  closeSheet(); rerender(); toast('طرح تأیید شد. همکاران ما به‌زودی با شما تماس می‌گیرند.');
+}
+/* demo only: a custom order whose design Rasta automation has already sent, for the signed-in account */
+function demoDesign() {
+  const a = me(); if (!a) return;
+  const now = Date.now(), H = 36e5, first = String(a.name || '').trim().split(/\s+/)[0], list = allReqs();
+  list.unshift({ id: String(now).slice(-6), at: now - 96 * H, status: 'approve', type: 'انگشتر', karat: '۱۸ عیار', metal: 'طلای زرد', stone: 'برلیان', weight: '۵ تا ۱۰ گرم', size: '۵۴', chain: '', desc: 'انگشتر ظریف با یک نگین برلیان کوچک، برای استفاده‌ی روزمره.', when: 'تا یک ماه', channel: 'واتس‌اپ', ctime: 'عصر', name: a.name || 'مشتری رستا', phone: a.phone, ref: byId(3) ? 3 : null, photos: [],
+    history: [{ at: now - 70 * H, s: 'design', by: 'auto' }, { at: now - 2 * H, s: 'approve', by: 'auto' }],
+    design: { title: first ? `انگشتر ${first}` : 'انگشتر سولیتر', imgs: [IMG('pr/3m'), IMG('pr/3')], note: 'طلای زرد ۱۸ عیار با یک نگین برلیان کوچک، طبق خواسته‌ی شما. اگر تغییری لازم است، پیش از تأیید با ما در میان بگذارید.', sentAt: now - 2 * H } });
+  if (!putReqs(list)) { toast('ذخیره نشد؛ فضای مرورگر پر است.'); return; }
+  rerender(); toast('یک سفارش نمونه با طرح آماده‌ی تأیید به حساب شما اضافه شد.');
+}
+function designHelp(rid) {
+  const r = getReqs().find((x) => x.id === rid); if (!r || !r.design) return;
+  const msg = `سلام، درباره‌ی طرح «${r.design.title}» (درخواست ${fa(r.id)}) سؤال دارم.`;
+  const btn = (k, href, icon, label) => (href ? `<a class="btn${k === 'tel' ? ' o' : ''}" href="${href}"${k === 'wa' ? ' target="_blank" rel="noopener"' : ''}>${icon}<span>${label}</span></a>` : `<button class="btn${k === 'tel' ? ' o' : ''}" type="button" data-act="help-demo" data-k="${k}">${icon}<span>${label}</span></button>`);
+  openSheet('پرسش یا تغییر طرح', `<div class="al-f"><p class="opt-note">اگر چیزی در طرح باید عوض شود، پیش از تأیید به طراحان رستا بگویید؛ طرح تازه دوباره همین‌جا برایتان می‌آید.</p><div class="help-acts">${btn('wa', RASTA_CONTACT.wa && `https://wa.me/${RASTA_CONTACT.wa}?text=${encodeURIComponent(msg)}`, I.chat, 'پیام در واتس‌اپ')}${btn('tel', RASTA_CONTACT.tel && 'tel:' + RASTA_CONTACT.tel, I.phone, 'تماس تلفنی')}</div></div>`, !app.matches);
+}
 let uploads = [], justSent = null, bespokeRef = null, bespokeType = null, bespokeIdea = null, bespokeFocus = null, panelTab = 'req';
 
 function shrink(file, max = 900, q = 0.72) {
@@ -1982,7 +2261,19 @@ const ochips = (name, list, on) => list.map((t, k) => `<label class="ochip"><inp
 const CARD_W = 53.98, CARD_L = 85.6;
 const SZ = { kind: 'ring', screen: 'home', from: null, pid: null, next: null, mode: 'wrist', tp: 0, d: 17.2, w: 17.5, len: 80, fold: 2, res: null, cam: null };
 const szHoriz = () => innerWidth - 32 > innerHeight - 260; /* lay the ruler along whichever side of the screen is longer (laptops: horizontal) */
-const ppm = () => +store.get('ppm', 0) || 0;
+/* the screen scale belongs to the display it was set on: physical pixels of the screen and the pixel ratio at that time */
+const szDisp = () => { const r = devicePixelRatio || 1; return { r, w: Math.round(Math.min(screen.width, screen.height) * r), h: Math.round(Math.max(screen.width, screen.height) * r) }; };
+const ppmSave = (k, src) => { store.set('ppm', +(+k).toFixed(4)); store.set('ppmSrc', src || ''); store.set('ppmDisp', szDisp()); };
+/* 'none' = never set (or set before the display was recorded), 'moved' = another monitor, else the scale for this display:
+   same monitor with another browser zoom or display scaling → same physical pixels per mm, so rescale by the pixel ratio */
+function ppmState() {
+  const k = +store.get('ppm', 0) || 0, d = store.get('ppmDisp', null);
+  if (!k || !d || !d.r || !d.w) return { k: 0, why: 'none' };
+  const n = szDisp();
+  if (Math.abs(n.w - d.w) > 3 || Math.abs(n.h - d.h) > 3) return { k: 0, why: 'moved' };
+  return { k: k * d.r / n.r, why: '' };
+}
+const ppm = () => ppmState().k;
 const fmm = (x, d = 1) => fa(String(+(+x).toFixed(d))).replace('.', '٫');
 const ringOf = (circ) => Math.round(circ);
 const FINGERS = { index: [5, 6, 'اشاره'], middle: [9, 10, 'وسط'], ring: [13, 14, 'حلقه'], little: [17, 18, 'کوچک'] };
@@ -1994,7 +2285,156 @@ const SZI = {
 };
 const szBtn = (s, ic, t, d, tag, m) => `<button class="szm" type="button" data-act="sz-go" data-s="${s}"${m ? ` data-m="${m}"` : ''}><span class="ic">${SZI[ic]}</span><span><b>${t}</b><small>${d}</small></span>${tag ? `<em>${tag}</em>` : ''}</button>`;
 const szStep = (k, t) => `<li><i>${fa(k)}</i><span>${t}</span></li>`;
+Object.assign(SZI, {
+  phone: '<svg viewBox="0 0 24 24" width="24" height="24" fill="none" stroke="currentColor" stroke-width="1.6" aria-hidden="true"><rect x="6.5" y="2.5" width="11" height="19" rx="2.5"/><path d="M10.5 18.5h3"/></svg>',
+  card: '<svg viewBox="0 0 24 24" width="24" height="24" fill="none" stroke="currentColor" stroke-width="1.6" aria-hidden="true"><rect x="3" y="5.5" width="18" height="13" rx="2"/><path d="M3 9.5h18M6.5 15h4"/></svg>'
+});
+/* physical width of each phone's screen, short side, in mm: iPhones from Apple's pixels and ppi; Android from the maker's
+   diagonal and resolution (full rectangle). CSS px per mm = the screen's short side in CSS px ÷ this width, whatever the
+   phone's display-size setting. Third field (iPhone): CSS size and pixel ratio, to suggest the likely models. */
+/* one row per model; widths from each maker's own spec page (Dec 2026), sources in README */
+const PHONES = {
+  iphone: ['آیفون', [
+    ["iPhone 17 Pro Max", 72.89, "440x956@3"],
+    ["iPhone 17 Pro", 66.59, "402x874@3"],
+    ["iPhone 17", 66.59, "402x874@3"],
+    ["iPhone Air", 69.57, "420x912@3"],
+    ["iPhone 17e", 64.60, "390x844@3"],
+    ["iPhone 16 Pro Max", 72.89, "440x956@3"],
+    ["iPhone 16 Pro", 66.59, "402x874@3"],
+    ["iPhone 16 Plus", 71.23, "430x932@3"],
+    ["iPhone 16", 65.10, "393x852@3"],
+    ["iPhone 16e", 64.60, "390x844@3"],
+    ["iPhone 15 Pro Max", 71.23, "430x932@3"],
+    ["iPhone 15 Pro", 65.10, "393x852@3"],
+    ["iPhone 15 Plus", 71.23, "430x932@3"],
+    ["iPhone 15", 65.10, "393x852@3"],
+    ["iPhone 14 Pro Max", 71.23, "430x932@3"],
+    ["iPhone 14 Pro", 65.10, "393x852@3"],
+    ["iPhone 14 Plus", 71.21, "428x926@3"],
+    ["iPhone 14", 64.60, "390x844@3"],
+    ["iPhone 13 Pro Max", 71.21, "428x926@3"],
+    ["iPhone 13 Pro", 64.60, "390x844@3"],
+    ["iPhone 13", 64.60, "390x844@3"],
+    ["iPhone 13 mini", 57.63, "375x812@3"],
+    ["iPhone 12 Pro Max", 71.21, "428x926@3"],
+    ["iPhone 12 Pro", 64.60, "390x844@3"],
+    ["iPhone 12", 64.60, "390x844@3"],
+    ["iPhone 12 mini", 57.63, "375x812@3"],
+    ["iPhone 11 Pro Max", 68.88, "414x896@3"],
+    ["iPhone 11 Pro", 62.39, "375x812@3"],
+    ["iPhone 11", 64.51, "414x896@2"],
+    ["iPhone XS Max", 68.88, "414x896@3"],
+    ["iPhone XS", 62.39, "375x812@3"],
+    ["iPhone XR", 64.51, "414x896@2"],
+    ["iPhone X", 62.39, "375x812@3"],
+    ["iPhone SE نسل ۲ و ۳", 58.44, "375x667@2"],
+    ["iPhone 8 Plus، 7 Plus، 6s Plus، 6 Plus", 68.41, "414x736@3"],
+    ["iPhone 8، 7، 6s، 6", 58.44, "375x667@2"],
+    ["iPhone SE نسل ۱، 5s، 5", 49.87, "320x568@2"]
+  ]],
+  samsung: ['سامسونگ', [
+    ["Galaxy S25 Ultra", 73.00],
+    ["Galaxy S25+", 70.86],
+    ["Galaxy S25", 65.54],
+    ["Galaxy S25 FE", 71.70],
+    ["Galaxy S24 Ultra", 72.29],
+    ["Galaxy S24+", 70.86],
+    ["Galaxy S24", 65.54],
+    ["Galaxy S24 FE", 71.28],
+    ["Galaxy S23 Ultra", 73.16],
+    ["Galaxy S23", 64.49],
+    ["Galaxy A56", 71.28],
+    ["Galaxy A55", 70.53],
+    ["Galaxy A54", 68.35],
+    ["Galaxy A36", 71.28],
+    ["Galaxy A35", 70.53],
+    ["Galaxy A34", 69.77],
+    ["Galaxy A26", 70.86],
+    ["Galaxy A25", 68.81],
+    ["Galaxy A24", 68.81],
+    ["Galaxy A16، A16 5G", 70.86],
+    ["Galaxy A15، A15 5G", 68.68],
+    ["Galaxy A14، A14 5G", 68.42],
+    ["Galaxy A06، A06 5G", 70.30],
+    ["Galaxy A05s", 70.09],
+    ["Galaxy A05", 70.30]
+  ]],
+  xiaomi: ['شیائومی و پوکو', [
+    ["Redmi Note 14 Pro 5G", 69.50],
+    ["Redmi Note 14 Pro", 69.52],
+    ["Redmi Note 14", 69.52],
+    ["Redmi Note 13 Pro 5G", 69.50],
+    ["Redmi Note 13 Pro", 69.52],
+    ["Redmi Note 13، Note 13 5G", 69.52],
+    ["Redmi Note 12", 69.52],
+    ["POCO X7 Pro", 69.50],
+    ["POCO X6 Pro", 69.50],
+    ["POCO M6 Pro", 69.52],
+    ["Redmi 14C", 70.25],
+    ["Redmi 13", 69.33],
+    ["Redmi 12، Redmi 12 5G", 69.33],
+    ["Redmi 13C، Redmi 13C 5G", 70.25],
+    ["POCO C65", 70.25]
+  ]]
+};
+const scrShort = () => Math.min(screen.width, screen.height);
+/* search the phone list in English or Persian: «آیفون ۱۳ پرو»، «a55»، «نوت 13» */
+const szNorm = (t) => ' ' + String(t).normalize('NFC').toLowerCase()
+  .replace(/[\u200c\u200d\u200e\u200f\u0640\u064b-\u065f\u0670]/g, '').replace(/[آأإ]/g, 'ا') /* keyboards differ: split آ, half-space, harakat */
+  .replace(/[۰-۹]/g, (d) => '۰۱۲۳۴۵۶۷۸۹'.indexOf(d)).replace(/[٠-٩]/g, (d) => '٠١٢٣٤٥٦٧٨٩'.indexOf(d))
+  .replace(/ي/g, 'ی').replace(/ك/g, 'ک').replace(/\+/g, ' plus ')
+  .replace(/ای\s*فون|اپل/g, ' iphone ').replace(/سامسونگ|سامسونك/g, ' galaxy ').replace(/گلکسی|گالکسی|گلگسی/g, ' galaxy ')
+  .replace(/شیائومی|شیاومی|شیامی|شیایومی/g, ' xiaomi ').replace(/ردمی/g, ' redmi ').replace(/پوکو/g, ' poco ').replace(/نوت/g, ' note ')
+  .replace(/پرو/g, ' pro ').replace(/مکس/g, ' max ').replace(/پلاس/g, ' plus ').replace(/اولترا|الترا/g, ' ultra ').replace(/مینی/g, ' mini ').replace(/(^|\s)ایر(?=\s|$)/g, ' air ')
+  .replace(/(^|\s)(اس|إس)\s*(?=\d)/g, ' s').replace(/(^|\s)(ای|ا)\s*(?=\d)/g, ' a').replace(/(\d)\s*(سی)(?=\s|$)/g, '$1c').replace(/(\d)\s*(ای)(?=\s|$)/g, '$1e')
+  .replace(/نسل/g, ' ').replace(/[،,()\/\-_.]/g, ' ').replace(/\s+/g, ' ') + ' ';
+const SZ_ALIAS = { iphone: 'apple iphone', samsung: 'samsung galaxy', xiaomi: 'xiaomi mi redmi poco' };
+function szFind(q) {
+  const toks = szNorm(q).trim().split(' ').filter(Boolean); if (!toks.length) return [];
+  const whole = toks.join(''), out = [];
+  Object.entries(PHONES).forEach(([b, [, list]]) => list.forEach((r, i) => {
+    const hay = szNorm(SZ_ALIAS[b] + ' ' + r[0]).replace(/\s/g, '');
+    if (toks.every((t) => hay.includes(t))) out.push({ b, i, r, top: hay.includes(whole) ? 0 : 1, len: hay.length });
+  }));
+  return out.sort((x, y) => x.top - y.top || x.len - y.len).slice(0, 30); /* closest names first */
+}
+/* iPhones whose screen in CSS px and pixel ratio match this one (none when Display Zoom is on: then the full list) */
+const phoneGuess = () => { const k = `${scrShort()}x${Math.max(screen.width, screen.height)}@${Math.round(devicePixelRatio || 1)}`; return isIOS ? PHONES.iphone[1].map((r, i) => [r, i]).filter(([r]) => r[2] === k) : []; };
+function szPhone(b, i) {
+  const row = (PHONES[b] || [])[1] && PHONES[b][1][+i]; if (!row) return;
+  const sh = scrShort(), port = innerHeight >= innerWidth;
+  /* page zoom (Safari aA, Chrome zoom) makes CSS px bigger: in a top-level page it shows as a narrower viewport */
+  const z = window.top === window && port && innerWidth < sh * 0.98 && innerWidth > sh * 0.5 ? innerWidth / sh : 1;
+  const k = sh * z / row[1];
+  if ((port && innerWidth > sh * 1.05) || !(k > 3.5 && k < 10)) { toast('در این نمایشگر اندازه‌ی صفحه از مدل گوشی درست درنمی‌آید؛ با کارت تنظیم کنید.'); szGo('cal'); return; }
+  ppmSave(k, row[0]);
+  const nx = SZ.next; SZ.next = null; szGo(nx || 'home'); toast(`صفحه برای ${row[0]} تنظیم شد.`);
+}
+/* a phone is a touch screen whose short side is phone-sized, not a narrow browser window on a laptop */
+const szIsPhone = () => (matchMedia('(pointer: coarse)').matches || navigator.maxTouchPoints > 0) && scrShort() < 520;
+const szSetup = () => (szIsPhone() ? 'model' : 'cal'); /* phones start from the model; laptops, tablets and desktops use the card */
+/* hold − or + to keep stepping */
+let szHoldT = 0, szHeld = false;
+function szStepBy(b) { const r = $('#sz-r'); if (r) { r.value = +r.value + (+b.dataset.d) * (SZ.screen === 'cal' ? 3 : SZ.screen === 'ruler' ? 5 : 1); szPaint(); } }
+document.addEventListener('pointerdown', (e) => { const b = e.target.closest('[data-act="sz-step"]'); if (!b) return; szHeld = false; clearTimeout(szHoldT); szHoldT = setTimeout(function rep() { szHeld = true; szStepBy(b); szHoldT = setTimeout(rep, 70); }, 380); });
+['pointerup', 'pointercancel'].forEach((ev) => document.addEventListener(ev, () => clearTimeout(szHoldT)));
 
+
+const szRow = (r, br, i, tag) => `<button class="szp" type="button" data-act="sz-phone" data-b="${br}" data-i="${i}"><span><b>${esc(r[0])}</b>${tag ? `<small>${PHONES[br][0]}</small>` : ''}</span>${I.fwd}</button>`;
+function szList() {
+  const s = SZ, q = (s.q || '').trim();
+  if (q) {
+    const hits = szFind(q);
+    return hits.length ? `<div class="sz-phones" role="list" aria-label="نتیجه‌ی جست‌وجو">${hits.map((h) => szRow(h.r, h.b, h.i, true)).join('')}</div>`
+      : `<div class="sz-none"><b>مدلی با «${esc(q)}» پیدا نشد.</b><span>نام مدل را از تنظیمات گوشی ← «درباره‌ی تلفن» ببینید، یا صفحه را با کارت بانکی تنظیم کنید.</span></div>`;
+  }
+  const sug = phoneGuess(), b = PHONES[s.brand] ? s.brand : isIOS ? 'iphone' : 'samsung';
+  return `${sug.length ? `<div class="sz-sug"><small>به احتمال زیاد گوشی شما یکی از این‌هاست</small>${sug.map(([r, i]) => szRow(r, 'iphone', i)).join('')}</div>` : ''}
+<div class="seg sz-brand" role="radiogroup" aria-label="برند گوشی">${Object.entries(PHONES).map(([k, v]) => `<label><input type="radio" name="szb" value="${k}"${k === b ? ' checked' : ''}><span>${v[0]}</span></label>`).join('')}</div>
+<div class="sz-phones">${PHONES[b][1].map((r, i) => szRow(r, b, i)).join('')}</div>`;
+}
+document.addEventListener('input', (e) => { if (e.target.id === 'szq') { SZ.q = e.target.value; const l = $('#szlist'); if (l) l.innerHTML = szList(); } });
 function szScreen() {
   const s = SZ, k = ppm(), saved = store.get('sizes', {}) || {};
   if (s.screen === 'home') {
@@ -2005,8 +2445,21 @@ function szScreen() {
     ? szBtn('ring', 'ring', 'یک انگشتر دارم', 'انگشتری که اندازه‌تان است را روی صفحه بگذارید.', 'دقیق‌ترین') + szBtn('finger', 'finger', 'با انگشتم', 'انگشت را روی صفحه بگذارید و پهنایش را بگیرید.') + szBtn('cam', 'cam', 'با دوربین', 'از دستتان کنار کارت بانکی عکس بگیرید؛ هوش مصنوعی انگشت را اندازه می‌گیرد.', 'تقریبی')
     : szBtn('strip', 'strip', 'دستبند', 'یک نوار کاغذ دور مچ بپیچید و روی صفحه اندازه بگیرید.', '', 'wrist') + szBtn('strip', 'strip', 'النگو و بنگل', 'نوار را دور پهن‌ترین قسمت دست، با شستِ جمع‌شده، بپیچید.', '', 'bangle')}</div>
 ${sv.length ? `<div class="sz-saved"><small>سایزهای ذخیره‌شده روی این دستگاه</small><b>${sv.join('، ')}</b></div>` : ''}
-<p class="sz-note">${k ? 'صفحه‌ی این دستگاه با کارت بانکی تنظیم شده است. <button class="linkbtn" type="button" data-act="sz-go" data-s="cal">تنظیم دوباره</button>' : 'برای اندازه‌گیری روی صفحه، یک بار صفحه را با کارت بانکی یا کارت ملی تنظیم می‌کنید.'}</p>
+<p class="sz-note">${k ? `صفحه‌ی این دستگاه ${store.get('ppmSrc', '') ? `برای <span dir="ltr">${esc(store.get('ppmSrc', ''))}</span>` : 'با کارت بانکی'} تنظیم شده است. <button class="linkbtn" type="button" data-act="sz-go" data-s="${szSetup()}">تنظیم دوباره</button>` : szIsPhone() ? 'برای اندازه‌گیری روی صفحه، یک بار مدل گوشی‌تان را انتخاب می‌کنید یا صفحه را با کارت بانکی تنظیم می‌کنید.' : 'برای اندازه‌گیری روی صفحه، یک بار صفحه را با کارت بانکی یا کارت ملی تنظیم می‌کنید.'}</p>
 ${s.from === 'bespoke' ? '<p class="sz-note"><button class="linkbtn" type="button" data-act="sz-later">الان نه؛ کارشناس رستا کمکم کند</button></p>' : ''}`;
+  }
+  if (s.screen === 'model') {
+    return `<div class="sz-head"><span class="kick">فقط یک بار</span><h2>گوشی‌تان کدام است؟</h2><p>اندازه‌ی واقعی صفحه را از مشخصات سازنده‌ی همان مدل برمی‌داریم؛ کارت لازم نیست.</p></div>
+<label class="sz-find"><span class="sr">جست‌وجوی مدل گوشی</span>${I.search}<input type="search" id="szq" value="${esc(s.q || '')}" placeholder="مدل گوشی، مثلاً iPhone 13 یا Galaxy A55" autocomplete="off" autocapitalize="off" spellcheck="false" enterkeyhint="search"></label>
+<div id="szlist">${szList()}</div>
+<p class="sz-note">مدلتان در فهرست نیست یا مطمئن نیستید؟ <button class="linkbtn" type="button" data-act="sz-go" data-s="cal">با کارت بانکی تنظیم کنید</button></p>`;
+  }
+  if (s.screen === 'cal' && app.matches) {
+    return `<div class="szcal" role="group" aria-label="تنظیم صفحه با کارت بانکی"><div class="szcal-zone" aria-hidden="true"><div class="szcal-lines" id="szcard"><span>پهنای کارت</span></div></div>
+<div class="szcal-panel"><p>کارت بانکی یا ملی را <b>عمودی</b> از بالای گوشی روی صفحه بیاورید؛ لازم نیست همه‌اش روی صفحه باشد. دو لبه‌ی بلند کارت باید درست روی دو خط قرمز بیفتند.</p>
+<div class="hint"><span>خط‌ها کنار کارت پیدا هستند؟ «−» را بزنید.</span><span>خط‌ها زیر کارت پنهان شده‌اند؟ «+» را بزنید.</span></div>
+${szCtl(200, 1400, Math.round((s.tp || k || 6.2) * 100), 'پهنای کادر')}
+<div class="szcal-acts"><button class="btn o" type="button" data-act="sz-go" data-s="model">برگشت</button><button class="btn" type="button" data-act="sz-cal-ok">تنظیم شد</button></div></div></div>`;
   }
   if (s.screen === 'cal') {
     return `<div class="sz-head"><span class="kick">فقط یک بار</span><h2>صفحه را با کارت تنظیم کنید</h2><p>کارت بانکی یا کارت ملی را <b>عمودی</b> روی کادر بگذارید و با دکمه‌ها کادر را درست هم‌پهنای کارت کنید.</p></div>
@@ -2015,15 +2468,15 @@ ${szCtl(200, 1400, Math.round((s.tp || k || (app.matches ? 6.2 : 3.8)) * 100), '
 <div class="bz-act one"><button class="btn" type="button" data-act="sz-cal-ok">تنظیم شد</button></div>`;
   }
   if (s.screen === 'ring') {
-    return `<div class="sz-head"><h2>انگشترتان را روی دایره بگذارید</h2><p>دایره را آن‌قدر بزرگ یا کوچک کنید که روی لبه‌ی <b>داخلی</b> انگشتر بیفتد.</p></div>
+    return `<div class="sz-head"><h2>انگشترتان را روی دایره بگذارید</h2><p>دایره را آن‌قدر بزرگ یا کوچک کنید که روی لبه‌ی <b>داخلی</b> انگشتر بیفتد.</p></div>${szCalLine()}
 <div class="sz-stage"><div class="sz-cross" aria-hidden="true"></div><div class="sz-circle" id="szc"></div></div>
 <div class="sz-read" aria-live="polite"><b id="sz-v"></b><small id="sz-sub"></small></div>
 ${szCtl(130, 240, Math.round(s.d * 10), 'قطر دایره')}
 <div class="bz-act one"><button class="btn" type="button" data-act="sz-done">همین سایز است</button></div>
-<p class="sz-note"><button class="linkbtn" type="button" data-act="sz-go" data-s="cal">دایره با انگشتر جور نیست؟ صفحه را دوباره تنظیم کنید</button></p>`;
+<p class="sz-note"><button class="linkbtn" type="button" data-act="sz-go" data-s="${szSetup()}">دایره با انگشتر جور نیست؟ صفحه را دوباره تنظیم کنید</button></p>`;
   }
   if (s.screen === 'finger') {
-    return `<div class="sz-head"><h2>انگشتتان را بین دو خط بگذارید</h2><p>انگشتی که انگشتر را می‌خواهد، آرام و بدون فشار، روی صفحه بگذارید و دو خط را به دو طرف آن (جای حلقه) برسانید.</p></div>
+    return `<div class="sz-head"><h2>انگشتتان را بین دو خط بگذارید</h2><p>انگشتی که انگشتر را می‌خواهد، آرام و بدون فشار، روی صفحه بگذارید و دو خط را به دو طرف آن (جای حلقه) برسانید.</p></div>${szCalLine()}
 <div class="sz-stage"><div class="sz-bars" id="szb"><i></i><i></i></div></div>
 <div class="sz-read" aria-live="polite"><b id="sz-v"></b><small id="sz-sub"></small></div>
 ${szCtl(110, 260, Math.round(s.w * 10), 'فاصله‌ی دو خط')}
@@ -2033,7 +2486,7 @@ ${szCtl(110, 260, Math.round(s.w * 10), 'فاصله‌ی دو خط')}
     const bangle = s.mode === 'bangle';
     return `<div class="sz-head"><span class="kick">${bangle ? 'النگو و بنگل' : 'دستبند'}</span><h2>${bangle ? 'دور دست را با نوار کاغذ بگیرید' : 'دور مچ را با نوار کاغذ بگیرید'}</h2><p>یک نوار باریک کاغذ (حدود یک سانتی‌متر پهنا) و یک خودکار لازم دارید.</p></div>
 <ol class="sz-steps">${szStep(1, bangle ? 'شست را به کف دست بچسبانید، انگشت‌ها را جمع کنید و نوار را دور پهن‌ترین قسمت دست بپیچید.' : 'نوار را بدون فشار دور مچ، جایی که دستبند می‌نشیند، بپیچید.')}${szStep(2, 'جای رسیدن سرِ نوار را علامت بزنید.')}${szStep(3, 'نوار را از علامت <b>تا کنید</b> تا نصف شود. اگر هنوز از صفحه بلندتر است، یک بار دیگر تا کنید تا چهارلا شود.')}${szStep(4, 'در صفحه‌ی بعد، لبه‌ی تاخورده را روی خط قرمز بگذارید، بگویید نوار دولاست یا چهارلا، و نشانگر را تا سرِ دیگر نوار بکشید.')}</ol>
-<div class="bz-act one"><button class="btn" type="button" data-act="sz-go" data-s="ruler">نوار آماده است</button></div>`;
+${ppm() ? szCalLine() : ''}<div class="bz-act one"><button class="btn" type="button" data-act="sz-go" data-s="ruler">نوار آماده است</button></div>`;
   }
   if (s.screen === 'ruler') {
     return `<div class="sz-rtop"><p class="sz-hint">لبه‌ی تاخورده روی خط قرمز؛ نشانگر را تا سرِ نوار بکشید.</p><div class="seg sz-fold" role="radiogroup" aria-label="نوار چند لا شده"><label><input type="radio" name="szf" value="2"${s.fold === 2 ? ' checked' : ''}><span>دولا</span></label><label><input type="radio" name="szf" value="4"${s.fold === 4 ? ' checked' : ''}><span>چهارلا</span></label></div></div>
@@ -2049,6 +2502,7 @@ ${szCtl(110, 260, Math.round(s.w * 10), 'فاصله‌ی دو خط')}
   }
   s.screen = 'home'; return szScreen();
 }
+const szCalLine = () => `<p class="sz-calok">${store.get('ppmSrc', '') ? `صفحه برای <span dir="ltr">${esc(store.get('ppmSrc', ''))}</span> تنظیم شده است` : 'صفحه‌ی این دستگاه با کارت تنظیم شده است'} · <button class="linkbtn" type="button" data-act="sz-go" data-s="${szSetup()}">تنظیم دوباره</button></p>`;
 const szCtl = (min, max, val, label) => `<div class="sz-ctl"><button class="sq" type="button" data-act="sz-step" data-d="-1" aria-label="کمتر">${I.minus || '−'}</button><input class="szr" id="sz-r" type="range" min="${min}" max="${max}" step="1" value="${val}" aria-label="${label}"><button class="sq" type="button" data-act="sz-step" data-d="1" aria-label="بیشتر">${I.plus}</button></div>`;
 
 function szRender(focus) {
@@ -2066,15 +2520,17 @@ let szW = innerWidth, szRT = 0; /* rotate or resize while on the ruler: redraw i
 addEventListener('resize', () => { const w = innerWidth; if (w === szW) return; szW = w; if (SZ.screen === 'ruler' && $('#szr')) { clearTimeout(szRT); szRT = setTimeout(() => szRender(false), 150); } });
 function szGo(scr, m) {
   if (m) SZ.mode = m;
-  if (/^(ring|finger|strip|ruler)$/.test(scr) && !ppm()) { SZ.next = scr; scr = 'cal'; }
+  if (/^(ring|finger|strip|ruler)$/.test(scr) && !ppm()) { if (ppmState().why === 'moved') toast('نمایشگر عوض شده است؛ یک بار دیگر صفحه را تنظیم کنید.'); SZ.next = scr; scr = szSetup(); }
   if (scr === 'cal') SZ.tp = ppm() || 0;
   if (scr === 'cam') SZ.cam = { step: 'intro', f: 'ring', pts: [] };
+  if (scr === 'model' && SZ.screen !== 'model') SZ.q = '';
   SZ.screen = scr; szRender(true);
 }
 function szLen() { const rl = $('#szr'); return rl ? (rl.classList.contains('h') ? rl.clientWidth : rl.clientHeight) / ppm() : 150; } /* ruler length in mm */
 function szPaint() { /* draws the live measurement for the current screen from its slider */
   const r = $('#sz-r'); if (!r) return;
   const v = +r.value / 10, k = ppm(), s = SZ;
+  if (s.screen === 'cal' && app.matches) { s.tp = +r.value / 100; $('#szcard').style.width = CARD_W * s.tp + 'px'; return; }
   if (s.screen === 'cal') { s.tp = +r.value / 100; const c = $('#szcard'); c.style.width = CARD_W * s.tp + 'px'; c.style.height = CARD_L * 0.55 * s.tp + 'px'; c.style.borderRadius = (3.18 * s.tp) + 'px ' + (3.18 * s.tp) + 'px 0 0'; return; }
   if (s.screen === 'ring') { s.d = v; const c = $('#szc'); c.style.width = c.style.height = v * k + 'px'; $('#sz-v').textContent = 'سایز ' + fa(ringOf(Math.PI * v)); $('#sz-sub').textContent = `قطر داخلی ${fmm(v)} میلی‌متر، دور ${fmm(Math.PI * v)} میلی‌متر`; return; }
   if (s.screen === 'finger') { s.w = v; $('#szb').style.width = v * k + 'px'; $('#sz-v').textContent = 'حدود سایز ' + fa(ringOf(Math.PI * v * 0.97)); $('#sz-sub').textContent = `پهنای انگشت ${fmm(v)} میلی‌متر؛ اگر بند انگشتتان درشت است، یک سایز بزرگ‌تر بگیرید.`; return; }
@@ -2288,6 +2744,8 @@ function bespokeView() {
   <div class="bz-sum" id="bz-sum"></div>
   <fieldset class="fq"><legend>زمان تحویل</legend><div class="bopts m4">${BZ_WHEN.map(([v, d], k) => bopt('when', v, v, d, !k)).join('')}</div></fieldset>
   <div class="frow"><label class="fld">نام و نام خانوادگی<input name="fullname" autocomplete="name" maxlength="60" enterkeyhint="next"><span class="err" id="e-name"></span></label><label class="fld">شماره‌ی موبایل<input name="phone" type="tel" inputmode="numeric" autocomplete="tel" maxlength="16" placeholder="۰۹۱۲ ۰۰۰ ۰۰۰۰" enterkeyhint="send"><span class="err" id="e-phone"></span></label></div>
+  <p class="opt-note">${me() ? `درخواست در حساب رستای شما (<span dir="ltr">${phFa(session())}</span>) ثبت می‌شود. با شماره‌ی دیگری، یک کد تأیید پیامک می‌شود.` : 'بعد از «ارسال درخواست» یک کد تأیید به این شماره پیامک می‌شود و حساب رستای شما با همین شماره ساخته می‌شود تا وضعیت سفارش و طرح را در حسابتان ببینید.'}</p>
+  <input class="hp" name="website" tabindex="-1" autocomplete="off" aria-hidden="true">
   <fieldset class="fq"><legend>از چه راهی با شما در تماس باشیم؟</legend><div class="bopts sm c3">${BZ_CH.map((v, k) => bopt('channel', v, v, '', !k)).join('')}</div></fieldset>
   <fieldset class="fq"><legend>چه ساعتی بهتر است؟</legend><div class="bopts sm m4">${BZ_TIME.map(([v, d], k) => bopt('ctime', v, v, d, !k)).join('')}</div></fieldset>
   <div class="bz-after" role="group" aria-labelledby="bza-h"><h3 id="bza-h">بعد از ثبت چه می‌شود؟</h3><ol>${BZ_AFTER.map((t) => `<li>${t}</li>`).join('')}</ol></div>
@@ -2376,7 +2834,14 @@ function submitBespoke(f) {
   check('e-name', v('fullname') ? '' : 'نام خود را بنویسید.', f.querySelector('[name="fullname"]'));
   check('e-phone', /^09\d{9}$/.test(phone) ? '' : 'شماره‌ی موبایل را کامل بنویسید؛ مثل ۰۹۱۲۰۰۰۰۰۰۰.', f.querySelector('[name="phone"]'));
   if (first) { first.scrollIntoView({ block: 'center', behavior: reduced.matches ? 'auto' : 'smooth' }); first.focus({ preventScroll: true }); return; }
-  const r = { id: String(Date.now()).slice(-6), at: Date.now(), status: 'new', type: v('type') || 'طبق عکس نمونه', karat: v('karat'), metal: v('metal'), stone: v('stone'), weight: v('weight'), size: v('size'), chain: CHAIN_TYPES.includes(v('type')) ? v('chain') : '', desc: v('desc'), when: v('when'), channel: v('channel'), ctime: v('ctime'), name: v('fullname'), phone, ref: bespokeRef || null, photos: uploads.slice() };
+  if (v('website')) return; /* a field only bots fill */
+  const go = () => saveBespoke(v, phone);
+  if (session() === phone) { const a = accGet(phone); if (a && !a.name) { a.name = v('fullname'); accPut(a); } go(); }
+  else otpStart(phone, 'برای ثبت درخواست، شماره‌ی موبایلتان را تأیید کنید. حساب رستای شما با همین شماره ساخته می‌شود.', (p) => { newAcct = accGet(p) ? null : p; logIn(p, v('fullname')); go(); });
+}
+function bzPrefill() { const a = me(), f = bzForm(); if (!a || !f) return; const n = f.querySelector('[name="fullname"]'), p = f.querySelector('[name="phone"]'); if (n && !n.value && a.name) n.value = a.name; if (p && !p.value) p.value = a.phone; }
+function saveBespoke(v, phone) {
+  const r = { id: String(Date.now()).slice(-6), at: Date.now(), status: 'review', type: v('type') || 'طبق عکس نمونه', karat: v('karat'), metal: v('metal'), stone: v('stone'), weight: v('weight'), size: v('size'), chain: CHAIN_TYPES.includes(v('type')) ? v('chain') : '', desc: v('desc'), when: v('when'), channel: v('channel'), ctime: v('ctime'), name: v('fullname'), phone, ref: bespokeRef || null, photos: uploads.slice() };
   const list = allReqs(); list.unshift(r);
   let ok = putReqs(list);
   if (!ok && r.photos.length) { r.photos = []; r.noPhotos = true; ok = putReqs(list); }
@@ -2394,17 +2859,20 @@ function specRows(r, admin) {
 }
 const photosRow = (r) => (r.photos && r.photos.length ? `<div class="rthumbs">${r.photos.map((p, k) => `<img src="${p}" alt="عکس نمونه‌ی ${fa(k + 1)}">`).join('')}</div>` : '');
 function requestView(r) {
-  const si = Math.max(0, STATUS.findIndex((s) => s[0] === r.status)), fresh = justSent === r.id;
-  return `<div class="page-head wrap"><span class="kick">سفارش اختصاصی</span><h1>درخواست ${fa(r.id)}</h1><span class="rstat" data-s="${r.status}">${statusName(r.status)}</span></div>
+  const si = r.status === 'cancel' ? -1 : Math.max(0, STATUS.findIndex((s) => s[0] === r.status)), fresh = justSent === r.id;
+  const mine = session() === r.phone, miss = mine ? accMissing(me()) : [], needAcc = mine && miss.length && !['cancel', 'sent'].includes(r.status);
+  return `<div class="page-head wrap"><span class="kick">سفارش اختصاصی</span><h1>درخواست ${fa(r.id)}</h1><span class="rstat" data-s="${designWait(r) ? 'wait' : r.status}">${reqStatusName(r)}</span></div>
 <div class="bform">
-  ${fresh ? `<div class="okbox" role="status">${I.check}<div><b>درخواست شما ثبت شد.</b><br>کارشناسان رستا برای بررسی طرح و قیمت ${!r.channel || r.channel === 'تماس تلفنی' ? `با شماره‌ی ${fa(r.phone)} تماس می‌گیرند` : `در ${r.channel} به شماره‌ی ${fa(r.phone)} پیام می‌دهند`}${r.ctime && r.ctime !== 'فرقی نمی‌کند' ? '، ترجیحاً ' + r.ctime : ''}. وضعیت درخواست را همین‌جا و در «سفارش‌های من» دنبال کنید.${r.noPhotos ? '<br>عکس‌ها به‌خاطر حجم زیاد ذخیره نشدند؛ هنگام تماس می‌توانید بفرستید.' : ''}</div></div>` : ''}
+  ${fresh ? `<div class="okbox" role="status">${I.check}<div><b>درخواست شما ثبت شد.</b><br>کارشناسان رستا برای بررسی طرح و قیمت ${!r.channel || r.channel === 'تماس تلفنی' ? `با شماره‌ی ${fa(r.phone)} تماس می‌گیرند` : `در ${r.channel} به شماره‌ی ${fa(r.phone)} پیام می‌دهند`}${r.ctime && r.ctime !== 'فرقی نمی‌کند' ? '، ترجیحاً ' + r.ctime : ''}. وضعیت درخواست را همین‌جا و در «سفارش‌های من» دنبال کنید.${newAcct === r.phone ? `<br>حساب رستای شما با شماره‌ی <span dir="ltr">${phFa(r.phone)}</span> ساخته شد؛ طرح نهایی را در همین حساب می‌بینید و تأیید می‌کنید.` : ''}${r.noPhotos ? '<br>عکس‌ها به‌خاطر حجم زیاد ذخیره نشدند؛ هنگام تماس می‌توانید بفرستید.' : ''}</div></div>` : ''}
+  ${r.design ? designSec(r) : ''}
+  ${needAcc ? `<button class="acc-need" type="button" data-act="pf-go" data-h="#req-${r.id}"><span><b>حسابتان را کامل کنید</b><small>برای ساخت و ارسال قطعه لازم است: ${miss.join('، ')}</small></span>${I.fwd}</button>` : ''}
   <section aria-labelledby="st-h"><h2 class="sh" id="st-h">وضعیت</h2><ol class="tline">${STATUS.map(([, n], i) => `<li class="${i < si ? 'past' : i === si ? 'now' : ''}"${i === si ? ' aria-current="step"' : ''}><i></i>${n}</li>`).join('')}</ol></section>
   <section aria-labelledby="sp-h"><h2 class="sh" id="sp-h">مشخصات</h2><dl class="specs">${specRows(r)}</dl></section>
   ${r.photos && r.photos.length ? `<section aria-labelledby="ph-h"><h2 class="sh" id="ph-h">عکس‌های نمونه</h2>${photosRow(r)}</section>` : ''}
   <div class="acts"><a class="btn o" href="#orders">سفارش‌های من</a><a class="btn" href="#home">بازگشت به فروشگاه</a></div>
 </div>`;
 }
-const RCARD = (r) => `<a class="rcard" href="#req-${r.id}"><span class="top"><b>${esc(r.type)}، ${esc(r.metal)}</b><span class="rstat" data-s="${r.status}">${statusName(r.status)}</span></span><small>درخواست ${fa(r.id)}، ${fdate(r.at)}</small>${r.desc ? `<p>${esc(r.desc.length > 110 ? r.desc.slice(0, 110) + '…' : r.desc)}</p>` : ''}</a>`;
+const RCARD = (r) => `<a class="rcard" href="#req-${r.id}"><span class="top"><b>${esc(r.type)}، ${esc(r.metal)}</b><span class="rstat" data-s="${designWait(r) ? 'wait' : r.status}">${designWait(r) ? 'طرح منتظر تأیید شما' : reqStatusName(r)}</span></span><small>درخواست ${fa(r.id)}، ${fdate(r.at)}</small>${r.desc ? `<p>${esc(r.desc.length > 110 ? r.desc.slice(0, 110) + '…' : r.desc)}</p>` : ''}</a>`;
 const ostatName = (k) => (OSTAT.find((x) => x[0] === k) || OSTAT[0])[1];
 const ordersView = () => {
   const rs = getReqs(), os = store.get('orders', []).filter((o) => !o.sample);
@@ -2434,11 +2902,11 @@ addEventListener('scroll', headerState, { passive: true });
 /* ---------- router ---------- */
 const view = $('#view');
 const key = () => { let h = (location.hash || '#home').slice(1) || 'home'; if (h === 'cats') h = 'shop'; return h; };
-const tabOf = (h) => (ROOTS.includes(h) ? h : h === 'checkout' ? 'bag' : /^(orders|visit|bespoke|panel|req-.+)$/.test(h) ? 'account' : 'shop');
+const tabOf = (h) => (ROOTS.includes(h) ? h : h === 'checkout' ? 'bag' : /^(orders|visit|bespoke|panel|profile|req-.+)$/.test(h) ? 'account' : 'shop');
 function parentOf(h) {
   if (h.startsWith('p-') && byId(h.slice(2))) return 'cat-' + byId(h.slice(2)).cat;
   if (h.startsWith('req-')) return 'orders';
-  if (/^(orders|visit|bespoke|panel)$/.test(h)) return 'account';
+  if (/^(orders|visit|bespoke|panel|profile)$/.test(h)) return 'account';
   if (h === 'search') return 'home';
   if (h === 'checkout') return 'bag';
   return 'shop';
@@ -2483,6 +2951,7 @@ function route(h, y) {
   else if (h === 'bag') { bar = ['سبد خرید', { root: true }]; html = bagView(); title = 'سبد خرید · رستا'; }
   else if (h === 'account') { bar = ['حساب من', { root: true }]; html = accountView(); title = 'حساب من · رستا'; }
   else if (h === 'orders') { bar = ['سفارش‌های من']; html = ordersView(); title = 'سفارش‌های من · رستا'; }
+  else if (h === 'profile') { bar = ['اطلاعات حساب']; html = profileView(); title = 'اطلاعات حساب · رستا'; }
   else if (h === 'visit') { bar = ['گالری رستا']; html = visitView(); title = 'گالری رستا'; }
   else if (h === 'sizer') { bar = ['سایزیاب']; html = '<div class="sz wrap" id="sz"></div>'; title = 'سایزیاب: سایز انگشتر و دستبند · رستا'; }
   else if (h === 'bespoke') { bar = ['سفارش اختصاصی']; html = bespokeView(); title = 'سفارش اختصاصی · رستا'; }
@@ -2498,7 +2967,8 @@ function route(h, y) {
   else { html = app.matches ? homeApp() : homeWeb(); onHome = true; }
   if (onHome) ld = [ldStore(), { '@context': 'https://schema.org', '@type': 'WebSite', name: SETTINGS.name, url: SITE() }];
   view.innerHTML = (bar ? abar(bar[0], bar[1]) : '') + html;
-  if (!h.startsWith('req-')) justSent = null;
+  if (!h.startsWith('req-')) { justSent = null; newAcct = null; }
+  if (h !== 'profile') afterProfile = null;
   document.title = title;
   setHead(desc, ld);
   document.body.classList.toggle('is-home', onHome);
@@ -2513,7 +2983,7 @@ function route(h, y) {
   if (CTX) { renderCatalog(); if (h === 'search' && !app.matches) $('#cq').focus(); }
   if (h === 'sizer') szRender(false);
   if (h === 'bespoke') {
-    bzRestore(); renderUploads(); bzGo(bzStep, false);
+    bzRestore(); renderUploads(); bzPrefill(); bzGo(bzStep, false);
     if (!(history.state && typeof history.state.bz === 'number')) { history.replaceState({ bz: 0 }, ''); for (let i = 1; i <= bzStep; i++) history.pushState({ bz: i }, ''); }
     if (bespokeFocus === 'upl') {
       bespokeFocus = null;
@@ -2720,8 +3190,9 @@ document.addEventListener('click', (e) => {
   if (act === 'back' && cur === 'bespoke' && bzStep > 0) { bzTo(bzStep - 1); return; }
   if (act === 'back') { if (cur === 'sizer' && SZ.screen !== 'home') szGo(SZ.screen === 'ruler' ? 'strip' : 'home'); else goBack(); }
   else if (act === 'sz-go') szGo(b.dataset.s, b.dataset.m);
-  else if (act === 'sz-step') { const r = $('#sz-r'); if (r) { r.value = +r.value + (+b.dataset.d) * (SZ.screen === 'cal' ? 3 : SZ.screen === 'ruler' ? 5 : 1); szPaint(); } }
-  else if (act === 'sz-cal-ok') { store.set('ppm', SZ.tp); const nx = SZ.next; SZ.next = null; szGo(nx || 'home'); toast('صفحه تنظیم شد.'); }
+  else if (act === 'sz-step') { if (szHeld) { szHeld = false; return; } szStepBy(b); }
+  else if (act === 'sz-phone') szPhone(b.dataset.b, b.dataset.i);
+  else if (act === 'sz-cal-ok') { ppmSave(SZ.tp, ''); const nx = SZ.next; SZ.next = null; szGo(nx || 'home'); toast('صفحه تنظیم شد.'); }
   else if (act === 'sz-done') szDone();
   else if (act === 'sz-use') szUse();
   else if (act === 'sz-later') { if (!bzDraft) bzDraft = { v: {}, step: 2 }; bzDraft.v.size = 'با کمک کارشناس'; bzDraft.ret = true; goBack(); }
@@ -2789,6 +3260,13 @@ document.addEventListener('click', (e) => {
     const card = b.closest('.pc'); if (card && !reduced.matches) { card.classList.add('out'); setTimeout(done, 240); } else done();
   }
   else if (act === 'wish-undo') { if (lastRm && !wish.includes(lastRm.id)) { wish.splice(Math.min(lastRm.i, wish.length), 0, lastRm.id); saveWish(); lastRm = null; if (cur === 'wish') rerender(); } toastEl.classList.remove('show'); }
+  else if (act === 'otp-again') { if (OTP && Date.now() - OTP.sent >= OTP_WAIT) otpStart(OTP.phone, OTP.why, OTP.done); }
+  else if (act === 'logout') { store.set('session', null); afterProfile = null; rerender(); toast('از حساب خارج شدید.'); }
+  else if (act === 'design-ok') designOk(b.dataset.rid);
+  else if (act === 'design-ok-yes') designOkYes(b.dataset.rid);
+  else if (act === 'design-help') designHelp(b.dataset.rid);
+  else if (act === 'demo-design') demoDesign();
+  else if (act === 'pf-go') { closeSheet(); afterProfile = { h: b.dataset.h, msg: 'برای ساخت و ارسال قطعه این اطلاعات لازم است. بعد از ذخیره به سفارشتان برمی‌گردید.' }; location.hash = '#profile'; }
   else if (act === 'soon') toast('این بخش در نسخه‌ی نهایی فعال می‌شود.');
   else if (act === 'share') share();
   else if (act === 'notify') notify(b);
@@ -2834,6 +3312,7 @@ document.addEventListener('keydown', (e) => {
   if (tb && (e.key === 'ArrowLeft' || e.key === 'ArrowRight')) { const o = [...tb.parentElement.querySelectorAll('[role="tab"]')].find((x) => x !== tb); if (o) { o.focus(); htabGo(o); } e.preventDefault(); return; }
   if (e.key === 'Escape') { closeSheet(); return; }
   if (e.key === 'Enter' && e.target.form && e.target.form.id === 'bespoke-form' && e.target.tagName === 'INPUT' && e.target.type !== 'radio') { e.preventDefault(); if (e.target.name === 'fullname') e.target.form.querySelector('[name="phone"]').focus(); else bzNext(); return; }
+  if (e.key === 'Enter' && e.target.id === 'szq') { e.preventDefault(); e.target.blur(); return; }
   if (e.key === 'Enter' && e.target.id === 'cq') { e.preventDefault(); if (app.matches) e.target.blur(); return; }
   const t = e.target.closest && e.target.closest('[role="tab"]');
   if (t && (e.key === 'ArrowLeft' || e.key === 'ArrowRight')) {
@@ -2846,7 +3325,9 @@ document.addEventListener('pointerdown', () => { lastPointer = Date.now(); }, { 
 document.addEventListener('submit', (e) => {
   if (e.target.id === 'news-form') { e.preventDefault(); const el = $('#news-phone'); let ph = toLatin(el.value).replace(/\D/g, ''); if (/^98\d{10}$/.test(ph)) ph = '0' + ph.slice(2); if (!/^09\d{9}$/.test(ph)) { el.setAttribute('aria-invalid', 'true'); toast('شماره‌ی موبایل را کامل بنویسید.'); return; } el.setAttribute('aria-invalid', 'false'); store.set('news', [{ phone: ph, at: Date.now() }].concat(store.get('news', []).filter((x) => x.phone !== ph))); el.value = ''; toast('عضو شدید. تازه‌ها و تخفیف‌ها را پیامک می‌کنیم.'); }
   if (e.target.id === 'co-form') { e.preventDefault(); placeOrder(e.target); }
-  if (e.target.id === 'login-form') { e.preventDefault(); toast('در نسخه‌ی نهایی، کد ورود به این شماره پیامک می‌شود.'); }
+  if (e.target.id === 'login-form') { e.preventDefault(); loginSubmit(e.target); }
+  if (e.target.id === 'otp-f') { e.preventDefault(); otpCheck(); }
+  if (e.target.id === 'pf-form') { e.preventDefault(); saveProfile(e.target); }
   if (e.target.id === 'bespoke-form') { e.preventDefault(); submitBespoke(e.target); }
   if (e.target.id === 'alert-f') { e.preventDefault(); saveAlert(e.target); }
 });
@@ -2870,8 +3351,10 @@ document.addEventListener('change', async (e) => {
   if (t.form && t.form.id === 'bespoke-form') bzSave();
   else if (t.id === 'csort') { cstate().sort = t.value; renderCatalog(); }
   else if (t.name === 'szk') { SZ.kind = t.value; szRender(); }
+  else if (t.name === 'szb') { SZ.brand = t.value; const l = $('#szlist'); if (l) l.innerHTML = szList(); else szRender(); }
   else if (t.name === 'szf') { SZ.fold = +t.value; szPaint(); }
 });
+document.addEventListener('input', (e) => { if (e.target.id === 'otp-in' && toLatin(e.target.value).replace(/\D/g, '').length === OTP_LEN) otpCheck(); });
 document.addEventListener('input', (e) => {
   const t = e.target;
   if (t.closest && t.closest('#bespoke-form')) { bzTouched = true; clearTimeout(bzT); bzT = setTimeout(bzSave, 350); }
