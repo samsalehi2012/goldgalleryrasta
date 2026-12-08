@@ -713,6 +713,9 @@ a,button{touch-action:manipulation}
 .sz-ctl .sq{display:grid;place-items:center;width:46px;height:46px;border:1px solid var(--line);background:#fff;color:var(--ink);cursor:pointer}
 .sz-ctl .sq svg{width:20px;height:20px}
 .sz-stage,.sz-ctl,.sz-ctl *{touch-action:none}
+#sz{-webkit-user-select:none;user-select:none;-webkit-touch-callout:none}
+#sz input,#sz textarea{-webkit-user-select:text;user-select:text}
+.sz-hint2 b{color:var(--ink);font-weight:600}
 .sz-ctl{-webkit-user-select:none;user-select:none;-webkit-touch-callout:none}
 .sz-how{display:grid;grid-template-columns:1fr 1fr;gap:10px}
 .sz-how>div{display:flex;align-items:center;gap:10px;padding:8px 12px;background:var(--mist)}
@@ -2435,12 +2438,22 @@ function szPhone(b, i) {
 const szIsPhone = () => (matchMedia('(pointer: coarse)').matches || navigator.maxTouchPoints > 0) && scrShort() < 520;
 const szSetup = () => (szIsPhone() ? 'model' : 'cal'); /* phones start from the model; laptops, tablets and desktops use the card */
 /* hold − or + to keep stepping */
-let szHoldT = 0, szHeld = false, szHoldId = null;
 function szStepBy(b) { const r = $('#sz-r'); if (r) { r.value = +r.value + (+b.dataset.d) * (SZ.screen === 'cal' ? 3 : SZ.screen === 'ruler' ? 5 : 1); szPaint(); } }
-/* step on pointerdown, not click: phones send no click for a tap while another finger is on the screen (holding the ring) */
+let szHoldT = 0, szHeld = false, szHoldId = null;
+/* − and +: a step on press, then repeat while held.
+   Touch uses raw touch events, one per finger, so a tap counts even while another finger (holding the ring) is on the screen;
+   mouse and pen use pointer events. The click that may follow is swallowed; keyboard Enter/Space steps through click. */
+function szPress(b, id) { szHeld = true; szHoldId = id; szStepBy(b); clearTimeout(szHoldT); szHoldT = setTimeout(function rep() { szStepBy(b); szHoldT = setTimeout(rep, 70); }, 380); }
+const szRelease = (id) => { if (id === szHoldId) { clearTimeout(szHoldT); szHoldId = null; } };
 document.addEventListener('keydown', () => { szHeld = false; });
-document.addEventListener('pointerdown', (e) => { const b = e.target.closest('[data-act="sz-step"]'); if (!b) return; e.preventDefault(); szHeld = true; szHoldId = e.pointerId; szStepBy(b); clearTimeout(szHoldT); szHoldT = setTimeout(function rep() { szStepBy(b); szHoldT = setTimeout(rep, 70); }, 380); });
-['pointerup', 'pointercancel'].forEach((ev) => document.addEventListener(ev, (e) => { if (e.pointerId === szHoldId) { clearTimeout(szHoldT); szHoldId = null; } }));
+document.addEventListener('touchstart', (e) => {
+  for (const t of e.changedTouches) { const b = t.target && t.target.closest && t.target.closest('[data-act="sz-step"]'); if (b) { e.preventDefault(); szPress(b, 't' + t.identifier); } }
+}, { passive: false });
+['touchend', 'touchcancel'].forEach((ev) => document.addEventListener(ev, (e) => { for (const t of e.changedTouches) szRelease('t' + t.identifier); }));
+document.addEventListener('pointerdown', (e) => { if (e.pointerType === 'touch') return; const b = e.target.closest('[data-act="sz-step"]'); if (!b) return; e.preventDefault(); szPress(b, 'p' + e.pointerId); });
+['pointerup', 'pointercancel'].forEach((ev) => document.addEventListener(ev, (e) => { if (e.pointerType !== 'touch') szRelease('p' + e.pointerId); }));
+/* a long press on the ring area must not start text selection or a menu: on phones that cancels the other touches */
+document.addEventListener('contextmenu', (e) => { if (e.target.closest && e.target.closest('.sz-stage,.sz-ctl')) e.preventDefault(); });
 
 
 const szRow = (r, br, i, tag) => `<button class="szp" type="button" data-act="sz-phone" data-b="${br}" data-i="${i}"><span><b>${esc(r[0])}</b>${tag ? `<small>${PHONES[br][0]}</small>` : ''}</span>${I.fwd}</button>`;
@@ -2498,7 +2511,7 @@ ${szCtl(200, 1400, Math.round((s.tp || k || (app.matches ? 6.2 : 3.8)) * 100), '
 <div class="sz-stage"><div class="sz-cross" aria-hidden="true"></div><div class="sz-circle" id="szc"></div><span class="sz-tag" id="sz-tag" aria-hidden="true"></span></div>
 ${szCtl(130, 240, Math.round(s.d * 10), 'قطر دایره')}
 <div class="sz-read" aria-live="polite"><b id="sz-v"></b><small id="sz-sub"></small><small class="sz-warn" id="sz-warn" hidden>این سایز از بیشتر انگشترها بزرگ‌تر است. خط قرمز باید داخل سوراخ باشد، نه دور فلز.</small></div>
-<p class="sz-hint2">انگشتر را با یک انگشت روی صفحه نگه دارید و با انگشت دیگر «−» و «+» را بزنید؛ با نگه داشتن دکمه، پشت‌سرهم عوض می‌شود.</p>${szCalLine()}
+<p class="sz-hint2"><b>گوشی را صاف روی میز بگذارید</b> و انگشتر را روی دایره رها کنید؛ لازم نیست نگهش دارید. اگر می‌خواهید نگهش دارید، با نوک ناخن بگیرید، نه با سرانگشت: انگشتر فلزی است و گوشی لمسِ آن را هم حس می‌کند.</p>${szCalLine()}
 <div class="bz-act one"><button class="btn" type="button" data-act="sz-done">همین سایز است</button></div>
 <p class="sz-note"><button class="linkbtn" type="button" data-act="sz-go" data-s="${szSetup()}">دایره با انگشتر جور نیست؟ صفحه را دوباره تنظیم کنید</button></p>`;
   }
