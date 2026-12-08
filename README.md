@@ -154,7 +154,8 @@
 | Redmi Note 13 Pro 5G | 6.67"، 1220×2712 (mi.com) | 69.50 |
 | Redmi Note 13 Pro | 6.67"، 1080×2400 (mi.com) | 69.52 |
 | Redmi Note 13، Note 13 5G | 6.67"، 1080×2400 (mi.com) | 69.52 |
-| Redmi Note 12 | 6.67"، 1080×2400 (mi.com) | 69.52 |
+| Redmi Note 12 Pro، Note 12 Pro 5G | 6.67"، 1080×2400 (mi.com) | 69.52 |
+| Redmi Note 12، Note 12 5G | 6.67"، 1080×2400 (mi.com) | 69.52 |
 | POCO X7 Pro | 6.67"، 1220×2712 (mi.com) | 69.50 |
 | POCO X6 Pro | 6.67"، 1220×2712 (mi.com) | 69.50 |
 | POCO M6 Pro | 6.67"، 1080×2400 (mi.com) | 69.52 |
