@@ -530,7 +530,7 @@ ${reqEvents(r).length ? card('تاریخچه', '', `<ul class="hist">${reqEvents
 </div><div class="col">
 ${card('وضعیت', R_AUTO[d.status] ? 'این مرحله را اتوماسیون رستا جلو می‌برد' : '', reqStatusBody(r, d))}
 ${card('مشتری', '', `<dl class="kv" style="grid-template-columns:88px 1fr"><dt>نام</dt><dd>${esc(r.name || '—')}</dd><dt>موبایل</dt><dd class="ltr" style="text-align:right">${phoneFa(r.phone)}</dd>${r.channel ? `<dt>راه تماس</dt><dd>${esc(r.channel)}</dd>` : ''}${r.ctime ? `<dt>زمان تماس</dt><dd>${esc(r.ctime)}</dd>` : ''}${accRows(r.phone)}</dl><div class="sep"></div>${contactBtns(r.phone, msg)}<a class="btn g sm" style="margin-top:8px" href="#cust-${normPhone(r.phone)}">${I.users}پرونده‌ی مشتری</a>`)}
-${card('نمونه‌کار', 'قطعه‌های تمام‌شده، با اجازه‌ی مشتری، بهترین محتوای سایت‌اند.', r.workId && db.works.some((w) => w.id === r.workId) ? `<a class="btn o sm" href="#work-${r.workId}">${I.image}دیدن نمونه‌کار</a>` : `<button class="btn o sm" type="button" data-act="req-work" data-id="${r.id}"${!['done', 'sent'].includes(d.status) ? ' disabled' : ''}>${I.image}انتشار به‌عنوان نمونه‌کار</button>${!['done', 'sent'].includes(d.status) ? '<p class="fh" style="margin-top:8px">وقتی وضعیت «آماده‌ی تحویل» شد فعال می‌شود.</p>' : ''}`)}
+${card('نمونه‌کار', 'قطعه‌های تمام‌شده، با اجازه‌ی مشتری، بهترین محتوای سایت‌اند.', shareLine(r) + (r.workId && db.works.some((w) => w.id === r.workId) ? `<a class="btn o sm" href="#work-${r.workId}">${I.image}دیدن نمونه‌کار</a>${r.share && r.share.ok === false && r.share.by === 'customer' && (db.works.find((w) => w.id === r.workId) || {}).status === 'pub' ? ` <button class="btn sm" type="button" data-act="work-hide" data-id="${r.workId}">پنهان کردن نمونه‌کار</button>` : ''}` : `<button class="btn o sm" type="button" data-act="req-work" data-id="${r.id}"${!['done', 'sent'].includes(d.status) ? ' disabled' : ''}>${I.image}انتشار به‌عنوان نمونه‌کار</button>${!['done', 'sent'].includes(d.status) ? '<p class="fh" style="margin-top:8px">وقتی وضعیت «آماده‌ی تحویل» شد فعال می‌شود.</p>' : ''}`))}
 </div></div>`,
     re: /^status$/,
     save: (d) => {
@@ -583,17 +583,23 @@ ACT['req-del'] = async (b) => {
   if (!(await ask('حذف درخواست', 'این درخواست و عکس‌هایش برای همیشه حذف می‌شوند.', 'حذف', 1))) return;
   putReqs(REC.reqs().filter((r) => r.id !== b.dataset.id)); setDirty(false); ED = null; toast('درخواست حذف شد.'); location.hash = '#requests';
 };
+/* what the customer said about showing the piece: when the order was placed, or changed later on their request page */
+const shareLine = (r) => { const sh = r.share; if (!sh) return '<p class="fh" style="margin:0 0 10px">مشتری درباره‌ی نمایش در نمونه‌کارها چیزی نگفته است (درخواست قدیمی). پیش از انتشار از او بپرسید.</p>';
+  const when = sh.at ? jdate(sh.at) : '', wk = r.workId && db.works.find((w) => w.id === r.workId);
+  return sh.ok ? `<p class="fh" style="margin:0 0 10px;color:var(--good,#2E7D4F)">✓ مشتری اجازه‌ی نمایش در نمونه‌کارها را داده است${when ? ` (${when})` : ''}.</p>`
+    : `<p class="fh" style="margin:0 0 10px;color:var(--bad)">مشتری اجازه‌ی نمایش نداده است${when ? ` (${when})` : ''}.${wk && wk.status === 'pub' ? ' این نمونه‌کار هنوز در سایت است؛ پنهانش کنید.' : ' اگر بعداً تلفنی اجازه داد، موقع انتشار تیکش را بزنید.'}</p>`; };
+ACT['work-hide'] = (b) => { const w = db.works.find((x) => x.id === b.dataset.id); if (!w) return; w.status = 'draft'; persist(); paint(); toast('نمونه‌کار پنهان شد.'); };
 ACT['req-work'] = (b) => {
   const r = REC.reqs().find((x) => x.id === b.dataset.id); if (!r) return;
-  const ph = r.photos || [], sugg = [r.type, 'طلا', r.metal && r.metal !== 'زرد' ? r.metal : ''].filter(Boolean).join(' ');
+  const ph = (r.photos || []).concat(r.product && r.product.img ? [r.product.img] : []).concat(r.design && r.design.imgs ? r.design.imgs : []), sugg = [r.type, 'طلا', r.metal && r.metal !== 'زرد' ? r.metal : ''].filter(Boolean).join(' ');
   const s = modal('انتشار به‌عنوان نمونه‌کار', `${noteBox('عکس واقعی و داستان کوتاه هر قطعه، صفحه‌ای یکتا می‌سازد که در گوگل دیده می‌شود. نام را همان‌طور بنویسید که مردم جست‌وجو می‌کنند؛ مثل «پلاک طلا طرح هخامنشی».')}
 <label class="f"><span class="fl">عنوان نمونه‌کار</span><input id="wk-t" value="${esc(sugg)}" autofocus></label>
-${ph.length ? `<div class="f"><span class="fl">عکس‌ها</span><div class="photos">${ph.map((u, k) => `<label style="position:relative;display:block;aspect-ratio:1;border-radius:8px;overflow:hidden"><img src="${esc(u)}" alt="" style="width:100%;height:100%;object-fit:cover"><input type="checkbox" class="wk-ph" data-k="${k}" checked style="position:absolute;top:6px;right:6px;width:18px;height:18px;accent-color:#111"></label>`).join('')}</div><small class="fh">عکس‌های قطعه‌ی ساخته‌شده را بعداً در صفحه‌ی نمونه‌کار اضافه کنید.</small></div>` : noteBox('این درخواست عکسی ندارد. بعد از ساختن نمونه‌کار، عکس قطعه‌ی ساخته‌شده را اضافه کنید.', 1)}
-<label class="chk"><input type="checkbox" id="wk-ok"><span>مشتری اجازه‌ی انتشار عکس و داستان قطعه را داده است.</span></label><small class="err" id="wk-e" style="color:var(--bad);font-size:12px"></small>`, `<button class="btn" type="button" id="wk-go">ساختن نمونه‌کار</button><button class="btn o" type="button" data-act="modal-close">انصراف</button>`);
+${ph.length ? `<div class="f"><span class="fl">عکس‌ها</span><div class="photos">${ph.map((u, k) => `<label style="position:relative;display:block;aspect-ratio:1;border-radius:8px;overflow:hidden"><img src="${esc(/^(data:|blob:|https?:)/.test(u) ? u : IMG(u))}" alt=""" style="width:100%;height:100%;object-fit:cover"><input type="checkbox" class="wk-ph" data-k="${k}" checked style="position:absolute;top:6px;right:6px;width:18px;height:18px;accent-color:#111"></label>`).join('')}</div><small class="fh">عکس‌های قطعه‌ی ساخته‌شده را بعداً در صفحه‌ی نمونه‌کار اضافه کنید.</small></div>` : noteBox('این درخواست عکسی ندارد. بعد از ساختن نمونه‌کار، عکس قطعه‌ی ساخته‌شده را اضافه کنید.', 1)}
+<label class="chk"><input type="checkbox" id="wk-ok"${r.share && r.share.ok ? ' checked' : ''}><span>مشتری اجازه‌ی انتشار عکس و داستان قطعه را داده است.${r.share && r.share.ok ? ' (در سایت، خودش اجازه داده است)' : ''}</span></label><small class="err" id="wk-e" style="color:var(--bad);font-size:12px"></small>`, `<button class="btn" type="button" id="wk-go">ساختن نمونه‌کار</button><button class="btn o" type="button" data-act="modal-close">انصراف</button>`);
   s.querySelector('#wk-go').onclick = async () => {
     if (!s.querySelector('#wk-ok').checked) { s.querySelector('#wk-e').textContent = 'بدون اجازه‌ی مشتری نمی‌شود منتشر کرد.'; return; }
     const title = s.querySelector('#wk-t').value.trim() || sugg, imgs = [];
-    for (const c of s.querySelectorAll('.wk-ph:checked')) { try { imgs.push({ src: await RMedia.put(await dataUrlToBlob(ph[+c.dataset.k])), alt: title }); } catch (e) { /* skip */ } }
+    for (const c of s.querySelectorAll('.wk-ph:checked')) { const u = ph[+c.dataset.k]; if (!/^data:/.test(u)) { imgs.push({ src: u, alt: title }); continue; } try { imgs.push({ src: await RMedia.put(await dataUrlToBlob(u)), alt: title }); } catch (e) { /* skip */ } }
     const w = { id: uid(), slug: uniqueSlug(slugify(title) || 'work', db.works), title, imgs, w: numT(r.weight) || '', story: r.desc || '', btype: r.type || '', reqId: r.id, permission: true, status: 'draft', at: Date.now(), seoTitle: '', seoDesc: '' };
     db.works.unshift(w); persist();
     const l = REC.reqs(), x = l.find((q) => q.id === r.id); if (x) { x.workId = w.id; putReqs(l); }
@@ -1009,6 +1015,7 @@ const HBLK = [
   ['cats', 'چهار دسته', 'both', 'چهار کاشی عکس‌دار. عکس هر کاشی از ویرایش همان دسته («عکس کاشی») عوض می‌شود.'],
   ['lists', 'تازه‌ها و محبوب‌ترین‌ها', 'both', 'یک ردیف با دو زبانه. همین فهرست‌ها در صفحه‌های «تازه‌ها» و «محبوب‌ترین‌ها» هم دیده می‌شوند.'],
   ['bo', 'سفارش اختصاصی', 'both', 'دسکتاپ: عکس بزرگ با عنوان، متن و نوع قطعه‌ها. گوشی: فقط کاشی‌های نوع قطعه؛ عنوان، متن و عکس زیر فقط روی دسکتاپ دیده می‌شوند.'],
+  ['works', 'نمونه‌کارها', 'both', 'آخرین نمونه‌کارهای منتشرشده، درست بعد از «سفارش اختصاصی»؛ جایی که مشتری تصمیم می‌گیرد سفارش بدهد. دسکتاپ: کارت‌ها کنار هم؛ گوشی: ردیف افقی. عکس، داستان و اجازه‌ی مشتری هر نمونه‌کار در بخش «نمونه‌کارها» ویرایش می‌شود. اگر نمونه‌کار منتشرشده‌ای نباشد، این بخش دیده نمی‌شود.'],
   ['feat', 'کالکشن‌های ویژه', 'd', 'دو کالکشن با عکس بزرگ و متن کوتاه. روی گوشی این بخش جدا نیست؛ همه‌ی کالکشن‌ها در بخش بعد به‌صورت کارت می‌آیند.'],
   ['cols', 'کالکشن‌ها', 'both', 'دسکتاپ: کالکشن‌هایی که ویژه نیستند، با عکس کوچک. گوشی: همه‌ی کالکشن‌ها به‌صورت کارت افقی.'],
   ['trust', 'نشانه‌های اعتماد', 'both', 'سه جمله‌ی کوتاه با آیکون، پایین صفحه.'],
@@ -1052,7 +1059,7 @@ VIEWS.home = () => {
   head('صفحه‌ی اصلی', null, `<button class="btn o sm pv-btn" type="button" data-act="pv-open">${I.eye}پیش‌نمایش</button><a class="btn o sm d-only" href="index.html" target="_blank" rel="noopener">${I.ext}باز کردن صفحه</a>`);
   const L = db.lists;
   editor({
-    data: { slides: cms.slides, camp: Object.assign(clone(db.camp), { _end: endParts(db.camp.end) }), main: cms.main, lists: { fresh: L.fresh || [], loved: L.loved || [] }, trust: cms.trust, bo: db.settings.bo, about: db.settings.about, _feat: Object.fromEntries(db.cols.map((c) => [c.slug, !!c.feat])) },
+    data: { slides: cms.slides, camp: Object.assign(clone(db.camp), { _end: endParts(db.camp.end) }), main: cms.main, lists: { fresh: L.fresh || [], loved: L.loved || [] }, trust: cms.trust, bo: db.settings.bo, works: Object.assign({}, SETTINGS_DEF.works, db.settings.works || {}), about: db.settings.about, _feat: Object.fromEntries(db.cols.map((c) => [c.slug, !!c.feat])) },
     re: /^(camp\.on|slides\.\d+\.on|_feat\.)/,
     view: (d) => {
       const C = d.camp, end = Date.parse(partsISO(C._end)), left = Math.ceil((end - Date.now()) / 864e5), dests = DESTS(), open = VIEWSTATE.hopen || { slides: true };
@@ -1060,7 +1067,7 @@ VIEWS.home = () => {
       const feats = db.cols.filter((c) => d._feat[c.slug]), nonFeat = db.cols.filter((c) => !d._feat[c.slug] && c.status !== 'draft');
       const SUM = {
         slides: fa(d.slides.filter((s) => s.on !== false).length) + ' اسلاید روشن', rate: tmn(numT(db.settings.rate)) + ' تومان، ' + (db.settings.rateSrc.mode === 'auto' ? 'خودکار' : 'دستی'), camp: campState,
-        cats: d.main.map((k) => catName(k)).join('، '), lists: fa(d.lists.fresh.length) + ' تازه، ' + fa(d.lists.loved.length) + ' محبوب', bo: d.bo.title,
+        cats: d.main.map((k) => catName(k)).join('، '), lists: fa(d.lists.fresh.length) + ' تازه، ' + fa(d.lists.loved.length) + ' محبوب', bo: d.bo.title, works: !d.works.on ? 'خاموش' : db.works.filter((w) => w.status === 'pub').length ? `روشن، ${fa(Math.min(+d.works.n || 4, db.works.filter((w) => w.status === 'pub').length))} نمونه‌کار` : 'نمونه‌کار منتشرشده‌ای نیست',
         feat: feats.slice(0, 2).map((c) => c.name).join(' و ') || 'هیچ‌کدام', cols: fa(nonFeat.length) + ' کالکشن روی دسکتاپ، ' + fa(db.cols.filter((c) => c.status !== 'draft').length) + ' روی گوشی', trust: fa(d.trust.filter(Boolean).length) + ' جمله', about: d.about.title
       };
       const BODY = {
@@ -1073,12 +1080,13 @@ ${fSw('نمایش این اسلاید', `slides.${i}.on`, s.on !== false)}<div c
         cats: `<div class="cols4">${[0, 1, 2, 3].map((i) => fSel('کاشی ' + fa(i + 1), `main.${i}`, d.main[i], [['wedding', 'عقد و عروسی']].concat(db.cats.map((c) => [c.slug, c.name])))).join('')}</div><p class="fh" style="margin-top:10px">عکس کاشی‌ها: ${d.main.filter((k) => k !== 'wedding').map((k) => `<a href="#cat-${k}" style="text-decoration:underline">${esc(catName(k))}</a>`).join('، ')}</p>`,
         lists: `<div class="cols2"><div class="f"><span class="fl">تازه‌ها</span>${pickList('lists.fresh', d.lists.fresh)}</div><div class="f"><span class="fl">محبوب‌ترین‌ها</span>${pickList('lists.loved', d.lists.loved)}</div></div>`,
         bo: `<div class="stack">${noteBox('این عنوان، متن و عکس فقط روی دسکتاپ دیده می‌شوند. کاشی‌های نوع قطعه روی هر دو هستند و ثابت‌اند.')}${fIn('عنوان', 'bo.title', d.bo.title)}${fTa('متن', 'bo.body', d.bo.body, { rows: 3 })}<div class="cols2">${oneImg('عکس', 'bo.img', d.bo.img)}${fIn('توضیح عکس (برای گوگل)', 'bo.alt', d.bo.alt)}</div></div>`,
+        works: `<div class="stack">${fSw('نمایش نمونه‌کارها در صفحه‌ی اصلی', 'works.on', d.works.on !== false)}<div class="cols2">${fIn('عنوان', 'works.title', d.works.title)}${fSel('چند نمونه‌کار', 'works.n', String(d.works.n || 4), [['3', 'سه'], ['4', 'چهار'], ['6', 'شش'], ['8', 'هشت']])}</div>${fIn('متن کوتاه زیر عنوان', 'works.sub', d.works.sub, { hint: 'فقط روی دسکتاپ.' })}<p class="fh">جدیدترین نمونه‌کارهای منتشرشده نشان داده می‌شوند. <a href="#works" style="text-decoration:underline">نمونه‌کارها</a> را آن‌جا اضافه، ویرایش یا پنهان کنید.</p></div>`,
         feat: `<div class="stack"><span class="fl">کدام کالکشن‌ها ویژه باشند؟ (دو تای اول نمایش داده می‌شوند)</span>${db.cols.map((c) => `<label class="chk"><input type="checkbox" data-f="_feat.${c.slug}" data-t="b"${d._feat[c.slug] ? ' checked' : ''}><span>${esc(c.name)}</span><a class="small mute" href="#col-${c.slug}" style="margin-inline-start:auto;text-decoration:underline">عکس و متن ویژه</a></label>`).join('')}${feats.length > 2 ? noteBox('بیش از دو کالکشن ویژه است؛ فقط دو تای اول نمایش داده می‌شوند.', 1) : ''}</div>`,
         cols: `<p class="small">کالکشن‌ها، عکس و ترتیب قطعه‌هایشان در بخش <a href="#cols" style="text-decoration:underline">کالکشن‌ها</a> ویرایش می‌شوند.</p>`,
         trust: `<div class="cols3">${[0, 1, 2].map((i) => fIn('جمله‌ی ' + fa(i + 1), `trust.${i}`, d.trust[i] || '')).join('')}</div>`,
         about: `<div class="stack">${fIn('عنوان', 'about.title', d.about.title)}${fTa('متن', 'about.body', d.about.body, { rows: 4, max: 600, min: 150 })}</div>`
       };
-      return `<div class="hintro"><p>صفحه‌ی اصلی از این ده بخش ساخته شده، به همین ترتیب از بالا به پایین. هر بخش نشان می‌دهد روی دسکتاپ، گوشی یا هر دو دیده می‌شود. با باز کردن هر بخش، جایش در پیش‌نمایش ${'<span class="d-only">کنار صفحه</span><span class="m-only">(دکمه‌ی «پیش‌نمایش» بالا)</span>'} نشان داده می‌شود. پیش‌نمایش بعد از «ذخیره» به‌روز می‌شود.</p></div>
+      return `<div class="hintro"><p>صفحه‌ی اصلی از این یازده بخش ساخته شده، به همین ترتیب از بالا به پایین. هر بخش نشان می‌دهد روی دسکتاپ، گوشی یا هر دو دیده می‌شود. با باز کردن هر بخش، جایش در پیش‌نمایش ${'<span class="d-only">کنار صفحه</span><span class="m-only">(دکمه‌ی «پیش‌نمایش» بالا)</span>'} نشان داده می‌شود. پیش‌نمایش بعد از «ذخیره» به‌روز می‌شود.</p></div>
 <div class="blks">${HBLK.map(([k, t, w, why], i) => `<details class="blk" data-k="${k}"${open[k] ? ' open' : ''}${k === 'camp' ? ' id="camp"' : ''}><summary><span class="bn">${fa(i + 1)}</span><span class="bt"><b>${t}</b><small>${esc(SUM[k])}</small></span><span class="devs">${devChips(w)}</span>${I.down}</summary><div class="bb"><p class="why">${why}</p>${BODY[k]}</div></details>`).join('')}</div>`;
     },
     save: (d) => {
@@ -1089,7 +1097,7 @@ ${fSw('نمایش این اسلاید', `slides.${i}.on`, s.on !== false)}<div c
       if (!d.slides.some((s) => s.on !== false)) return { err: 'دست‌کم یک اسلاید باید روشن باشد.' };
       const camp = clone(d.camp); camp.end = partsISO(camp._end); delete camp._end; camp.items = camp.items.map((x) => ({ id: +x.id, pct: x.pct === '' || x.pct == null ? '' : +x.pct }));
       cms.slides = d.slides.map((s) => Object.assign({}, s, { d: s.d || s.m, m: s.m || s.d })); cms.main = d.main; cms.trust = d.trust.map((t) => t.trim()).filter(Boolean);
-      db.camp = camp; Object.assign(db.lists, d.lists); db.settings.bo = d.bo; db.settings.about = d.about;
+      db.camp = camp; Object.assign(db.lists, d.lists); db.settings.bo = d.bo; db.settings.works = Object.assign({}, d.works, { n: +d.works.n || 4, title: (d.works.title || '').trim() || SETTINGS_DEF.works.title }); db.settings.about = d.about;
       db.cols.forEach((c) => { c.feat = !!d._feat[c.slug]; });
       if (!persist()) return { err: 'ذخیره نشد.' };
       setTimeout(pvLoad, 60);
@@ -1560,12 +1568,6 @@ const POSTS_SEED = [
   { t: 'قیمت طلا چطور حساب می‌شود؟', slug: 'mohasebe-gheymat-tala', cover: 'banner_m', ex: 'قیمت یک قطعه‌ی طلا از چه چیزهایی ساخته می‌شود و چرا هر روز عوض می‌شود.', body: '## فرمول قیمت\nقیمت هر قطعه = وزن طلا × (قیمت روز طلا + اجرت) + سود + متعلقات + مالیات از سود و اجرت.\n\n## چرا قیمت هر روز عوض می‌شود؟\nقیمت روز طلا با قیمت جهانی طلا و نرخ ارز بالا و پایین می‌رود. قیمت قطعه‌های رستا با نرخ روز به‌روز می‌شود.\n\n## متعلقات چیست؟\nنگین، مروارید یا هر چیزی که جدا از طلا قیمت دارد.\n\nبرای دیدن نرخ امروز، [صفحه‌ی اصلی](#home) را ببینید.', st: 'pub', d: 40 },
   { t: 'نگهداری از طلا در خانه', slug: 'negahdari-tala', cover: 'pr/21m', ex: 'چطور طلا را تمیز و براق نگه داریم.', body: '## تمیز کردن\nبا آب ولرم و کمی صابون ملایم، و یک برس نرم.\n\n## نگهداری\n- هر قطعه را جدا نگه دارید تا خط نیفتد.\n- پیش از استخر و ورزش، طلا را باز کنید.', st: 'draft', d: 2 }
 ];
-const WORKS_SEED = [
-  { t: 'پلاک طلا طرح هخامنشی', slug: 'pelak-tala-hakhamaneshi', imgs: [['feature_iran', 'پلاک طلای زرد با نقش سرباز هخامنشی، ساخت سفارشی رستا']], w: 4.2, bt: 'آویز', story: 'مشتری عکس یک نقش برجسته‌ی تخت‌جمشید را فرستاد و پلاکی برای هدیه‌ی سالگرد پدرش می‌خواست. طراحان رستا نقش را ساده‌تر و قابل‌ساخت کردند و پس از تأیید مدل سه‌بعدی، پلاک با طلای زرد ۱۸ عیار ساخته شد.', st: 'pub', d: 12 },
-  { t: 'دستبند بافت طلا طرح بلوچ', slug: 'dastband-baft-baluch', imgs: [['feature_baluch', 'دستبند بافت پهن طلا با نقش سوزن‌دوزی بلوچ']], w: 11.8, bt: 'دستبند', story: 'الهام از سوزن‌دوزی بلوچ؛ مشتری دستبندی پهن ولی سبک می‌خواست. بافت را توخالی ساختیم تا وزن پایین بماند و سگک نگین‌دار به آن اضافه شد.', st: 'pub', d: 30 },
-  { t: 'حلقه‌ی ست عقد طلای سفید و زرد', slug: 'halghe-set-aghd', imgs: [['pr/2m', 'دو حلقه‌ی ست عقد طلای سفید و زرد در دست'], ['pr/1', 'حلقه‌ی گره دوردیفه‌ی طلای زرد']], w: 6.4, bt: 'حلقه', story: 'یک زوج حلقه‌هایی می‌خواستند که کنار هم یک طرح بسازند: یکی از طلای سفید و یکی زرد، با گره‌ای که در هر دو تکرار می‌شود.', st: 'pub', d: 45 },
-  { t: 'گوشواره‌ی قطره با نگین', slug: 'goshvare-ghatre-negin', imgs: [['pr/19m', '']], w: 3.6, bt: 'گوشواره', story: '', st: 'draft', d: 3 }
-];
 function seedContent() {
   const H = 36e5, now = Date.now();
   db.products.forEach((p) => {
@@ -1581,7 +1583,7 @@ function seedContent() {
   set(22, { acc: 2500000 }); set(23, { ojrat: 3900000, ojratT: 'amt' }); set(6, { ojrat: 12, ojratT: 'pct' }); set(7, { stock: 'out' }); set(34, { status: 'draft' });
   db.cats.forEach((c) => { const x = CATCONTENT[c.slug]; if (!x || (c.content || '').trim()) return; const n = x[0]; c.content = `## انواع ${n} طلا\n${x[1]}\n\n## چطور ${n} طلا انتخاب کنیم؟\n- وزن و ظرافت را با استفاده‌ی روزانه‌تان بسنجید.\n- رنگ طلا را با پوست و بقیه‌ی جواهراتتان هماهنگ کنید: زرد، سفید یا رز.\n- برای هدیه، طرح ساده‌تر انتخاب امن‌تری است.\n\n## قیمت ${n} طلا چقدر است؟\nقیمت هر قطعه = وزن طلا × (قیمت روز طلا + اجرت) + سود + متعلقات + مالیات از سود و اجرت. قیمت‌ها با نرخ روز طلا خودکار به‌روز می‌شوند.\n\n## سفارش ${n} طلای اختصاصی\nطرح دلخواهتان را اینجا نمی‌بینید؟ [سفارش اختصاصی](#bespoke) بدهید؛ طرح را پیش از ساخت برای تأییدتان می‌فرستیم.`; c.faq = x[2].map(([q, a]) => ({ q, a })); });
   db.posts = db.posts.filter((x) => !x.sample).concat(POSTS_SEED.map((x, i) => ({ id: 'sp' + i, slug: x.slug, title: x.t, cover: x.cover, coverAlt: x.t, excerpt: x.ex, body: x.body, status: x.st, at: now - x.d * 24 * H, seoTitle: '', seoDesc: '', sample: true })));
-  db.works = db.works.filter((x) => !x.sample).concat(WORKS_SEED.map((x, i) => ({ id: 'sw' + i, slug: x.slug, title: x.t, imgs: x.imgs.map(([src, alt]) => ({ src, alt })), w: x.w, btype: x.bt, story: x.story, reqId: i === 1 ? '900104' : '', permission: x.st === 'pub', status: x.st, at: now - x.d * 24 * H, seoTitle: '', seoDesc: '', sample: true })));
+  db.works = db.works.filter((x) => !x.sample).concat(worksSeed(now));
 }
 function seedRecords() {
   const N = [['سارا محمدی', 'تهران'], ['نگار احمدی', 'شیراز'], ['مریم رضایی', 'اصفهان'], ['علی کریمی', 'بندرعباس'], ['پریسا موسوی', 'تهران'], ['حمید نوری', 'مشهد'], ['الهام صادقی', 'کرج'], ['رضا حسینی', 'تبریز'], ['آیدا فرهادی', 'رشت']];

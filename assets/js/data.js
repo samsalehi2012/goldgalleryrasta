@@ -174,6 +174,8 @@ const SETTINGS_DEF = {
   ship: { courier: '', post: '', free: '' },
   contact: { tel: '', wa: '', address: '', hours: '', instagram: '', enamad: '', manager: '' },
   about: { title: 'گالری طلای رستا', body: 'رستا گالری ساخت جواهرات سفارشی و طلای ۱۸ عیار است. هر قطعه با فاکتور رسمی عرضه می‌شود و قیمتش بر اساس نرخ لحظه‌ای طلا محاسبه می‌شود. از میان کالکشن‌ها خرید کنید یا طرح خودتان را سفارش دهید.' },
+  /* homepage row of published portfolio pieces, right after the custom-order block */
+  works: { on: true, title: 'ساخته‌شده برای مشتریان رستا', sub: 'قطعه‌های سفارشی که صاحبانشان اجازه‌ی نمایششان را داده‌اند.', n: 4 },
   bo: { title: 'سفارش اختصاصی', body: 'نوع طلا، رنگ، نگین و وزن دلخواهتان را انتخاب کنید و اگر عکس نمونه دارید بفرستید. طراحان رستا پیش از ساخت، طرح نهایی را برای تأیید شما می‌فرستند.', img: 'hero_bespoke_m', alt: 'دستبند پهن طلا ساخت کارگاه رستا' }
 };
 /* the discount row above the categories on the homepage: a percent off the making charge (اجرت) */
@@ -230,11 +232,19 @@ const catOf = (slug) => CATS.find((c) => c.slug === slug);
 const PLURAL = Object.fromEntries(CATS.map((c) => [c.slug, c.plural]));
 const CATIMG = Object.assign({ wedding: 'pr/2m' }, Object.fromEntries(CATS.map((c) => [c.slug, c.tile])));
 const CAT2TYPE = Object.fromEntries(CATS.map((c) => [c.slug, c.btype]));
-const SETTINGS = Object.assign({}, SETTINGS_DEF, RDB.settings || {}, { ship: Object.assign({}, SETTINGS_DEF.ship, (RDB.settings || {}).ship || {}), contact: Object.assign({}, SETTINGS_DEF.contact, (RDB.settings || {}).contact || {}), about: Object.assign({}, SETTINGS_DEF.about, (RDB.settings || {}).about || {}), bo: Object.assign({}, SETTINGS_DEF.bo, (RDB.settings || {}).bo || {}), rateSrc: Object.assign({}, SETTINGS_DEF.rateSrc, (RDB.settings || {}).rateSrc || {}), ojratDef: Object.assign({}, SETTINGS_DEF.ojratDef, (RDB.settings || {}).ojratDef || {}) });
+const SETTINGS = Object.assign({}, SETTINGS_DEF, RDB.settings || {}, { ship: Object.assign({}, SETTINGS_DEF.ship, (RDB.settings || {}).ship || {}), works: Object.assign({}, SETTINGS_DEF.works, (RDB.settings || {}).works || {}), contact: Object.assign({}, SETTINGS_DEF.contact, (RDB.settings || {}).contact || {}), about: Object.assign({}, SETTINGS_DEF.about, (RDB.settings || {}).about || {}), bo: Object.assign({}, SETTINGS_DEF.bo, (RDB.settings || {}).bo || {}), rateSrc: Object.assign({}, SETTINGS_DEF.rateSrc, (RDB.settings || {}).rateSrc || {}), ojratDef: Object.assign({}, SETTINGS_DEF.ojratDef, (RDB.settings || {}).ojratDef || {}) });
 const CAMP = Object.assign({}, CAMP_DEF, RDB.camp || {});
 const PAGES = RDB.pages || PAGES_DEF;
 const POSTS = RDB.posts || [];
-const WORKS = RDB.works || [];
+/* sample portfolio pieces (marked sample, removable in the panel's settings): a browser whose panel never saved still sees them */
+const WORKS_SEED = [
+  { t: 'پلاک طلا طرح هخامنشی', slug: 'pelak-tala-hakhamaneshi', imgs: [['feature_iran', 'پلاک طلای زرد با نقش سرباز هخامنشی، ساخت سفارشی رستا']], w: 4.2, bt: 'آویز', story: 'مشتری عکس یک نقش برجسته‌ی تخت‌جمشید را فرستاد و پلاکی برای هدیه‌ی سالگرد پدرش می‌خواست. طراحان رستا نقش را ساده‌تر و قابل‌ساخت کردند و پس از تأیید مدل سه‌بعدی، پلاک با طلای زرد ۱۸ عیار ساخته شد.', st: 'pub', d: 12 },
+  { t: 'دستبند بافت طلا طرح بلوچ', slug: 'dastband-baft-baluch', imgs: [['feature_baluch', 'دستبند بافت پهن طلا با نقش سوزن‌دوزی بلوچ']], w: 11.8, bt: 'دستبند', story: 'الهام از سوزن‌دوزی بلوچ؛ مشتری دستبندی پهن ولی سبک می‌خواست. بافت را توخالی ساختیم تا وزن پایین بماند و سگک نگین‌دار به آن اضافه شد.', st: 'pub', d: 30 },
+  { t: 'حلقه‌ی ست عقد طلای سفید و زرد', slug: 'halghe-set-aghd', imgs: [['pr/2m', 'دو حلقه‌ی ست عقد طلای سفید و زرد در دست'], ['pr/1', 'حلقه‌ی گره دوردیفه‌ی طلای زرد']], w: 6.4, bt: 'حلقه', story: 'یک زوج حلقه‌هایی می‌خواستند که کنار هم یک طرح بسازند: یکی از طلای سفید و یکی زرد، با گره‌ای که در هر دو تکرار می‌شود.', st: 'pub', d: 45 },
+  { t: 'گوشواره‌ی قطره با نگین', slug: 'goshvare-ghatre-negin', imgs: [['pr/19m', '']], w: 3.6, bt: 'گوشواره', story: '', st: 'draft', d: 3 }
+];
+const worksSeed = (now = Date.now()) => WORKS_SEED.map((x, i) => ({ id: 'sw' + i, slug: x.slug, title: x.t, imgs: x.imgs.map(([src, alt]) => ({ src, alt })), w: x.w, btype: x.bt, story: x.story, reqId: i === 1 ? '900104' : '', permission: x.st === 'pub', status: x.st, at: now - x.d * 864e5, seoTitle: '', seoDesc: '', sample: true }));
+const WORKS = RDB.works || worksSeed();
 const SEO = Object.assign({}, SEO_DEF, RDB.seo || {});
 /* customers never see the making charge: older saved templates that mention it fall back to the default */
 ['tProduct', 'dProduct'].forEach((k) => { if (/\{اجرت\}/.test(SEO[k] || '')) SEO[k] = SEO_DEF[k]; });

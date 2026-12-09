@@ -744,17 +744,25 @@ a,button{touch-action:manipulation}
 .sz-hint{font-size:12.5px;color:var(--mute);text-align:center}
 .sz-rtop{display:flex;align-items:center;justify-content:space-between;gap:12px}
 .sz-rtop .sz-hint{text-align:start;line-height:1.8}
-.seg.sz-fold{flex:none;grid-template-columns:auto auto;padding:3px}
-.sz-fold span{height:36px;padding:0 14px;font-size:13px}
-.sz-ruler{position:relative;height:560px;border-top:3px solid var(--accent);background:repeating-linear-gradient(to bottom,var(--ink) 0 1px,transparent 1px var(--mm,6px)) right top/12px 100% no-repeat,repeating-linear-gradient(to bottom,var(--ink) 0 1px,transparent 1px calc(var(--mm,6px) * 5)) right top/20px 100% no-repeat,var(--mist);touch-action:none;cursor:ns-resize;overflow:hidden;user-select:none;-webkit-user-select:none}
+.seg.sz-fold{flex:none;grid-template-columns:auto auto auto;padding:3px}
+.sz-foldrow{display:flex;align-items:center;gap:6px;flex:none}
+.sz-foldq.sq{width:36px;height:36px;font-size:16px;font-weight:600}
+.sz-fold-how{margin:0;display:flex;flex-direction:column;align-items:center;gap:4px;padding:14px;background:var(--mist)}
+.sz-fold-how figcaption{font-size:12px;color:var(--mute)}
+.sz-foldfig{width:100%;max-width:360px;height:auto}
+.sz-foldsheet{display:flex;flex-direction:column;gap:12px}
+.sz-foldsteps{margin:0;padding-inline-start:20px;display:flex;flex-direction:column;gap:6px;font-size:14px;line-height:1.9}
+.sz-foldnote{margin:0;font-size:12.5px;line-height:1.9;color:var(--mute)}
+.sz-fold span{height:36px;padding:0 11px;font-size:13px}
+.sz-ruler{position:relative;height:560px;border-top:var(--szl,2px) solid var(--accent);background:repeating-linear-gradient(to bottom,var(--ink) 0 1px,transparent 1px var(--mm,6px)) right top/12px 100% no-repeat,repeating-linear-gradient(to bottom,var(--ink) 0 1px,transparent 1px calc(var(--mm,6px) * 5)) right top/20px 100% no-repeat,var(--mist);touch-action:none;cursor:ns-resize;overflow:hidden;user-select:none;-webkit-user-select:none}
 .sz-ruler .ticks span{position:absolute;right:30px;transform:translateY(-50%);font-size:11px;color:var(--mute)}
 .sz-ruler .ticks span::after{content:"";position:absolute;right:-30px;top:50%;width:28px;height:1px;background:var(--ink)}
-.sz-ruler .mark{position:absolute;inset-inline:0;height:0;border-top:2px solid var(--ink)}
+.sz-ruler .mark{position:absolute;inset-inline:0;height:0;border-top:var(--szl,2px) solid var(--ink)}
 .sz-ruler .mark span{position:absolute;left:14px;top:-16px;padding:5px 12px;border-radius:999px;background:var(--ink);color:#fff;font-size:12.5px;font-weight:600;white-space:nowrap}
-.sz-ruler.h{height:150px;margin-inline:min(0px,calc(50% - 50vw + 32px));border-top:0;border-right:3px solid var(--accent);background:repeating-linear-gradient(to left,var(--ink) 0 1px,transparent 1px var(--mm,6px)) right top/100% 12px no-repeat,repeating-linear-gradient(to left,var(--ink) 0 1px,transparent 1px calc(var(--mm,6px) * 5)) right top/100% 20px no-repeat,var(--mist);cursor:ew-resize}
+.sz-ruler.h{height:150px;margin-inline:min(0px,calc(50% - 50vw + 32px));border-top:0;border-right:var(--szl,2px) solid var(--accent);background:repeating-linear-gradient(to left,var(--ink) 0 1px,transparent 1px var(--mm,6px)) right top/100% 12px no-repeat,repeating-linear-gradient(to left,var(--ink) 0 1px,transparent 1px calc(var(--mm,6px) * 5)) right top/100% 20px no-repeat,var(--mist);cursor:ew-resize}
 .sz-ruler.h .ticks span{top:32px;transform:translateX(50%)}
 .sz-ruler.h .ticks span::after{right:50%;top:-32px;width:1px;height:28px}
-.sz-ruler.h .mark{inset-inline:auto;top:0;bottom:0;width:0;height:auto;border-top:0;border-right:2px solid var(--ink)}
+.sz-ruler.h .mark{inset-inline:auto;top:0;bottom:0;width:0;height:auto;border-top:0;border-right:var(--szl,2px) solid var(--ink)}
 .sz-ruler.h .mark span{left:auto;right:0;top:auto;bottom:12px;transform:translateX(50%)}
 .sz-mini{display:flex;flex-direction:column;justify-content:center;text-align:center}
 .bz-act.rul{gap:6px}
@@ -764,6 +772,14 @@ a,button{touch-action:manipulation}
 .sz-res p{font-size:14px;line-height:1.9;color:var(--mute);max-width:420px}
 label.btn{cursor:pointer}
 .psz{display:flex;flex-direction:column;gap:10px}
+.chk.share{align-items:flex-start;line-height:1.85}.chk.share input{margin-top:5px;flex:none}.chk.share small{color:var(--mute)}
+.share-sec .opt-note{margin:6px 0 0}
+.wk-sub{margin:-8px auto 22px;color:var(--mute);font-size:14.5px;line-height:1.9;max-width:620px;text-align:center}
+.wkgrid{display:grid;grid-template-columns:repeat(var(--n,4),minmax(0,1fr));gap:24px 16px;max-width:calc(var(--n,4) * 300px);margin-inline:auto}
+@media (max-width:899px){.wkgrid{grid-template-columns:repeat(2,minmax(0,1fr));max-width:none}}
+.bz-setp{display:flex;flex-wrap:wrap;gap:8px 18px}
+.bz-setsz{display:flex;flex-direction:column;gap:6px;margin-top:6px}
+.bz-setsz[hidden]{display:none}
 .psz-top{display:flex;align-items:center;justify-content:space-between;gap:12px;flex-wrap:wrap}
 .psz-top .szlink{margin-top:0}
 .psz .fld input{font-size:18px}
@@ -1874,6 +1890,13 @@ setInterval(() => {
   if (ended) { P.forEach((p) => { delete p._pr; }); rerender(); }
 }, 1000);
 
+/* homepage portfolio row (panel: صفحه‌ی اصلی ← نمونه‌کارها): the newest published pieces, shown only if there are any */
+const wcard = (w) => `<article class="pc wk"><a class="im" href="#work-${w.slug}"><img src="${IMG(wimg(w).src)}" alt="${esc(wimg(w).alt || w.title)}" loading="lazy"></a><a class="nm" href="#work-${w.slug}">${esc(w.title)}</a><span class="sub">${w.w ? fw(w.w) + ' گرم، ' : ''}ساخت سفارشی</span></article>`;
+function worksBlk(web) {
+  const o = SETTINGS.works || {}, ws = pubWorks().slice(0, +o.n || 4); if (o.on === false || !ws.length) return '';
+  return web ? `<section class="sec wrap" data-blk="works" aria-labelledby="wk-t"><h2 id="wk-t" class="t-sec">${esc(o.title)}</h2>${o.sub ? `<p class="wk-sub">${esc(o.sub)}</p>` : ''}<div class="wkgrid" style="--n:${Math.min(ws.length, 4)}">${ws.map(wcard).join('')}</div><div class="more"><a class="cta" href="#work">همه‌ی نمونه‌کارها</a></div></section>`
+    : `<div class="ah" data-blk="works"><h2>${esc(o.title)}</h2><a href="#work">همه</a></div><div class="hrow" data-blk="works">${ws.map(wcard).join('')}</div>`;
+}
 function homeWeb() {
   const c = cms(), sl = c.slides.filter((s) => s.on !== false), n = sl.length;
   return `
@@ -1897,6 +1920,7 @@ ${campRow(true)}
   <div class="im"><img src="${IMG(SETTINGS.bo.img)}" alt="${esc(SETTINGS.bo.alt)}" loading="lazy"></div>
   <div class="tx"><h2 id="bo-t" class="t-feat">${esc(SETTINGS.bo.title)}</h2><p class="t-body">${esc(SETTINGS.bo.body)}</p><p class="bq">چه چیزی برایتان بسازیم؟</p><div class="bchips">${BTILES.map(([t]) => `<a class="fo" href="#bespoke" data-btype="${t}">${t}</a>`).join('')}<a class="fo" href="#bespoke">طرح دیگر</a></div><a class="cta" href="#bespoke" data-bfocus="upl">عکس طرح دلخواه را دارید؟ بفرستید</a></div>
 </div></section>
+${worksBlk(true)}
 ${COLS.filter((x) => x.feat).slice(0, 2).map((x, k) => { const im = `<div class="im"><img src="${IMG(x.featImg || x.img)}" alt="${esc(x.featAlt || '')}" loading="lazy"></div>`, tx = `<div class="tx"><h2 id="f${k + 1}-t" class="t-feat">کالکشن ${esc(x.name)}</h2><p class="t-body">${esc(x.featText || (x.story || [])[0] || '')}</p><a class="cta" href="#col-${x.slug}">دیدن کالکشن</a></div>`; return `<section class="sec" data-blk="feat" aria-labelledby="f${k + 1}-t"><div class="feat">${k ? im + tx : tx + im}</div></section>`; }).join('\n')}
 <section class="sec wrap" data-blk="cols" aria-labelledby="col-t">
   <h2 id="col-t" class="t-sec">کالکشن‌ها</h2>
@@ -1923,6 +1947,7 @@ ${catTiles(c).replace('<div class="ctiles"', '<div data-blk="cats" class="ctiles
 <div class="ah hah" data-blk="lists">${htabs()}<a id="hmore" href="#new-list">همه</a></div>
 <div class="hrow" id="hrow" data-blk="lists" role="tabpanel" aria-labelledby="ht-fresh">${LISTS.fresh.map((i) => pcard(byId(i))).join('')}</div>
 <section class="bsel" data-blk="bo" aria-labelledby="bsel-t"><div class="ah"><h2 id="bsel-t">سفارش اختصاصی</h2><a href="#bespoke">چطور کار می‌کند</a></div>${boPick()}</section>
+${worksBlk(false)}
 <div class="ah" data-blk="cols"><h2>کالکشن‌ها</h2><a href="#shop">همه‌ی کالکشن‌ها</a></div>
 <div class="crow" data-blk="cols">${COLS.map(colBig).join('')}</div>
 ${trustRow(c)}
@@ -2031,6 +2056,7 @@ function pzOrder(p) {
 <label for="pzo-n">نام و نام خانوادگی<input id="pzo-n" name="fullname" autocomplete="name" value="${esc((a && a.name) || '')}"></label><span class="err" id="e-pzn" role="alert"></span>
 <label for="pzo-p">شماره‌ی موبایل<input id="pzo-p" name="phone" type="tel" inputmode="numeric" autocomplete="tel" placeholder="۰۹۱۲ ۰۰۰ ۰۰۰۰" value="${a ? esc(phFa(a.phone)) : ''}"></label><span class="err" id="e-pzp" role="alert"></span>
 <input class="hp" name="website" tabindex="-1" autocomplete="off" aria-hidden="true">
+<label class="chk share"><input type="checkbox" id="pzo-s"><span>اجازه می‌دهم عکس قطعه‌ام بعد از ساخت، بدون نام و شماره‌ام، در «نمونه‌کارها»ی سایت رستا نمایش داده شود.</span></label>
 <button class="btn block" type="submit">ثبت سفارش</button></form>`);
   setTimeout(() => { const i = $(a && a.name ? '#pzo-p' : '#pzo-n'); if (i && !i.value) i.focus(); }, 150);
 }
@@ -2040,7 +2066,7 @@ function pzoSubmit(f) {
   $('#e-pzn').textContent = name ? '' : 'نام خود را بنویسید.';
   $('#e-pzp').textContent = /^09\d{9}$/.test(phone) ? '' : 'شماره‌ی موبایل را کامل بنویسید؛ مثل ۰۹۱۲۰۰۰۰۰۰۰.';
   if (!name) { f.querySelector('#pzo-n').focus(); return; } if (!/^09\d{9}$/.test(phone)) { f.querySelector('#pzo-p').focus(); return; }
-  const o = PZO, go = () => saveSizeOrder(o, name, phone);
+  const o = Object.assign({}, PZO, { share: !!(f.querySelector('#pzo-s') || {}).checked }), go = () => saveSizeOrder(o, name, phone);
   if (session() === phone) { const a = accGet(phone); if (a && !a.name) { a.name = name; accPut(a); } closeSheet(); go(); }
   else otpStart(phone, 'برای ثبت سفارش، شماره‌ی موبایلتان را تأیید کنید. حساب رستای شما با همین شماره ساخته می‌شود.', (ph) => { newAcct = accGet(ph) ? null : ph; logIn(ph, name); go(); });
 }
@@ -2048,7 +2074,7 @@ function saveSizeOrder(o, name, phone) {
   const p = byId(o.pid); if (!p) return;
   const K = SIZEK[o.kind], v = varsOf(p)[o.vi] || varsOf(p)[0], c = catOf(p.cat) || {}, sz = K.show(o.n) + (o.about ? ' (حدود؛ با نوار کاغذ)' : '');
   const r = { id: String(Date.now()).slice(-6), at: Date.now(), status: 'review', kind: 'size', type: CAT2TYPE[p.cat] || c.name || 'سایر', karat: fa(v.k) + ' عیار', metal: 'طلای ' + metalName(o.metal), stone: '', weight: `${fw(v.w)} گرم${v.size ? ` (در ${K.show(sizeNum(v.size, o.kind))})` : ''}`, size: sz, chain: '',
-    desc: `همین طرح، «${p.name}»، با ${sz}.`, when: '', channel: '', ctime: '', name, phone, ref: p.id, photos: [],
+    desc: `همین طرح، «${p.name}»، با ${sz}.`, when: '', channel: '', ctime: '', name, phone, ref: p.id, photos: [], share: { ok: !!o.share, at: Date.now(), by: 'customer' },
     /* what the automation needs even if the product changes later: its photo and details at the time of the order */
     product: { id: p.id, name: p.name, slug: p.slug, cat: p.cat, img: p.img, karat: v.k, metal: o.metal, w: v.w, size: v.size || '', sizeKind: o.kind, want: o.n } };
   const list = allReqs(); list.unshift(r);
@@ -2669,9 +2695,10 @@ ${szIsPhone() ? '' : `<p class="sz-hint2"><b>انگشتر را صاف به صف�
 ${ppm() ? szCalLine() : ''}<div class="bz-act one"><button class="btn" type="button" data-act="sz-go" data-s="ruler">نوار آماده است</button></div>`;
   }
   if (s.screen === 'strip') {
-    const bangle = s.mode === 'bangle';
+    const bangle = s.mode === 'bangle'; s.foldSet = false; s.foldAuto = false;
     return `<div class="sz-head"><span class="kick">${bangle ? 'النگو و بنگل' : 'دستبند'}</span><h2>${bangle ? 'دور دست را با نوار کاغذ بگیرید' : 'دور مچ را با نوار کاغذ بگیرید'}</h2><p>یک نوار باریک کاغذ (حدود یک سانتی‌متر پهنا) و یک خودکار لازم دارید.</p></div>
-<ol class="sz-steps">${szStep(1, bangle ? 'شست را به کف دست بچسبانید، انگشت‌ها را جمع کنید و نوار را دور پهن‌ترین قسمت دست بپیچید.' : 'نوار را بدون فشار دور مچ، جایی که دستبند می‌نشیند، بپیچید.')}${szStep(2, 'جای رسیدن سرِ نوار را علامت بزنید.')}${szStep(3, 'نوار را از علامت <b>تا کنید</b> تا نصف شود. اگر هنوز از صفحه بلندتر است، یک بار دیگر تا کنید تا چهارلا شود.')}${szStep(4, 'در صفحه‌ی بعد، لبه‌ی تاخورده را روی خط قرمز بگذارید، بگویید نوار دولاست یا چهارلا، و نشانگر را تا سرِ دیگر نوار بکشید.')}</ol>
+<ol class="sz-steps">${szStep(1, bangle ? 'شست را به کف دست بچسبانید، انگشت‌ها را جمع کنید و نوار را دور پهن‌ترین قسمت دست بپیچید.' : 'نوار را بدون فشار دور مچ، جایی که دستبند می‌نشیند، بپیچید.')}${szStep(2, 'جای رسیدن سرِ نوار را علامت بزنید و نوار را از همان‌جا ببرید.')}${szStep(3, 'اگر نوار از صفحه‌ی شما بلندتر است، آن را <b>از وسط تا کنید</b> (دولا)؛ اگر باز هم بلند بود، یک بار دیگر (چهارلا). روی لپ‌تاپ معمولاً تا کردن لازم نیست.')}${szStep(4, 'در صفحه‌ی بعد، لبه‌ی تاخورده (یا سرِ نوارِ تانشده) را روی خط قرمز بگذارید، بالای خط‌کش بزنید نوار چند لا است، و نشانگر را تا سرِ دیگر نوار بکشید.')}</ol>
+<figure class="sz-fold-how">${szFoldFig()}<figcaption>نوار دولا روی خط‌کش</figcaption></figure>
 ${ppm() ? szCalLine() : ''}<div class="bz-act one"><button class="btn" type="button" data-act="sz-go" data-s="ruler">نوار آماده است</button></div>`;
   }
   if (s.screen === 'ruler' && s.mode === 'finger') {
@@ -2681,7 +2708,7 @@ ${ppm() ? szCalLine() : ''}<div class="bz-act one"><button class="btn" type="but
 <div class="bz-act one rul"><div class="sz-mini" aria-live="polite"><small id="sz-sub"></small></div><button class="btn" type="button" data-act="sz-done">همین سایز است</button></div>`;
   }
   if (s.screen === 'ruler') {
-    return `<div class="sz-rtop"><p class="sz-hint">لبه‌ی تاخورده روی خط قرمز؛ نشانگر را تا سرِ نوار بکشید.</p><div class="seg sz-fold" role="radiogroup" aria-label="نوار چند لا شده"><label><input type="radio" name="szf" value="2"${s.fold === 2 ? ' checked' : ''}><span>دولا</span></label><label><input type="radio" name="szf" value="4"${s.fold === 4 ? ' checked' : ''}><span>چهارلا</span></label></div></div>
+    return `<div class="sz-rtop"><p class="sz-hint">لبه‌ی تاخورده روی خط قرمز؛ نشانگر تا سرِ نوار.</p><div class="sz-foldrow"><div class="seg sz-fold" role="radiogroup" aria-label="نوار چند لا شده">${[[1, 'یک‌لا'], [2, 'دولا'], [4, 'چهارلا']].map(([f, n]) => `<label><input type="radio" name="szf" value="${f}"${s.fold === f ? ' checked' : ''}><span>${n}</span></label>`).join('')}</div><button class="sq sz-foldq" type="button" data-act="sz-foldhelp" aria-label="نوار را چطور تا کنم؟">؟</button></div></div>
 <div class="sz-ruler${szHoriz() ? ' h' : ''}" id="szr"><div class="ticks" id="szt"></div><div class="mark" id="szm"><span id="sz-v"></span></div></div>
 <input class="szr sr" id="sz-r" type="range" min="300" max="4000" step="5" value="${Math.round(s.len * 10)}" aria-label="طول نوار تاشده">
 <div class="bz-act one rul"><div class="sz-mini" aria-live="polite"><small id="sz-sub"></small></div><button class="btn" type="button" data-act="sz-done">همین اندازه است</button></div>`;
@@ -2694,6 +2721,13 @@ ${ppm() ? szCalLine() : ''}<div class="bz-act one"><button class="btn" type="but
   s.screen = 'home'; return szScreen();
 }
 const szCalLine = () => `<p class="sz-calok">${store.get('ppmSrc', '') ? `صفحه برای <span dir="ltr">${esc(store.get('ppmSrc', ''))}</span> تنظیم شده است` : 'صفحه‌ی این دستگاه با کارت تنظیم شده است'} · <button class="linkbtn" type="button" data-act="sz-go" data-s="${szSetup()}">تنظیم دوباره</button></p>`;
+/* folding a long paper strip: cut at the mark, ends together, fold on the red line, both ends at the marker */
+const szFoldFig = () => `<svg class="sz-foldfig" viewBox="0 0 330 122" role="img" aria-label="نوار از وسط تا شده: لبه‌ی تاخورده روی خط قرمز و دو سرِ نوار زیر نشانگر"><g font-size="10.5" fill="var(--mute)" text-anchor="middle">
+<rect x="160" y="12" width="150" height="10" rx="1.5" fill="#fff" stroke="var(--ink)" stroke-width="1"/><path d="M160 7v20" stroke="var(--ink)" stroke-width="1.6"/><text x="176" y="40">علامت خودکار</text><text x="304" y="40">سرِ نوار</text>
+<path d="M152 17C126 18 116 48 124 68" fill="none" stroke="var(--mute)" stroke-width="1.2" stroke-dasharray="3 3"/><path d="m119 63 5 7 4-8" fill="none" stroke="var(--mute)" stroke-width="1.2"/><text x="62" y="46">از وسط تا کنید</text>
+<path d="M308 58v44" stroke="var(--accent)" stroke-width="2.4"/><path d="M234 68h66a7 7 0 0 1 0 14h-66" fill="#fff" stroke="var(--ink)" stroke-width="1"/><path d="M234 75h66" stroke="var(--ink)" stroke-width=".6" opacity=".5"/><path d="M232 56v48" stroke="var(--ink)" stroke-width="2"/>
+<text x="272" y="100">لبه‌ی تاخورده</text><text x="196" y="79">دو سرِ نوار</text><text x="306" y="118" fill="var(--accent)">خط قرمز</text><text x="232" y="118">نشانگر</text></g></svg>`;
+const szFoldSteps = () => `<ol class="sz-foldsteps"><li>نوار را درست از جای علامت ببرید (یا اضافه‌اش را پشتش تا کنید).</li><li><b>دولا:</b> دو سرِ نوار را روی هم بگذارید و نوار را از وسط تا کنید.</li><li>لبه‌ی تاخورده را روی خط قرمز بگذارید و نشانگر را تا دو سرِ نوار بکشید.</li><li><b>چهارلا:</b> اگر نوارِ دولا هنوز از صفحه بلندتر است، یک بار دیگر از وسط تا کنید.</li></ol><p class="sz-foldnote">هرچه نوار را تا کرده‌اید، همان را بالای خط‌کش بزنید؛ سایت خودش طول را دو یا چهار برابر حساب می‌کند. اگر نوار روی صفحه جا می‌شود، تا نکنید و «یک‌لا» را بزنید.</p>`;
 /* a ring seen from above: the gold band and where the red line goes (inner edge, or wrongly the outer edge) */
 const szRingPic = (outer) => `<svg viewBox="0 0 64 64" aria-hidden="true"><circle cx="32" cy="32" r="22" fill="none" stroke="#D9BC7A" stroke-width="8"/><circle cx="32" cy="32" r="22" fill="none" stroke="#B8963F" stroke-width="8" stroke-dasharray="1 5" opacity=".35"/><circle cx="32" cy="32" r="${outer ? 26.5 : 17.5}" fill="none" stroke="var(--accent)" stroke-width="2"/></svg>`;
 const szCtl = (min, max, val, label) => `<div class="sz-ctl"><button class="sq" type="button" data-act="sz-step" data-d="-1" aria-label="کمتر">${I.minus || '−'}</button><input class="szr" id="sz-r" type="range" min="${min}" max="${max}" step="1" value="${val}" aria-label="${label}"><button class="sq" type="button" data-act="sz-step" data-d="1" aria-label="بیشتر">${I.plus}</button></div>`;
@@ -2725,12 +2759,19 @@ function szPaint() { /* draws the live measurement for the current screen from i
   if (s.screen === 'cal') { s.tp = +r.value / 100; const c = $('#szcard'), lw = szLw(s.tp); c.style.setProperty('--szl', lw + 'px'); c.style.width = CARD_W * s.tp + lw + 'px'; c.style.height = CARD_L * 0.55 * s.tp + 'px'; c.style.borderRadius = (3.18 * s.tp) + 'px ' + (3.18 * s.tp) + 'px 0 0'; return; }
   if (s.screen === 'ring') { s.d = v; const c = $('#szc'); c.style.setProperty('--szl', szLw(k) + 'px'); c.style.width = c.style.height = v * k + 'px'; $('#sz-v').textContent = 'سایز ' + fa(ringOf(Math.PI * v)); $('#sz-sub').textContent = `قطر داخلی ${fmm(v)} میلی‌متر، دور ${fmm(Math.PI * v)} میلی‌متر`; const w = $('#sz-warn'); if (w) w.hidden = ringOf(Math.PI * v) < 67; const t = $('#sz-tag'); if (t) t.textContent = 'سایز ' + fa(ringOf(Math.PI * v)); return; }
   if (s.screen === 'ruler') {
-    const fing = s.mode === 'finger', rl = $('#szr'), hz = rl.classList.contains('h'), L = szLen(), x = Math.min(v, L - 1), full = x * (fing ? 1 : s.fold), m = $('#szm');
-    if (fing) s.flen = x; else s.len = x; m.style[hz ? 'right' : 'top'] = x * k + 'px';
+    const fing = s.mode === 'finger', rl = $('#szr'), hz = rl.classList.contains('h'), L = szLen(), lw = szLw(k), m = $('#szm');
+    if (!fing && !s.foldSet && !s.foldAuto) { /* a usual strip (wrist about 17 cm, round the hand about 23) must fit the ruler */
+      const typ = s.mode === 'bangle' ? 230 : 170, f = [1, 2, 4].find((q) => typ / q <= L - 5) || 4;
+      s.fold = f; s.len = Math.round((s.mode === 'bangle' ? 215 : 165) / f); s.foldAuto = true; r.value = Math.round(s.len * 10);
+      const fr = document.querySelector(`[name="szf"][value="${f}"]`); if (fr) fr.checked = true;
+    }
+    const x = Math.min(+r.value / 10, L - 1), full = x * (fing ? 1 : s.fold);
+    rl.style.setProperty('--szl', lw + 'px');
+    if (fing) s.flen = x; else s.len = x; m.style[hz ? 'right' : 'top'] = x * k - lw / 2 + 'px';
     const t = $('#szt'); if (!t.childElementCount) { const n = Math.floor((L - 1) / 10); t.innerHTML = Array.from({ length: n + 1 }, (_, i) => `<span style="${hz ? 'right' : 'top'}:${i * 10 * k}px">${fa(i)}</span>`).join(''); rl.style.setProperty('--mm', k + 'px'); }
     if (fing) { $('#sz-v').textContent = 'سایز ' + fa(ringOf(x - SZ_STRIP_MM)); $('#sz-sub').textContent = `طول نوار ${fmm(x)} میلی‌متر · احتمالاً بین سایز ${fa(ringOf(x - SZ_STRIP_MM) - SZ_STRIP_RANGE)} تا ${fa(ringOf(x - SZ_STRIP_MM) + SZ_STRIP_RANGE)}`; return; }
     $('#sz-v').textContent = fmm(x / 10) + ' سانتی‌متر';
-    $('#sz-sub').textContent = x >= L - 3 && s.fold === 2 ? 'نوار از خط‌کش بلندتر است؟ یک بار دیگر تا کنید و «چهارلا» را بزنید.' : s.mode === 'bangle' ? `دور دست ${fmm(full / 10)} سانتی‌متر، قطر النگو حدود ${fa(Math.round(full / Math.PI))} میلی‌متر` : `دور مچ ${fmm(full / 10)} سانتی‌متر، دستبند ${fmm(Math.round((full + 15) / 5) * 5 / 10)} سانتی‌متر`;
+    $('#sz-sub').textContent = x >= L - 3 && s.fold < 4 ? `نوار از خط‌کش بلندتر است؟ ${s.fold === 1 ? 'آن را از وسط تا کنید و «دولا»' : 'یک بار دیگر تا کنید و «چهارلا»'} را بزنید.` : s.mode === 'bangle' ? `دور دست ${fmm(full / 10)} سانتی‌متر، قطر النگو حدود ${fa(Math.round(full / Math.PI))} میلی‌متر` : `دور مچ ${fmm(full / 10)} سانتی‌متر، دستبند ${fmm(Math.round((full + 15) / 5) * 5 / 10)} سانتی‌متر`;
   }
 }
 function szDone() {
@@ -2752,7 +2793,9 @@ function szDone() {
 }
 function szUse() {
   const r = SZ.res; if (!r) return;
-  if (SZ.from === 'bespoke') { if (!bzDraft) bzDraft = { v: {}, step: 2 }; bzDraft.v.size = r.label; bzDraft.ret = true; }
+  if (SZ.from === 'bespoke') { /* a set's own field already names the piece: «طول ۱۷٫۵ سانتی‌متر», not «دستبند ۱۷٫۵ سانتی‌متر» */
+    const tg = SZ.target || 'size', lab = tg === 'size' ? r.label : r.label.replace(/^دستبند /, 'طول ').replace(/^النگو با /, '');
+    if (!bzDraft) bzDraft = { v: {}, step: 2 }; bzDraft.v[tg] = lab; bzDraft.ret = true; }
   if (SZ.from === 'pdp') { /* ring: European size; bracelet: length in cm (result in mm); bangle: inside diameter in mm */
     const kind = r.kind, x = kind === 'wrist' ? r.v / 10 : kind === 'bangle' ? Math.round(r.v) : r.v;
     if (SIZEK[kind]) pzWant[kind] = { raw: SIZEK[kind].short(x), about: !!r.r, pid: SZ.pid };
@@ -2766,6 +2809,18 @@ const BZ_TYPES = [['انگشتر', 'pr/3'], ['حلقه', 'pr/1'], ['گردنبن
 const BZ_STEPS = [['چه قطعه‌ای برایتان بسازیم؟', 'هر قطعه فقط برای شما، در کارگاه رستا ساخته می‌شود.'], ['طلا و نگین', 'هر انتخاب را بعداً هم می‌شود با کارشناس رستا عوض کرد.'], ['طرحتان را نشان دهید', 'یک عکس نمونه یا چند خط توضیح کافی است.'], ['کجا خبرتان کنیم؟', 'کارشناس رستا برای طرح و قیمت با شما تماس می‌گیرد.']];
 const SIZE_TYPES = ['انگشتر', 'حلقه', 'دستبند', 'بنگل', 'النگو'];
 const CHAIN_TYPES = ['گردنبند', 'آویز', 'سرویس کامل'];
+/* full set (سرویس کامل): the pieces in it, and per sized piece its field, size finder kind and mode, and placeholder */
+const SET_PIECES = ['گردنبند', 'گوشواره', 'انگشتر', 'دستبند', 'النگو'], SET_DEF = ['گردنبند', 'گوشواره', 'انگشتر', 'دستبند'];
+const SET_SIZES = [['انگشتر', 'setring', 'ring', '', 'سایز انگشتر', 'مثلاً سایز ۵۴'], ['دستبند', 'setwrist', 'wrist', 'wrist', 'طول دستبند', 'مثلاً ۱۷ سانتی‌متر'], ['النگو', 'setbangle', 'wrist', 'bangle', 'سایز النگو', 'مثلاً قطر داخلی ۶۲ میلی‌متر']];
+/* show the set block, each sized piece's field, and the chain length only for pieces that are in the set */
+function bzSetVis(type) {
+  const isSet = type === 'سرویس کامل', on = isSet ? bzSetOn() : [], bs = $('#bz-set'), ch = $('#bz-chain'); if (!bs) return;
+  bs.hidden = !isSet; document.querySelectorAll('.bz-setsz').forEach((el) => { el.hidden = !on.includes(el.dataset.pc); });
+  ch.hidden = !CHAIN_TYPES.includes(type) || (isSet && !on.includes('گردنبند'));
+}
+const bzSetOn = () => { const f = bzForm(); return f ? [...f.querySelectorAll('[name="setp"]:checked')].map((x) => x.value) : []; };
+/* the set's sizes as one line for the request: «انگشتر: سایز ۵۴؛ دستبند: …» (pieces without a size given say «با کمک کارشناس») */
+const bzSetSize = (get, on) => SET_SIZES.filter(([pc]) => on.includes(pc)).map(([pc, n]) => `${pc}: ${get(n) || 'با کمک کارشناس'}`).join('؛ ');
 /* chain length: value, where it sits, length in cm for the drawing (0 = not sure) */
 const BZ_CHAIN = [['۴۰ سانتی‌متر', 'پایه‌ی گردن', 40], ['۴۵ سانتی‌متر', 'روی ترقوه؛ رایج‌ترین', 45], ['۵۰ سانتی‌متر', 'کمی پایین‌تر از ترقوه', 50], ['۶۰ سانتی‌متر', 'بلند، روی یقه', 60], ['هنوز نمی‌دانم', 'کارشناس کمک می‌کند', 0]];
 const CHAIN_ARC = { 40: ['M99 34C102 58 138 58 141 34', 52], 45: ['M97 38C100 76 140 76 143 38', 66.5], 50: ['M95 41C96 96 144 96 145 41', 82.3], 60: ['M93 42C90 132 150 132 147 42', 109.5] };
@@ -2816,6 +2871,9 @@ function bespokeView() {
   <div class="fq"><label class="lb" for="b-desc">توضیح <span class="opt-note">(اختیاری)</span></label><div class="fld"><textarea id="b-desc" name="desc" maxlength="1200" placeholder="مثلاً نقش گل دوازده‌پر به اندازه‌ی یک سکه، روی زنجیر ظریف ۴۵ سانتی">${ref ? esc('مثل «' + ref.name + '»، با این تغییرها: ') : bespokeIdea ? esc(bespokeIdea) : ''}</textarea></div></div>
   <fieldset class="fq"><legend>وزن تقریبی</legend><div class="bopts w5">${BZ_WEIGHT.map(([v, d], k) => bopt('weight', v, v, d, k === 4)).join('')}</div></fieldset>
   <div class="fq" id="bz-size"><label class="lb" for="b-size">سایز <span class="opt-note">(اختیاری)</span></label><div class="fld"><input id="b-size" name="size" maxlength="40" placeholder="مثلاً سایز ۵۴، یا دور مچ ۱۷ سانتی‌متر"></div><a class="szlink" href="#sizer" data-szfrom="bespoke">${I.ruler}سایزم را نمی‌دانم؛ با سایزیاب پیدا می‌کنم</a></div>
+  <fieldset class="fq" id="bz-set" hidden><legend>این سرویس چه قطعه‌هایی دارد؟</legend><div class="bz-setp">${SET_PIECES.map((pc) => `<label class="chk"><input type="checkbox" name="setp" value="${pc}"${SET_DEF.includes(pc) ? ' checked' : ''}><span>${pc}</span></label>`).join('')}</div>
+  ${SET_SIZES.map(([pc, n, kd, md, lb, ph]) => `<div class="bz-setsz" data-pc="${pc}"><label class="lb" for="b-${n}">${lb} <span class="opt-note">(اختیاری)</span></label><div class="fld"><input id="b-${n}" name="${n}" maxlength="40" placeholder="${ph}"></div><a class="szlink" href="#sizer" data-szfrom="bespoke" data-sztarget="${n}" data-szkind="${kd}"${md ? ` data-szmode="${md}"` : ''}>${I.ruler}نمی‌دانم؛ با سایزیاب پیدا می‌کنم</a></div>`).join('')}
+  <p class="opt-note">فقط قطعه‌هایی که سایز دارند سایز می‌خواهند؛ گوشواره سایز ندارد و طول زنجیر گردنبند را پایین‌تر انتخاب کنید.</p></fieldset>
   <fieldset class="fq" id="bz-chain" hidden><legend>طول زنجیر</legend><div class="chain-q">${chainFig()}<div class="bopts w5">${BZ_CHAIN.map(([v, d, l], k) => bopt('chain', v, v, d, k === 4, '', '').replace('<input ', `<input data-l="${l}" `)).join('')}</div></div></fieldset>
 </section>
 <section class="bz-step" data-step="3" aria-labelledby="bzq-3" hidden>${head(3)}
@@ -2824,6 +2882,7 @@ function bespokeView() {
   <div class="frow"><label class="fld">نام و نام خانوادگی<input name="fullname" autocomplete="name" maxlength="60" enterkeyhint="next"><span class="err" id="e-name"></span></label><label class="fld">شماره‌ی موبایل<input name="phone" type="tel" inputmode="numeric" autocomplete="tel" maxlength="16" placeholder="۰۹۱۲ ۰۰۰ ۰۰۰۰" enterkeyhint="send"><span class="err" id="e-phone"></span></label></div>
   <p class="opt-note">${me() ? `درخواست در حساب رستای شما (<span dir="ltr">${phFa(session())}</span>) ثبت می‌شود. با شماره‌ی دیگری، یک کد تأیید پیامک می‌شود.` : 'بعد از «ارسال درخواست» یک کد تأیید به این شماره پیامک می‌شود و حساب رستای شما با همین شماره ساخته می‌شود تا وضعیت سفارش و طرح را در حسابتان ببینید.'}</p>
   <input class="hp" name="website" tabindex="-1" autocomplete="off" aria-hidden="true">
+  <label class="chk share"><input type="checkbox" name="share" value="1"><span>اجازه می‌دهم عکس قطعه‌ام بعد از ساخت، بدون نام و شماره‌ام، در «نمونه‌کارها»ی سایت رستا نمایش داده شود. <small>(اختیاری؛ بعداً هم در صفحه‌ی درخواست عوض می‌شود)</small></span></label>
   <fieldset class="fq"><legend>از چه راهی با شما در تماس باشیم؟</legend><div class="bopts sm c3">${BZ_CH.map((v, k) => bopt('channel', v, v, '', !k)).join('')}</div></fieldset>
   <fieldset class="fq"><legend>چه ساعتی بهتر است؟</legend><div class="bopts sm m4">${BZ_TIME.map(([v, d], k) => bopt('ctime', v, v, d, !k)).join('')}</div></fieldset>
   <div class="bz-after" role="group" aria-labelledby="bza-h"><h3 id="bza-h">بعد از ثبت چه می‌شود؟</h3><ol>${BZ_AFTER.map((t) => `<li>${t}</li>`).join('')}</ol></div>
@@ -2834,7 +2893,7 @@ function bespokeView() {
 }
 const bzForm = () => $('#bespoke-form');
 const bzVal = (n) => { const f = bzForm(), el = f && f.querySelector(`[name="${n}"]:checked`) || f && f.querySelector(`[name="${n}"]:not([type=radio])`); return el ? String(el.value || '').trim() : ''; };
-function bzSave() { const f = bzForm(); if (!f) return; const v = {}; new FormData(f).forEach((x, k) => { v[k] = String(x); }); bzDraft = { v, step: bzStep }; bzPersist(); }
+function bzSave() { const f = bzForm(); if (!f) return; const v = {}; new FormData(f).forEach((x, k) => { v[k] = k in v ? v[k] + '|' + String(x) : String(x); }); if (!('setp' in v)) v.setp = ''; bzDraft = { v, step: bzStep }; bzPersist(); }
 function bzPersist() {
   if (!bzDraft || !bzTouched) return; /* only once the person has answered something */
   const d = { v: bzDraft.v, step: bzDraft.step, ref: bespokeRef || null, photos: uploads.slice(0, 4), at: Date.now() };
@@ -2870,7 +2929,7 @@ function bzRestore() {
   const f = bzForm(); if (!f || !bzDraft) return;
   Object.entries(bzDraft.v).forEach(([k, val]) => {
     if (bzKeep.includes(k)) return;
-    f.querySelectorAll(`[name="${k}"]`).forEach((el) => { if (el.type === 'radio') el.checked = el.value === val; else el.value = val; });
+    f.querySelectorAll(`[name="${k}"]`).forEach((el) => { if (el.type === 'radio') el.checked = el.value === val; else if (el.type === 'checkbox') el.checked = String(val).split('|').includes(el.value); else el.value = val; });
   });
 }
 function bzGo(k, focus = true) {
@@ -2885,10 +2944,10 @@ function bzGo(k, focus = true) {
   if (bzStep === 1) $('#bz-chosen').innerHTML = type ? `${bzIm(tdef[1])}<span><small>قطعه‌ی شما</small><b>${tdef[1] === 'other' ? 'طرح دیگر' : type}</b></span><button type="button" class="linkbtn" data-act="bz-go" data-k="0">تغییر</button>` : '';
   $('#bz-chosen').hidden = !type;
   $('#bz-size').hidden = !!type && !SIZE_TYPES.includes(type);
-  $('#bz-chain').hidden = !CHAIN_TYPES.includes(type);
+  bzSetVis(type);
   const cf = $('#chain-fig'), cl = f.querySelector('[name="chain"]:checked'); if (cf) cf.dataset.on = cl ? cl.dataset.l : '0';
   if (bzStep === 3) {
-    const desc = bzVal('desc'), ch = CHAIN_TYPES.includes(type) && bzVal('chain') !== 'هنوز نمی‌دانم' ? 'زنجیر ' + bzVal('chain') : '', extra = [uploads.length ? fa(uploads.length) + ' عکس نمونه' : '', desc ? 'توضیح نوشته شده' : '', 'وزن: ' + bzVal('weight'), bzVal('size') ? 'سایز ' + bzVal('size') : '', ch].filter(Boolean).join('، ');
+    const desc = bzVal('desc'), ch = CHAIN_TYPES.includes(type) && (type !== 'سرویس کامل' || bzSetOn().includes('گردنبند')) && bzVal('chain') !== 'هنوز نمی‌دانم' ? 'زنجیر ' + bzVal('chain') : '', extra = [uploads.length ? fa(uploads.length) + ' عکس نمونه' : '', desc ? 'توضیح نوشته شده' : '', 'وزن: ' + bzVal('weight'), type !== 'سرویس کامل' && bzVal('size') ? 'سایز ' + bzVal('size') : '', type === 'سرویس کامل' ? 'قطعه‌ها: ' + (bzSetOn().join('، ') || 'انتخاب نشده') : '', type === 'سرویس کامل' ? bzSetSize(bzVal, bzSetOn()) : '', ch].filter(Boolean).join('، ');
     const row = (k, t, b) => `<div class="r"><small>${t}</small><b>${esc(b)}</b><button type="button" class="linkbtn" data-act="bz-go" data-k="${k}">ویرایش</button></div>`;
     const name = type ? (tdef[1] === 'other' ? 'طرح دیگر' : type) : uploads.length ? 'طبق عکس نمونه' : 'قطعه انتخاب نشده';
     const pic = uploads.length ? `<span class="im ph"><img src="${uploads[0]}" alt=""></span>` : bzIm(tdef[1]);
@@ -2919,7 +2978,7 @@ function submitBespoke(f) {
 }
 function bzPrefill() { const a = me(), f = bzForm(); if (!a || !f) return; const n = f.querySelector('[name="fullname"]'), p = f.querySelector('[name="phone"]'); if (n && !n.value && a.name) n.value = a.name; if (p && !p.value) p.value = a.phone; }
 function saveBespoke(v, phone) {
-  const r = { id: String(Date.now()).slice(-6), at: Date.now(), status: 'review', type: v('type') || 'طبق عکس نمونه', karat: v('karat'), metal: v('metal'), stone: v('stone'), weight: v('weight'), size: v('size'), chain: CHAIN_TYPES.includes(v('type')) ? v('chain') : '', desc: v('desc'), when: v('when'), channel: v('channel'), ctime: v('ctime'), name: v('fullname'), phone, ref: bespokeRef || null, photos: uploads.slice() };
+  const r = { id: String(Date.now()).slice(-6), at: Date.now(), status: 'review', type: v('type') || 'طبق عکس نمونه', karat: v('karat'), metal: v('metal'), stone: v('stone'), weight: v('weight'), size: v('type') === 'سرویس کامل' ? bzSetSize(v, bzSetOn()) : v('size'), chain: CHAIN_TYPES.includes(v('type')) && (v('type') !== 'سرویس کامل' || bzSetOn().includes('گردنبند')) ? v('chain') : '', set: v('type') === 'سرویس کامل' ? { pieces: bzSetOn(), ring: v('setring'), wrist: v('setwrist'), bangle: v('setbangle') } : null, desc: v('desc'), when: v('when'), channel: v('channel'), ctime: v('ctime'), name: v('fullname'), phone, ref: bespokeRef || null, photos: uploads.slice(), share: { ok: v('share') === '1', at: Date.now(), by: 'customer' } };
   const list = allReqs(); list.unshift(r);
   let ok = putReqs(list);
   if (!ok && r.photos.length) { r.photos = []; r.noPhotos = true; ok = putReqs(list); }
@@ -2947,6 +3006,7 @@ function requestView(r) {
   <section aria-labelledby="st-h"><h2 class="sh" id="st-h">وضعیت</h2><ol class="tline">${STATUS.map(([, n], i) => `<li class="${i < si ? 'past' : i === si ? 'now' : ''}"${i === si ? ' aria-current="step"' : ''}><i></i>${n}</li>`).join('')}</ol></section>
   ${r.kind === 'size' && r.product ? `<section aria-labelledby="pr-h"><h2 class="sh" id="pr-h">طرح</h2><a class="bref" href="#p-${r.product.id}"><span class="im"><img class="wb" src="${IMG(r.product.img)}" alt=""></span><span><small>همین طرح با سایز شما</small><b>${esc(r.product.name)}</b></span></a></section>` : ''}
   <section aria-labelledby="sp-h"><h2 class="sh" id="sp-h">مشخصات</h2><dl class="specs">${specRows(r)}</dl></section>
+  ${r.status !== 'cancel' ? `<section class="share-sec" aria-labelledby="sh-h"><h2 class="sh" id="sh-h">نمایش در نمونه‌کارها</h2><label class="chk share"><input type="checkbox" data-act="req-share" data-id="${r.id}"${r.share && r.share.ok ? ' checked' : ''}><span>اجازه می‌دهم عکس این قطعه بعد از ساخت، بدون نام و شماره‌ام، در «نمونه‌کارها»ی سایت رستا نمایش داده شود.</span></label><p class="opt-note">هر وقت بخواهید همین‌جا عوضش کنید. اگر اجازه را بردارید، رستا عکس را از سایت برمی‌دارد.</p></section>` : ''}
   ${r.photos && r.photos.length ? `<section aria-labelledby="ph-h"><h2 class="sh" id="ph-h">عکس‌های نمونه</h2>${photosRow(r)}</section>` : ''}
   <div class="acts"><a class="btn o" href="#orders">سفارش‌های من</a><a class="btn" href="#home">بازگشت به فروشگاه</a></div>
 </div>`;
@@ -3256,7 +3316,7 @@ document.addEventListener('click', (e) => {
   if (tabLink && tabLink.getAttribute('href') === '#' + cur) { e.preventDefault(); window.scrollTo({ top: 0, behavior: reduced.matches ? 'auto' : 'smooth' }); return; }
   const tl = e.target.closest('.bzt'); if (tl && bzStep === 0 && Date.now() - lastPointer < 900 && !bzAdv) bzAdv = setTimeout(() => { bzAdv = 0; if (bzVal('type') && bzStep === 0) bzTo(1); }, 280);
   const szl = e.target.closest('a[href="#sizer"]');
-  if (szl) { const t = szl.dataset.szfrom === 'bespoke' ? bzVal('type') : ''; Object.assign(SZ, { from: szl.dataset.szfrom || null, pid: +szl.dataset.pid || null, kind: szl.dataset.szkind || (/دستبند|بنگل|النگو/.test(t) ? 'wrist' : 'ring'), mode: szl.dataset.szmode || (/بنگل|النگو/.test(t) ? 'bangle' : 'wrist'), screen: szl.dataset.szfrom === 'pdp' && szl.dataset.szmode ? 'strip' : 'home', res: null }); if (t) bzSave(); }
+  if (szl) { const t = szl.dataset.szfrom === 'bespoke' ? bzVal('type') : ''; Object.assign(SZ, { from: szl.dataset.szfrom || null, target: szl.dataset.sztarget || 'size', pid: +szl.dataset.pid || null, kind: szl.dataset.szkind || (/دستبند|بنگل|النگو/.test(t) ? 'wrist' : 'ring'), mode: szl.dataset.szmode || (/بنگل|النگو/.test(t) ? 'bangle' : 'wrist'), screen: szl.dataset.szmode ? 'strip' : 'home', res: null }); if (t) bzSave(); }
   const bl = e.target.closest('a[href="#bespoke"]'); if (bl) { bespokeRef = bl.dataset.from ? +bl.dataset.from : null; bespokeType = bl.dataset.btype || null; bespokeIdea = bl.dataset.idea || null; bespokeFocus = bl.dataset.bfocus || null; }
   const b = e.target.closest('[data-act],[data-rail]'); if (!b) return;
   if (b.dataset.rail) { const t = document.getElementById(b.dataset.rail); if (t) t.scrollBy({ left: (t.clientWidth + 22) * (b.dataset.dir === 'next' ? -1 : 1), behavior: 'smooth' }); return; }
@@ -3271,10 +3331,12 @@ document.addEventListener('click', (e) => {
   else if (act === 'sz-go') szGo(b.dataset.s, b.dataset.m);
   else if (act === 'sz-step') { if (szHeld) { szHeld = false; return; } szStepBy(b); }
   else if (act === 'sz-phone') szPhone(b.dataset.b, b.dataset.i);
+  else if (act === 'req-share') { const l = allReqs(), x = l.find((q) => q.id === b.dataset.id); if (!x) return; x.share = { ok: b.checked, at: Date.now(), by: 'customer' }; if (putReqs(l)) toast(b.checked ? 'ممنون؛ بعد از ساخت، عکس قطعه با اجازه‌ی شما در نمونه‌کارها می‌آید.' : 'اجازه برداشته شد؛ عکس قطعه‌ی شما در سایت نمایش داده نمی‌شود.'); }
+  else if (act === 'sz-foldhelp') openSheet('نوار را چطور تا کنم؟', `<div class="sz-foldsheet">${szFoldFig()}${szFoldSteps()}<button class="btn block" type="button" data-act="sheet-close">فهمیدم</button></div>`);
   else if (act === 'sz-cal-ok') { ppmSave(SZ.tp, ''); const nx = SZ.next; SZ.next = null; szGo(nx || 'home'); toast('صفحه تنظیم شد.'); }
   else if (act === 'sz-done') szDone();
   else if (act === 'sz-use') szUse();
-  else if (act === 'sz-later') { if (!bzDraft) bzDraft = { v: {}, step: 2 }; bzDraft.v.size = 'با کمک کارشناس'; bzDraft.ret = true; goBack(); }
+  else if (act === 'sz-later') { if (!bzDraft) bzDraft = { v: {}, step: 2 }; bzDraft.v[SZ.target || 'size'] = 'با کمک کارشناس'; bzDraft.ret = true; goBack(); }
   else if (act === 'bz-next') bzNext();
   else if (act === 'bz-prev') bzTo(bzStep - 1);
   else if (act === 'bz-go') bzTo(+b.dataset.k);
@@ -3413,7 +3475,7 @@ document.addEventListener('change', async (e) => {
   const t = e.target;
   if (t.name === 'ship' && t.closest('#co-form')) { const ad = $('#co-addr'); if (ad) ad.hidden = t.value === 'gallery'; const sm = $('#co-sum'); if (sm) sm.innerHTML = coSum(bagSum(), t.value); }
   if (t.name === 'chain') { const cf = $('#chain-fig'); if (cf) cf.dataset.on = t.dataset.l; }
-  if (t.closest && t.closest('#bespoke-form')) { bzTouched = true; if (t.type === 'radio') bzSave(); }
+  if (t.closest && t.closest('#bespoke-form')) { bzTouched = true; if (t.type === 'radio') bzSave(); if (t.name === 'setp') { bzSave(); bzSetVis(bzVal('type')); } }
   if (t.id === 'b-file') {
     const all = [...t.files], files = all.filter((f) => /^image\//.test(f.type)).slice(0, 4 - uploads.length);
     t.value = '';
@@ -3430,7 +3492,7 @@ document.addEventListener('change', async (e) => {
   else if (t.id === 'csort') { cstate().sort = t.value; renderCatalog(); }
   else if (t.name === 'szk') { SZ.kind = t.value; szRender(); }
   else if (t.name === 'szb') { SZ.brand = t.value; const l = $('#szlist'); if (l) l.innerHTML = szList(); else szRender(); }
-  else if (t.name === 'szf') { SZ.fold = +t.value; szPaint(); }
+  else if (t.name === 'szf') { SZ.fold = +t.value; SZ.foldSet = true; szPaint(); }
 });
 document.addEventListener('input', (e) => { if (e.target.id === 'otp-in' && toLatin(e.target.value).replace(/\D/g, '').length === OTP_LEN) otpCheck(); });
 document.addEventListener('input', (e) => {
