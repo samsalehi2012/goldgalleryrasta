@@ -1,5 +1,5 @@
 /* Rasta PWA service worker: app shell offline, images cache-first, video always from network. */
-const VERSION = 'rasta-v46';
+const VERSION = 'rasta-v47';
 const SHELL = [
   './',
   './index.html',
@@ -32,7 +32,6 @@ self.addEventListener('fetch', (event) => {
   const url = new URL(req.url);
   if (url.origin !== self.location.origin) return;
   if (url.pathname.endsWith('.mp4')) return; // range requests: leave video to the network
-  if (url.pathname.includes('/assets/mp/')) return; // on-device hand model: large, fetched only when the camera sizer is used
 
   if (req.mode === 'navigate') {
     event.respondWith(

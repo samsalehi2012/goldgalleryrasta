@@ -738,7 +738,6 @@ a,button{touch-action:manipulation}
 .sz-steps{display:flex;flex-direction:column;gap:12px;margin:0;padding:0;list-style:none}
 .sz-steps li{display:grid;grid-template-columns:26px minmax(0,1fr);gap:10px;font-size:13.5px;line-height:1.9}
 .sz-steps i{display:grid;place-items:center;width:26px;height:26px;border-radius:50%;background:var(--ink);color:#fff;font-style:normal;font-size:12px;font-weight:700}
-.sz-demo{display:grid;place-items:center;padding:14px;background:var(--mist)}
 .sz-hint{font-size:12.5px;color:var(--mute);text-align:center}
 .sz-rtop{display:flex;align-items:center;justify-content:space-between;gap:12px}
 .sz-rtop .sz-hint{text-align:start;line-height:1.8}
@@ -760,14 +759,6 @@ a,button{touch-action:manipulation}
 .sz-res{display:flex;flex-direction:column;align-items:center;gap:8px;padding:28px 0 8px;text-align:center}
 .sz-res b{font-size:40px;font-weight:600;line-height:1.3;outline:none}
 .sz-res p{font-size:14px;line-height:1.9;color:var(--mute);max-width:420px}
-.cam-box{position:relative;width:100%;max-width:520px;margin:0 auto;overflow:hidden;background:var(--mist);touch-action:none}
-.cam-box canvas{display:block;width:100%}
-.cam-box.busy img{display:block;width:100%;opacity:.45}
-.cam-box .spin{position:absolute;top:50%;left:50%;width:38px;height:38px;margin:-19px;border-radius:50%;border:3px solid rgba(0,0,0,.15);border-top-color:var(--ink);animation:spin 1s linear infinite}
-@keyframes spin{to{transform:rotate(360deg)}}
-.cam-box .loupe{position:absolute;width:132px;height:132px;border:3px solid #fff;border-radius:50%;box-shadow:0 6px 24px rgba(0,0,0,.3);pointer-events:none}
-.cam-box .loupe[hidden]{display:none}
-.sz-fingers{padding:0;justify-content:flex-start}
 label.btn{cursor:pointer}
 .szlink{display:inline-flex;align-items:center;gap:8px;margin-top:10px;font-size:13px;font-weight:500;color:var(--ink);text-decoration:underline;text-underline-offset:5px}
 .szlink svg{flex:none}
@@ -907,7 +898,6 @@ label.btn{cursor:pointer}
   .sz-stage.cal{background:none}
   .sz-ctl .sq{border:0;border-radius:14px;background:var(--pearl)}
   .sz-read b,.sz-res b{font-weight:800}
-  .sz-demo,.cam-box{border-radius:var(--r-lg);background:var(--pearl)}
   .sz-err,.sz-tip{border-radius:var(--r-md)}
   .sz-ruler{height:calc(100svh - 244px - var(--sb));margin:0 -16px;background-color:var(--pearl)}
   .sz-ruler.h{height:150px;margin:0 min(-16px,calc(50% - 50vw + 8px))}
@@ -1939,12 +1929,12 @@ const bagPrice = (b) => { const p = byId(b.id); return p ? priceCalc(p, bagVar(b
 function product(p) {
   const c = catOf(p.cat);
   const vs = varsOf(p), hasSize = vs.some((v) => v.size), multiK = new Set(vs.map((v) => v.k)).size > 1;
-  const my = pdpSize || ((store.get('sizes', {}) || {}).ring || {}).v;
+  const sr = (store.get('sizes', {}) || {}).ring || {}, my = pdpSize || sr.v, myAbout = pdpSize ? !!(SZ.res && SZ.res.v === pdpSize && SZ.res.r) : !!sr.r;
   let vi = vs.findIndex((v) => !v.out); if (vi < 0) vi = 0;
   if (hasSize && my) { let best = Infinity; vs.forEach((v, i) => { const d = Math.abs(+toLatin(v.size) - my); if (!v.out && d < best) { best = d; vi = i; } }); }
   else if (hasSize && !my) { const i54 = vs.findIndex((v) => +toLatin(v.size) === 54 && !v.out); if (i54 >= 0) vi = i54; }
   pdpVi = vi; pdpPid = p.id;
-  const sizes = vs.length > 1 ? `<div style="display:flex;flex-direction:column;gap:8px"><span class="kick" id="sz-l">${hasSize ? 'سایز' : 'عیار'}${hasSize && my ? ` <span style="font-weight:400">(سایز شما ${fa(my)})</span>` : ''}</span><div class="sizes" role="radiogroup" aria-labelledby="sz-l">${vs.map((v, i) => `<button class="chip ${i === vi ? 'on' : ''}" type="button" role="radio" data-act="pvar" data-i="${i}" aria-checked="${i === vi}"${v.out ? ' disabled aria-disabled="true" title="ناموجود"' : ''}>${vlab(v, hasSize, multiK)}</button>`).join('')}</div>${hasSize ? `<a class="szlink" href="#sizer" data-szfrom="pdp" data-pid="${p.id}" data-szkind="ring">${I.ruler}سایزم را نمی‌دانم</a>` : ''}</div>` : '';
+  const sizes = vs.length > 1 ? `<div style="display:flex;flex-direction:column;gap:8px"><span class="kick" id="sz-l">${hasSize ? 'سایز' : 'عیار'}${hasSize && my ? ` <span style="font-weight:400">(سایز شما ${myAbout ? 'حدود ' : ''}${fa(my)})</span>` : ''}</span><div class="sizes" role="radiogroup" aria-labelledby="sz-l">${vs.map((v, i) => `<button class="chip ${i === vi ? 'on' : ''}" type="button" role="radio" data-act="pvar" data-i="${i}" aria-checked="${i === vi}"${v.out ? ' disabled aria-disabled="true" title="ناموجود"' : ''}>${vlab(v, hasSize, multiK)}</button>`).join('')}</div>${hasSize ? `<a class="szlink" href="#sizer" data-szfrom="pdp" data-pid="${p.id}" data-szkind="ring">${I.ruler}سایزم را نمی‌دانم</a>` : ''}</div>` : '';
   const others = P.filter((x) => x.id !== p.id && x.cat === p.cat).concat(P.filter((x) => x.id !== p.id && x.cat !== p.cat)).slice(0, 8).map((x) => x.id);
   const inWish = wish.includes(p.id), pp = priceCalc(p, vs[vi]);
   const defMetal = p.metal, out = p.stock === 'out', camp = pp.d ? campLive() : null;
@@ -2294,12 +2284,17 @@ function renderUploads() {
 }
 const ochips = (name, list, on) => list.map((t, k) => `<label class="ochip"><input type="radio" name="${name}" value="${t}"${k === on ? ' checked' : ''}><span>${t}</span></label>`).join('');
 
-/* ---------- size finder (سایزیاب): screen calibrated with a bank card, ring on screen, paper strip (finger, wrist, hand), AI camera ---------- */
+/* ---------- size finder (سایزیاب): screen calibrated with a bank card, ring on screen, paper strip (finger, wrist, hand) ---------- */
 const CARD_W = 53.98, CARD_L = 85.6;
-const SZ = { kind: 'ring', screen: 'home', from: null, pid: null, next: null, mode: 'wrist', tp: 0, d: 17.2, len: 80, flen: 54, fold: 2, res: null, cam: null };
-/* the finger-width method (finger between two lines) was removed on 19 Azar 1405: a finger pressed on glass looks wider than it is and
-   width alone cannot give the round-the-finger length (it came out 3–4 sizes too big). Sizes it saved must not pick a size on product pages. */
-(() => { const s = store.get('sizes', null); if (s && s.ring && s.ring.m === 'اندازه‌گیری با انگشت روی صفحه') { delete s.ring; store.set('sizes', s); } })();
+const SZ = { kind: 'ring', screen: 'home', from: null, pid: null, next: null, mode: 'wrist', tp: 0, d: 17.2, len: 80, flen: 54, fold: 2, res: null };
+/* removed on 19 Azar 1405: finger between two lines (a finger pressed on glass looks wider, and width alone cannot give the
+   round-the-finger length: 3–4 sizes too big) and the AI camera (finger width from a photo, same flaw). Paper-strip sizes saved
+   before c: 2 used a −1 mm correction that tests did not bear out. Ring sizes from any of these must not pick a size on product pages. */
+const SZ_OLD = ['اندازه‌گیری با انگشت روی صفحه', 'اندازه‌گیری با دوربین و هوش مصنوعی'];
+(() => { const s = store.get('sizes', null), r = s && s.ring; if (r && (SZ_OLD.includes(r.m) || (r.m === 'اندازه‌گیری با نوار کاغذ دور انگشت' && r.c !== 2))) { delete s.ring; store.set('sizes', s); } })();
+/* paper strip vs the person's own ring, two tests on 19 Azar 1405 (no correction): +1 size and −1 size. No steady bias, so no
+   correction; the strip is honest only to about one size either way, so the result shows that range. Tune after more tests. */
+const SZ_STRIP_MM = 0, SZ_STRIP_RANGE = 1;
 const szHoriz = () => innerWidth - 32 > innerHeight - 260; /* lay the ruler along whichever side of the screen is longer (laptops: horizontal) */
 /* the screen scale belongs to the display it was set on: physical pixels of the screen and the pixel ratio at that time */
 const szDisp = () => { const r = devicePixelRatio || 1; return { r, w: Math.round(Math.min(screen.width, screen.height) * r), h: Math.round(Math.max(screen.width, screen.height) * r) }; };
@@ -2316,11 +2311,9 @@ function ppmState() {
 const ppm = () => ppmState().k;
 const fmm = (x, d = 1) => fa(String(+(+x).toFixed(d))).replace('.', '٫');
 const ringOf = (circ) => Math.round(circ);
-const FINGERS = { index: [5, 6, 'اشاره'], middle: [9, 10, 'وسط'], ring: [13, 14, 'حلقه'], little: [17, 18, 'کوچک'] };
 const SZI = {
   ring: '<svg viewBox="0 0 24 24" width="24" height="24" fill="none" stroke="currentColor" stroke-width="1.6" aria-hidden="true"><circle cx="12" cy="14" r="6.5"/><path d="m9.5 4.5 2.5-2 2.5 2-2.5 3z"/></svg>',
   band: '<svg viewBox="0 0 24 24" width="24" height="24" fill="none" stroke="currentColor" stroke-width="1.6" aria-hidden="true"><path d="M9 22V6.5a3 3 0 0 1 6 0V22"/><path d="M7 12.5h10v3.5H7z"/><path d="M14.5 12.5v3.5"/></svg>',
-  cam: '<svg viewBox="0 0 24 24" width="24" height="24" fill="none" stroke="currentColor" stroke-width="1.6" aria-hidden="true"><path d="M4 8h3l2-3h6l2 3h3v11H4z"/><circle cx="12" cy="13" r="3.5"/></svg>',
   strip: '<svg viewBox="0 0 24 24" width="24" height="24" fill="none" stroke="currentColor" stroke-width="1.6" aria-hidden="true"><rect x="3" y="9" width="18" height="6" rx="1"/><path d="M7 9v3M11 9v3M15 9v3M19 9v3"/></svg>'
 };
 const szBtn = (s, ic, t, d, tag, m) => `<button class="szm" type="button" data-act="sz-go" data-s="${s}"${m ? ` data-m="${m}"` : ''}><span class="ic">${SZI[ic]}</span><span><b>${t}</b><small>${d}</small></span>${tag ? `<em>${tag}</em>` : ''}</button>`;
@@ -2495,7 +2488,7 @@ function szScreen() {
     return `<div class="sz-head"><h1>سایزیاب رستا</h1><p>سایز انگشتر، دستبند یا النگوی خودتان را همین‌جا با گوشی یا لپ‌تاپ پیدا کنید.</p></div>
 <div class="seg sz-kind" role="radiogroup" aria-label="برای چه قطعه‌ای"><label><input type="radio" name="szk" value="ring"${s.kind === 'ring' ? ' checked' : ''}><span>انگشتر و حلقه</span></label><label><input type="radio" name="szk" value="wrist"${s.kind === 'wrist' ? ' checked' : ''}><span>دستبند و النگو</span></label></div>
 <div class="sz-methods">${s.kind === 'ring'
-    ? szBtn('ring', 'ring', 'یک انگشتر دارم', 'انگشتری که اندازه‌تان است را روی صفحه بگذارید.', 'دقیق‌ترین') + szBtn('strip', 'band', 'نوار کاغذ دور انگشت', 'انگشتر ندارید؟ یک نوار باریک کاغذ دور انگشت بپیچید و طولش را روی صفحه بگیرید.', 'بدون انگشتر', 'finger') + szBtn('cam', 'cam', 'با دوربین', 'از دستتان کنار کارت بانکی عکس بگیرید؛ هوش مصنوعی انگشت را اندازه می‌گیرد.', 'تقریبی')
+    ? szBtn('ring', 'ring', 'یک انگشتر دارم', 'انگشتری که اندازه‌تان است را روی صفحه بگذارید.', 'دقیق‌ترین') + szBtn('strip', 'band', 'نوار کاغذ دور انگشت', 'انگشتر ندارید؟ یک نوار باریک کاغذ دور انگشت بپیچید و طولش را روی صفحه بگیرید.', 'بدون انگشتر', 'finger')
     : szBtn('strip', 'strip', 'دستبند', 'یک نوار کاغذ دور مچ بپیچید و روی صفحه اندازه بگیرید.', '', 'wrist') + szBtn('strip', 'strip', 'النگو و بنگل', 'نوار را دور پهن‌ترین قسمت دست، با شستِ جمع‌شده، بپیچید.', '', 'bangle')}</div>
 ${sv.length ? `<div class="sz-saved"><small>سایزهای ذخیره‌شده روی این دستگاه</small><b>${sv.join('، ')}</b></div>` : ''}
 <p class="sz-note">${k ? `صفحه‌ی این دستگاه ${store.get('ppmSrc', '') ? `برای <span dir="ltr">${esc(store.get('ppmSrc', ''))}</span>` : 'با کارت بانکی'} تنظیم شده است. <button class="linkbtn" type="button" data-act="sz-go" data-s="${szSetup()}">تنظیم دوباره</button>` : szIsPhone() ? 'برای اندازه‌گیری روی صفحه، یک بار مدل گوشی‌تان را انتخاب می‌کنید یا صفحه را با کارت بانکی تنظیم می‌کنید.' : 'برای اندازه‌گیری روی صفحه، یک بار صفحه را با کارت بانکی یا کارت ملی تنظیم می‌کنید.'}</p>
@@ -2535,7 +2528,7 @@ ${szCtl(130, 240, Math.round(s.d * 10), 'قطر دایره')}
   }
   if (s.screen === 'strip' && s.mode === 'finger') {
     return `<div class="sz-head"><span class="kick">انگشتر و حلقه</span><h2>دور انگشت را با نوار کاغذ بگیرید</h2><p>یک نوار باریک کاغذ (حدود نیم سانتی‌متر پهنا) و یک خودکار لازم دارید. نخ و کش کش می‌آیند؛ کاغذ دقیق‌تر است.</p></div>
-<ol class="sz-steps">${szStep(1, 'نوار را دور <b>پایین انگشت</b>، همان جایی که انگشتر می‌نشیند، بپیچید؛ صاف و بدون پیچ، نه شل و نه سفت.')}${szStep(2, 'جایی که سرِ نوار به خودش می‌رسد، با خودکار علامت بزنید.')}${szStep(3, 'نوار را همان‌طور که هست از انگشت بیرون بکشید. اگر از روی <b>بند انگشت</b> رد نشد، دور بند را اندازه بگیرید؛ انگشتر باید از بند رد شود.')}${szStep(4, 'در صفحه‌ی بعد، سرِ نوار را روی خط قرمز بگذارید و نشانگر را تا علامت خودکار بکشید.')}</ol>
+<ol class="sz-steps">${szStep(1, 'نوار را دور <b>پایین انگشت</b>، همان جایی که انگشتر می‌نشیند، بپیچید؛ صاف و بدون پیچ، نه شل و نه سفت.')}${szStep(2, 'جایی که سرِ نوار به خودش می‌رسد، درست کنار لبه‌ی سرِ نوار، با خودکار نوک‌باریک علامت بزنید.')}${szStep(3, 'نوار را همان‌طور که هست از انگشت بیرون بکشید. اگر از روی <b>بند انگشت</b> رد نشد، دور بند را اندازه بگیرید؛ انگشتر باید از بند رد شود.')}${szStep(4, 'در صفحه‌ی بعد، سرِ نوار را روی خط قرمز بگذارید و نشانگر را تا علامت خودکار بکشید.')}</ol>
 <p class="sz-tip">دست‌ها گرم باشند؛ انگشت در هوای سرد یا صبح زود کمی لاغرتر است.</p>
 ${ppm() ? szCalLine() : ''}<div class="bz-act one"><button class="btn" type="button" data-act="sz-go" data-s="ruler">نوار آماده است</button></div>`;
   }
@@ -2557,7 +2550,6 @@ ${ppm() ? szCalLine() : ''}<div class="bz-act one"><button class="btn" type="but
 <input class="szr sr" id="sz-r" type="range" min="300" max="4000" step="5" value="${Math.round(s.len * 10)}" aria-label="طول نوار تاشده">
 <div class="bz-act one rul"><div class="sz-mini" aria-live="polite"><small id="sz-sub"></small></div><button class="btn" type="button" data-act="sz-done">همین اندازه است</button></div>`;
   }
-  if (s.screen === 'cam') return camScreen();
   if (s.screen === 'result' && s.res) {
     const r = s.res;
     return `<div class="sz-res"><span class="kick">${r.m}</span><b>${r.big}</b><p>${r.sub}</p>${r.approx ? '<p class="sz-note">این عدد تقریبی است. کارشناس رستا پیش از ساخت، سایز را با شما چک می‌کند.</p>' : ''}<p class="sz-note">روی همین دستگاه ذخیره شد.</p></div>
@@ -2573,7 +2565,6 @@ const szCtl = (min, max, val, label) => `<div class="sz-ctl"><button class="sq" 
 function szRender(focus) {
   const el = $('#sz'); if (!el) return;
   el.innerHTML = (SZ.screen !== 'home' ? `<button class="linkbtn sz-back" type="button" data-act="sz-go" data-s="${SZ.screen === 'ruler' ? 'strip' : 'home'}">${SZ.screen === 'ruler' ? 'برگشت به راهنما' : 'همه‌ی روش‌ها'}</button>` : '') + szScreen(); szPaint();
-  if (SZ.screen === 'cam') camBind();
   if (SZ.screen === 'ruler') {
     const rl = $('#szr'), set = (e) => { const r = rl.getBoundingClientRect(), mm = (rl.classList.contains('h') ? r.right - e.clientX : e.clientY - r.top) / ppm(); $('#sz-r').value = Math.round(Math.max(30, Math.min(szLen() - 1, mm)) * 10); szPaint(); };
     rl.addEventListener('pointerdown', (e) => { rl.setPointerCapture(e.pointerId); set(e); e.preventDefault(); });
@@ -2587,7 +2578,6 @@ function szGo(scr, m) {
   if (m) SZ.mode = m;
   if (/^(ring|strip|ruler)$/.test(scr) && !ppm()) { if (ppmState().why === 'moved') toast('نمایشگر عوض شده است؛ یک بار دیگر صفحه را تنظیم کنید.'); SZ.next = scr; scr = szSetup(); }
   if (scr === 'cal') SZ.tp = ppm() || 0;
-  if (scr === 'cam') SZ.cam = { step: 'intro', f: 'ring', pts: [] };
   if (scr === 'model' && SZ.screen !== 'model') SZ.q = '';
   SZ.screen = scr; szRender(true);
 }
@@ -2602,7 +2592,7 @@ function szPaint() { /* draws the live measurement for the current screen from i
     const fing = s.mode === 'finger', rl = $('#szr'), hz = rl.classList.contains('h'), L = szLen(), x = Math.min(v, L - 1), full = x * (fing ? 1 : s.fold), m = $('#szm');
     if (fing) s.flen = x; else s.len = x; m.style[hz ? 'right' : 'top'] = x * k + 'px';
     const t = $('#szt'); if (!t.childElementCount) { const n = Math.floor((L - 1) / 10); t.innerHTML = Array.from({ length: n + 1 }, (_, i) => `<span style="${hz ? 'right' : 'top'}:${i * 10 * k}px">${fa(i)}</span>`).join(''); rl.style.setProperty('--mm', k + 'px'); }
-    if (fing) { $('#sz-v').textContent = 'سایز ' + fa(ringOf(x)); $('#sz-sub').textContent = `دور انگشت ${fmm(x)} میلی‌متر`; return; }
+    if (fing) { $('#sz-v').textContent = 'سایز ' + fa(ringOf(x - SZ_STRIP_MM)); $('#sz-sub').textContent = `طول نوار ${fmm(x)} میلی‌متر · احتمالاً بین سایز ${fa(ringOf(x - SZ_STRIP_MM) - SZ_STRIP_RANGE)} تا ${fa(ringOf(x - SZ_STRIP_MM) + SZ_STRIP_RANGE)}`; return; }
     $('#sz-v').textContent = fmm(x / 10) + ' سانتی‌متر';
     $('#sz-sub').textContent = x >= L - 3 && s.fold === 2 ? 'نوار از خط‌کش بلندتر است؟ یک بار دیگر تا کنید و «چهارلا» را بزنید.' : s.mode === 'bangle' ? `دور دست ${fmm(full / 10)} سانتی‌متر، قطر النگو حدود ${fa(Math.round(full / Math.PI))} میلی‌متر` : `دور مچ ${fmm(full / 10)} سانتی‌متر، دستبند ${fmm(Math.round((full + 15) / 5) * 5 / 10)} سانتی‌متر`;
   }
@@ -2614,17 +2604,13 @@ function szDone() {
     s.res = { kind: 'ring', v, label: 'سایز ' + fa(v), big: 'سایز ' + fa(v), sub: `دور داخلی انگشتر ${fmm(circ)} میلی‌متر (سایز اروپایی).`, m: 'اندازه‌گیری با انگشتر روی صفحه' };
     saved.ring = { v, m: s.res.m };
   } else if (s.screen === 'ruler' && s.mode === 'finger') {
-    const circ = s.flen, v = ringOf(circ);
-    s.res = { kind: 'ring', v, label: 'سایز ' + fa(v), big: 'سایز ' + fa(v), sub: `دور انگشت ${fmm(circ)} میلی‌متر (سایز اروپایی). اگر بین دو سایز هستید یا بند انگشتتان درشت است، سایز بزرگ‌تر را بگیرید.`, m: 'اندازه‌گیری با نوار کاغذ دور انگشت' };
-    saved.ring = { v, m: s.res.m };
+    const v = ringOf(s.flen - SZ_STRIP_MM), lo = v - SZ_STRIP_RANGE, hi = v + SZ_STRIP_RANGE;
+    s.res = { kind: 'ring', v, r: SZ_STRIP_RANGE, label: `سایز ${fa(v)} (بین ${fa(lo)} تا ${fa(hi)}، با نوار کاغذ)`, big: 'سایز ' + fa(v), sub: `احتمالاً بین سایز ${fa(lo)} تا ${fa(hi)} (طول نوار ${fmm(s.flen)} میلی‌متر). نوار کاغذ بسته به این‌که چقدر سفت پیچیده شود، تا یک سایز بالا یا پایین نشان می‌دهد.`, m: 'اندازه‌گیری با نوار کاغذ دور انگشت', approx: true };
+    saved.ring = { v, m: s.res.m, r: SZ_STRIP_RANGE, c: 2 };
   } else if (s.screen === 'ruler') {
     const full = s.len * s.fold;
     if (s.mode === 'bangle') { const d = full / Math.PI; s.res = { kind: 'bangle', v: d, label: 'النگو با قطر داخلی ' + fa(Math.round(d)) + ' میلی‌متر', big: 'قطر ' + fa(Math.round(d)) + ' میلی‌متر', sub: `دور دست ${fmm(full / 10)} سانتی‌متر؛ النگو یا بنگل با این قطر داخلی از دستتان رد می‌شود.`, m: 'اندازه‌گیری با نوار کاغذ' }; saved.bangle = { v: d }; }
     else { const b = Math.round((full + 15) / 5) * 5; s.res = { kind: 'wrist', v: b, label: 'دستبند ' + fmm(b / 10) + ' سانتی‌متر', big: fmm(b / 10) + ' سانتی‌متر', sub: `دور مچ ${fmm(full / 10)} سانتی‌متر؛ این طول دستبند راحت روی مچ می‌نشیند.`, m: 'اندازه‌گیری با نوار کاغذ' }; saved.wrist = { v: b }; }
-  } else if (s.screen === 'cam' && s.cam && s.cam.mm) {
-    const circ = Math.PI * s.cam.mm, v = ringOf(circ);
-    s.res = { kind: 'ring', v, label: 'سایز ' + fa(v) + ' (تقریبی)', big: 'حدود سایز ' + fa(v), sub: `پهنای انگشت${s.cam.lm ? ' ' + FINGERS[s.cam.f][2] : ''} ${fmm(s.cam.mm)} میلی‌متر، دور ${fmm(circ)} میلی‌متر.`, m: 'اندازه‌گیری با دوربین و هوش مصنوعی', approx: true };
-    saved.ring = { v, m: s.res.m };
   } else return;
   store.set('sizes', saved); s.screen = 'result'; szRender(true); buzz();
 }
@@ -2635,121 +2621,6 @@ function szUse() {
   goBack();
 }
 
-/* AI camera: MediaPipe Hands (self-hosted in assets/mp, runs on the device; the photo never leaves the phone) */
-let mpHands = null, mpReady = null, camImg = null, camData = null;
-function loadHands() {
-  if (mpReady) return mpReady;
-  mpReady = new Promise((ok, no) => {
-    const sc = document.createElement('script'); sc.src = 'assets/mp/hands.js'; sc.async = true;
-    sc.onload = () => { try { mpHands = new window.Hands({ locateFile: (f) => 'assets/mp/' + f }); mpHands.setOptions({ maxNumHands: 1, modelComplexity: 0, minDetectionConfidence: 0.4, selfieMode: false }); mpHands.initialize().then(ok, no); } catch (e) { no(e); } };
-    sc.onerror = no; document.head.appendChild(sc);
-  }).catch((e) => { mpReady = null; throw e; });
-  return mpReady;
-}
-function detectHand(canvas) {
-  return new Promise((ok, no) => { mpHands.onResults((r) => ok((r.multiHandLandmarks || [])[0] || null)); mpHands.send({ image: canvas }).catch(no); });
-}
-function camScreen() {
-  const c = SZ.cam;
-  if (c.step === 'intro' || c.step === 'err') return `<div class="sz-head"><h2>اندازه‌گیری با دوربین</h2><p>هوش مصنوعی انگشت را در عکس پیدا می‌کند و با کارت بانکیِ کنارش، پهنای آن را می‌سنجد.</p></div>
-${c.step === 'err' ? `<p class="sz-err" role="alert">${c.msg}</p>` : ''}
-<div class="sz-demo" aria-hidden="true"><svg viewBox="0 0 220 150" width="220" height="150"><rect x="8" y="58" width="74" height="47" rx="5" fill="#E8E9EE" stroke="#111" stroke-width="1.5"/><path d="M8 72h74" stroke="#111" stroke-width="1"/><path d="M118 140V92c0-6 9-6 9 0V58c0-7 10-7 10 0v-12c0-7 10-7 10 0v10c0-7 10-7 10 0v14c0-7 10-7 10 0v56c0 12-8 20-22 20h-10c-12 0-19-8-27-18z" fill="#fff" stroke="#111" stroke-width="1.5"/></svg></div>
-<ol class="sz-steps">${szStep(1, 'انگشتر را از انگشت دربیاورید و دست را صاف، کف رو به پایین، روی یک میز ساده بگذارید؛ انگشت‌ها کمی باز.')}${szStep(2, 'کارت بانکی یا کارت ملی را کنار انگشت‌ها، صاف روی میز بگذارید.')}${szStep(3, 'گوشی را حدود ۳۰ سانتی‌متر بالای دست، موازی میز، بگیرید و عکس بگیرید.')}</ol>
-<p class="sz-note">عکس از گوشی شما خارج نمی‌شود؛ پردازش همین‌جا انجام می‌شود.</p>
-<div class="bz-act"><label class="btn o"><input type="file" accept="image/*" id="cam-pick" hidden>از گالری</label><label class="btn"><input type="file" accept="image/*" capture="environment" id="cam-shot" hidden>گرفتن عکس</label></div>`;
-  if (c.step === 'busy') return `<div class="sz-head sm"><h2>در حال پیدا کردن انگشت…</h2><p>${c.first ? 'بار اول کمی طول می‌کشد.' : ''}</p></div><div class="cam-box busy"><img src="${c.src}" alt="عکس دست"><span class="spin" aria-hidden="true"></span></div>`;
-  const done = c.pts.length === 2;
-  return `<div class="sz-head sm"><h2>${done ? 'اندازه‌ها را چک کنید' : 'دو سرِ لبه‌ی بلند کارت را بزنید'}</h2><p>${done ? 'اگر نقطه‌ها دقیق نیستند، آن‌ها را بکشید؛ ذره‌بین کمکتان می‌کند.' : 'یک بار روی یک گوشه‌ی کارت و یک بار روی گوشه‌ی دیگرِ همان لبه‌ی بلند بزنید.'}</p></div>
-${c.manual ? `<p class="sz-tip">${c.manual} دو نقطه‌ی مشکی را خودتان روی دو لبه‌ی انگشت، جای حلقه، بکشید.</p>` : `<div class="chips sz-fingers" role="radiogroup" aria-label="کدام انگشت">${Object.entries(FINGERS).map(([k, f]) => `<button class="chip ${c.f === k ? 'on' : ''}" type="button" role="radio" aria-checked="${c.f === k}" data-act="cam-f" data-f="${k}">${f[2]}</button>`).join('')}</div>`}
-<div class="cam-box" id="cam-box"><canvas id="cam-cv" aria-label="عکس دست با خط‌های اندازه‌گیری"></canvas><canvas id="cam-loupe" class="loupe" width="132" height="132" hidden></canvas></div>
-<p class="sz-read sm" aria-live="polite"><b id="sz-v"></b><small id="sz-sub"></small></p>
-<div class="bz-act"><button class="btn o" type="button" data-act="cam-reset">${done ? 'زدن دوباره‌ی کارت' : 'عکس دیگر'}</button><button class="btn" type="button" data-act="sz-done"${done ? '' : ' disabled'}>دیدن سایز</button></div>`;
-}
-async function camFile(file) {
-  if (!file || !/^image\//.test(file.type)) return;
-  const url = URL.createObjectURL(file), im = new Image(); im.src = url;
-  try { await im.decode(); } catch (e) { SZ.cam = { step: 'err', msg: 'این عکس باز نشد؛ عکس دیگری انتخاب کنید.', f: 'ring', pts: [] }; szRender(); return; }
-  const sc = Math.min(1, 1600 / Math.max(im.naturalWidth, im.naturalHeight)), cv = document.createElement('canvas');
-  cv.width = Math.round(im.naturalWidth * sc); cv.height = Math.round(im.naturalHeight * sc); cv.getContext('2d').drawImage(im, 0, 0, cv.width, cv.height);
-  URL.revokeObjectURL(url);
-  camImg = cv; camData = cv.getContext('2d').getImageData(0, 0, cv.width, cv.height);
-  SZ.cam = { step: 'busy', src: cv.toDataURL('image/jpeg', 0.7), first: !mpHands, f: 'ring', pts: [] }; szRender();
-  try {
-    await loadHands();
-    const lm = await detectHand(camImg);
-    if (!lm) { camManual('هوش مصنوعی در این عکس دست را پیدا نکرد.'); return; }
-    SZ.cam = { step: 'tap', lm, f: 'ring', pts: [] }; fingerEdges(); szRender();
-  } catch (e) { camManual('هوش مصنوعی روی این دستگاه بار نشد.'); }
-}
-function camManual(why) { /* without the model the user places the two finger points by hand */
-  const W = camImg.width, H = camImg.height;
-  SZ.cam = { step: 'tap', manual: why, f: 'ring', pts: [], fe: [{ x: W * 0.44, y: H * 0.5 }, { x: W * 0.56, y: H * 0.5 }] }; szRender();
-}
-function fingerEdges() { /* walks across the finger from its middle, both ways, to the first strong colour change */
-  const c = SZ.cam, W = camData.width, H = camData.height, D = camData.data, [ia, ib] = FINGERS[c.f];
-  const A = { x: c.lm[ia].x * W, y: c.lm[ia].y * H }, B = { x: c.lm[ib].x * W, y: c.lm[ib].y * H };
-  const L = Math.hypot(B.x - A.x, B.y - A.y) || 1, u = { x: (B.x - A.x) / L, y: (B.y - A.y) / L }, n = { x: -u.y, y: u.x }, R = L * 0.75;
-  const px = (x, y) => { x = Math.round(x); y = Math.round(y); if (x < 0 || y < 0 || x >= W || y >= H) return null; const i = (y * W + x) * 4; return [D[i], D[i + 1], D[i + 2]]; };
-  const avg = (C) => { const a = [0, 0, 0]; let k = 0; for (let dx = -2; dx <= 2; dx++) for (let dy = -2; dy <= 2; dy++) { const p = px(C.x + dx, C.y + dy); if (p) { a[0] += p[0]; a[1] += p[1]; a[2] += p[2]; k++; } } return a.map((v) => v / (k || 1)); };
-  const out = [];
-  [-0.12, -0.06, 0, 0.06, 0.12].forEach((off) => {
-    const C = { x: A.x + u.x * L * (0.45 + off), y: A.y + u.y * L * (0.45 + off) }, ref = avg(C);
-    const side = (sg) => {
-      const ds = []; for (let s = 0; s <= R; s++) { const p = px(C.x + n.x * s * sg, C.y + n.y * s * sg); ds.push(p ? Math.hypot(p[0] - ref[0], p[1] - ref[1], p[2] - ref[2]) : 255); }
-      const sm = ds.map((v, i) => ((ds[i - 1] ?? v) + v + (ds[i + 1] ?? v)) / 3), from = Math.round(L * 0.08), mx = Math.max(...sm.slice(from)), thr = Math.max(32, mx * 0.5);
-      for (let i = from; i < sm.length; i++) if (sm[i] > thr) return i; return null;
-    };
-    const e1 = side(1), e2 = side(-1); if (e1 && e2) out.push({ w: e1 + e2, p: { x: C.x + n.x * e1, y: C.y + n.y * e1 }, q: { x: C.x - n.x * e2, y: C.y - n.y * e2 } });
-  });
-  out.sort((a, b) => a.w - b.w);
-  const m = out[Math.floor(out.length / 2)] || { p: { x: A.x + n.x * L * 0.2, y: A.y + n.y * L * 0.2 }, q: { x: A.x - n.x * L * 0.2, y: A.y - n.y * L * 0.2 } };
-  c.fe = [m.p, m.q];
-}
-function camMeasure() {
-  const c = SZ.cam; c.mm = 0;
-  if (c.pts.length === 2 && c.fe) { const card = Math.hypot(c.pts[1].x - c.pts[0].x, c.pts[1].y - c.pts[0].y), fw = Math.hypot(c.fe[1].x - c.fe[0].x, c.fe[1].y - c.fe[0].y); if (card > 20) c.mm = fw * CARD_L / card; }
-  const v = $('#sz-v'), sb = $('#sz-sub'); if (!v) return;
-  if (c.mm && (c.mm < 13 || c.mm > 24)) { v.textContent = 'این اندازه درست نیست'; sb.textContent = 'گوشه‌های کارت یا دو سرِ خط مشکی را روی لبه‌ی انگشت جابه‌جا کنید.'; c.mm = 0; }
-  else if (c.mm) { v.textContent = 'حدود سایز ' + fa(ringOf(Math.PI * c.mm)); sb.textContent = ` پهنای انگشت ${fmm(c.mm)} میلی‌متر`; }
-  else { v.textContent = ''; sb.textContent = c.pts.length ? 'گوشه‌ی دوم را بزنید.' : 'خط مشکی پهنای انگشت است که هوش مصنوعی پیدا کرده.'; }
-  const go = view.querySelector('[data-act="sz-done"]'); if (go) go.disabled = !c.mm;
-}
-function camDraw(loupeAt) {
-  const cv = $('#cam-cv'); if (!cv || !camImg) return;
-  const c = SZ.cam, box = $('#cam-box'), cw = box.clientWidth, sc = cw / camImg.width, dpr = Math.min(2, window.devicePixelRatio || 1);
-  cv.width = Math.round(cw * dpr); cv.height = Math.round(camImg.height * sc * dpr); cv.style.width = cw + 'px'; cv.style.height = camImg.height * sc + 'px';
-  const g = cv.getContext('2d'); g.setTransform(dpr * sc, 0, 0, dpr * sc, 0, 0); g.drawImage(camImg, 0, 0);
-  const lw = 2.5 / sc, dot = (p, col) => { g.beginPath(); g.arc(p.x, p.y, 9 / sc, 0, 7); g.fillStyle = '#fff'; g.fill(); g.lineWidth = lw; g.strokeStyle = col; g.stroke(); };
-  const line = (a, b, col) => { g.beginPath(); g.moveTo(a.x, a.y); g.lineTo(b.x, b.y); g.lineWidth = lw; g.strokeStyle = col; g.stroke(); };
-  if (c.fe) { line(c.fe[0], c.fe[1], '#111'); c.fe.forEach((p) => dot(p, '#111')); }
-  if (c.pts.length === 2) line(c.pts[0], c.pts[1], '#820D1F');
-  c.pts.forEach((p) => dot(p, '#820D1F'));
-  const lp = $('#cam-loupe');
-  if (loupeAt) {
-    const z = 3, s = 132, lg = lp.getContext('2d'); lp.hidden = false;
-    lp.style.left = Math.min(cw - s, Math.max(0, loupeAt.x * sc - s / 2)) + 'px'; lp.style.top = Math.max(0, loupeAt.y * sc - s - 36) + 'px';
-    lg.setTransform(1, 0, 0, 1, 0, 0); lg.clearRect(0, 0, s, s); lg.save(); lg.beginPath(); lg.arc(s / 2, s / 2, s / 2, 0, 7); lg.clip();
-    lg.drawImage(cv, (loupeAt.x * sc - s / (2 * z)) * dpr, (loupeAt.y * sc - s / (2 * z)) * dpr, (s / z) * dpr, (s / z) * dpr, 0, 0, s, s);
-    lg.strokeStyle = 'rgba(0,0,0,.6)'; lg.lineWidth = 1; lg.beginPath(); lg.moveTo(s / 2, s / 2 - 10); lg.lineTo(s / 2, s / 2 + 10); lg.moveTo(s / 2 - 10, s / 2); lg.lineTo(s / 2 + 10, s / 2); lg.stroke(); lg.restore();
-  } else if (lp) lp.hidden = true;
-}
-function camBind() {
-  const pick = $('#cam-pick'), shot = $('#cam-shot');
-  [pick, shot].forEach((el) => { if (el) el.addEventListener('change', () => { const f = el.files[0]; el.value = ''; camFile(f); }); });
-  const cv = $('#cam-cv'); if (!cv) return;
-  camDraw(); camMeasure();
-  let drag = null;
-  const at = (e) => { const r = cv.getBoundingClientRect(), sc = r.width / camImg.width; return { x: (e.clientX - r.left) / sc, y: (e.clientY - r.top) / sc, sc }; };
-  cv.addEventListener('pointerdown', (e) => {
-    const c = SZ.cam, p = at(e), hit = 26 / p.sc, all = [...c.pts.map((q, i) => ['pts', i, q]), ...(c.fe || []).map((q, i) => ['fe', i, q])];
-    const near = all.map((x) => [x, Math.hypot(x[2].x - p.x, x[2].y - p.y)]).filter((x) => x[1] < hit).sort((a, b) => a[1] - b[1])[0];
-    if (near) drag = near[0]; else if (c.pts.length < 2) { c.pts.push({ x: p.x, y: p.y }); drag = ['pts', c.pts.length - 1]; if (c.pts.length === 2) { const h = view.querySelector('.sz-head h2'), t = view.querySelector('.sz-head p'), r = view.querySelector('[data-act="cam-reset"]'); if (h) h.textContent = 'اندازه‌ها را چک کنید'; if (t) t.textContent = 'اگر نقطه‌ها دقیق نیستند، آن‌ها را بکشید؛ ذره‌بین کمکتان می‌کند.'; if (r) r.textContent = 'زدن دوباره‌ی کارت'; } }
-    if (drag) { cv.setPointerCapture(e.pointerId); e.preventDefault(); camDraw(p); camMeasure(); }
-  });
-  cv.addEventListener('pointermove', (e) => { if (!drag) return; const p = at(e); SZ.cam[drag[0]][drag[1]] = { x: p.x, y: p.y }; camDraw(p); camMeasure(); });
-  const end = () => { if (!drag) return; drag = null; camDraw(); camMeasure(); };
-  cv.addEventListener('pointerup', end); cv.addEventListener('pointercancel', end);
-}
 let pdpSize = null;
 
 /* custom order as a four-step flow: one question per screen, answers kept while moving around */
@@ -3265,8 +3136,6 @@ document.addEventListener('click', (e) => {
   else if (act === 'sz-done') szDone();
   else if (act === 'sz-use') szUse();
   else if (act === 'sz-later') { if (!bzDraft) bzDraft = { v: {}, step: 2 }; bzDraft.v.size = 'با کمک کارشناس'; bzDraft.ret = true; goBack(); }
-  else if (act === 'cam-f') { if (!SZ.cam.lm) return; SZ.cam.f = b.dataset.f; fingerEdges(); szRender(); }
-  else if (act === 'cam-reset') { if (SZ.cam.pts.length) { SZ.cam.pts = []; szRender(); } else szGo('cam'); }
   else if (act === 'bz-next') bzNext();
   else if (act === 'bz-prev') bzTo(bzStep - 1);
   else if (act === 'bz-go') bzTo(+b.dataset.k);
