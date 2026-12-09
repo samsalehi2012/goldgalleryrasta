@@ -704,7 +704,6 @@ a,button{touch-action:manipulation}
 .sz-card{display:grid;place-items:center;padding:8px;-webkit-mask-image:linear-gradient(#000 55%,transparent);mask-image:linear-gradient(#000 55%,transparent);border:2px dashed var(--accent);border-bottom:0;background:repeating-linear-gradient(135deg,rgba(0,0,0,.035) 0 8px,transparent 8px 16px);font-size:12px;color:var(--mute);text-align:center}
 .sz-cross{position:absolute;inset:0;background:linear-gradient(var(--line),var(--line)) center/1px 100% no-repeat,linear-gradient(var(--line),var(--line)) center/100% 1px no-repeat}
 .sz-circle{position:relative;border:2px solid var(--accent);border-radius:50%}
-.sz-bars{height:210px;border-inline:2px solid var(--accent);background:rgba(130,13,31,.06)}
 .sz-read{display:flex;flex-direction:column;align-items:center;gap:2px;text-align:center}
 .sz-read b{font-size:26px;font-weight:600}
 .sz-read small,.sz-mini small{font-size:12.5px;line-height:1.8;color:var(--mute)}
@@ -2295,9 +2294,12 @@ function renderUploads() {
 }
 const ochips = (name, list, on) => list.map((t, k) => `<label class="ochip"><input type="radio" name="${name}" value="${t}"${k === on ? ' checked' : ''}><span>${t}</span></label>`).join('');
 
-/* ---------- size finder (سایزیاب): screen calibrated with a bank card, ring on screen, finger on screen, AI camera, paper strip ---------- */
+/* ---------- size finder (سایزیاب): screen calibrated with a bank card, ring on screen, paper strip (finger, wrist, hand), AI camera ---------- */
 const CARD_W = 53.98, CARD_L = 85.6;
-const SZ = { kind: 'ring', screen: 'home', from: null, pid: null, next: null, mode: 'wrist', tp: 0, d: 17.2, w: 17.5, len: 80, fold: 2, res: null, cam: null };
+const SZ = { kind: 'ring', screen: 'home', from: null, pid: null, next: null, mode: 'wrist', tp: 0, d: 17.2, len: 80, flen: 54, fold: 2, res: null, cam: null };
+/* the finger-width method (finger between two lines) was removed on 19 Azar 1405: a finger pressed on glass looks wider than it is and
+   width alone cannot give the round-the-finger length (it came out 3–4 sizes too big). Sizes it saved must not pick a size on product pages. */
+(() => { const s = store.get('sizes', null); if (s && s.ring && s.ring.m === 'اندازه‌گیری با انگشت روی صفحه') { delete s.ring; store.set('sizes', s); } })();
 const szHoriz = () => innerWidth - 32 > innerHeight - 260; /* lay the ruler along whichever side of the screen is longer (laptops: horizontal) */
 /* the screen scale belongs to the display it was set on: physical pixels of the screen and the pixel ratio at that time */
 const szDisp = () => { const r = devicePixelRatio || 1; return { r, w: Math.round(Math.min(screen.width, screen.height) * r), h: Math.round(Math.max(screen.width, screen.height) * r) }; };
@@ -2317,7 +2319,7 @@ const ringOf = (circ) => Math.round(circ);
 const FINGERS = { index: [5, 6, 'اشاره'], middle: [9, 10, 'وسط'], ring: [13, 14, 'حلقه'], little: [17, 18, 'کوچک'] };
 const SZI = {
   ring: '<svg viewBox="0 0 24 24" width="24" height="24" fill="none" stroke="currentColor" stroke-width="1.6" aria-hidden="true"><circle cx="12" cy="14" r="6.5"/><path d="m9.5 4.5 2.5-2 2.5 2-2.5 3z"/></svg>',
-  finger: '<svg viewBox="0 0 24 24" width="24" height="24" fill="none" stroke="currentColor" stroke-width="1.6" aria-hidden="true"><path d="M5 3v18M19 3v18"/><path d="M9.5 21V9a2.5 2.5 0 0 1 5 0v12"/></svg>',
+  band: '<svg viewBox="0 0 24 24" width="24" height="24" fill="none" stroke="currentColor" stroke-width="1.6" aria-hidden="true"><path d="M9 22V6.5a3 3 0 0 1 6 0V22"/><path d="M7 12.5h10v3.5H7z"/><path d="M14.5 12.5v3.5"/></svg>',
   cam: '<svg viewBox="0 0 24 24" width="24" height="24" fill="none" stroke="currentColor" stroke-width="1.6" aria-hidden="true"><path d="M4 8h3l2-3h6l2 3h3v11H4z"/><circle cx="12" cy="13" r="3.5"/></svg>',
   strip: '<svg viewBox="0 0 24 24" width="24" height="24" fill="none" stroke="currentColor" stroke-width="1.6" aria-hidden="true"><rect x="3" y="9" width="18" height="6" rx="1"/><path d="M7 9v3M11 9v3M15 9v3M19 9v3"/></svg>'
 };
@@ -2493,7 +2495,7 @@ function szScreen() {
     return `<div class="sz-head"><h1>سایزیاب رستا</h1><p>سایز انگشتر، دستبند یا النگوی خودتان را همین‌جا با گوشی یا لپ‌تاپ پیدا کنید.</p></div>
 <div class="seg sz-kind" role="radiogroup" aria-label="برای چه قطعه‌ای"><label><input type="radio" name="szk" value="ring"${s.kind === 'ring' ? ' checked' : ''}><span>انگشتر و حلقه</span></label><label><input type="radio" name="szk" value="wrist"${s.kind === 'wrist' ? ' checked' : ''}><span>دستبند و النگو</span></label></div>
 <div class="sz-methods">${s.kind === 'ring'
-    ? szBtn('ring', 'ring', 'یک انگشتر دارم', 'انگشتری که اندازه‌تان است را روی صفحه بگذارید.', 'دقیق‌ترین') + szBtn('finger', 'finger', 'با انگشتم', 'انگشت را روی صفحه بگذارید و پهنایش را بگیرید.') + szBtn('cam', 'cam', 'با دوربین', 'از دستتان کنار کارت بانکی عکس بگیرید؛ هوش مصنوعی انگشت را اندازه می‌گیرد.', 'تقریبی')
+    ? szBtn('ring', 'ring', 'یک انگشتر دارم', 'انگشتری که اندازه‌تان است را روی صفحه بگذارید.', 'دقیق‌ترین') + szBtn('strip', 'band', 'نوار کاغذ دور انگشت', 'انگشتر ندارید؟ یک نوار باریک کاغذ دور انگشت بپیچید و طولش را روی صفحه بگیرید.', 'بدون انگشتر', 'finger') + szBtn('cam', 'cam', 'با دوربین', 'از دستتان کنار کارت بانکی عکس بگیرید؛ هوش مصنوعی انگشت را اندازه می‌گیرد.', 'تقریبی')
     : szBtn('strip', 'strip', 'دستبند', 'یک نوار کاغذ دور مچ بپیچید و روی صفحه اندازه بگیرید.', '', 'wrist') + szBtn('strip', 'strip', 'النگو و بنگل', 'نوار را دور پهن‌ترین قسمت دست، با شستِ جمع‌شده، بپیچید.', '', 'bangle')}</div>
 ${sv.length ? `<div class="sz-saved"><small>سایزهای ذخیره‌شده روی این دستگاه</small><b>${sv.join('، ')}</b></div>` : ''}
 <p class="sz-note">${k ? `صفحه‌ی این دستگاه ${store.get('ppmSrc', '') ? `برای <span dir="ltr">${esc(store.get('ppmSrc', ''))}</span>` : 'با کارت بانکی'} تنظیم شده است. <button class="linkbtn" type="button" data-act="sz-go" data-s="${szSetup()}">تنظیم دوباره</button>` : szIsPhone() ? 'برای اندازه‌گیری روی صفحه، یک بار مدل گوشی‌تان را انتخاب می‌کنید یا صفحه را با کارت بانکی تنظیم می‌کنید.' : 'برای اندازه‌گیری روی صفحه، یک بار صفحه را با کارت بانکی یا کارت ملی تنظیم می‌کنید.'}</p>
@@ -2531,18 +2533,23 @@ ${szCtl(130, 240, Math.round(s.d * 10), 'قطر دایره')}
 <div class="bz-act one"><button class="btn" type="button" data-act="sz-done">همین سایز است</button></div>
 <p class="sz-note"><button class="linkbtn" type="button" data-act="sz-go" data-s="${szSetup()}">دایره با انگشتر جور نیست؟ صفحه را دوباره تنظیم کنید</button></p>`;
   }
-  if (s.screen === 'finger') {
-    return `<div class="sz-head"><h2>انگشتتان را بین دو خط بگذارید</h2><p>انگشتی که انگشتر را می‌خواهد، آرام و بدون فشار، روی صفحه بگذارید و دو خط را به دو طرف آن (جای حلقه) برسانید.</p></div>${szCalLine()}
-<div class="sz-stage"><div class="sz-bars" id="szb"><i></i><i></i></div></div>
-<div class="sz-read" aria-live="polite"><b id="sz-v"></b><small id="sz-sub"></small></div>
-${szCtl(110, 260, Math.round(s.w * 10), 'فاصله‌ی دو خط')}
-<div class="bz-act one"><button class="btn" type="button" data-act="sz-done">همین سایز است</button></div>`;
+  if (s.screen === 'strip' && s.mode === 'finger') {
+    return `<div class="sz-head"><span class="kick">انگشتر و حلقه</span><h2>دور انگشت را با نوار کاغذ بگیرید</h2><p>یک نوار باریک کاغذ (حدود نیم سانتی‌متر پهنا) و یک خودکار لازم دارید. نخ و کش کش می‌آیند؛ کاغذ دقیق‌تر است.</p></div>
+<ol class="sz-steps">${szStep(1, 'نوار را دور <b>پایین انگشت</b>، همان جایی که انگشتر می‌نشیند، بپیچید؛ صاف و بدون پیچ، نه شل و نه سفت.')}${szStep(2, 'جایی که سرِ نوار به خودش می‌رسد، با خودکار علامت بزنید.')}${szStep(3, 'نوار را همان‌طور که هست از انگشت بیرون بکشید. اگر از روی <b>بند انگشت</b> رد نشد، دور بند را اندازه بگیرید؛ انگشتر باید از بند رد شود.')}${szStep(4, 'در صفحه‌ی بعد، سرِ نوار را روی خط قرمز بگذارید و نشانگر را تا علامت خودکار بکشید.')}</ol>
+<p class="sz-tip">دست‌ها گرم باشند؛ انگشت در هوای سرد یا صبح زود کمی لاغرتر است.</p>
+${ppm() ? szCalLine() : ''}<div class="bz-act one"><button class="btn" type="button" data-act="sz-go" data-s="ruler">نوار آماده است</button></div>`;
   }
   if (s.screen === 'strip') {
     const bangle = s.mode === 'bangle';
     return `<div class="sz-head"><span class="kick">${bangle ? 'النگو و بنگل' : 'دستبند'}</span><h2>${bangle ? 'دور دست را با نوار کاغذ بگیرید' : 'دور مچ را با نوار کاغذ بگیرید'}</h2><p>یک نوار باریک کاغذ (حدود یک سانتی‌متر پهنا) و یک خودکار لازم دارید.</p></div>
 <ol class="sz-steps">${szStep(1, bangle ? 'شست را به کف دست بچسبانید، انگشت‌ها را جمع کنید و نوار را دور پهن‌ترین قسمت دست بپیچید.' : 'نوار را بدون فشار دور مچ، جایی که دستبند می‌نشیند، بپیچید.')}${szStep(2, 'جای رسیدن سرِ نوار را علامت بزنید.')}${szStep(3, 'نوار را از علامت <b>تا کنید</b> تا نصف شود. اگر هنوز از صفحه بلندتر است، یک بار دیگر تا کنید تا چهارلا شود.')}${szStep(4, 'در صفحه‌ی بعد، لبه‌ی تاخورده را روی خط قرمز بگذارید، بگویید نوار دولاست یا چهارلا، و نشانگر را تا سرِ دیگر نوار بکشید.')}</ol>
 ${ppm() ? szCalLine() : ''}<div class="bz-act one"><button class="btn" type="button" data-act="sz-go" data-s="ruler">نوار آماده است</button></div>`;
+  }
+  if (s.screen === 'ruler' && s.mode === 'finger') {
+    return `<div class="sz-rtop"><p class="sz-hint">سرِ نوار روی خط قرمز؛ نشانگر را تا علامت خودکار بکشید.</p></div>
+<div class="sz-ruler${szHoriz() ? ' h' : ''}" id="szr"><div class="ticks" id="szt"></div><div class="mark" id="szm"><span id="sz-v"></span></div></div>
+<input class="szr sr" id="sz-r" type="range" min="300" max="1000" step="5" value="${Math.round(s.flen * 10)}" aria-label="طول نوار تا علامت">
+<div class="bz-act one rul"><div class="sz-mini" aria-live="polite"><small id="sz-sub"></small></div><button class="btn" type="button" data-act="sz-done">همین سایز است</button></div>`;
   }
   if (s.screen === 'ruler') {
     return `<div class="sz-rtop"><p class="sz-hint">لبه‌ی تاخورده روی خط قرمز؛ نشانگر را تا سرِ نوار بکشید.</p><div class="seg sz-fold" role="radiogroup" aria-label="نوار چند لا شده"><label><input type="radio" name="szf" value="2"${s.fold === 2 ? ' checked' : ''}><span>دولا</span></label><label><input type="radio" name="szf" value="4"${s.fold === 4 ? ' checked' : ''}><span>چهارلا</span></label></div></div>
@@ -2578,7 +2585,7 @@ let szW = innerWidth, szRT = 0; /* rotate or resize while on the ruler: redraw i
 addEventListener('resize', () => { const w = innerWidth; if (w === szW) return; szW = w; if (SZ.screen === 'ruler' && $('#szr')) { clearTimeout(szRT); szRT = setTimeout(() => szRender(false), 150); } });
 function szGo(scr, m) {
   if (m) SZ.mode = m;
-  if (/^(ring|finger|strip|ruler)$/.test(scr) && !ppm()) { if (ppmState().why === 'moved') toast('نمایشگر عوض شده است؛ یک بار دیگر صفحه را تنظیم کنید.'); SZ.next = scr; scr = szSetup(); }
+  if (/^(ring|strip|ruler)$/.test(scr) && !ppm()) { if (ppmState().why === 'moved') toast('نمایشگر عوض شده است؛ یک بار دیگر صفحه را تنظیم کنید.'); SZ.next = scr; scr = szSetup(); }
   if (scr === 'cal') SZ.tp = ppm() || 0;
   if (scr === 'cam') SZ.cam = { step: 'intro', f: 'ring', pts: [] };
   if (scr === 'model' && SZ.screen !== 'model') SZ.q = '';
@@ -2591,20 +2598,24 @@ function szPaint() { /* draws the live measurement for the current screen from i
   if (s.screen === 'cal' && app.matches) { s.tp = +r.value / 100; $('#szcard').style.width = CARD_W * s.tp + 'px'; return; }
   if (s.screen === 'cal') { s.tp = +r.value / 100; const c = $('#szcard'); c.style.width = CARD_W * s.tp + 'px'; c.style.height = CARD_L * 0.55 * s.tp + 'px'; c.style.borderRadius = (3.18 * s.tp) + 'px ' + (3.18 * s.tp) + 'px 0 0'; return; }
   if (s.screen === 'ring') { s.d = v; const c = $('#szc'); c.style.width = c.style.height = v * k + 'px'; $('#sz-v').textContent = 'سایز ' + fa(ringOf(Math.PI * v)); $('#sz-sub').textContent = `قطر داخلی ${fmm(v)} میلی‌متر، دور ${fmm(Math.PI * v)} میلی‌متر`; const w = $('#sz-warn'); if (w) w.hidden = ringOf(Math.PI * v) < 67; const t = $('#sz-tag'); if (t) t.textContent = 'سایز ' + fa(ringOf(Math.PI * v)); return; }
-  if (s.screen === 'finger') { s.w = v; $('#szb').style.width = v * k + 'px'; $('#sz-v').textContent = 'حدود سایز ' + fa(ringOf(Math.PI * v * 0.97)); $('#sz-sub').textContent = `پهنای انگشت ${fmm(v)} میلی‌متر؛ اگر بند انگشتتان درشت است، یک سایز بزرگ‌تر بگیرید.`; return; }
   if (s.screen === 'ruler') {
-    const rl = $('#szr'), hz = rl.classList.contains('h'), L = szLen(), x = Math.min(v, L - 1), full = x * s.fold, m = $('#szm');
-    s.len = x; m.style[hz ? 'right' : 'top'] = x * k + 'px';
+    const fing = s.mode === 'finger', rl = $('#szr'), hz = rl.classList.contains('h'), L = szLen(), x = Math.min(v, L - 1), full = x * (fing ? 1 : s.fold), m = $('#szm');
+    if (fing) s.flen = x; else s.len = x; m.style[hz ? 'right' : 'top'] = x * k + 'px';
     const t = $('#szt'); if (!t.childElementCount) { const n = Math.floor((L - 1) / 10); t.innerHTML = Array.from({ length: n + 1 }, (_, i) => `<span style="${hz ? 'right' : 'top'}:${i * 10 * k}px">${fa(i)}</span>`).join(''); rl.style.setProperty('--mm', k + 'px'); }
+    if (fing) { $('#sz-v').textContent = 'سایز ' + fa(ringOf(x)); $('#sz-sub').textContent = `دور انگشت ${fmm(x)} میلی‌متر`; return; }
     $('#sz-v').textContent = fmm(x / 10) + ' سانتی‌متر';
     $('#sz-sub').textContent = x >= L - 3 && s.fold === 2 ? 'نوار از خط‌کش بلندتر است؟ یک بار دیگر تا کنید و «چهارلا» را بزنید.' : s.mode === 'bangle' ? `دور دست ${fmm(full / 10)} سانتی‌متر، قطر النگو حدود ${fa(Math.round(full / Math.PI))} میلی‌متر` : `دور مچ ${fmm(full / 10)} سانتی‌متر، دستبند ${fmm(Math.round((full + 15) / 5) * 5 / 10)} سانتی‌متر`;
   }
 }
 function szDone() {
   const s = SZ, saved = store.get('sizes', {}) || {};
-  if (s.screen === 'ring' || s.screen === 'finger') {
-    const circ = s.screen === 'ring' ? Math.PI * s.d : Math.PI * s.w * 0.97, v = ringOf(circ);
-    s.res = { kind: 'ring', v, label: 'سایز ' + fa(v), big: 'سایز ' + fa(v), sub: `دور داخلی انگشتر ${fmm(circ)} میلی‌متر (سایز اروپایی).`, m: s.screen === 'ring' ? 'اندازه‌گیری با انگشتر روی صفحه' : 'اندازه‌گیری با انگشت روی صفحه', approx: s.screen === 'finger' };
+  if (s.screen === 'ring') {
+    const circ = Math.PI * s.d, v = ringOf(circ);
+    s.res = { kind: 'ring', v, label: 'سایز ' + fa(v), big: 'سایز ' + fa(v), sub: `دور داخلی انگشتر ${fmm(circ)} میلی‌متر (سایز اروپایی).`, m: 'اندازه‌گیری با انگشتر روی صفحه' };
+    saved.ring = { v, m: s.res.m };
+  } else if (s.screen === 'ruler' && s.mode === 'finger') {
+    const circ = s.flen, v = ringOf(circ);
+    s.res = { kind: 'ring', v, label: 'سایز ' + fa(v), big: 'سایز ' + fa(v), sub: `دور انگشت ${fmm(circ)} میلی‌متر (سایز اروپایی). اگر بین دو سایز هستید یا بند انگشتتان درشت است، سایز بزرگ‌تر را بگیرید.`, m: 'اندازه‌گیری با نوار کاغذ دور انگشت' };
     saved.ring = { v, m: s.res.m };
   } else if (s.screen === 'ruler') {
     const full = s.len * s.fold;
