@@ -327,6 +327,52 @@ function mdInsert(btn) {
   ta.value = v; ta.focus(); ta.setSelectionRange(pos, pos); ta.dispatchEvent(new Event('input', { bubbles: true }));
 }
 
+/* ---------- list toolbar + pages, shared by requests, orders, customers and products ----------
+   Each list keeps its own state in VIEWSTATE['L'+key]: q (search), pg (page), n (rows per page), so (order)
+   and one value per filter. Changing anything goes back to page 1 and repaints the current view. */
+const LDAYS = [['1', 'امروز'], ['7', '۷ روز اخیر'], ['30', '۳۰ روز اخیر'], ['90', '۳ ماه اخیر']];
+const LSIZES = [10, 20, 50];
+const LST = (k, def) => VIEWSTATE['L' + k] || (VIEWSTATE['L' + k] = Object.assign({ q: '', pg: 1, n: 10 }, def || {}));
+const since = (d) => { if (!d) return 0; if (d === '1') { const t = new Date(); t.setHours(0, 0, 0, 0); return +t; } return Date.now() - d * 864e5; };
+const nz = (s) => toEn(String(s == null ? '' : s)).replace(/ي/g, 'ی').replace(/ك/g, 'ک').replace(/[‌‏]/g, ' ').replace(/\s+/g, ' ').toLowerCase();
+/* search text against any fields; digits also match with spaces or dashes left out (phone numbers, order numbers) */
+const hit = (q, ...f) => { const n = nz(q).trim(); if (!n) return true; const h = nz(f.join(' ')); if (h.includes(n)) return true; const dq = n.replace(/\D/g, ''); return dq.length >= 3 && h.replace(/\D/g, '').includes(dq); };
+
+/* o: { ph, filters: [{ f, label, all, opts: [[value, name, count?]] }], sorts: [[value, name]] } */
+function lbar(k, o) {
+  const s = LST(k), sel = (f, label, opts, all) => `<label class="lsel"><span class="vh">${label}</span><select data-lk="${k}" data-lf="${f}" aria-label="${label}"${s[f] && f !== 'so' ? ' class="on"' : ''}>${all ? `<option value="">${all}</option>` : ''}${opts.map(([v, n, c]) => `<option value="${v}"${String(s[f] || '') === String(v) ? ' selected' : ''}>${n}${c != null ? ` (${fa(c)})` : ''}</option>`).join('')}</select></label>`;
+  const on = (o.filters || []).filter((x) => s[x.f]).length + (s.q ? 1 : 0);
+  return `<div class="tools lbar" role="search"><label class="search"><span class="vh">جست‌وجو</span>${I.search}<input id="ls-${k}" data-lk="${k}" data-lf="q" type="search" placeholder="${o.ph}" value="${esc(s.q)}" autocomplete="off"></label>
+${(o.filters || []).map((x) => sel(x.f, x.label, x.opts, x.all)).join('')}${o.sorts ? sel('so', 'ترتیب', o.sorts) : ''}${on ? `<button class="btn g sm lclr" type="button" data-act="lclear" data-lk="${k}">${I.x || ''}پاک کردن فیلترها</button>` : ''}</div>`;
+}
+/* one page of the list plus the pager under it */
+function lpage(k, list, noun) {
+  const s = LST(k), tot = list.length, pages = Math.max(1, Math.ceil(tot / s.n));
+  if (s.pg > pages) s.pg = pages; if (s.pg < 1) s.pg = 1;
+  const a = (s.pg - 1) * s.n, rows = list.slice(a, a + s.n);
+  if (!tot || (pages === 1 && tot <= LSIZES[0])) return { rows, html: '' };
+  const nums = [...new Set([1, s.pg - 1, s.pg, s.pg + 1, pages].filter((x) => x >= 1 && x <= pages))].sort((x, y) => x - y);
+  const btn = (p, label, o = {}) => `<button type="button" class="pg${o.cur ? ' on' : ''}" data-act="pg" data-lk="${k}" data-p="${p}"${o.cur ? ' aria-current="page"' : ''}${o.dis ? ' disabled' : ''}${o.aria ? ` aria-label="${o.aria}"` : ''}>${label}</button>`;
+  let links = ''; nums.forEach((p, i) => { if (i && p - nums[i - 1] > 1) links += '<span class="gap" aria-hidden="true">…</span>'; links += btn(p, fa(p), { cur: p === s.pg, aria: 'صفحه‌ی ' + fa(p) }); });
+  const html = `<nav class="pager" aria-label="صفحه‌های ${noun}"><span class="pinfo">${pages > 1 ? `نمایش ${fa(a + 1)} تا ${fa(a + rows.length)} از ${fa(tot)} ${noun}` : `${fa(tot)} ${noun}`}</span>
+${pages > 1 ? `<div class="pbtns">${btn(s.pg - 1, `${I.right}<span>قبلی</span>`, { dis: s.pg === 1, aria: 'صفحه‌ی قبلی' })}${links}${btn(s.pg + 1, `<span>بعدی</span>${I.left}`, { dis: s.pg === pages, aria: 'صفحه‌ی بعدی' })}</div>` : ''}
+${tot > LSIZES[0] ? `<label class="psize">در هر صفحه<select data-lk="${k}" data-lf="n" aria-label="تعداد در هر صفحه">${LSIZES.map((n) => `<option value="${n}"${n === s.n ? ' selected' : ''}>${fa(n)}</option>`).join('')}</select></label>` : ''}</nav>`;
+  return { rows, html };
+}
+/* summary line above the table: how many match, out of how many */
+const lcount = (k, shown, all, noun) => { const s = LST(k); return shown === all ? '' : `<p class="lcount">${fa(shown)} ${noun} از ${fa(all)} با این فیلترها${s.q ? `، جست‌وجوی «${esc(s.q)}»` : ''}</p>`; };
+const lrepaint = (k, focusQ) => { const R = VIEWS[H] || VIEWS[H.split('-')[0]]; if (R) R(); if (focusQ) { const n = $('#ls-' + k); if (n) { n.focus(); n.setSelectionRange(n.value.length, n.value.length); } } };
+document.addEventListener('change', (e) => {
+  const el = e.target; if (!el.dataset || !el.dataset.lk || el.dataset.lf === 'q') return;
+  const s = LST(el.dataset.lk); s[el.dataset.lf] = el.dataset.lf === 'n' ? +el.value : el.value; s.pg = 1; lrepaint(el.dataset.lk);
+});
+document.addEventListener('input', (e) => {
+  const el = e.target; if (!el.dataset || !el.dataset.lk || el.dataset.lf !== 'q') return;
+  clearTimeout(el._t); el._t = setTimeout(() => { const s = LST(el.dataset.lk); s.q = el.value; s.pg = 1; lrepaint(el.dataset.lk, true); }, 250);
+});
+ACT.pg = (b) => { const s = LST(b.dataset.lk); s.pg = +b.dataset.p; lrepaint(b.dataset.lk); const t = $('.lbar'); if (t) t.scrollIntoView({ block: 'start', behavior: 'smooth' }); };
+ACT.lclear = (b) => { const s = LST(b.dataset.lk), keep = { n: s.n, so: s.so }; Object.keys(s).forEach((x) => { delete s[x]; }); Object.assign(s, { q: '', pg: 1 }, keep); lrepaint(b.dataset.lk); };
+
 /* ---------- sales: dashboard, custom-order requests, orders, customers, price alerts ---------- */
 const RST = RSTAT.map(([k, n]) => [k, k === 'approve' ? 'در انتظار تأیید مشتری' : n]).concat([['cancel', 'لغو شد']]);
 /* review and design move only on Rasta automation's events; the store admin takes over from «approve» */
@@ -450,19 +496,20 @@ ACT['go-camp'] = () => { VIEWSTATE.focus = 'camp'; };
 
 /* custom-order requests */
 VIEWS.requests = () => {
-  const all = REC.reqs(), st = VIEWSTATE.rst || 'all', q = (VIEWSTATE.rq || '').trim();
+  const all = REC.reqs(), s = LST('r', { so: 'new' });
   head('سفارش‌های اختصاصی');
-  const cnt = (k) => all.filter((r) => r.status === k).length;
-  let list = st === 'all' ? all : all.filter((r) => r.status === st);
-  if (q) { const n = toEn(q); list = list.filter((r) => [r.name, r.phone, r.id, r.type, r.desc].join(' ').includes(q) || String(r.phone).includes(n) || String(r.id).includes(n)); }
-  show(`<div class="tabs" role="tablist">${[['all', 'همه', all.length]].concat(RST.map(([k, n]) => [k, n, cnt(k)])).map(([k, n, c]) => `<button type="button" role="tab" aria-selected="${k === st}" class="${k === st ? 'on' : ''}" data-act="rst" data-k="${k}">${n}${c ? ` <small>${fa(c)}</small>` : ''}</button>`).join('')}</div>
-<div class="tools"><label class="search"><span class="vh">جست‌وجو</span>${I.search}<input id="rq-s" placeholder="نام، شماره‌ی موبایل یا شماره‌ی درخواست" value="${esc(q)}"></label></div>
-${list.length ? `<table class="tbl"><thead><tr><th>درخواست</th><th>مشتری</th><th>قطعه</th><th>وضعیت</th><th>زمان</th></tr></thead><tbody>${list.map((r) => `<tr data-href="#req-${r.id}"><td class="num">${fa(r.id)}${r.sample ? '<span class="sample">نمونه</span>' : ''}</td><td><b class="nm">${esc(r.name || '—')}</b><div class="mute small ltr" style="text-align:right">${phoneFa(r.phone)}</div></td><td>${esc(r.type)}${r.metal ? '، ' + esc(r.metal) : ''}${r.photos && r.photos.length ? ` <span class="mute small">(${fa(r.photos.length)} عکس)</span>` : ''}</td><td>${reqChip(r)}</td><td class="mute small">${ago(r.at)}</td></tr>`).join('')}</tbody></table>
-<div class="list m-only">${list.map((r) => `<a class="li" href="#req-${r.id}"><span class="tx"><b>${esc(r.name || 'مشتری')}، ${esc(r.type)}${r.sample ? '<span class="sample">نمونه</span>' : ''}</b><small>درخواست ${fa(r.id)}، ${ago(r.at)}</small></span><span class="end">${reqChip(r)}</span></a>`).join('')}</div>`
-    : empty(all.length ? 'درخواستی با این فیلتر نیست.' : 'هنوز درخواست سفارش اختصاصی نرسیده است.', all.length ? '' : 'درخواست‌هایی که مشتری‌ها از فرم «سفارش اختصاصی» می‌فرستند اینجا می‌آیند.', all.length ? '' : '<a class="btn o" href="index.html#bespoke" target="_blank" rel="noopener">دیدن فرم در فروشگاه</a>')}`);
-  const s = $('#rq-s'); s.oninput = () => { VIEWSTATE.rq = s.value; clearTimeout(s._t); s._t = setTimeout(() => { VIEWS.requests(); const n = $('#rq-s'); n.focus(); n.setSelectionRange(n.value.length, n.value.length); }, 250); };
+  const types = [...new Set(all.map((r) => r.type).filter(Boolean))];
+  let list = all.filter((r) => (!s.st || r.status === s.st) && (!s.ty || r.type === s.ty) && (!s.d || r.at >= since(s.d)) && hit(s.q, r.name, r.phone, r.id, r.type, r.desc, r.metal));
+  list.sort((x, y) => (s.so === 'old' ? x.at - y.at : y.at - x.at));
+  const pg = lpage('r', list, 'درخواست');
+  show(`${lbar('r', { ph: 'نام، موبایل یا شماره‌ی درخواست', filters: [
+    { f: 'st', label: 'وضعیت', all: 'همه‌ی وضعیت‌ها', opts: RST.map(([k, n]) => [k, n, all.filter((r) => r.status === k).length]) },
+    { f: 'ty', label: 'نوع قطعه', all: 'همه‌ی قطعه‌ها', opts: types.map((t) => [t, t]) },
+    { f: 'd', label: 'زمان ثبت', all: 'همه‌ی زمان‌ها', opts: LDAYS }], sorts: [['new', 'جدیدترین'], ['old', 'قدیمی‌ترین']] })}
+${list.length ? `${lcount('r', list.length, all.length, 'درخواست')}<table class="tbl"><thead><tr><th>درخواست</th><th>مشتری</th><th>قطعه</th><th>وضعیت</th><th>زمان</th></tr></thead><tbody>${pg.rows.map((r) => `<tr data-href="#req-${r.id}"><td class="num">${fa(r.id)}${r.sample ? '<span class="sample">نمونه</span>' : ''}</td><td><b class="nm">${esc(r.name || '—')}</b><div class="mute small ltr" style="text-align:right">${phoneFa(r.phone)}</div></td><td>${esc(r.type)}${r.metal ? '، ' + esc(r.metal) : ''}${r.photos && r.photos.length ? ` <span class="mute small">(${fa(r.photos.length)} عکس)</span>` : ''}</td><td>${reqChip(r)}</td><td class="mute small" title="${esc(when(r.at))}">${ago(r.at)}</td></tr>`).join('')}</tbody></table>
+<div class="list m-only">${pg.rows.map((r) => `<a class="li" href="#req-${r.id}"><span class="tx"><b>${esc(r.name || 'مشتری')}، ${esc(r.type)}${r.sample ? '<span class="sample">نمونه</span>' : ''}</b><small>درخواست ${fa(r.id)}، ${ago(r.at)}</small></span><span class="end">${reqChip(r)}</span></a>`).join('')}</div>${pg.html}`
+    : empty(all.length ? 'درخواستی با این فیلترها نیست.' : 'هنوز درخواست سفارش اختصاصی نرسیده است.', all.length ? 'فیلترها را عوض کنید یا پاکشان کنید.' : 'درخواست‌هایی که مشتری‌ها از فرم «سفارش اختصاصی» می‌فرستند اینجا می‌آیند.', all.length ? `<button class="btn o" type="button" data-act="lclear" data-lk="r">پاک کردن فیلترها</button>` : '<a class="btn o" href="index.html#bespoke" target="_blank" rel="noopener">دیدن فرم در فروشگاه</a>')}`);
 };
-ACT.rst = (b) => { VIEWSTATE.rst = b.dataset.k; VIEWS[H.split('-')[0] === 'requests' ? 'requests' : H](); };
 document.addEventListener('click', (e) => { const tr = e.target.closest('tr[data-href]'); if (tr && !e.target.closest('a,button,input,select')) location.hash = tr.dataset.href; });
 
 VIEWS['req-'] = (id) => {
@@ -555,18 +602,19 @@ ${ph.length ? `<div class="f"><span class="fl">عکس‌ها</span><div class="p
 
 /* store orders */
 VIEWS.orders = () => {
-  const all = REC.orders(), st = VIEWSTATE.ost || 'all', q = (VIEWSTATE.oq || '').trim();
+  const all = REC.orders(), s = LST('o', { so: 'new' });
   head('سفارش‌های فروشگاه');
-  let list = st === 'all' ? all : all.filter((o) => o.status === st);
-  if (q) { const n = toEn(q); list = list.filter((o) => [o.name, o.phone, o.id, o.city].join(' ').includes(q) || String(o.phone).includes(n) || String(o.id).includes(n)); }
-  show(`<div class="tabs" role="tablist">${[['all', 'همه', all.length]].concat(OSTAT.map(([k, n]) => [k, n, all.filter((o) => o.status === k).length])).map(([k, n, c]) => `<button type="button" role="tab" aria-selected="${k === st}" class="${k === st ? 'on' : ''}" data-act="ost" data-k="${k}">${n}${c ? ` <small>${fa(c)}</small>` : ''}</button>`).join('')}</div>
-<div class="tools"><label class="search"><span class="vh">جست‌وجو</span>${I.search}<input id="oq-s" placeholder="نام، موبایل، شهر یا شماره‌ی سفارش" value="${esc(q)}"></label></div>
-${list.length ? `<table class="tbl"><thead><tr><th>سفارش</th><th>مشتری</th><th>قطعه‌ها</th><th>مبلغ</th><th>وضعیت</th><th>زمان</th></tr></thead><tbody>${list.map((o) => `<tr data-href="#order-${o.id}"><td class="num">${fa(o.id)}${o.sample ? '<span class="sample">نمونه</span>' : ''}</td><td><b class="nm">${esc(o.name)}</b><div class="mute small">${esc(o.city || (o.ship === 'gallery' ? 'تحویل در گالری' : ''))}</div></td><td>${o.items.map((i) => esc(i.name)).join('، ')}</td><td class="num">${tmn(o.total)}</td><td>${chip('st-' + o.status, ostName(o.status))}</td><td class="mute small">${ago(o.at)}</td></tr>`).join('')}</tbody></table>
-<div class="list m-only">${list.map((o) => `<a class="li" href="#order-${o.id}">${thumb(IMG(o.items[0] && o.items[0].img))}<span class="tx"><b>${esc(o.name)}${o.sample ? '<span class="sample">نمونه</span>' : ''}</b><small>${fa(o.id)}، ${tmn(o.total)} تومان، ${ago(o.at)}</small></span><span class="end">${chip('st-' + o.status, ostName(o.status))}</span></a>`).join('')}</div>`
-    : empty(all.length ? 'سفارشی با این فیلتر نیست.' : 'هنوز سفارشی از فروشگاه ثبت نشده است.', all.length ? '' : 'خریدهایی که مشتری‌ها از سبد خرید ثبت می‌کنند اینجا می‌آیند.')}`);
-  const s = $('#oq-s'); s.oninput = () => { VIEWSTATE.oq = s.value; clearTimeout(s._t); s._t = setTimeout(() => { VIEWS.orders(); const n = $('#oq-s'); n.focus(); n.setSelectionRange(n.value.length, n.value.length); }, 250); };
+  let list = all.filter((o) => (!s.st || o.status === s.st) && (!s.sh || o.ship === s.sh) && (!s.d || o.at >= since(s.d)) && hit(s.q, o.name, o.phone, o.id, o.city, o.items.map((i) => i.name).join(' ')));
+  list.sort((x, y) => (s.so === 'old' ? x.at - y.at : s.so === 'hi' ? y.total - x.total : s.so === 'lo' ? x.total - y.total : y.at - x.at));
+  const pg = lpage('o', list, 'سفارش');
+  show(`${lbar('o', { ph: 'نام، موبایل، شهر، قطعه یا شماره‌ی سفارش', filters: [
+    { f: 'st', label: 'وضعیت', all: 'همه‌ی وضعیت‌ها', opts: OSTAT.map(([k, n]) => [k, n, all.filter((o) => o.status === k).length]) },
+    { f: 'sh', label: 'روش ارسال', all: 'همه‌ی روش‌های ارسال', opts: Object.entries(SHIPN) },
+    { f: 'd', label: 'زمان ثبت', all: 'همه‌ی زمان‌ها', opts: LDAYS }], sorts: [['new', 'جدیدترین'], ['old', 'قدیمی‌ترین'], ['hi', 'بیشترین مبلغ'], ['lo', 'کمترین مبلغ']] })}
+${list.length ? `${lcount('o', list.length, all.length, 'سفارش')}<table class="tbl"><thead><tr><th>سفارش</th><th>مشتری</th><th>قطعه‌ها</th><th>مبلغ</th><th>وضعیت</th><th>زمان</th></tr></thead><tbody>${pg.rows.map((o) => `<tr data-href="#order-${o.id}"><td class="num">${fa(o.id)}${o.sample ? '<span class="sample">نمونه</span>' : ''}</td><td><b class="nm">${esc(o.name)}</b><div class="mute small">${esc(o.city || (o.ship === 'gallery' ? 'تحویل در گالری' : ''))}</div></td><td>${o.items.map((i) => esc(i.name)).join('، ')}</td><td class="num">${tmn(o.total)}</td><td>${chip('st-' + o.status, ostName(o.status))}</td><td class="mute small" title="${esc(when(o.at))}">${ago(o.at)}</td></tr>`).join('')}</tbody></table>
+<div class="list m-only">${pg.rows.map((o) => `<a class="li" href="#order-${o.id}">${thumb(IMG(o.items[0] && o.items[0].img))}<span class="tx"><b>${esc(o.name)}${o.sample ? '<span class="sample">نمونه</span>' : ''}</b><small>${fa(o.id)}، ${tmn(o.total)} تومان، ${ago(o.at)}</small></span><span class="end">${chip('st-' + o.status, ostName(o.status))}</span></a>`).join('')}</div>${pg.html}`
+    : empty(all.length ? 'سفارشی با این فیلترها نیست.' : 'هنوز سفارشی از فروشگاه ثبت نشده است.', all.length ? 'فیلترها را عوض کنید یا پاکشان کنید.' : 'خریدهایی که مشتری‌ها از سبد خرید ثبت می‌کنند اینجا می‌آیند.', all.length ? `<button class="btn o" type="button" data-act="lclear" data-lk="o">پاک کردن فیلترها</button>` : '')}`);
 };
-ACT.ost = (b) => { VIEWSTATE.ost = b.dataset.k; VIEWS.orders(); };
 const SHIPN = { courier: 'پیک بیمه‌شده', post: 'پست بیمه‌شده', gallery: 'تحویل در گالری' }, PAYN = { gateway: 'درگاه بانکی', gallery: 'پرداخت در گالری' };
 VIEWS['order-'] = (id) => {
   const o = REC.orders().find((x) => x.id === id); if (!o) { head('سفارش', ['orders', 'سفارش‌ها']); show(empty('این سفارش پیدا نشد.', '', '<a class="btn o" href="#orders">همه‌ی سفارش‌ها</a>')); return; }
@@ -596,17 +644,21 @@ ${(o.history || []).length ? card('تاریخچه', '', `<ul class="hist">${o.hi
 
 /* customers */
 VIEWS.customers = () => {
-  const all = customers(), q = (VIEWSTATE.cq || '').trim(), tg = VIEWSTATE.ctag || '', tags = [...new Set(all.flatMap((c) => c.tags))];
+  const all = customers(), s = LST('c', { so: 'last' }), tags = [...new Set(all.flatMap((c) => c.tags))];
   head('مشتریان', null, all.length ? `<button class="btn o sm" type="button" data-act="csv">${I.download}<span>خروجی اکسل</span></button>` : '');
-  let list = tg ? all.filter((c) => c.tags.includes(tg)) : all;
-  if (q) { const n = toEn(q); list = list.filter((c) => (c.name + ' ' + c.city).includes(q) || c.phone.includes(n)); }
+  const kinds = [['buy', 'خرید از فروشگاه', (c) => c.orders.length], ['req', 'سفارش اختصاصی', (c) => c.reqs.length], ['alert', 'هشدار قیمت', (c) => c.alerts.length], ['news', 'عضو خبرنامه', (c) => c.news], ['acct', 'حساب کاربری دارد', (c) => c.acct]];
+  const kf = (kinds.find((x) => x[0] === s.kd) || [])[2];
+  let list = all.filter((c) => (!s.tg || c.tags.includes(s.tg)) && (!kf || kf(c)) && (!s.d || c.last >= since(s.d)) && hit(s.q, c.name, c.city, c.phone));
+  list.sort((x, y) => (s.so === 'spent' ? y.spent - x.spent : s.so === 'name' ? String(x.name || 'ی').localeCompare(String(y.name || 'ی'), 'fa') : y.last - x.last));
+  const pg = lpage('c', list, 'مشتری');
   show(`${noteBox('مشتری‌ها از روی شماره‌ی موبایل، از سفارش‌ها، درخواست‌های اختصاصی، هشدار قیمت و عضویت خبرنامه جمع می‌شوند.')}
-<div class="tools" style="margin-top:14px"><label class="search"><span class="vh">جست‌وجو</span>${I.search}<input id="cq-s" placeholder="نام، شهر یا موبایل" value="${esc(q)}"></label>${tags.length ? `<select id="cq-t" aria-label="برچسب"><option value="">همه‌ی برچسب‌ها</option>${tags.map((t) => `<option${t === tg ? ' selected' : ''}>${esc(t)}</option>`).join('')}</select>` : ''}</div>
-${list.length ? `<table class="tbl"><thead><tr><th>مشتری</th><th>موبایل</th><th>سفارش</th><th>اختصاصی</th><th>خرید</th><th>آخرین فعالیت</th></tr></thead><tbody>${list.map((c) => `<tr data-href="#cust-${c.phone}"><td><b class="nm">${esc(c.name || 'بی‌نام')}</b>${c.sample ? '<span class="sample">نمونه</span>' : ''}${c.tags.length ? `<div class="row" style="gap:4px;margin-top:2px">${c.tags.map((t) => chip('plain', esc(t))).join('')}</div>` : ''}</td><td class="num ltr" style="text-align:right">${phoneFa(c.phone)}</td><td class="num">${fa(c.orders.length)}</td><td class="num">${fa(c.reqs.length)}</td><td class="num">${c.spent ? tmn(c.spent) : '—'}</td><td class="mute small">${ago(c.last)}</td></tr>`).join('')}</tbody></table>
-<div class="list m-only">${list.map((c) => `<a class="li" href="#cust-${c.phone}"><span class="tx"><b>${esc(c.name || 'بی‌نام')}${c.sample ? '<span class="sample">نمونه</span>' : ''}</b><small class="ltr" style="text-align:right">${phoneFa(c.phone)}</small></span><span class="end small mute">${fa(c.orders.length + c.reqs.length)} سفارش</span></a>`).join('')}</div>`
-    : empty(all.length ? 'مشتری‌ای با این جست‌وجو نیست.' : 'هنوز مشتری‌ای ثبت نشده است.', all.length ? '' : 'با اولین سفارش یا درخواست، مشتری اینجا دیده می‌شود.')}`);
-  const s = $('#cq-s'); s.oninput = () => { VIEWSTATE.cq = s.value; clearTimeout(s._t); s._t = setTimeout(() => { VIEWS.customers(); const n = $('#cq-s'); n.focus(); n.setSelectionRange(n.value.length, n.value.length); }, 250); };
-  const t = $('#cq-t'); if (t) t.onchange = () => { VIEWSTATE.ctag = t.value; VIEWS.customers(); };
+<div style="margin-top:14px">${lbar('c', { ph: 'نام، شهر یا موبایل', filters: [
+    { f: 'kd', label: 'نوع مشتری', all: 'همه‌ی مشتری‌ها', opts: kinds.map(([k, n, f]) => [k, n, all.filter(f).length]) },
+    ...(tags.length ? [{ f: 'tg', label: 'برچسب', all: 'همه‌ی برچسب‌ها', opts: tags.map((t) => [esc(t), esc(t)]) }] : []),
+    { f: 'd', label: 'آخرین فعالیت', all: 'همه‌ی زمان‌ها', opts: LDAYS }], sorts: [['last', 'آخرین فعالیت'], ['spent', 'بیشترین خرید'], ['name', 'نام (الفبا)']] })}</div>
+${list.length ? `${lcount('c', list.length, all.length, 'مشتری')}<table class="tbl"><thead><tr><th>مشتری</th><th>موبایل</th><th>سفارش</th><th>اختصاصی</th><th>خرید</th><th>آخرین فعالیت</th></tr></thead><tbody>${pg.rows.map((c) => `<tr data-href="#cust-${c.phone}"><td><b class="nm">${esc(c.name || 'بی‌نام')}</b>${c.sample ? '<span class="sample">نمونه</span>' : ''}${c.tags.length ? `<div class="row" style="gap:4px;margin-top:2px">${c.tags.map((t) => chip('plain', esc(t))).join('')}</div>` : ''}</td><td class="num ltr" style="text-align:right">${phoneFa(c.phone)}</td><td class="num">${fa(c.orders.length)}</td><td class="num">${fa(c.reqs.length)}</td><td class="num">${c.spent ? tmn(c.spent) : '—'}</td><td class="mute small">${ago(c.last)}</td></tr>`).join('')}</tbody></table>
+<div class="list m-only">${pg.rows.map((c) => `<a class="li" href="#cust-${c.phone}"><span class="tx"><b>${esc(c.name || 'بی‌نام')}${c.sample ? '<span class="sample">نمونه</span>' : ''}</b><small class="ltr" style="text-align:right">${phoneFa(c.phone)}</small></span><span class="end small mute">${fa(c.orders.length + c.reqs.length)} سفارش</span></a>`).join('')}</div>${pg.html}`
+    : empty(all.length ? 'مشتری‌ای با این فیلترها نیست.' : 'هنوز مشتری‌ای ثبت نشده است.', all.length ? 'فیلترها را عوض کنید یا پاکشان کنید.' : 'با اولین سفارش یا درخواست، مشتری اینجا دیده می‌شود.', all.length ? `<button class="btn o" type="button" data-act="lclear" data-lk="c">پاک کردن فیلترها</button>` : '')}`);
 };
 ACT.csv = () => {
   const rows = [['نام', 'موبایل', 'شهر', 'تعداد سفارش', 'سفارش اختصاصی', 'جمع خرید (تومان)', 'هشدار قیمت', 'خبرنامه', 'برچسب‌ها', 'یادداشت']].concat(customers().map((c) => [c.name, c.phone, c.city, c.orders.length, c.reqs.length, c.spent, c.alerts.length, c.news ? 'بله' : '', c.tags.join('، '), c.note]));
@@ -724,26 +776,20 @@ ACT['pk-add'] = (b) => {
 
 /* products */
 VIEWS.products = () => {
-  const q = (VIEWSTATE.pq || '').trim(), fc = VIEWSTATE.pc || '', fs = VIEWSTATE.ps || '';
+  const s = LST('p', { so: '' });
   head('محصولات', null, `<a class="btn sm" href="#p-new">${I.plus}محصول تازه</a>`);
-  let list = db.products.slice();
-  if (fc) list = list.filter((p) => p.cat === fc);
-  if (fs === 'pub') list = list.filter((p) => p.status !== 'draft'); else if (fs === 'draft') list = list.filter((p) => p.status === 'draft'); else if (fs) list = list.filter((p) => p.stock === fs);
-  if (q) list = list.filter((p) => (p.name + ' ' + (p.tags || []).join(' ') + ' ' + p.slug).includes(q) || String(p.id) === toEn(q));
-  if (VIEWSTATE.psort === 'seo') list.sort((a, b) => pScore(a) - pScore(b));
-  const STK = { ready: ['st-ready', 'آماده'], order: ['st-order', 'سفارشی'], out: ['st-out', 'ناموجود'] };
-  show(`<div class="tools"><label class="search"><span class="vh">جست‌وجو</span>${I.search}<input id="pq-s" placeholder="نام محصول" value="${esc(q)}"></label>
-<select id="pq-c" aria-label="دسته"><option value="">همه‌ی دسته‌ها</option>${db.cats.map((c) => `<option value="${c.slug}"${c.slug === fc ? ' selected' : ''}>${esc(c.name)}</option>`).join('')}</select>
-<select id="pq-f" aria-label="وضعیت"><option value="">همه</option>${[['pub', 'منتشرشده'], ['draft', 'پیش‌نویس'], ['ready', 'آماده‌ی ارسال'], ['order', 'ساخت پس از سفارش'], ['out', 'ناموجود']].map(([k, n]) => `<option value="${k}"${k === fs ? ' selected' : ''}>${n}</option>`).join('')}</select>
-<select id="pq-o" aria-label="ترتیب"><option value="">ترتیب: پیش‌فرض</option><option value="seo"${VIEWSTATE.psort === 'seo' ? ' selected' : ''}>اول کم‌امتیازها در سئو</option></select></div>
-${list.length ? `<table class="tbl"><thead><tr><th></th><th>محصول</th><th>دسته</th><th>وزن / سایز</th><th>قیمت امروز</th><th>موجودی</th><th>سئو</th></tr></thead><tbody>${list.map((p) => { const sc = pScore(p); return `<tr data-href="#p-${p.id}"><td style="width:64px">${thumb(pimg(p))}</td><td><b class="nm">${esc(p.name)}</b>${p.status === 'draft' ? ' ' + chip('st-draft', 'پیش‌نویس') : ''}<div class="mute small ltr" style="text-align:right">${esc(p.slug || '')}</div></td><td>${esc(catName(p.cat))}</td><td class="num">${varsOf(p).length > 1 ? fa(varsOf(p).length) + ' سایز' : fw(p.w || 0) + ' گرم'}</td><td class="num">${priceOfDraft(p).range ? 'از ' : ''}${tmn(priceOfDraft(p).total)}</td><td>${chip(...STK[p.stock || 'ready'])}</td><td>${dotFor(sc)} <span class="small mute">${fa(sc)}٪</span></td></tr>`; }).join('')}</tbody></table>
-<div class="list m-only">${list.map((p) => `<a class="li" href="#p-${p.id}">${thumb(pimg(p))}<span class="tx"><b>${esc(p.name)}</b><small>${esc(catName(p.cat))}، ${priceOfDraft(p).range ? 'از ' : ''}${tmn(priceOfDraft(p).total)} تومان</small></span><span class="end">${p.status === 'draft' ? chip('st-draft', 'پیش‌نویس') : chip(...STK[p.stock || 'ready'])}${dotFor(pScore(p))}</span></a>`).join('')}</div>`
-    : empty('محصولی پیدا نشد.', q || fc || fs ? 'فیلترها را عوض کنید.' : '', `<a class="btn" href="#p-new">${I.plus}محصول تازه</a>`)}
-<p class="small mute" style="margin-top:12px">${fa(db.products.length)} محصول؛ قیمت‌ها با نرخ امروز (${tmn(numT(db.settings.rate))} تومان) حساب شده‌اند.</p>`);
-  const s = $('#pq-s'); s.oninput = () => { VIEWSTATE.pq = s.value; clearTimeout(s._t); s._t = setTimeout(() => { VIEWS.products(); const n = $('#pq-s'); n.focus(); n.setSelectionRange(n.value.length, n.value.length); }, 250); };
-  $('#pq-c').onchange = (e) => { VIEWSTATE.pc = e.target.value; VIEWS.products(); };
-  $('#pq-f').onchange = (e) => { VIEWSTATE.ps = e.target.value; VIEWS.products(); };
-  $('#pq-o').onchange = (e) => { VIEWSTATE.psort = e.target.value; VIEWS.products(); };
+  const all = db.products, stOk = (p) => !s.st || (s.st === 'pub' ? p.status !== 'draft' : s.st === 'draft' ? p.status === 'draft' : p.stock === s.st);
+  let list = all.filter((p) => (!s.c || p.cat === s.c) && stOk(p) && hit(s.q, p.name, (p.tags || []).join(' '), p.slug, p.id));
+  if (s.so === 'seo') list.sort((a, b) => pScore(a) - pScore(b)); else if (s.so === 'hi' || s.so === 'lo') list.sort((a, b) => (priceOfDraft(a).total - priceOfDraft(b).total) * (s.so === 'hi' ? -1 : 1)); else if (s.so === 'name') list.sort((a, b) => a.name.localeCompare(b.name, 'fa'));
+  const STK = { ready: ['st-ready', 'آماده'], order: ['st-order', 'سفارشی'], out: ['st-out', 'ناموجود'] }, pg = lpage('p', list, 'محصول');
+  show(`${lbar('p', { ph: 'نام، برچسب یا شماره‌ی محصول', filters: [
+    { f: 'c', label: 'دسته', all: 'همه‌ی دسته‌ها', opts: db.cats.map((c) => [c.slug, esc(c.name), all.filter((p) => p.cat === c.slug).length]) },
+    { f: 'st', label: 'وضعیت', all: 'همه‌ی وضعیت‌ها', opts: [['pub', 'منتشرشده'], ['draft', 'پیش‌نویس'], ['ready', 'آماده‌ی ارسال'], ['order', 'ساخت پس از سفارش'], ['out', 'ناموجود']] }],
+    sorts: [['', 'ترتیب: پیش‌فرض'], ['name', 'نام (الفبا)'], ['hi', 'گران‌ترین'], ['lo', 'ارزان‌ترین'], ['seo', 'اول کم‌امتیازها در سئو']] })}
+${list.length ? `${lcount('p', list.length, all.length, 'محصول')}<table class="tbl"><thead><tr><th></th><th>محصول</th><th>دسته</th><th>وزن / سایز</th><th>قیمت امروز</th><th>موجودی</th><th>سئو</th></tr></thead><tbody>${pg.rows.map((p) => { const sc = pScore(p); return `<tr data-href="#p-${p.id}"><td style="width:64px">${thumb(pimg(p))}</td><td><b class="nm">${esc(p.name)}</b>${p.status === 'draft' ? ' ' + chip('st-draft', 'پیش‌نویس') : ''}<div class="mute small ltr" style="text-align:right">${esc(p.slug || '')}</div></td><td>${esc(catName(p.cat))}</td><td class="num">${varsOf(p).length > 1 ? fa(varsOf(p).length) + ' سایز' : fw(p.w || 0) + ' گرم'}</td><td class="num">${priceOfDraft(p).range ? 'از ' : ''}${tmn(priceOfDraft(p).total)}</td><td>${chip(...STK[p.stock || 'ready'])}</td><td>${dotFor(sc)} <span class="small mute">${fa(sc)}٪</span></td></tr>`; }).join('')}</tbody></table>
+<div class="list m-only">${pg.rows.map((p) => `<a class="li" href="#p-${p.id}">${thumb(pimg(p))}<span class="tx"><b>${esc(p.name)}</b><small>${esc(catName(p.cat))}، ${priceOfDraft(p).range ? 'از ' : ''}${tmn(priceOfDraft(p).total)} تومان</small></span><span class="end">${p.status === 'draft' ? chip('st-draft', 'پیش‌نویس') : chip(...STK[p.stock || 'ready'])}${dotFor(pScore(p))}</span></a>`).join('')}</div>${pg.html}`
+    : empty('محصولی پیدا نشد.', s.q || s.c || s.st ? 'فیلترها را عوض کنید یا پاکشان کنید.' : '', s.q || s.c || s.st ? `<button class="btn o" type="button" data-act="lclear" data-lk="p">پاک کردن فیلترها</button>` : `<a class="btn" href="#p-new">${I.plus}محصول تازه</a>`)}
+<p class="small mute" style="margin-top:12px">قیمت‌ها با نرخ امروز (${tmn(numT(db.settings.rate))} تومان) حساب شده‌اند.</p>`);
 };
 /* admin-only price breakdown; customers only see the total and the formula */
 const ppBox = (d) => {
@@ -897,7 +943,7 @@ ${isNew ? '' : `<button class="btn bad sm" type="button" data-act="cat-del" styl
 ACT['cat-skel'] = () => { const d = ED.draft; if (d.content && d.content.trim()) { ask('جایگزینی متن', 'متن فعلی با اسکلت پیشنهادی جایگزین شود؟', 'جایگزین کن').then((ok) => { if (ok) { d.content = CATSKEL(d.name || 'این دسته'); setDirty(true); paint(true); } }); return; } d.content = CATSKEL(d.name || 'این دسته'); setDirty(true); paint(true); toast('اسکلت متن ساخته شد. جاهای داخل [ ] را با متن واقعی پر کنید.'); };
 ACT['cat-del'] = async () => {
   const slug = ED.data.slug, n = db.products.filter((p) => p.cat === slug).length;
-  if (n) { modal('این دسته خالی نیست', `<p>${fa(n)} محصول در این دسته است. اول دسته‌ی آن‌ها را عوض کنید یا حذفشان کنید.</p>`, `<a class="btn o" href="#products" data-act="modal-close" onclick="location.hash='#products'">دیدن محصولات</a>`); VIEWSTATE.pc = slug; return; }
+  if (n) { modal('این دسته خالی نیست', `<p>${fa(n)} محصول در این دسته است. اول دسته‌ی آن‌ها را عوض کنید یا حذفشان کنید.</p>`, `<a class="btn o" href="#products" data-act="modal-close" onclick="location.hash='#products'">دیدن محصولات</a>`); LST('p').c = slug; LST('p').pg = 1; return; }
   if (!(await ask('حذف دسته', 'این دسته حذف می‌شود.', 'حذف', 1))) return;
   db.cats = db.cats.filter((c) => c.slug !== slug); delete cms.cats[slug]; if (cms.main.includes(slug)) cms.main = cms.main.map((x) => (x === slug ? (db.cats.find((c) => !cms.main.includes(c.slug)) || {}).slug || 'wedding' : x));
   persist(); setDirty(false); ED = null; toast('دسته حذف شد.'); location.hash = '#cats';
@@ -1541,6 +1587,18 @@ function seedRecords() {
   const OP = [[[29, 0]], [[26, 0], [13, 0]], [[3, 2]], [[23, 0]], [[6, 0]], [[19, 0], [32, 0]], [[1, 3]]], OS = ['new', 'paid', 'prep', 'sent', 'done', 'done', 'cancel'];
   const orders = OP.map((its, i) => { const c = N[(i + 2) % N.length], items = its.map(([id, vi]) => { const p = prod(id) || db.products[0], v = varsOf(p)[vi] || varsOf(p)[0]; return { id: p.id, name: p.name, img: (p.imgs[0] || {}).src, metal: p.metal, size: v.size || null, qty: 1, price: priceCalc(p, v, db.settings, db.camp).total, w: v.w, k: v.k }; }), sum = items.reduce((a, b) => a + b.price, 0), ship = i === 4 ? 'gallery' : i % 2 ? 'post' : 'courier', sc = ship === 'gallery' ? 0 : null;
     return { id: String(800200 + i), at: now - (i * 29 + 1) * H, status: OS[i], items, sum, ship, shipCost: sc, pay: i === 4 ? 'gallery' : 'gateway', total: sum, name: c[0], phone: ph((i + 2) % N.length), prov: '', city: c[1], address: 'خیابان نمونه، کوچه‌ی ۳، پلاک ۱۲', postal: '1234567890', note: i === 1 ? 'لطفاً بسته‌بندی هدیه' : '', track: i === 3 ? '284019573641' : '', rate: R, sample: true, history: OS[i] === 'new' ? [] : [{ at: now - (i * 29) * H, s: OS[i] }] }; });
+  /* more history (last ~2 months) so filters and pages have something to work on */
+  const FN = ['زهرا کاظمی', 'محمد جعفری', 'نازنین رحیمی', 'امیر اکبری', 'کیانا قاسمی', 'مهدی مرادی', 'سمیرا شریفی', 'یاسمن یزدانی', 'حسین عباسی', 'نیلوفر نصیری', 'بهاره طاهری', 'آرش کامرانی', 'شیما فلاحی', 'پویا رستمی'];
+  const CT = ['تهران', 'اصفهان', 'شیراز', 'بندرعباس', 'کیش', 'مشهد', 'اهواز', 'قشم'], MT = ['زرد', 'سفید', 'رز'], SS = ['review', 'design', 'approve', 'make', 'done', 'sent', 'cancel', 'sent', 'make', 'review'];
+  const xp = (i) => '0935' + String(1200000 + i * 7919).padStart(7, '0');
+  for (let i = 0; i < 26; i++) {
+    const b = RQ[i % RQ.length], nm = FN[i % FN.length];
+    reqs.push({ id: String(900108 + i), at: now - (150 + i * 52 + (i % 4) * 11) * H, status: SS[i % SS.length], type: b[0], karat: '۱۸ عیار', metal: MT[i % 3], stone: '', weight: ['۳ گرم', '۵ گرم', '۷ گرم', '۱۰ گرم'][i % 4], size: b[5], chain: b[0] === 'گردنبند' || b[0] === 'آویز' ? '۴۵ سانتی‌متر' : '', desc: b[1], when: '', channel: ['تماس تلفنی', 'واتس‌اپ', 'تلگرام'][i % 3], ctime: ['عصر', 'صبح', 'فرقی نمی‌کند'][i % 3], name: nm, phone: xp(i % FN.length), ref: null, photos: i % 3 ? ['assets/img/' + b[4] + '.webp'] : [], sample: true, quote: '', deposit: '', adminNote: '', history: [{ at: now - (140 + i * 52) * H, s: SS[i % SS.length], by: 'admin' }] });
+  }
+  for (let i = 0; i < 18; i++) {
+    const its = OP[i % OP.length], k = (i + 3) % FN.length, items = its.map(([id, vi]) => { const p = prod(id) || db.products[0], v = varsOf(p)[vi] || varsOf(p)[0]; return { id: p.id, name: p.name, img: (p.imgs[0] || {}).src, metal: p.metal, size: v.size || null, qty: 1, price: priceCalc(p, v, db.settings, db.camp).total, w: v.w, k: v.k }; }), sum = items.reduce((a, b) => a + b.price, 0), ship = i % 5 === 0 ? 'gallery' : i % 2 ? 'post' : 'courier', st = ['done', 'sent', 'done', 'prep', 'paid', 'done', 'cancel', 'done', 'sent'][i % 9];
+    orders.push({ id: String(800207 + i), at: now - (210 + i * 71) * H, status: st, items, sum, ship, shipCost: ship === 'gallery' ? 0 : null, pay: ship === 'gallery' ? 'gallery' : 'gateway', total: sum, name: FN[k], phone: xp(k), prov: '', city: CT[i % CT.length], address: 'خیابان نمونه، کوچه‌ی ۵، پلاک ۸', postal: '1234567890', note: '', track: st === 'sent' || st === 'done' ? String(284019573700 + i) : '', rate: R, sample: true, history: [{ at: now - (200 + i * 71) * H, s: st }] });
+  }
   const alerts = [[0, 3, 1.01], [5, 5, 0.95], [6, 10, 0.9], [8, 2, 1.02]].map(([i, pct, f], k) => ({ id: String(700300 + k), at: now - (k + 1) * 40 * H, pct, target: Math.round((R * f) / 1e5) * 1e5, phone: ph(i), sample: true }));
   const news = [6, 7, 8, 1].map((i) => ({ phone: ph(i), at: now - i * 50 * H, sample: true }));
   reqs.forEach((r) => {
@@ -1556,7 +1614,7 @@ function seedRecords() {
   LS.set('requests', keep('reqs').concat(reqs)); LS.set('orders', keep('orders').concat(orders)); LS.set('alerts', keep('alerts').concat(alerts)); LS.set('news', keep('news').concat(news));
   const crm = REC.crm(); crm[ph(0)] = { tags: ['مشتری ویژه'], note: 'سایز انگشتر ۵۴. سالگرد ازدواجشان اسفند است.', sample: true }; crm[ph(2)] = { tags: ['عروس'], note: 'عقد اردیبهشت؛ حلقه‌ی ست و سرویس می‌خواهند.', sample: true }; crm[ph(4)] = { tags: ['مشتری ویژه', 'همکار'], note: '', sample: true }; LS.set('crm', crm);
 }
-function seedDemo() { seedContent(); persist(); seedRecords(); localStorage.setItem('rasta2-seed2', '1'); }
+function seedDemo() { seedContent(); persist(); seedRecords(); localStorage.setItem('rasta2-seed2', '1'); localStorage.setItem('rasta2-seed3', '1'); }
 ACT['sample-add'] = async () => {
   if (!(await ask('پر کردن با داده‌ی نمونه', 'سفارش‌ها، درخواست‌ها، هشدارها، مطالب و نمونه‌کارهای نمونه دوباره ساخته می‌شوند. برای محصولات و دسته‌هایی که توضیح ندارند متن نمونه نوشته می‌شود.', 'پر کن'))) return;
   setDirty(false); ED = null; seedDemo(); paintNav(); toast('داده‌ی نمونه اضافه شد؛ همه با برچسب «نمونه».'); route();
@@ -1573,6 +1631,13 @@ ACT['sample-rm'] = async () => {
 /* ---------- boot ---------- */
 addEventListener('hashchange', guard);
 addEventListener('storage', (e) => { if (e.key && /^rasta2-(requests|orders|alerts)$/.test(e.key)) { paintNav(); if (!ED || !ED.dirty) { if (['dash', 'requests', 'orders', 'customers', 'alerts'].includes(H)) route(); } } });
-const boot = () => { if (!localStorage.getItem('rasta2-seed2')) { try { seedDemo(); } catch (e) { console.error(e); } } route(); autoRate(); };
+const boot = () => {
+  try {
+    if (!localStorage.getItem('rasta2-seed2')) seedDemo();
+    /* top-up: browsers seeded before the longer sample history get it once, if they still keep the samples */
+    else if (!localStorage.getItem('rasta2-seed3')) { if (REC.reqs().some((x) => x.sample)) seedRecords(); localStorage.setItem('rasta2-seed3', '1'); }
+  } catch (e) { console.error(e); }
+  route(); autoRate();
+};
 mediaReady.then(boot, boot);
 })();

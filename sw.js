@@ -1,5 +1,5 @@
 /* Rasta PWA service worker: app shell offline, images cache-first, video always from network. */
-const VERSION = 'rasta-v44';
+const VERSION = 'rasta-v45';
 const SHELL = [
   './',
   './index.html',

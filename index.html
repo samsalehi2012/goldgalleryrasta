@@ -1277,6 +1277,22 @@ label.btn{cursor:pointer}
   .bag-wrap{max-width:760px}
   .list{max-width:760px}
 }
+/* desktop product rows: kept inside the page width, four whole cards per view, arrows in the side gutter */
+@media (min-width:900px){
+  .rail{max-width:var(--max);margin-inline:auto;padding:0 var(--pad)}
+  .track{grid-auto-columns:calc((100% - 3*22px)/4);padding:0;scroll-padding:0}
+  .arr{top:calc(50% - 62px);box-shadow:0 6px 18px -8px rgba(0,0,0,.25)}
+  .arr.prev{right:calc(var(--pad) - 22px)}.arr.next{left:calc(var(--pad) - 22px)}
+  .arr:hover{border-color:var(--ink)}
+  .feat{max-width:calc(var(--max) - 80px);gap:0}
+  .feat .im{aspect-ratio:1/1;max-height:520px}
+  .feat .tx{padding:0 64px}
+  .sec.camp{padding-top:72px}
+  .install{display:none !important}
+}
+@media (min-width:1280px){
+  .arr.prev{right:calc(var(--pad) - 70px)}.arr.next{left:calc(var(--pad) - 70px)}
+}
 @media (max-width:899px){.d-only{display:none !important}}
 @media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none !important;transition:none !important}}
 
@@ -3222,7 +3238,7 @@ document.addEventListener('click', (e) => {
   if (szl) { const t = szl.dataset.szfrom === 'bespoke' ? bzVal('type') : ''; Object.assign(SZ, { from: szl.dataset.szfrom || null, pid: +szl.dataset.pid || null, kind: szl.dataset.szkind || (/دستبند|بنگل|النگو/.test(t) ? 'wrist' : 'ring'), mode: /بنگل|النگو/.test(t) ? 'bangle' : 'wrist', screen: 'home', res: null }); if (t) bzSave(); }
   const bl = e.target.closest('a[href="#bespoke"]'); if (bl) { bespokeRef = bl.dataset.from ? +bl.dataset.from : null; bespokeType = bl.dataset.btype || null; bespokeIdea = bl.dataset.idea || null; bespokeFocus = bl.dataset.bfocus || null; }
   const b = e.target.closest('[data-act],[data-rail]'); if (!b) return;
-  if (b.dataset.rail) { const t = document.getElementById(b.dataset.rail); if (t) t.scrollBy({ left: t.clientWidth * 0.8 * (b.dataset.dir === 'next' ? -1 : 1), behavior: 'smooth' }); return; }
+  if (b.dataset.rail) { const t = document.getElementById(b.dataset.rail); if (t) t.scrollBy({ left: (t.clientWidth + 22) * (b.dataset.dir === 'next' ? -1 : 1), behavior: 'smooth' }); return; }
   const act = b.dataset.act, id = +b.dataset.id;
   if (act === 'alert') { alertSheet(); return; }
   if (act === 'alert-edit') { alertSheet(true); return; }
