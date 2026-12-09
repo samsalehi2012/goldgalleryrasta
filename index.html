@@ -760,6 +760,19 @@ a,button{touch-action:manipulation}
 .sz-res b{font-size:40px;font-weight:600;line-height:1.3;outline:none}
 .sz-res p{font-size:14px;line-height:1.9;color:var(--mute);max-width:420px}
 label.btn{cursor:pointer}
+.psz{display:flex;flex-direction:column;gap:10px}
+.psz-top{display:flex;align-items:center;justify-content:space-between;gap:12px;flex-wrap:wrap}
+.psz-top .szlink{margin-top:0}
+.psz .fld input{font-size:18px}
+.psz .fld input[aria-invalid="true"]{border-color:var(--accent)}
+.psz-ready{display:flex;flex-direction:column;gap:8px}
+.psz-ready small{font-size:12.5px;color:var(--mute)}
+.pz-st{margin:0;font-size:13px;line-height:1.9;color:var(--mute)}
+.pz-st.ok{color:#2E7D4F}.pz-st.ok::before{content:"✓ "}
+.pz-st.bad{color:var(--accent)}
+.pz-st.make{color:var(--ink)}
+.pd-cta{display:contents}
+.pzo .added{margin-bottom:4px}
 .szlink{display:inline-flex;align-items:center;gap:8px;margin-top:10px;font-size:13px;font-weight:500;color:var(--ink);text-decoration:underline;text-underline-offset:5px}
 .szlink svg{flex:none}
 .sr.szr{position:absolute;width:1px;height:1px;inset-inline-start:0;overflow:hidden;clip:rect(0 0 0 0)}
@@ -1926,15 +1939,127 @@ const vlab = (v, hasSize, multiK) => [hasSize && v.size ? fa(v.size) : '', multi
 const pboxHTML = (v, pp) => `<span class="pw">${fw(v.w)} گرم طلای ${fa(v.k)} عیار</span><div class="prow"><span class="price">${money(pp.total)}${pp.d ? ` <s class="was">${tmn(pp.full)}</s>` : ''}</span><span class="howp"><button class="howb" type="button" data-act="howp" aria-describedby="howt">نحوه محاسبه قیمت</button><span class="howt" id="howt" role="tooltip">${priceFormula()}</span></span></div>`;
 const bagVar = (b) => { const p = byId(b.id), vs = p ? varsOf(p) : []; let i = b.v != null ? b.v : vs.findIndex((v) => b.size && toLatin(v.size) === toLatin(String(b.size))); if (!(i >= 0 && i < vs.length)) i = 0; return vs[i]; };
 const bagPrice = (b) => { const p = byId(b.id); return p ? priceCalc(p, bagVar(b)).total : 0; };
+/* ---------- product page size box ----------
+   The category decides the kind of size (ring, bracelet length, bangle diameter; SIZEK in data.js). The person types the size,
+   picks one of the ready sizes, or brings it back from the size finder. A ready row of that size in stock is selected and can be
+   bought; otherwise the main button orders this design made in that size, which goes to custom orders (and Rasta automation). */
+const pzKind = (p) => sizeKindOfCat(catOf(p.cat));
+const pzWant = {}; /* kind → { raw, about, pid }: the size the person wants, kept while they look at other pieces of the same kind */
+function pzShown(p) {
+  const kind = pzKind(p), hasSize = varsOf(p).some((v) => v.size);
+  if (!pzWant[kind]) { /* first time: a size saved by the size finder on this device */
+    const sv = store.get('sizes', {}) || {}, K = SIZEK[kind];
+    const x = kind === 'ring' && sv.ring ? { v: +sv.ring.v, about: !!sv.ring.r } : kind === 'wrist' && sv.wrist ? { v: sv.wrist.v / 10 } : kind === 'bangle' && sv.bangle ? { v: Math.round(sv.bangle.v) } : null;
+    pzWant[kind] = x && x.v ? { raw: K.short(x.v), about: !!x.about, pid: null } : { raw: '', pid: null };
+  }
+  const w = pzWant[kind]; /* a piece with no ready sizes starts empty unless the size was given on its own page */
+  return hasSize || w.pid === p.id ? w : { raw: '', pid: null };
+}
+/* empty | bad | ready row (ok, i) | row out of stock (out, i) | no such size (none) */
+function pzState(p, raw, k) {
+  const kind = pzKind(p), K = SIZEK[kind]; if (!K) return null;
+  const t = String(raw || '').trim(); if (!t) return { empty: true };
+  const n = sizeNum(t, kind); if (!(n >= K.min && n <= K.max)) return { bad: true };
+  const vs = varsOf(p), same = vs.map((v, i) => [v, i]).filter(([v]) => v.size && Math.abs(sizeNum(v.size, kind) - n) <= K.tol);
+  const ok = p.stock === 'out' ? [] : same.filter(([v]) => !v.out), pick = ok.find(([v]) => v.k === k) || ok[0];
+  return pick ? { n, ok: true, i: pick[1] } : same.length ? { n, out: true, i: same[0][1] } : { n, none: true };
+}
+function pzNote(p, st, about) {
+  const K = SIZEK[pzKind(p)], hasSize = varsOf(p).some((v) => v.size);
+  if (!st || st.empty) return hasSize ? 'سایزتان را بنویسید یا یکی از سایزهای آماده را بزنید. اگر سایزتان آماده نباشد، رستا همین طرح را با سایز شما می‌سازد.' : 'سایز خاصی می‌خواهید؟ بنویسید تا رستا همین طرح را با سایز شما بسازد.';
+  if (st.bad) return `${K.n} را درست بنویسید؛ ${K.ph}.`;
+  if (st.ok) return `${K.show(st.n)} آماده است.${about ? ' سایزتان را با نوار کاغذ گرفته‌اید؛ اگر مطمئن نیستید، کارشناس رستا پیش از ارسال با شما چک می‌کند.' : ''}`;
+  const near = about ? varsOf(p).filter((v) => v.size && !v.out && p.stock !== 'out' && Math.abs(sizeNum(v.size, pzKind(p)) - st.n) <= 1 + K.tol).map((v) => K.short(sizeNum(v.size, pzKind(p)))) : [];
+  return `${K.show(st.n)} ${st.out ? 'الان موجود نیست' : 'آماده نیست'}؛ رستا همین طرح را با سایز شما می‌سازد.${near.length ? ` با نوار کاغذ ممکن است ${[...new Set(near)].join(' یا ')} هم اندازه‌تان باشد که آماده ${near.length > 1 ? 'هستند' : 'است'}.` : ''}`;
+}
+const pzCls = (st) => (!st || st.empty ? '' : st.bad ? 'bad' : st.ok ? 'ok' : 'make');
+function pzBox(p, w, st, vi) {
+  const kind = pzKind(p), K = SIZEK[kind], vs = varsOf(p), multiK = new Set(vs.map((v) => v.k)).size > 1, sized = vs.map((v, i) => [v, i]).filter(([v]) => v.size);
+  return `<div class="psz" id="psz">
+<div class="psz-top"><label class="kick" for="pz-in">${K.lab}${K.unit ? ` (${K.unit})` : ''}</label><a class="szlink" href="#sizer" data-szfrom="pdp" data-pid="${p.id}" data-szkind="${K.sizer[0]}" data-szmode="${K.sizer[1]}">${I.ruler}سایزم را نمی‌دانم</a></div>
+<div class="fld"><input id="pz-in" inputmode="decimal" autocomplete="off" enterkeyhint="done" placeholder="${K.ph}" value="${esc(w ? w.raw : '')}" aria-describedby="pz-st"></div>
+${sized.length ? `<div class="psz-ready"><small id="pz-rl">سایزهای آماده</small><div class="sizes" role="group" aria-labelledby="pz-rl">${sized.map(([v, i]) => `<button class="chip ${st && st.ok && st.i === i ? 'on' : ''}" type="button" data-act="pvar" data-i="${i}" aria-pressed="${!!(st && st.ok && st.i === i)}"${v.out || p.stock === 'out' ? ' disabled aria-disabled="true" title="ناموجود"' : ''}>${esc(K.short(sizeNum(v.size, kind)))}${multiK ? '، ' + fa(v.k) + ' عیار' : ''}</button>`).join('')}</div></div>` : ''}
+<p class="pz-st ${pzCls(st)}" id="pz-st" role="status">${pzNote(p, st, w && w.about)}</p></div>`;
+}
+/* the main button: buy, order it made in this size, or (piece out of stock, no size) order a similar piece */
+function pdCta(p, st, cls) {
+  const K = SIZEK[pzKind(p)];
+  if (st && (st.out || st.none)) return `<button class="${cls}" type="button" data-act="pz-order" data-id="${p.id}">سفارش ساخت با ${K.show(st.n)}</button>`;
+  if (p.stock === 'out') return `<a class="${cls}" href="#bespoke" data-from="${p.id}">سفارش ساخت مشابه</a>`;
+  return `<button class="${cls}" type="button" data-act="add" data-id="${p.id}">افزودن به سبد خرید</button>`;
+}
+/* typing, a chip, or a return from the size finder: refresh the box, the price and both main buttons without rebuilding the page */
+function pzUpdate(p) {
+  const kind = pzKind(p), inp = $('#pz-in'); if (!SIZEK[kind] || !inp) return null;
+  const vs = varsOf(p), cur = vs[pdpVi] || vs[0], raw = inp.value;
+  const prev = pzWant[kind] || {}; pzWant[kind] = { raw, about: prev.raw === raw ? !!prev.about : false, pid: p.id };
+  const st = pzState(p, raw, cur.k);
+  if (st.ok && st.i !== pdpVi) { pdpVi = st.i; const v = vs[pdpVi], bx = $('#pbox'); if (bx) bx.innerHTML = pboxHTML(v, priceCalc(p, v)); }
+  document.querySelectorAll('#psz .sizes .chip').forEach((c) => { const on = !!(st.ok && +c.dataset.i === st.i); c.classList.toggle('on', on); c.setAttribute('aria-pressed', String(on)); });
+  const n = $('#pz-st'); if (n) { n.className = 'pz-st ' + pzCls(st); n.textContent = pzNote(p, st, pzWant[kind].about); }
+  [['#pd-cta', 'btn block add-inline'], ['#pb-cta', 'btn']].forEach(([id, cls]) => { const el = $(id); if (el) el.innerHTML = pdCta(p, st, cls); });
+  inp.setAttribute('aria-invalid', String(!!st.bad));
+  return st;
+}
+document.addEventListener('input', (e) => { if (e.target.id === 'pz-in') { const p = byId(pdpPid); if (p) pzUpdate(p); } });
+/* adds the chosen variant (the product page's, else the first) and colour to the bag */
+function addToBag(p) {
+  if (!p) return;
+  const id = p.id, mt = view.querySelector('.metal [aria-checked="true"]'), vi = pdpPid === p.id ? pdpVi : 0, v = varsOf(p)[vi] || varsOf(p)[0];
+  const size = v.size ? toLatin(v.size) : null, metal = mt ? mt.dataset.m : 'zard';
+  const ex = bag.find((x) => x.id === id && (x.v || 0) === vi && (x.metal || 'zard') === metal); if (ex) ex.qty++; else bag.push({ id, qty: 1, size, metal, v: vi });
+  saveBag(); buzz();
+  document.querySelectorAll('.tabbar [data-bag-count]').forEach((el) => { el.classList.remove('bump'); void el.offsetWidth; el.classList.add('bump'); });
+  openSheet('به سبد خرید اضافه شد', `<div class="added"><span class="im"><img class="wb ld" src="${IMG(p.img)}" alt=""></span><div><b>${p.name}</b><span>طلای ${metalName(metal)} ${fa(v.k)} عیار${size ? '، سایز ' + fa(size) : ''}</span><span>${money(priceCalc(p, v).total)}</span></div></div>
+<div class="acts"><button class="btn o" type="button" data-act="sheet-close">ادامه‌ی خرید</button><a class="btn" href="#bag" data-act="sheet-close">دیدن سبد خرید</a></div>`);
+}
+/* custom size order: name and mobile (SMS code), then it joins the custom orders with the product's photo and details */
+let PZO = null;
+function pzOrder(p) {
+  const kind = pzKind(p), K = SIZEK[kind], st = pzState(p, ($('#pz-in') || {}).value, (varsOf(p)[pdpVi] || varsOf(p)[0]).k); if (!st || !(st.out || st.none)) return;
+  /* the ready row nearest to the wanted size (same karat first) gives the reference weight */
+  const vs = varsOf(p), cur = vs[pdpVi] || vs[0], dist = (x) => (x.size ? Math.abs(sizeNum(x.size, kind) - st.n) : 1e9) + (x.k === cur.k ? 0 : 1e6);
+  const ri = vs.reduce((bi, x, i) => (dist(x) < dist(vs[bi]) ? i : bi), pdpVi < vs.length ? pdpVi : 0), v = vs[ri];
+  const mt = document.querySelector('.metal [aria-checked="true"]'), metal = mt ? mt.dataset.m : p.metal, a = me();
+  PZO = { pid: p.id, kind, n: st.n, about: !!(pzWant[kind] || {}).about, vi: ri, metal };
+  openSheet('سفارش ساخت با سایز شما', `<form class="login pzo" id="pzo-f" novalidate>
+<div class="added"><span class="im"><img class="wb ld" src="${IMG(p.img)}" alt=""></span><div><b>${esc(p.name)}</b><span>طلای ${metalName(metal)} ${fa(v.k)} عیار، ${K.show(st.n)}</span></div></div>
+<p>رستا همین طرح را با سایز شما در کارگاه می‌سازد. کارشناسان رستا برای قیمت نهایی و زمان ساخت با شما تماس می‌گیرند؛ تا آن موقع پرداختی لازم نیست.</p>
+<label for="pzo-n">نام و نام خانوادگی<input id="pzo-n" name="fullname" autocomplete="name" value="${esc((a && a.name) || '')}"></label><span class="err" id="e-pzn" role="alert"></span>
+<label for="pzo-p">شماره‌ی موبایل<input id="pzo-p" name="phone" type="tel" inputmode="numeric" autocomplete="tel" placeholder="۰۹۱۲ ۰۰۰ ۰۰۰۰" value="${a ? esc(phFa(a.phone)) : ''}"></label><span class="err" id="e-pzp" role="alert"></span>
+<input class="hp" name="website" tabindex="-1" autocomplete="off" aria-hidden="true">
+<button class="btn block" type="submit">ثبت سفارش</button></form>`);
+  setTimeout(() => { const i = $(a && a.name ? '#pzo-p' : '#pzo-n'); if (i && !i.value) i.focus(); }, 150);
+}
+function pzoSubmit(f) {
+  if (!PZO || f.querySelector('[name="website"]').value) return;
+  const name = f.querySelector('#pzo-n').value.trim(), phone = normPh(f.querySelector('#pzo-p').value);
+  $('#e-pzn').textContent = name ? '' : 'نام خود را بنویسید.';
+  $('#e-pzp').textContent = /^09\d{9}$/.test(phone) ? '' : 'شماره‌ی موبایل را کامل بنویسید؛ مثل ۰۹۱۲۰۰۰۰۰۰۰.';
+  if (!name) { f.querySelector('#pzo-n').focus(); return; } if (!/^09\d{9}$/.test(phone)) { f.querySelector('#pzo-p').focus(); return; }
+  const o = PZO, go = () => saveSizeOrder(o, name, phone);
+  if (session() === phone) { const a = accGet(phone); if (a && !a.name) { a.name = name; accPut(a); } closeSheet(); go(); }
+  else otpStart(phone, 'برای ثبت سفارش، شماره‌ی موبایلتان را تأیید کنید. حساب رستای شما با همین شماره ساخته می‌شود.', (ph) => { newAcct = accGet(ph) ? null : ph; logIn(ph, name); go(); });
+}
+function saveSizeOrder(o, name, phone) {
+  const p = byId(o.pid); if (!p) return;
+  const K = SIZEK[o.kind], v = varsOf(p)[o.vi] || varsOf(p)[0], c = catOf(p.cat) || {}, sz = K.show(o.n) + (o.about ? ' (حدود؛ با نوار کاغذ)' : '');
+  const r = { id: String(Date.now()).slice(-6), at: Date.now(), status: 'review', kind: 'size', type: CAT2TYPE[p.cat] || c.name || 'سایر', karat: fa(v.k) + ' عیار', metal: 'طلای ' + metalName(o.metal), stone: '', weight: `${fw(v.w)} گرم${v.size ? ` (در ${K.show(sizeNum(v.size, o.kind))})` : ''}`, size: sz, chain: '',
+    desc: `همین طرح، «${p.name}»، با ${sz}.`, when: '', channel: '', ctime: '', name, phone, ref: p.id, photos: [],
+    /* what the automation needs even if the product changes later: its photo and details at the time of the order */
+    product: { id: p.id, name: p.name, slug: p.slug, cat: p.cat, img: p.img, karat: v.k, metal: o.metal, w: v.w, size: v.size || '', sizeKind: o.kind, want: o.n } };
+  const list = allReqs(); list.unshift(r);
+  if (!putReqs(list)) { toast('ذخیره‌ی سفارش ممکن نشد. دوباره امتحان کنید.'); return; }
+  PZO = null; justSent = r.id; location.hash = '#req-' + r.id;
+}
 function product(p) {
   const c = catOf(p.cat);
   const vs = varsOf(p), hasSize = vs.some((v) => v.size), multiK = new Set(vs.map((v) => v.k)).size > 1;
-  const sr = (store.get('sizes', {}) || {}).ring || {}, my = pdpSize || sr.v, myAbout = pdpSize ? !!(SZ.res && SZ.res.v === pdpSize && SZ.res.r) : !!sr.r;
+  const kind = pzKind(p), K = SIZEK[kind], w = K ? pzShown(p) : null;
   let vi = vs.findIndex((v) => !v.out); if (vi < 0) vi = 0;
-  if (hasSize && my) { let best = Infinity; vs.forEach((v, i) => { const d = Math.abs(+toLatin(v.size) - my); if (!v.out && d < best) { best = d; vi = i; } }); }
-  else if (hasSize && !my) { const i54 = vs.findIndex((v) => +toLatin(v.size) === 54 && !v.out); if (i54 >= 0) vi = i54; }
+  const st = K ? pzState(p, w ? w.raw : '', vs[vi].k) : null; if (st && st.ok) vi = st.i;
   pdpVi = vi; pdpPid = p.id;
-  const sizes = vs.length > 1 ? `<div style="display:flex;flex-direction:column;gap:8px"><span class="kick" id="sz-l">${hasSize ? 'سایز' : 'عیار'}${hasSize && my ? ` <span style="font-weight:400">(سایز شما ${myAbout ? 'حدود ' : ''}${fa(my)})</span>` : ''}</span><div class="sizes" role="radiogroup" aria-labelledby="sz-l">${vs.map((v, i) => `<button class="chip ${i === vi ? 'on' : ''}" type="button" role="radio" data-act="pvar" data-i="${i}" aria-checked="${i === vi}"${v.out ? ' disabled aria-disabled="true" title="ناموجود"' : ''}>${vlab(v, hasSize, multiK)}</button>`).join('')}</div>${hasSize ? `<a class="szlink" href="#sizer" data-szfrom="pdp" data-pid="${p.id}" data-szkind="ring">${I.ruler}سایزم را نمی‌دانم</a>` : ''}</div>` : '';
+  const sizes = K ? pzBox(p, w, st, vi) : vs.length > 1 ? `<div style="display:flex;flex-direction:column;gap:8px"><span class="kick" id="sz-l">${hasSize ? 'سایز' : 'عیار'}</span><div class="sizes" role="radiogroup" aria-labelledby="sz-l">${vs.map((v, i) => `<button class="chip ${i === vi ? 'on' : ''}" type="button" role="radio" data-act="pvar" data-i="${i}" aria-checked="${i === vi}"${v.out ? ' disabled aria-disabled="true" title="ناموجود"' : ''}>${vlab(v, hasSize, multiK)}</button>`).join('')}</div></div>` : '';
   const others = P.filter((x) => x.id !== p.id && x.cat === p.cat).concat(P.filter((x) => x.id !== p.id && x.cat !== p.cat)).slice(0, 8).map((x) => x.id);
   const inWish = wish.includes(p.id), pp = priceCalc(p, vs[vi]);
   const defMetal = p.metal, out = p.stock === 'out', camp = pp.d ? campLive() : null;
@@ -1953,7 +2078,7 @@ function product(p) {
     <div style="display:flex;flex-direction:column;gap:10px"><span class="kick" id="metal-l">رنگ طلا: ${metalName(defMetal)}</span><div class="metal" role="radiogroup" aria-labelledby="metal-l">${METALS.filter((m) => p.metals.includes(m.k)).map((m) => `<button type="button" role="radio" data-act="metal" data-m="${m.k}" aria-checked="${m.k === defMetal}" aria-label="طلای ${m.n}" style="--c:${m.c}"></button>`).join('')}</div></div>
     ${sizes}
     <div style="display:flex;flex-direction:column;gap:10px;margin-top:6px">
-      ${out ? `<a class="btn block add-inline" href="#bespoke" data-from="${p.id}">سفارش ساخت مشابه</a>` : `<button class="btn block add-inline" type="button" data-act="add" data-id="${p.id}">افزودن به سبد خرید</button>`}
+      <span class="pd-cta" id="pd-cta">${pdCta(p, st, 'btn block add-inline')}</span>
       <button class="btn o block wish-inline" type="button" data-act="wish" data-id="${p.id}" aria-pressed="${inWish}">${inWish ? 'در علاقه‌مندی‌ها' : 'افزودن به علاقه‌مندی‌ها'}</button>
       ${out ? '' : `<a class="cta" href="#bespoke" data-from="${p.id}" style="align-self:center">سفارش این طرح با تغییرات دلخواه</a>`}
     </div>
@@ -1964,7 +2089,7 @@ function product(p) {
   </div>
 </div>
 <section class="sec"><h2 class="t-sec">شاید بپسندید</h2>${rail('r-more', others)}</section>
-<div class="buybar"><button class="sq" type="button" data-act="wish" data-id="${p.id}" aria-pressed="${inWish}" aria-label="افزودن به علاقه‌مندی‌ها">${I.heartLg}</button>${out ? `<a class="btn" href="#bespoke" data-from="${p.id}">سفارش ساخت مشابه</a>` : `<button class="btn" type="button" data-act="add" data-id="${p.id}">افزودن به سبد خرید</button>`}</div>`;
+<div class="buybar"><button class="sq" type="button" data-act="wish" data-id="${p.id}" aria-pressed="${inWish}" aria-label="افزودن به علاقه‌مندی‌ها">${I.heartLg}</button><span class="pd-cta" id="pb-cta">${pdCta(p, st, 'btn')}</span></div>`;
 }
 
 function bagView() {
@@ -2617,11 +2742,13 @@ function szDone() {
 function szUse() {
   const r = SZ.res; if (!r) return;
   if (SZ.from === 'bespoke') { if (!bzDraft) bzDraft = { v: {}, step: 2 }; bzDraft.v.size = r.label; bzDraft.ret = true; }
-  if (SZ.from === 'pdp') pdpSize = r.v;
+  if (SZ.from === 'pdp') { /* ring: European size; bracelet: length in cm (result in mm); bangle: inside diameter in mm */
+    const kind = r.kind, x = kind === 'wrist' ? r.v / 10 : kind === 'bangle' ? Math.round(r.v) : r.v;
+    if (SIZEK[kind]) pzWant[kind] = { raw: SIZEK[kind].short(x), about: !!r.r, pid: SZ.pid };
+  }
   goBack();
 }
 
-let pdpSize = null;
 
 /* custom order as a four-step flow: one question per screen, answers kept while moving around */
 const BZ_TYPES = [['انگشتر', 'pr/3'], ['حلقه', 'pr/1'], ['گردنبند', 'pr/21'], ['آویز', 'pr/29'], ['دستبند', 'pr/6'], ['بنگل', 'pr/14'], ['النگو', 'pr/16'], ['گوشواره', 'pr/17'], ['سرویس کامل', 'set'], ['سایر', 'other']];
@@ -2801,12 +2928,13 @@ const photosRow = (r) => (r.photos && r.photos.length ? `<div class="rthumbs">${
 function requestView(r) {
   const si = r.status === 'cancel' ? -1 : Math.max(0, STATUS.findIndex((s) => s[0] === r.status)), fresh = justSent === r.id;
   const mine = session() === r.phone, miss = mine ? accMissing(me()) : [], needAcc = mine && miss.length && !['cancel', 'sent'].includes(r.status);
-  return `<div class="page-head wrap"><span class="kick">سفارش اختصاصی</span><h1>درخواست ${fa(r.id)}</h1><span class="rstat" data-s="${designWait(r) ? 'wait' : r.status}">${reqStatusName(r)}</span></div>
+  return `<div class="page-head wrap"><span class="kick">${r.kind === 'size' ? 'سفارش ساخت با سایز شما' : 'سفارش اختصاصی'}</span><h1>درخواست ${fa(r.id)}</h1><span class="rstat" data-s="${designWait(r) ? 'wait' : r.status}">${reqStatusName(r)}</span></div>
 <div class="bform">
   ${fresh ? `<div class="okbox" role="status">${I.check}<div><b>درخواست شما ثبت شد.</b><br>کارشناسان رستا برای بررسی طرح و قیمت ${!r.channel || r.channel === 'تماس تلفنی' ? `با شماره‌ی ${fa(r.phone)} تماس می‌گیرند` : `در ${r.channel} به شماره‌ی ${fa(r.phone)} پیام می‌دهند`}${r.ctime && r.ctime !== 'فرقی نمی‌کند' ? '، ترجیحاً ' + r.ctime : ''}. وضعیت درخواست را همین‌جا و در «سفارش‌های من» دنبال کنید.${newAcct === r.phone ? `<br>حساب رستای شما با شماره‌ی <span dir="ltr">${phFa(r.phone)}</span> ساخته شد؛ طرح نهایی را در همین حساب می‌بینید و تأیید می‌کنید.` : ''}${r.noPhotos ? '<br>عکس‌ها به‌خاطر حجم زیاد ذخیره نشدند؛ هنگام تماس می‌توانید بفرستید.' : ''}</div></div>` : ''}
   ${r.design ? designSec(r) : ''}
   ${needAcc ? `<button class="acc-need" type="button" data-act="pf-go" data-h="#req-${r.id}"><span><b>حسابتان را کامل کنید</b><small>برای ساخت و ارسال قطعه لازم است: ${miss.join('، ')}</small></span>${I.fwd}</button>` : ''}
   <section aria-labelledby="st-h"><h2 class="sh" id="st-h">وضعیت</h2><ol class="tline">${STATUS.map(([, n], i) => `<li class="${i < si ? 'past' : i === si ? 'now' : ''}"${i === si ? ' aria-current="step"' : ''}><i></i>${n}</li>`).join('')}</ol></section>
+  ${r.kind === 'size' && r.product ? `<section aria-labelledby="pr-h"><h2 class="sh" id="pr-h">طرح</h2><a class="bref" href="#p-${r.product.id}"><span class="im"><img class="wb" src="${IMG(r.product.img)}" alt=""></span><span><small>همین طرح با سایز شما</small><b>${esc(r.product.name)}</b></span></a></section>` : ''}
   <section aria-labelledby="sp-h"><h2 class="sh" id="sp-h">مشخصات</h2><dl class="specs">${specRows(r)}</dl></section>
   ${r.photos && r.photos.length ? `<section aria-labelledby="ph-h"><h2 class="sh" id="ph-h">عکس‌های نمونه</h2>${photosRow(r)}</section>` : ''}
   <div class="acts"><a class="btn o" href="#orders">سفارش‌های من</a><a class="btn" href="#home">بازگشت به فروشگاه</a></div>
@@ -3117,7 +3245,7 @@ document.addEventListener('click', (e) => {
   if (tabLink && tabLink.getAttribute('href') === '#' + cur) { e.preventDefault(); window.scrollTo({ top: 0, behavior: reduced.matches ? 'auto' : 'smooth' }); return; }
   const tl = e.target.closest('.bzt'); if (tl && bzStep === 0 && Date.now() - lastPointer < 900 && !bzAdv) bzAdv = setTimeout(() => { bzAdv = 0; if (bzVal('type') && bzStep === 0) bzTo(1); }, 280);
   const szl = e.target.closest('a[href="#sizer"]');
-  if (szl) { const t = szl.dataset.szfrom === 'bespoke' ? bzVal('type') : ''; Object.assign(SZ, { from: szl.dataset.szfrom || null, pid: +szl.dataset.pid || null, kind: szl.dataset.szkind || (/دستبند|بنگل|النگو/.test(t) ? 'wrist' : 'ring'), mode: /بنگل|النگو/.test(t) ? 'bangle' : 'wrist', screen: 'home', res: null }); if (t) bzSave(); }
+  if (szl) { const t = szl.dataset.szfrom === 'bespoke' ? bzVal('type') : ''; Object.assign(SZ, { from: szl.dataset.szfrom || null, pid: +szl.dataset.pid || null, kind: szl.dataset.szkind || (/دستبند|بنگل|النگو/.test(t) ? 'wrist' : 'ring'), mode: szl.dataset.szmode || (/بنگل|النگو/.test(t) ? 'bangle' : 'wrist'), screen: szl.dataset.szfrom === 'pdp' && szl.dataset.szmode ? 'strip' : 'home', res: null }); if (t) bzSave(); }
   const bl = e.target.closest('a[href="#bespoke"]'); if (bl) { bespokeRef = bl.dataset.from ? +bl.dataset.from : null; bespokeType = bl.dataset.btype || null; bespokeIdea = bl.dataset.idea || null; bespokeFocus = bl.dataset.bfocus || null; }
   const b = e.target.closest('[data-act],[data-rail]'); if (!b) return;
   if (b.dataset.rail) { const t = document.getElementById(b.dataset.rail); if (t) t.scrollBy({ left: (t.clientWidth + 22) * (b.dataset.dir === 'next' ? -1 : 1), behavior: 'smooth' }); return; }
@@ -3153,17 +3281,17 @@ document.addEventListener('click', (e) => {
     });
     toast(on ? 'به علاقه‌مندی‌ها اضافه شد <a href="#wish">دیدن</a>' : 'از علاقه‌مندی‌ها برداشته شد');
   }
+  else if (act === 'pvar' && $('#pz-in')) { const p = byId(pdpPid); if (!p || b.disabled) return; const v = varsOf(p)[+b.dataset.i]; pdpVi = +b.dataset.i; $('#pz-in').value = SIZEK[pzKind(p)].short(sizeNum(v.size, pzKind(p))); pzUpdate(p); }
+  else if (act === 'pz-order') { const p = byId(id); if (p) pzOrder(p); }
   else if (act === 'pvar') { const p = byId(pdpPid); if (!p || b.disabled) return; pdpVi = +b.dataset.i; b.parentElement.querySelectorAll('.chip').forEach((c) => { c.classList.toggle('on', c === b); c.setAttribute('aria-checked', String(c === b)); }); const v = varsOf(p)[pdpVi], bx = $('#pbox'); if (bx) bx.innerHTML = pboxHTML(v, priceCalc(p, v)); }
   else if (act === 'howp') { const w = b.closest('.howp'); w.classList.toggle('on'); }
-  else if (act === 'add') {
-    const p = byId(id), mt = view.querySelector('.metal [aria-checked="true"]'), vi = pdpPid === p.id ? pdpVi : 0, v = varsOf(p)[vi] || varsOf(p)[0];
-    const size = v.size ? toLatin(v.size) : null, metal = mt ? mt.dataset.m : 'zard';
-    const ex = bag.find((x) => x.id === id && (x.v || 0) === vi && (x.metal || 'zard') === metal); if (ex) ex.qty++; else bag.push({ id, qty: 1, size, metal, v: vi });
-    saveBag(); buzz();
-    document.querySelectorAll('.tabbar [data-bag-count]').forEach((el) => { el.classList.remove('bump'); void el.offsetWidth; el.classList.add('bump'); });
-    openSheet('به سبد خرید اضافه شد', `<div class="added"><span class="im"><img class="wb ld" src="${IMG(p.img)}" alt=""></span><div><b>${p.name}</b><span>طلای ${metalName(metal)} ${fa(v.k)} عیار${size ? '، سایز ' + fa(size) : ''}</span><span>${money(priceCalc(p, v).total)}</span></div></div>
-<div class="acts"><button class="btn o" type="button" data-act="sheet-close">ادامه‌ی خرید</button><a class="btn" href="#bag" data-act="sheet-close">دیدن سبد خرید</a></div>`);
+  else if (act === 'add' && pdpPid === id && $('#pz-in')) { /* a piece with sizes: the size must be given, and a size not ready is made to order */
+    const p = byId(id), st = pzUpdate(p), hasSize = varsOf(p).some((v) => v.size), inp = $('#pz-in');
+    if (st && (st.bad || (st.empty && hasSize))) { const n = $('#pz-st'); if (st.empty) { n.className = 'pz-st bad'; n.textContent = 'اول سایزتان را بنویسید یا یکی از سایزهای آماده را بزنید.'; } inp.setAttribute('aria-invalid', 'true'); inp.scrollIntoView({ block: 'center', behavior: reduced.matches ? 'auto' : 'smooth' }); inp.focus({ preventScroll: true }); return; }
+    if (st && (st.out || st.none)) { pzOrder(p); return; }
+    addToBag(p);
   }
+  else if (act === 'add') addToBag(byId(id));
   else if (act === 'qty') { const it = bag[+b.dataset.i]; it.qty = Math.max(1, it.qty + (+b.dataset.d)); saveBag(); rerender(); }
   else if (act === 'remove') { bag.splice(+b.dataset.i, 1); saveBag(); rerender(); }
   else if (act === 'pay') toast('در نسخه‌ی نهایی، این دکمه به درگاه پرداخت بانکی وصل می‌شود.');
@@ -3265,6 +3393,7 @@ document.addEventListener('submit', (e) => {
   if (e.target.id === 'co-form') { e.preventDefault(); placeOrder(e.target); }
   if (e.target.id === 'login-form') { e.preventDefault(); loginSubmit(e.target); }
   if (e.target.id === 'otp-f') { e.preventDefault(); otpCheck(); }
+  if (e.target.id === 'pzo-f') { e.preventDefault(); pzoSubmit(e.target); }
   if (e.target.id === 'pf-form') { e.preventDefault(); saveProfile(e.target); }
   if (e.target.id === 'bespoke-form') { e.preventDefault(); submitBespoke(e.target); }
   if (e.target.id === 'alert-f') { e.preventDefault(); saveAlert(e.target); }

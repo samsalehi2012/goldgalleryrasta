@@ -116,6 +116,8 @@ const LISTS_DEF = {
 };
 const PLURAL_DEF = { halghe: 'حلقه‌ها', angoshtar: 'انگشترها', dastband: 'دستبندها', bangle: 'بنگل‌ها', alangoo: 'النگوها', goshvare: 'گوشواره‌ها', gardanband: 'گردنبندها', pelak: 'پلاک‌ها', accessory: 'اکسسوری‌ها' };
 const CATIMG_DEF = { wedding: 'pr/2m', angoshtar: 'pr/3m', gardanband: 'pr/21m', goshvare: 'pr/17m', dastband: 'pr/9m', halghe: 'pr/1m', bangle: 'pr/14m', alangoo: 'pr/16m', pelak: 'pr/30m', accessory: 'pr/35m' };
+/* what kind of size a category's pieces take; the panel changes it per category (none = no size, e.g. earrings) */
+const SIZEK_DEF = { halghe: 'ring', angoshtar: 'ring', dastband: 'wrist', bangle: 'bangle', alangoo: 'bangle' };
 const CAT2TYPE_DEF = { angoshtar: 'انگشتر', halghe: 'حلقه', gardanband: 'گردنبند', pelak: 'آویز', dastband: 'دستبند', bangle: 'بنگل', alangoo: 'النگو', goshvare: 'گوشواره', accessory: 'سایر' };
 /* default banner per category: image, focus, short text (all editable in the panel) */
 const CATDEF = {
@@ -204,7 +206,7 @@ const SEO_DEF = {
 
 /* ---------- merge defaults with what the admin saved ---------- */
 function normC(c) {
-  return Object.assign({ plural: PLURAL_DEF[c.slug] || c.name, tile: CATIMG_DEF[c.slug] || c.img, btype: CAT2TYPE_DEF[c.slug] || 'سایر', content: '', faq: [], seoTitle: '', seoDesc: '' }, c);
+  return Object.assign({ plural: PLURAL_DEF[c.slug] || c.name, tile: CATIMG_DEF[c.slug] || c.img, btype: CAT2TYPE_DEF[c.slug] || 'سایر', sizeKind: SIZEK_DEF[c.slug] || 'none', content: '', faq: [], seoTitle: '', seoDesc: '' }, c);
 }
 function normP(p) {
   const q = Object.assign({ slug: '', desc: '', karat: 18, ojrat: '', tags: [], stock: p.ready === false ? 'order' : 'ready', status: 'pub', seoTitle: '', seoDesc: '', added: 0 }, p);
@@ -245,6 +247,22 @@ const rnd = (x) => Math.round(x / 1000) * 1000;
 const rateFor = (k, S) => rnd((+(S || SETTINGS).rate || 0) * (+k || 18) / 18);
 /* variants: one row per size (or karat) with its own weight; a product without sizes has one row */
 const RING_SIZES = [48, 50, 52, 54, 56, 58, 60];
+/* size kinds: ring = European size (inside round, mm); wrist = bracelet length in cm; bangle = inside diameter in mm.
+   sizer: [kind, mode] for the store's size finder; tol: two sizes this close are the same size */
+const faDec = (x) => toFa(String(+(+x).toFixed(1))).replace('.', '٫');
+const SIZEK = {
+  ring: { n: 'سایز انگشتر', lab: 'سایز شما', unit: '', ph: 'مثلاً ۵۴', min: 40, max: 75, tol: 0.01, quick: RING_SIZES, qn: 'سایزهای انگشتر (۴۸ تا ۶۰)', head: 'سایز', show: (x) => 'سایز ' + faDec(x), short: (x) => faDec(x), sizer: ['ring', ''], opt: 'سایز انگشتر (اروپایی: دور داخلی به میلی‌متر، مثل ۵۴)' },
+  wrist: { n: 'طول دستبند', lab: 'طول دستبند شما', unit: 'سانتی‌متر', ph: 'مثلاً ۱۷٫۵', min: 12, max: 25, tol: 0.05, quick: [16, 17, 18, 19, 20], qn: 'طول‌های دستبند (۱۶ تا ۲۰ سانتی‌متر)', head: 'طول (سانتی‌متر)', show: (x) => 'طول ' + faDec(x) + ' سانتی‌متر', short: (x) => faDec(x), sizer: ['wrist', 'wrist'], opt: 'طول دستبند (سانتی‌متر، مثل ۱۷٫۵)' },
+  bangle: { n: 'قطر النگو', lab: 'قطر داخلی', unit: 'میلی‌متر', ph: 'مثلاً ۶۲', min: 50, max: 80, tol: 0.01, quick: [58, 60, 62, 64, 66, 68], qn: 'قطرهای النگو (۵۸ تا ۶۸ میلی‌متر)', head: 'قطر (میلی‌متر)', show: (x) => 'قطر داخلی ' + faDec(x) + ' میلی‌متر', short: (x) => faDec(x), sizer: ['wrist', 'bangle'], opt: 'قطر داخلی النگو و بنگل (میلی‌متر، مثل ۶۲)' }
+};
+const sizeKindOfCat = (c) => (c && SIZEK[c.sizeKind || SIZEK_DEF[c.slug]] ? c.sizeKind || SIZEK_DEF[c.slug] : '');
+/* a size typed by a person: Persian or Latin digits, «٫» «/» «,» or «.» as the decimal mark; a bracelet written in mm becomes cm */
+function sizeNum(x, kind) {
+  const t = toEn(String(x == null ? '' : x)).replace(/[٫/,،]/g, '.').replace(/[^\d.]/g, '');
+  let n = t && /^\d+(\.\d+)?$/.test(t) ? parseFloat(t) : NaN;
+  if (kind === 'wrist' && n >= 100) n /= 10;
+  return n;
+}
 function varsOf(p) {
   const base = { size: '', k: +p.karat || 18, w: +p.w || 0, out: false };
   if (Array.isArray(p.vars) && p.vars.length) return p.vars.map((v) => Object.assign({}, base, v, { k: +v.k || base.k, w: +v.w || 0 }));
