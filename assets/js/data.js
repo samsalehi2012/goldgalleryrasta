@@ -145,7 +145,12 @@ const CATDEF = {
   'page-shipping': ['banner_m', 'center 50%', 'ارسال بیمه‌شده، و شرایط بازگشت و تعویض.'],
   'page-warranty': ['pr/1m', 'center 45%', 'اصالت طلا و فاکتور رسمی برای هر قطعه.'],
   'page-terms': ['pr/7m', 'center 50%', 'شرایط استفاده از فروشگاه اینترنتی رستا.'],
-  'page-privacy': ['pr/16m', 'center 50%', 'اطلاعاتی که از شما می‌گیریم و چطور نگه داشته می‌شود.']
+  'page-privacy': ['pr/16m', 'center 50%', 'اطلاعاتی که از شما می‌گیریم و چطور نگه داشته می‌شود.'],
+  /* size guide pages: the banner text is the one line under the title */
+  'page-size-guide': ['pr/1m', 'center 40%', 'سایز انگشتر، دستبند و النگوی خودتان را در خانه، با گوشی یا لپ‌تاپ پیدا کنید.'],
+  'page-ring-size': ['pr/3m', 'center 50%', 'سایزتان را در یک دقیقه با گوشی یا لپ‌تاپ پیدا کنید؛ با یک انگشتر یا یک نوار کاغذ.'],
+  'page-bracelet-size': ['pr/13m', 'center 55%', 'دور مچتان را با یک نوار کاغذ و صفحه‌ی گوشی اندازه بگیرید و طول دستبند را ببینید.'],
+  'page-bangle-size': ['pr/15m', 'center 50%', 'قطر النگو را با یک نوار کاغذ دور دست و صفحه‌ی گوشی پیدا کنید.']
 };
 /* store pages with their own banner (besides categories, collections and text pages): key, name, link, product list */
 const BANPAGES = [
@@ -195,8 +200,36 @@ const PAGES_DEF = [
   { slug: 'shipping', title: 'ارسال و بازگشت', body: '## ارسال\nهمه‌ی قطعه‌ها بیمه‌شده ارسال می‌شوند. [روش‌ها، زمان و هزینه‌ی ارسال]\n\n## بازگشت و تعویض\n[شرایط و مهلت بازگشت یا تعویض]', seoTitle: '', seoDesc: '' },
   { slug: 'warranty', title: 'ضمانت و اصالت', body: 'همه‌ی قطعه‌های رستا از طلای ۱۸ عیار (۷۵۰) ساخته می‌شوند و با فاکتور رسمی فروخته می‌شوند.\n\n[شرایط ضمانت]', seoTitle: '', seoDesc: '' },
   { slug: 'terms', title: 'شرایط استفاده', body: '[متن شرایط استفاده]', seoTitle: '', seoDesc: '' },
-  { slug: 'privacy', title: 'حریم خصوصی', body: '[متن حریم خصوصی: چه اطلاعاتی از مشتری گرفته می‌شود و چطور نگه داشته می‌شود]', seoTitle: '', seoDesc: '' }
+  { slug: 'privacy', title: 'حریم خصوصی', body: '[متن حریم خصوصی: چه اطلاعاتی از مشتری گرفته می‌شود و چطور نگه داشته می‌شود]', seoTitle: '', seoDesc: '' },
+  /* size guide pages (fixed addresses, the size finder on top; size table and picture guides come from the code):
+     one page per search («سایز انگشتر», «سایز دستبند», «سایز النگو») instead of size text on the homepage */
+  { slug: 'size-guide', size: 'hub', title: 'راهنمای سایز', body: '', faq: [], seoTitle: 'راهنمای سایز طلا: انگشتر، دستبند و النگو | رستا', seoDesc: 'سایز انگشتر، طول دستبند و قطر النگوی خودتان را در خانه با گوشی یا لپ‌تاپ پیدا کنید؛ رایگان و بدون رفتن به گالری.' },
+  { slug: 'ring-size', size: 'ring', title: 'سایز انگشتر و حلقه', body: '', faq: [
+    { q: 'انگشتر ندارم؛ سایزم را چطور پیدا کنم؟', a: 'با «نوار کاغذ دور انگشت»: یک نوار باریک کاغذ را دور پایین انگشت بپیچید، جای رسیدن سرِ نوار را با خودکار علامت بزنید و طولش را روی خط‌کش سایزیاب بگیرید. نتیجه تا یک سایز بالا یا پایین تقریبی است و کارشناس رستا پیش از ساخت، سایز را با شما چک می‌کند.' },
+    { q: 'سایز انگشتر اروپایی یعنی چه؟', a: 'سایزهای رستا اروپایی‌اند: عدد سایز همان دور داخلی انگشتر به میلی‌متر است. سایز ۵۴ یعنی دور داخلی ۵۴ میلی‌متر و قطر داخلی حدود ۱۷٫۲ میلی‌متر.' },
+    { q: 'سایز حلقه‌ی ازدواج یا هدیه‌ی سورپرایز را چطور بفهمم؟', a: 'یکی از انگشترهای او را که به همان انگشت می‌خورد قرض بگیرید و روی دایره‌ی سایزیاب بگذارید. برای حلقه‌ی ست، سایز هر نفر جدا گرفته می‌شود.' },
+    { q: 'چه وقتی اندازه بگیرم؟', a: 'انگشت عصرها و در هوای گرم کمی درشت‌تر است و صبح و در سرما کمی باریک‌تر. عصر و در دمای معمولی اندازه بگیرید. اگر بند انگشتتان درشت است، انگشتر باید از روی بند رد شود.' },
+    { q: 'سایزیاب روی لپ‌تاپ هم کار می‌کند؟', a: 'بله؛ یک بار صفحه را با کارت بانکی یا کارت ملی تنظیم می‌کنید. دقیق‌ترین نتیجه روی گوشی است که روی میز خوابیده باشد.' },
+    { q: 'بعد از خرید می‌شود سایز انگشتر را عوض کرد؟', a: '[شرایط کوچک و بزرگ کردن انگشتر در رستا: هزینه و زمان]' }
+  ], seoTitle: 'سایز انگشتر: اندازه‌گیری آنلاین + جدول سایز | رستا', seoDesc: 'سایز انگشتر و حلقه‌تان را در یک دقیقه با گوشی پیدا کنید؛ با یک انگشتر یا یک نوار کاغذ. جدول سایز اروپایی با دور و قطر داخلی.' },
+  { slug: 'bracelet-size', size: 'wrist', title: 'سایز دستبند طلا', body: '', faq: [
+    { q: 'طول دستبند با دور مچ چه فرقی دارد؟', a: 'دستبند کمی از دور مچ بلندتر است تا راحت روی مچ بنشیند. سایزیاب رستا ۱٫۵ سانتی‌متر به دور مچ اضافه می‌کند و آن را به نزدیک‌ترین نیم سانتی‌متر گرد می‌کند؛ مثلاً دور مچ ۱۶ سانتی‌متر یعنی دستبند ۱۷٫۵ سانتی‌متر.' },
+    { q: 'نوار کاغذ را کجای مچ بپیچم؟', a: 'درست کنار برآمدگی استخوان مچ، همان جایی که دستبند می‌نشیند. نوار باید صاف و چسبیده به پوست باشد، نه شل و نه سفت.' },
+    { q: 'دستبند آزادتر یا تنگ‌تر بخواهم چه کنم؟', a: 'برای دستبند تنگ‌تر حدود نیم سانتی‌متر کم کنید و برای دستبندی که آویزان‌تر بنشیند نیم تا یک سانتی‌متر اضافه کنید. در سفارش اختصاصی، طول دلخواهتان را بنویسید.' },
+    { q: 'نوار از صفحه‌ی گوشی بلندتر است؛ چه کنم؟', a: 'نوار را از وسط تا کنید و «دولا» را بزنید؛ سایزیاب طول را خودش دو برابر حساب می‌کند. روی گوشی کوچک، «چهارلا» هم هست.' },
+    { q: 'بعد از خرید می‌شود طول دستبند را عوض کرد؟', a: '[شرایط کوتاه و بلند کردن دستبند در رستا]' }
+  ], seoTitle: 'سایز دستبند طلا: اندازه‌گیری دور مچ در خانه | رستا', seoDesc: 'دور مچتان را با یک نوار کاغذ و صفحه‌ی گوشی اندازه بگیرید و طول مناسب دستبند طلا را ببینید؛ با جدول دور مچ و طول دستبند.' },
+  { slug: 'bangle-size', size: 'bangle', title: 'سایز النگو و بنگل', body: '', faq: [
+    { q: 'چرا النگو دو اندازه لازم دارد؟', a: 'النگو بسته است و باید از پهن‌ترین قسمت دست رد شود؛ قطر داخلی‌اش از دور دست درمی‌آید. دور مچ هم گرفته می‌شود تا معلوم شود النگو روی مچ چقدر جا دارد. سایزیاب هر دو را پشت سر هم می‌پرسد.' },
+    { q: 'نوار را دور دست چطور بپیچم؟', a: 'شست را به سمت کف دست جمع کنید، مثل وقتی که النگو را دست می‌کنید، و نوار را دور پهن‌ترین قسمت دست بپیچید. اگر شست باز بماند، قطر کوچک‌تر از اندازه‌ی واقعی درمی‌آید.' },
+    { q: 'قطر النگوی خودم را چطور اندازه بگیرم؟', a: 'النگویی را که اندازه‌تان است روی یک خط‌کش بگذارید و فاصله‌ی لبه‌ی داخلی تا لبه‌ی داخلی روبه‌رو را، از پهن‌ترین جا، به میلی‌متر بخوانید. این همان قطر داخلی است.' },
+    { q: 'بعد از خرید می‌شود سایز النگو را عوض کرد؟', a: '[شرایط تعویض یا تغییر سایز النگو و بنگل در رستا]' }
+  ], seoTitle: 'سایز النگو و بنگل: قطر النگو را در خانه پیدا کنید | رستا', seoDesc: 'قطر داخلی النگو و بنگل را با یک نوار کاغذ دور دست و صفحه‌ی گوشی پیدا کنید؛ با جدول دور دست و قطر النگو.' }
 ];
+/* size guide pages by address → kind of size. They always exist: a panel that saved its pages before they were added gets them too */
+const SIZEPG = { 'size-guide': 'hub', 'ring-size': 'ring', 'bracelet-size': 'wrist', 'bangle-size': 'bangle' };
+const SIZEPG_OF = { ring: 'ring-size', wrist: 'bracelet-size', bangle: 'bangle-size' };
+const withSizePages = (list) => { const l = Array.isArray(list) ? list.slice() : []; PAGES_DEF.filter((d) => SIZEPG[d.slug] && !l.some((x) => x && x.slug === d.slug)).forEach((d) => l.push(JSON.parse(JSON.stringify(d)))); return l; };
 const SEO_DEF = {
   tProduct: 'خرید و قیمت {نام} | رستا',
   dProduct: 'خرید {نام} از طلای {عیار} عیار، وزن {وزن} گرم، با قیمت روز طلا، فاکتور رسمی و ارسال بیمه‌شده از گالری طلای رستا.',
@@ -234,8 +267,9 @@ const CATIMG = Object.assign({ wedding: 'pr/2m' }, Object.fromEntries(CATS.map((
 const CAT2TYPE = Object.fromEntries(CATS.map((c) => [c.slug, c.btype]));
 const SETTINGS = Object.assign({}, SETTINGS_DEF, RDB.settings || {}, { ship: Object.assign({}, SETTINGS_DEF.ship, (RDB.settings || {}).ship || {}), works: Object.assign({}, SETTINGS_DEF.works, (RDB.settings || {}).works || {}), contact: Object.assign({}, SETTINGS_DEF.contact, (RDB.settings || {}).contact || {}), about: Object.assign({}, SETTINGS_DEF.about, (RDB.settings || {}).about || {}), bo: Object.assign({}, SETTINGS_DEF.bo, (RDB.settings || {}).bo || {}), rateSrc: Object.assign({}, SETTINGS_DEF.rateSrc, (RDB.settings || {}).rateSrc || {}), ojratDef: Object.assign({}, SETTINGS_DEF.ojratDef, (RDB.settings || {}).ojratDef || {}) });
 const CAMP = Object.assign({}, CAMP_DEF, RDB.camp || {});
-const PAGES = RDB.pages || PAGES_DEF;
-const POSTS = RDB.posts || [];
+const PAGES = withSizePages(RDB.pages || PAGES_DEF);
+/* the sample post «سایز انگشتر را در خانه…» competed with the ring size page for the same search; the panel swaps it for another sample */
+const POSTS = (RDB.posts || []).filter((x) => !(x && x.sample && x.slug === 'size-angoshtar-dar-khane'));
 /* sample portfolio pieces (marked sample, removable in the panel's settings): a browser whose panel never saved still sees them */
 const WORKS_SEED = [
   { t: 'پلاک طلا طرح هخامنشی', slug: 'pelak-tala-hakhamaneshi', imgs: [['feature_iran', 'پلاک طلای زرد با نقش سرباز هخامنشی، ساخت سفارشی رستا']], w: 4.2, bt: 'آویز', story: 'مشتری عکس یک نقش برجسته‌ی تخت‌جمشید را فرستاد و پلاکی برای هدیه‌ی سالگرد پدرش می‌خواست. طراحان رستا نقش را ساده‌تر و قابل‌ساخت کردند و پس از تأیید مدل سه‌بعدی، پلاک با طلای زرد ۱۸ عیار ساخته شد.', st: 'pub', d: 12 },

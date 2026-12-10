@@ -72,7 +72,7 @@ function freshDB() {
     lists: Object.assign(clone(LISTS_DEF), clone(r.lists || {})),
     settings: (() => { const s = Object.assign(clone(SETTINGS_DEF), clone(r.settings || {})); ['ship', 'contact', 'about', 'bo', 'rateSrc', 'ojratDef'].forEach((k) => { s[k] = Object.assign(clone(SETTINGS_DEF[k]), (r.settings || {})[k] || {}); }); return s; })(),
     camp: Object.assign(clone(CAMP_DEF), clone(r.camp || {})),
-    pages: clone(r.pages || PAGES_DEF),
+    pages: clone(withSizePages(r.pages || PAGES_DEF)),
     posts: clone(r.posts || []),
     works: clone(r.works || []),
     seo: (() => { const o = Object.assign(clone(SEO_DEF), clone(r.seo || {})); ['tProduct', 'dProduct'].forEach((k) => { if (/\{اجرت\}/.test(o[k] || '')) o[k] = SEO_DEF[k]; }); return o; })()
@@ -84,6 +84,7 @@ function freshCMS() {
     v: 2,
     slides: clone(o.v === 2 && Array.isArray(o.slides) ? o.slides : SLIDES.map((s, k) => Object.assign({ on: true }, s, (o.slides || [])[k] || {}))),
     trust: clone(o.trust && o.trust.length ? o.trust : DEF_TRUST),
+    sizeLink: o.sizeLink !== false,
     main: clone(o.main && o.main.length === 4 ? o.main : DEF_MAIN),
     cats: clone(o.cats || {})
   };
@@ -997,7 +998,7 @@ ${isNew ? '' : `<button class="btn bad sm" type="button" data-act="col-del" styl
 ACT['col-del'] = async () => { if (!(await ask('حذف کالکشن', 'کالکشن حذف می‌شود؛ محصولاتش سر جایشان می‌مانند.', 'حذف', 1))) return; db.cols = db.cols.filter((c) => c.slug !== ED.data.slug); persist(); setDirty(false); ED = null; toast('کالکشن حذف شد.'); location.hash = '#cols'; };
 
 /* homepage */
-const DESTS = () => [['#bespoke', 'سفارش اختصاصی'], ['#offers', 'تخفیف‌ها'], ['#gifts-list', 'هدیه‌ها'], ['#wedding', 'عقد و عروسی'], ['#new-list', 'تازه‌ها'], ['#loved-list', 'محبوب‌ترین‌ها'], ['#all', 'همه‌ی جواهرات'], ['#sizer', 'سایزیاب']]
+const DESTS = () => [['#bespoke', 'سفارش اختصاصی'], ['#offers', 'تخفیف‌ها'], ['#gifts-list', 'هدیه‌ها'], ['#wedding', 'عقد و عروسی'], ['#new-list', 'تازه‌ها'], ['#loved-list', 'محبوب‌ترین‌ها'], ['#all', 'همه‌ی جواهرات'], ['#size-guide', 'راهنمای سایز'], ['#ring-size', 'سایز انگشتر'], ['#bracelet-size', 'سایز دستبند'], ['#bangle-size', 'سایز النگو'], ['#sizer', 'سایزیاب']]
   .concat(db.cols.map((c) => ['#col-' + c.slug, 'کالکشن ' + c.name]), db.cats.map((c) => ['#cat-' + c.slug, 'دسته‌ی ' + c.name]), db.pages.map((p) => ['#page-' + p.slug, 'صفحه‌ی ' + p.title]));
 /* Jalali date ↔ ISO (Iran has no daylight saving: +03:30) */
 function j2g(jy, jm, jd) {
@@ -1018,7 +1019,7 @@ const HBLK = [
   ['works', 'نمونه‌کارها', 'both', 'آخرین نمونه‌کارهای منتشرشده، درست بعد از «سفارش اختصاصی»؛ جایی که مشتری تصمیم می‌گیرد سفارش بدهد. دسکتاپ: کارت‌ها کنار هم؛ گوشی: ردیف افقی. عکس، داستان و اجازه‌ی مشتری هر نمونه‌کار در بخش «نمونه‌کارها» ویرایش می‌شود. اگر نمونه‌کار منتشرشده‌ای نباشد، این بخش دیده نمی‌شود.'],
   ['feat', 'کالکشن‌های ویژه', 'd', 'دو کالکشن با عکس بزرگ و متن کوتاه. روی گوشی این بخش جدا نیست؛ همه‌ی کالکشن‌ها در بخش بعد به‌صورت کارت می‌آیند.'],
   ['cols', 'کالکشن‌ها', 'both', 'دسکتاپ: کالکشن‌هایی که ویژه نیستند، با عکس کوچک. گوشی: همه‌ی کالکشن‌ها به‌صورت کارت افقی.'],
-  ['trust', 'نشانه‌های اعتماد', 'both', 'سه جمله‌ی کوتاه با آیکون، پایین صفحه.'],
+  ['trust', 'نشانه‌های اعتماد', 'both', 'سه جمله‌ی کوتاه با آیکون، پایین صفحه؛ و پیوند «راهنمای سایز» کنارشان، تا گوگل و مشتری صفحه‌های سایز را از صفحه‌ی اصلی پیدا کنند بی‌آنکه متن تازه‌ای به صفحه اضافه شود.'],
   ['about', 'معرفی پایین صفحه', 'both', 'عنوان و متن کوتاه درباره‌ی رستا. تنها عنوان اصلی (H1) صفحه است و برای گوگل مهم است.']
 ];
 const devChips = (w) => (w === 'd' ? `<span class="dev">${I.monitor}فقط دسکتاپ</span>` : w === 'm' ? `<span class="dev">${I.mobile}فقط گوشی</span>` : `<span class="dev">${I.monitor}دسکتاپ</span><span class="dev">${I.mobile}گوشی</span>`);
@@ -1059,7 +1060,7 @@ VIEWS.home = () => {
   head('صفحه‌ی اصلی', null, `<button class="btn o sm pv-btn" type="button" data-act="pv-open">${I.eye}پیش‌نمایش</button><a class="btn o sm d-only" href="index.html" target="_blank" rel="noopener">${I.ext}باز کردن صفحه</a>`);
   const L = db.lists;
   editor({
-    data: { slides: cms.slides, camp: Object.assign(clone(db.camp), { _end: endParts(db.camp.end) }), main: cms.main, lists: { fresh: L.fresh || [], loved: L.loved || [] }, trust: cms.trust, bo: db.settings.bo, works: Object.assign({}, SETTINGS_DEF.works, db.settings.works || {}), about: db.settings.about, _feat: Object.fromEntries(db.cols.map((c) => [c.slug, !!c.feat])) },
+    data: { slides: cms.slides, camp: Object.assign(clone(db.camp), { _end: endParts(db.camp.end) }), main: cms.main, lists: { fresh: L.fresh || [], loved: L.loved || [] }, trust: cms.trust, sizeLink: cms.sizeLink !== false, bo: db.settings.bo, works: Object.assign({}, SETTINGS_DEF.works, db.settings.works || {}), about: db.settings.about, _feat: Object.fromEntries(db.cols.map((c) => [c.slug, !!c.feat])) },
     re: /^(camp\.on|slides\.\d+\.on|_feat\.)/,
     view: (d) => {
       const C = d.camp, end = Date.parse(partsISO(C._end)), left = Math.ceil((end - Date.now()) / 864e5), dests = DESTS(), open = VIEWSTATE.hopen || { slides: true };
@@ -1068,7 +1069,7 @@ VIEWS.home = () => {
       const SUM = {
         slides: fa(d.slides.filter((s) => s.on !== false).length) + ' اسلاید روشن', rate: tmn(numT(db.settings.rate)) + ' تومان، ' + (db.settings.rateSrc.mode === 'auto' ? 'خودکار' : 'دستی'), camp: campState,
         cats: d.main.map((k) => catName(k)).join('، '), lists: fa(d.lists.fresh.length) + ' تازه، ' + fa(d.lists.loved.length) + ' محبوب', bo: d.bo.title, works: !d.works.on ? 'خاموش' : db.works.filter((w) => w.status === 'pub').length ? `روشن، ${fa(Math.min(+d.works.n || 4, db.works.filter((w) => w.status === 'pub').length))} نمونه‌کار` : 'نمونه‌کار منتشرشده‌ای نیست',
-        feat: feats.slice(0, 2).map((c) => c.name).join(' و ') || 'هیچ‌کدام', cols: fa(nonFeat.length) + ' کالکشن روی دسکتاپ، ' + fa(db.cols.filter((c) => c.status !== 'draft').length) + ' روی گوشی', trust: fa(d.trust.filter(Boolean).length) + ' جمله', about: d.about.title
+        feat: feats.slice(0, 2).map((c) => c.name).join(' و ') || 'هیچ‌کدام', cols: fa(nonFeat.length) + ' کالکشن روی دسکتاپ، ' + fa(db.cols.filter((c) => c.status !== 'draft').length) + ' روی گوشی', trust: fa(d.trust.filter(Boolean).length) + ' جمله' + (d.sizeLink ? ' و راهنمای سایز' : ''), about: d.about.title
       };
       const BODY = {
         slides: `<div class="rows">${d.slides.map((s, i) => `<div class="rw"><div class="hd"><b>اسلاید ${fa(i + 1)}: ${esc(s.t || 'بی‌عنوان')}</b>${s.on === false ? chip('st-draft', 'پنهان') : ''}<button class="ib" type="button" data-act="row-mv" data-path="slides" data-i="${i}" data-d="-1" aria-label="بالاتر"${i ? '' : ' disabled'}>${I.up}</button><button class="ib" type="button" data-act="row-mv" data-path="slides" data-i="${i}" data-d="1" aria-label="پایین‌تر"${i < d.slides.length - 1 ? '' : ' disabled'}>${I.down}</button><button class="ib" type="button" data-act="row-rm" data-path="slides" data-i="${i}" aria-label="حذف اسلاید">${I.trash}</button></div>
@@ -1083,7 +1084,7 @@ ${fSw('نمایش این اسلاید', `slides.${i}.on`, s.on !== false)}<div c
         works: `<div class="stack">${fSw('نمایش نمونه‌کارها در صفحه‌ی اصلی', 'works.on', d.works.on !== false)}<div class="cols2">${fIn('عنوان', 'works.title', d.works.title)}${fSel('چند نمونه‌کار', 'works.n', String(d.works.n || 4), [['3', 'سه'], ['4', 'چهار'], ['6', 'شش'], ['8', 'هشت']])}</div>${fIn('متن کوتاه زیر عنوان', 'works.sub', d.works.sub, { hint: 'فقط روی دسکتاپ.' })}<p class="fh">جدیدترین نمونه‌کارهای منتشرشده نشان داده می‌شوند. <a href="#works" style="text-decoration:underline">نمونه‌کارها</a> را آن‌جا اضافه، ویرایش یا پنهان کنید.</p></div>`,
         feat: `<div class="stack"><span class="fl">کدام کالکشن‌ها ویژه باشند؟ (دو تای اول نمایش داده می‌شوند)</span>${db.cols.map((c) => `<label class="chk"><input type="checkbox" data-f="_feat.${c.slug}" data-t="b"${d._feat[c.slug] ? ' checked' : ''}><span>${esc(c.name)}</span><a class="small mute" href="#col-${c.slug}" style="margin-inline-start:auto;text-decoration:underline">عکس و متن ویژه</a></label>`).join('')}${feats.length > 2 ? noteBox('بیش از دو کالکشن ویژه است؛ فقط دو تای اول نمایش داده می‌شوند.', 1) : ''}</div>`,
         cols: `<p class="small">کالکشن‌ها، عکس و ترتیب قطعه‌هایشان در بخش <a href="#cols" style="text-decoration:underline">کالکشن‌ها</a> ویرایش می‌شوند.</p>`,
-        trust: `<div class="cols3">${[0, 1, 2].map((i) => fIn('جمله‌ی ' + fa(i + 1), `trust.${i}`, d.trust[i] || '')).join('')}</div>`,
+        trust: `<div class="stack"><div class="cols3">${[0, 1, 2].map((i) => fIn('جمله‌ی ' + fa(i + 1), `trust.${i}`, d.trust[i] || '')).join('')}</div>${fSw('پیوند «راهنمای سایز» کنار این جمله‌ها', 'sizeLink', d.sizeLink, 'چهارمین مورد همین ردیف، با آیکون خط‌کش. متن پیوند همان عنوان صفحه‌ی «راهنمای سایز» است.')}</div>`,
         about: `<div class="stack">${fIn('عنوان', 'about.title', d.about.title)}${fTa('متن', 'about.body', d.about.body, { rows: 4, max: 600, min: 150 })}</div>`
       };
       return `<div class="hintro"><p>صفحه‌ی اصلی از این یازده بخش ساخته شده، به همین ترتیب از بالا به پایین. هر بخش نشان می‌دهد روی دسکتاپ، گوشی یا هر دو دیده می‌شود. با باز کردن هر بخش، جایش در پیش‌نمایش ${'<span class="d-only">کنار صفحه</span><span class="m-only">(دکمه‌ی «پیش‌نمایش» بالا)</span>'} نشان داده می‌شود. پیش‌نمایش بعد از «ذخیره» به‌روز می‌شود.</p></div>
@@ -1096,7 +1097,7 @@ ${fSw('نمایش این اسلاید', `slides.${i}.on`, s.on !== false)}<div c
       if (d.slides.some((s) => s.on !== false && !(s.d || s.m))) return { err: 'هر اسلاید روشن دست‌کم یک عکس لازم دارد.' };
       if (!d.slides.some((s) => s.on !== false)) return { err: 'دست‌کم یک اسلاید باید روشن باشد.' };
       const camp = clone(d.camp); camp.end = partsISO(camp._end); delete camp._end; camp.items = camp.items.map((x) => ({ id: +x.id, pct: x.pct === '' || x.pct == null ? '' : +x.pct }));
-      cms.slides = d.slides.map((s) => Object.assign({}, s, { d: s.d || s.m, m: s.m || s.d })); cms.main = d.main; cms.trust = d.trust.map((t) => t.trim()).filter(Boolean);
+      cms.slides = d.slides.map((s) => Object.assign({}, s, { d: s.d || s.m, m: s.m || s.d })); cms.main = d.main; cms.trust = d.trust.map((t) => t.trim()).filter(Boolean); cms.sizeLink = !!d.sizeLink;
       db.camp = camp; Object.assign(db.lists, d.lists); db.settings.bo = d.bo; db.settings.works = Object.assign({}, d.works, { n: +d.works.n || 4, title: (d.works.title || '').trim() || SETTINGS_DEF.works.title }); db.settings.about = d.about;
       db.cols.forEach((c) => { c.feat = !!d._feat[c.slug]; });
       if (!persist()) return { err: 'ذخیره نشد.' };
@@ -1160,25 +1161,29 @@ ${m.cat ? `<p class="small mute">نام، متن معرفی و پرسش‌های
 };
 
 /* ---------- content: pages, blog, portfolio ---------- */
-const SYSPAGES = ['about', 'faq', 'shipping', 'warranty', 'terms', 'privacy'];
+const SYSPAGES = ['about', 'faq', 'shipping', 'warranty', 'terms', 'privacy'].concat(Object.keys(SIZEPG));
 const phWarn = (t) => { const n = placeholders(t).length; return n ? noteBox(`${fa(n)} جای خالی داخل [ ] مانده است؛ قبل از راه‌اندازی سایت، آن‌ها را با متن واقعی رستا عوض کنید.`, 1) : ''; };
 VIEWS.pages = () => {
   head('صفحه‌ها', null, `<a class="btn sm" href="#page-new">${I.plus}صفحه‌ی تازه</a>`);
-  show(`<div class="list">${db.pages.map((p) => { const n = placeholders(p.body).length + (p.faq || []).reduce((a, f) => a + placeholders(f.a).length, 0); return `<a class="li" href="#page-${p.slug}"><span class="tx"><b>${esc(p.title)}</b><small class="ltr" style="text-align:right">/${esc(p.slug)}</small></span><span class="end">${n ? chip('st-warn', fa(n) + ' جای خالی') : chip('st-ok', 'کامل')}</span></a>`; }).join('')}</div>
-<p class="small mute" style="margin-top:12px">پیوند این صفحه‌ها در پایین سایت و صفحه‌ی «حساب من» است.</p>`);
+  const li = (p) => { const n = placeholders(p.body).length + (p.faq || []).reduce((a, f) => a + placeholders(f.a).length, 0); return `<a class="li" href="#page-${p.slug}"><span class="tx"><b>${esc(p.title)}</b><small class="ltr" style="text-align:right">/${esc(p.slug)}</small></span><span class="end">${n ? chip('st-warn', fa(n) + ' جای خالی') : chip('st-ok', 'کامل')}</span></a>`; };
+  show(`<div class="list">${db.pages.filter((p) => !SIZEPG[p.slug]).map(li).join('')}</div>
+<p class="small mute" style="margin-top:12px">پیوند این صفحه‌ها در پایین سایت و صفحه‌ی «حساب من» است.</p>
+<h3 style="margin:28px 0 6px;font-size:15px">راهنمای سایز</h3><p class="small mute" style="margin-bottom:12px">چهار صفحه برای جست‌وجوهای «سایز انگشتر»، «سایز دستبند» و «سایز النگو». سایزیاب بالای هر صفحه است؛ جدول سایز و راهنمای تصویری خودکارند. عنوان، متن کوتاه بنر، پرسش‌ها و سئو از اینجا عوض می‌شوند.</p>
+<div class="list">${Object.keys(SIZEPG).map((k) => db.pages.find((p) => p.slug === k)).filter(Boolean).map(li).join('')}</div>`);
 };
 VIEWS['page-'] = (slug) => {
   const isNew = slug === 'new', src = isNew ? null : db.pages.find((p) => p.slug === slug);
   if (!isNew && !src) { head('صفحه', ['pages', 'صفحه‌ها']); show(empty('این صفحه پیدا نشد.')); return; }
-  const sys = src && SYSPAGES.includes(src.slug);
-  head(isNew ? 'صفحه‌ی تازه' : src.title, ['pages', 'صفحه‌ها'], isNew ? '' : `<a class="btn o sm" href="index.html#page-${slug}" target="_blank" rel="noopener">${I.eye}<span class="d-only">دیدن در سایت</span></a>`);
+  const sys = src && SYSPAGES.includes(src.slug), szp = src && SIZEPG[src.slug];
+  head(isNew ? 'صفحه‌ی تازه' : src.title, ['pages', 'صفحه‌ها'], isNew ? '' : `<a class="btn o sm" href="index.html#${szp ? '' : 'page-'}${slug}" target="_blank" rel="noopener">${I.eye}<span class="d-only">دیدن در سایت</span></a>`);
   editor({
     data: Object.assign({ slug: '', title: '', body: '', faq: [], seoTitle: '', seoDesc: '' }, src ? clone(src) : {}, { _b: banOf('page-' + (src ? src.slug : '')) }),
     re: /^_b\.pos$/,
     live: (d) => { const bp = $('#bprev'); if (bp) bp.innerHTML = banPrev('page-' + d.slug, d._b.img, d._b.pos, 'گالری طلای رستا', d.title || 'عنوان صفحه', d._b.txt); },
     view: (d) => `<div class="grid2"><div class="col">
-${card('', '', `<div class="stack">${phWarn(d.body)}<div class="cols2">${fIn('عنوان', 'title', d.title)}${fIn('نشانی', 'slug', d.slug, { ltr: 1, attrs: sys ? 'readonly' : '', hint: sys ? 'نشانی صفحه‌های اصلی ثابت است.' : 'حروف کوچک انگلیسی.' })}</div>${fTa('متن صفحه', 'body', d.body, { md: 1, tall: 1, hint: '## عنوان، - فهرست، **پررنگ**، [متن](#bespoke) پیوند. یک خط خالی، پاراگراف تازه.' })}</div>`)}
-${card('بنر بالای صفحه', 'روی دسکتاپ متن کنار عکس است و روی گوشی عنوان روی عکس.', `${banFields('_b', d._b, 'page-' + d.slug)}<div id="bprev" style="margin-top:14px">${banPrev('page-' + d.slug, d._b.img, d._b.pos, 'گالری طلای رستا', d.title || 'عنوان صفحه', d._b.txt)}</div>`)}
+${szp ? noteBox(szp === 'hub' ? 'این صفحه سه کارت به راهنمای سایز انگشتر، دستبند و النگو دارد و سایزهایی که مشتری روی دستگاهش ذخیره کرده است. متن صفحه (اختیاری) زیر کارت‌ها می‌آید.' : 'بالای این صفحه، زیر بنر، دکمه‌های سایزیاب است؛ بعد جدول سایز و راهنمای تصویری «درست / غلط» که خودکار ساخته می‌شوند. متن صفحه (اختیاری) بعد از آن‌ها می‌آید و پرسش‌ها تاشده‌اند تا صفحه خلوت بماند و گوگل باز هم همه را بخواند.') : ''}
+${card('', '', `<div class="stack">${phWarn(d.body)}<div class="cols2">${fIn(szp ? 'عنوان (H1، روی بنر)' : 'عنوان', 'title', d.title)}${fIn('نشانی', 'slug', d.slug, { ltr: 1, attrs: sys ? 'readonly' : '', hint: sys ? 'نشانی صفحه‌های اصلی ثابت است.' : 'حروف کوچک انگلیسی.' })}</div>${fTa('متن صفحه', 'body', d.body, { md: 1, tall: !szp, rows: szp ? 4 : undefined, hint: szp ? 'اختیاری و کوتاه. زیر جدول و راهنمای تصویری می‌آید.' : '## عنوان، - فهرست، **پررنگ**، [متن](#bespoke) پیوند. یک خط خالی، پاراگراف تازه.' })}</div>`)}
+${card('بنر بالای صفحه', szp ? 'روی دسکتاپ متن کنار عکس است و روی گوشی عنوان روی عکس. «متن بنر» همان یک جمله‌ی زیر عنوان است.' : 'روی دسکتاپ متن کنار عکس است و روی گوشی عنوان روی عکس.', `${banFields('_b', d._b, 'page-' + d.slug)}<div id="bprev" style="margin-top:14px">${banPrev('page-' + d.slug, d._b.img, d._b.pos, 'گالری طلای رستا', d.title || 'عنوان صفحه', d._b.txt)}</div>`)}
 ${card('پرسش‌های متداول', d.slug === 'faq' ? 'پرسش‌های اصلی این صفحه.' : 'اختیاری؛ زیر متن صفحه می‌آید.', faqEditor('faq', d.faq || []))}
 </div><div class="col">
 ${card('سئو', '', `${fIn('عنوان در گوگل', 'seoTitle', d.seoTitle, { max: 60, min: 30, phc: 1, ph: (d.title || '…') + ' | گالری طلای رستا' })}<div style="margin-top:12px">${fTa('توضیح در گوگل', 'seoDesc', d.seoDesc, { max: 160, min: 70, rows: 4 })}</div>`)}
@@ -1274,7 +1279,7 @@ ${isNew ? '' : `<button class="btn bad sm" type="button" data-act="work-del" sty
 ACT['work-del'] = async () => { if (!(await ask('حذف نمونه‌کار', 'این نمونه‌کار حذف می‌شود.', 'حذف', 1))) return; db.works = db.works.filter((w) => w.id !== ED.data.id); persist(); setDirty(false); ED = null; location.hash = '#works'; };
 
 /* ---------- SEO centre ---------- */
-const STATIC_ROUTES = ['home', 'shop', 'all', 'search', 'bespoke', 'offers', 'gifts-list', 'wedding', 'new-list', 'loved-list', 'best-list', 'sizer', 'visit', 'orders', 'blog', 'work', 'bag', 'wish', 'account'];
+const STATIC_ROUTES = ['home', 'shop', 'all', 'search', 'bespoke', 'offers', 'gifts-list', 'wedding', 'new-list', 'loved-list', 'best-list', 'sizer', 'visit', 'orders', 'blog', 'work', 'bag', 'wish', 'account'].concat(Object.keys(SIZEPG));
 const linkOk = (h) => { h = h.replace(/^#/, ''); return STATIC_ROUTES.includes(h) || (h.startsWith('p-') && !!prod(h.slice(2))) || (h.startsWith('cat-') && db.cats.some((c) => c.slug === h.slice(4))) || (h.startsWith('col-') && db.cols.some((c) => c.slug === h.slice(4))) || (h.startsWith('page-') && db.pages.some((p) => p.slug === h.slice(5))) || (h.startsWith('post-') && db.posts.some((p) => p.slug === h.slice(5) && p.status === 'pub')) || (h.startsWith('work-') && db.works.some((w) => w.slug === h.slice(5) && w.status === 'pub')); };
 const brokenLinks = (t) => (String(t || '').match(/\]\((#[^)\s]+)\)/g) || []).map((m) => m.slice(2, -1)).filter((h) => !linkOk(h));
 function ldP(p) {
@@ -1560,11 +1565,11 @@ const CATCONTENT = {
   halghe: ['حلقه', 'حلقه‌ی ساده‌ی صیقلی، حلقه‌ی گره و دوردیفه، و حلقه‌های ست برای عقد. حلقه‌ی ساده برای هر روز ماندگارتر است و طرح‌دار برای مراسم.', [['حلقه‌ی ست عقد دارید؟', 'بله؛ حلقه‌های ست را در رنگ‌های زرد، سفید و رز می‌سازیم. از «سفارش اختصاصی» طرح و سایز هر دو نفر را بفرستید.'], ['سایز حلقه را چطور بدانم؟', 'از سایزیاب رستا کمک بگیرید یا حلقه‌ای که اندازه‌ی شماست را روی دایره‌های سایزیاب بگذارید.'], ['حلقه‌ی طلا چند گرم است؟', 'بیشتر حلقه‌های ما بین ۲ تا ۵ گرم‌اند؛ وزن هر سایز در صفحه‌ی همان حلقه آمده است.']]],
   angoshtar: ['انگشتر', 'انگشتر ساده، گره، ضربدری و نگین‌دار. برای استفاده‌ی هر روز، طرح‌های کم‌برجسته راحت‌ترند؛ برای مهمانی، نگین‌دار و دورنگ.', [['انگشتر طلا چه عیاری بخرم؟', 'برای انگشتری که هر روز دست می‌کنید، ۱۸ عیار بهتر است: هم محکم‌تر است و هم رنگ‌های سفید و رز فقط در ۱۸ عیار ساخته می‌شوند.'], ['اگر سایز اندازه نبود چه کنم؟', 'در مهلت تعویض، سایز را برایتان عوض می‌کنیم. شرایطش در صفحه‌ی «ارسال و بازگشت» آمده است.']]],
   gardanband: ['گردنبند', 'گردنبند زنجیری، گره، لبخند و گردنبندهای آویزدار. زنجیر ۴۵ سانتی‌متر برای بیشتر یقه‌ها مناسب است.', [['طول زنجیر را چطور انتخاب کنم؟', '۴۰ سانتی‌متر نزدیک گردن، ۴۵ روی استخوان ترقوه و ۵۰ کمی پایین‌تر می‌نشیند. در سفارش اختصاصی طول را خودتان انتخاب می‌کنید.'], ['گردنبند را با آویز دیگری هم می‌شود ست کرد؟', 'بله؛ بیشتر زنجیرهای ما قفل استاندارد دارند و آویزهای رستا رویشان می‌نشیند.']]],
-  dastband: ['دستبند', 'دستبند زنجیری، خط، گره و نگین‌دار. دستبندهای ظریف را می‌شود چندتایی کنار هم بست.', [['دور مچ را چطور اندازه بگیرم؟', 'از سایزیاب رستا یا یک نوار کاغذ استفاده کنید؛ یک سانتی‌متر به دور مچ اضافه کنید تا دستبند راحت باشد.'], ['دستبند در آب خراب می‌شود؟', 'طلای ۱۸ عیار در آب خراب نمی‌شود، ولی بهتر است هنگام شنا و استفاده از مواد شوینده آن را باز کنید.']]]
+  dastband: ['دستبند', 'دستبند زنجیری، خط، گره و نگین‌دار. دستبندهای ظریف را می‌شود چندتایی کنار هم بست.', [['دور مچ را چطور اندازه بگیرم؟', 'با راهنمای سایز دستبند رستا و یک نوار کاغذ. سایزیاب ۱٫۵ سانتی‌متر به دور مچ اضافه می‌کند تا دستبند راحت روی مچ بنشیند.'], ['دستبند در آب خراب می‌شود؟', 'طلای ۱۸ عیار در آب خراب نمی‌شود، ولی بهتر است هنگام شنا و استفاده از مواد شوینده آن را باز کنید.']]]
 };
 const POSTS_SEED = [
   { t: 'انگشتر طلا چه عیاری بخرم؟', slug: 'angoshtar-tala-che-ayari', cover: 'pr/3m', ex: 'فرق طلای ۱۸، ۲۱ و ۲۴ عیار در دوام، رنگ و قیمت انگشتر، به زبان ساده.', body: '## عیار یعنی چه؟\nعیار نشان می‌دهد چه سهمی از قطعه طلای خالص است. طلای ۱۸ عیار یعنی ۷۵۰ از هزار طلای خالص و بقیه فلزهایی که آن را محکم می‌کنند.\n\n## برای انگشتر کدام بهتر است؟\n- **۱۸ عیار:** محکم، مناسب استفاده‌ی هر روز، و تنها عیاری که رنگ‌های سفید و رز در آن ساخته می‌شوند.\n- **۲۱ عیار:** زردتر و نرم‌تر؛ بیشتر برای قطعه‌های سنگین و سنتی.\n- **۲۴ عیار:** تقریباً خالص و نرم؛ برای انگشتری که هر روز دست می‌کنید مناسب نیست.\n\nاگر طرح خاصی در ذهن دارید، [سفارش اختصاصی](#bespoke) بدهید یا [انگشترهای رستا](#cat-angoshtar) را ببینید.', st: 'pub', d: 9 },
-  { t: 'سایز انگشتر را در خانه چطور اندازه بگیریم؟', slug: 'size-angoshtar-dar-khane', cover: 'edit_life', ex: 'دو راه ساده برای پیدا کردن سایز انگشتر بدون رفتن به گالری.', body: '## با یک انگشتر که اندازه‌ی شماست\nانگشتر را روی دایره‌ی [سایزیاب رستا](#sizer) بگذارید و دایره را درست به لبه‌ی داخلی انگشتر برسانید. این دقیق‌ترین راه است.\n\n## با نوار کاغذ دور انگشت\nانگشتر ندارید؟ یک نوار باریک کاغذ دور پایین انگشت بپیچید، جای رسیدن سرِ نوار را علامت بزنید و طولش را روی خط‌کش سایزیاب بگیرید. نخ کش می‌آید؛ کاغذ بهتر است.\n\n## چند نکته\n- عصرها انگشت کمی درشت‌تر است؛ همان موقع اندازه بگیرید.\n- انگشتر باید از روی بند انگشت رد شود.\n- کارشناس رستا پیش از ساخت، سایز را با شما چک می‌کند.', st: 'pub', d: 21 },
+  { t: 'سایز حلقه‌ی ازدواج را چطور انتخاب کنیم؟', slug: 'size-halghe-ezdevaj', cover: 'pr/2m', ex: 'سایز دو نفر، حلقه‌ی پهن و حلقه‌ای که قرار است سورپرایز باشد؛ چند نکته پیش از سفارش حلقه‌ی ست.', body: '## سایز هر نفر جدا\nحلقه‌ی ست دو سایز دارد، نه یکی. هر کدام با [راهنمای سایز انگشتر](#ring-size) سایز همان انگشتی را بگیرید که حلقه را دستش می‌کند؛ انگشت حلقه‌ی دست چپ و راست هم همیشه یک سایز نیست.\n\n## حلقه‌ی پهن\nحلقه‌ی پهن روی انگشت تنگ‌تر از حلقه‌ی باریک با همان سایز می‌نشیند. پهنای حلقه را در سفارش بنویسید تا کارشناس رستا سایز را برایش تنظیم کند.\n\n## اگر سورپرایز است\nیکی از انگشترهای او را که به همان انگشت می‌خورد قرض بگیرید و روی دایره‌ی سایزیاب بگذارید.\n\n## پیش از ساخت\n- عصر و در دمای معمولی اندازه بگیرید.\n- کارشناس رستا پیش از ساخت، سایز هر دو حلقه را با شما چک می‌کند.', st: 'pub', d: 21 },
   { t: 'قیمت طلا چطور حساب می‌شود؟', slug: 'mohasebe-gheymat-tala', cover: 'banner_m', ex: 'قیمت یک قطعه‌ی طلا از چه چیزهایی ساخته می‌شود و چرا هر روز عوض می‌شود.', body: '## فرمول قیمت\nقیمت هر قطعه = وزن طلا × (قیمت روز طلا + اجرت) + سود + متعلقات + مالیات از سود و اجرت.\n\n## چرا قیمت هر روز عوض می‌شود؟\nقیمت روز طلا با قیمت جهانی طلا و نرخ ارز بالا و پایین می‌رود. قیمت قطعه‌های رستا با نرخ روز به‌روز می‌شود.\n\n## متعلقات چیست؟\nنگین، مروارید یا هر چیزی که جدا از طلا قیمت دارد.\n\nبرای دیدن نرخ امروز، [صفحه‌ی اصلی](#home) را ببینید.', st: 'pub', d: 40 },
   { t: 'نگهداری از طلا در خانه', slug: 'negahdari-tala', cover: 'pr/21m', ex: 'چطور طلا را تمیز و براق نگه داریم.', body: '## تمیز کردن\nبا آب ولرم و کمی صابون ملایم، و یک برس نرم.\n\n## نگهداری\n- هر قطعه را جدا نگه دارید تا خط نیفتد.\n- پیش از استخر و ورزش، طلا را باز کنید.', st: 'draft', d: 2 }
 ];
@@ -1642,6 +1647,10 @@ const boot = () => {
     if (!localStorage.getItem('rasta2-seed2')) seedDemo();
     /* top-up: browsers seeded before the longer sample history get it once, if they still keep the samples */
     else if (!localStorage.getItem('rasta2-seed3')) { if (REC.reqs().some((x) => x.sample)) seedRecords(); localStorage.setItem('rasta2-seed3', '1'); }
+  } catch (e) { console.error(e); }
+  try { /* 9 Dec 2026 (18 Azar 1405): the ring size page answers «how to measure at home»; the old sample post would compete with it */
+    const k = db.posts.findIndex((x) => x.sample && x.slug === 'size-angoshtar-dar-khane'), x = POSTS_SEED.find((q) => q.slug === 'size-halghe-ezdevaj');
+    if (k >= 0 && x) { const o = db.posts[k]; db.posts[k] = Object.assign({}, o, { slug: x.slug, title: x.t, cover: x.cover, coverAlt: x.t, excerpt: x.ex, body: x.body }); persist(); }
   } catch (e) { console.error(e); }
   route(); autoRate();
 };
