@@ -1527,7 +1527,7 @@ ${card('پشتیبان‌گیری و داده‌ها', 'همه‌ی داده‌�
 ACT.jump = (b, e) => { e.preventDefault(); const t = document.getElementById(b.dataset.to); if (t) t.scrollIntoView({ block: 'start', behavior: 'smooth' }); };
 document.addEventListener('change', (e) => { if (e.target.id === 'bk-in') { const f = e.target.files[0]; e.target.value = ''; if (f) restore(f); } });
 ACT['bk-out'] = async () => {
-  const keys = ['db', 'cms', 'requests', 'orders', 'alerts', 'news', 'crm'], out = { app: 'rasta-admin', v: 1, at: new Date().toISOString(), data: {}, media: {} };
+  const keys = ['db', 'cms', 'requests', 'orders', 'alerts', 'news', 'crm', 'atl'], out = { app: 'rasta-admin', v: 1, at: new Date().toISOString(), data: {}, media: {} };
   keys.forEach((k) => { out.data[k] = LS.get(k, null); });
   const used = JSON.stringify(out.data).match(/m:[a-z0-9]+/g) || [];
   for (const k of new Set(used)) { const u = IMG(k); if (!u) continue; try { const b = await (await fetch(u)).blob(); out.media[k.slice(2)] = await new Promise((res) => { const r = new FileReader(); r.onload = () => res(r.result); r.readAsDataURL(b); }); } catch (e) { /* skip */ } }
@@ -1654,5 +1654,7 @@ const boot = () => {
   } catch (e) { console.error(e); }
   route(); autoRate();
 };
+/* ---------- the atelier section (assets/js/atelier-admin.js) builds on these ---------- */
+window.RADMIN = { NAV, VIEWS, ACT, SECTION, REC, card, fIn, fTa, fSel, fSw, fSeg, noteBox, chip, empty, thumb, toast, modal, closeModal, ask, show, head, editor, setDirty, paint, I, esc, fa, tmn, money, fw, oneImg, pickProducts, getPath, setPath, clone, prod, pimg, catName, metalN, get ED() { return ED; }, get db() { return db; } };
 mediaReady.then(boot, boot);
 })();

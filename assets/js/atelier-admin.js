@@ -1,0 +1,480 @@
+/* Rasta atelier — panel section «آتلیه». Loaded after admin.js, which shares its tools on window.RADMIN.
+   Tabs: the pieces (a product's stone areas, pendant outline and options, marked on its own photo), the written
+   pendant (fonts, shapes, price), stones and colours, chains (cut out of real chain photos). Saved in «rasta2-atl». */
+(() => {
+  'use strict';
+  const R = window.RADMIN, A = window.ATL; if (!R || !A) return;
+  const { NAV, VIEWS, ACT, SECTION, card, fIn, fSel, fSw, fSeg, noteBox, empty, thumb, toast, ask, show, head, editor, setDirty, paint, I, esc, fa, tmn, fw, oneImg, pickProducts, getPath, setPath, clone, prod, pimg, catName, metalN } = R;
+  const $ = (s, r) => (r || document).querySelector(s), $$ = (s, r) => [...(r || document).querySelectorAll(s)];
+  const sv = (d) => `<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">${d}</svg>`;
+  const IC = {
+    atl: sv('<path d="M7 4.5h10l3.5 5L12 20 3.5 9.5z"/><path d="M3.5 9.5h17M9.5 4.5 8 9.5l4 10.5 4-10.5-1.5-5"/>'),
+    poly: sv('<path d="M5 7l6-3 8 5-2 9-10 1z"/><circle cx="5" cy="7" r="1.4"/><circle cx="11" cy="4" r="1.4"/><circle cx="19" cy="9" r="1.4"/>'),
+    pin: sv('<path d="M12 21s-6-5.6-6-10.5a6 6 0 0 1 12 0C18 15.4 12 21 12 21z"/><circle cx="12" cy="10.5" r="2.2"/>'),
+    done: sv('<path d="m5 12.5 4.5 4.5L19 7.5"/>'),
+    eye: sv('<path d="M2.5 12s3.5-6.5 9.5-6.5 9.5 6.5 9.5 6.5-3.5 6.5-9.5 6.5S2.5 12 2.5 12z"/><circle cx="12" cy="12" r="3"/>'),
+    redo: sv('<path d="M4 12a8 8 0 1 0 2.4-5.7L4 8.5"/><path d="M4 4v4.5h4.5"/>')
+  };
+  const C0 = () => A.load();
+  const saveAll = (c) => { const ok = A.save(c); A.C = A.load(); return ok; };
+
+  /* ---------- nav, banner list, request page ---------- */
+  const shopG = NAV.find((g) => g[1].some((x) => x[0] === 'products'));
+  if (shopG && !shopG[1].some((x) => x[0] === 'atelier')) { const at = shopG[1].findIndex((x) => x[0] === 'cols'); shopG[1].splice(at < 0 ? shopG[1].length : at + 1, 0, ['atelier', 'آتلیه (اسمبل)', IC.atl]); }
+  SECTION.atl = 'atelier'; SECTION.atelier = 'atelier';
+
+  const TABS = [['atelier', 'قطعه‌ها'], ['atelier-plate', 'طراحی پلاک'], ['atelier-stones', 'نگین‌ها'], ['atelier-chains', 'زنجیرها']];
+  const tabs = (cur) => `<nav class="tabs atl-tabs" aria-label="بخش‌های آتلیه">${TABS.map(([h, n]) => `<a href="#${h}" class="${h === cur ? 'on' : ''}"${h === cur ? ' aria-current="page"' : ''}>${n}</a>`).join('')}</nav>`;
+  const gem = (hex) => `<i class="agem" style="--g:${hex || '#E9ECF1'}"></i>`;
+  const storeLink = (h, t) => `<a class="btn o sm" href="index.html#${h}" target="_blank" rel="noopener">${I.ext || ''}${t || 'دیدن در فروشگاه'}</a>`;
+
+  /* ============ photo marker: areas and points drawn on a real photo ============ */
+  /* layers: [{ k: path in the draft, type: 'polys' | 'poly' | 'point', n: label, c: colour }] */
+  const MK = {};
+  function marker(id, src, layers, hint) {
+    const st = MK[id] || (MK[id] = { tool: layers[0].k, drawing: -1, show: false });
+    if (!layers.some((l) => l.k === st.tool)) st.tool = layers[0].k;
+    const btn = (k, ic, t, on) => `<button type="button" class="btn ${on ? '' : 'o '}sm" data-act="amk" data-mk="${id}" data-do="${k}">${ic}${t}</button>`;
+    const L = layers.find((l) => l.k === st.tool);
+    const tb = layers.map((l) => btn('tool:' + l.k, l.type === 'point' ? IC.pin : IC.poly, l.n, l.k === st.tool)).join('')
+      + (L.type !== 'point' ? (st.drawing >= 0 ? btn('finish', IC.done, 'پایان ناحیه', true) : btn('new', I.plus || '+', L.type === 'polys' ? 'ناحیه‌ی تازه' : 'از نو بکشید')) + (L.type === 'polys' ? btn('del', I.trash || '×', 'حذف آخرین ناحیه') : '') : '')
+      + (layers.some((l) => l.show) ? `<label class="chk-s"><input type="checkbox" data-amk-show="${id}"${st.show ? ' checked' : ''}>${IC.eye}<span>نمایش نگین‌هایی که رنگ می‌گیرند</span></label>` : '');
+    const z = st.zoom || 1, zb = `<span class="amk-z" role="group" aria-label="بزرگ‌نمایی">${[1, 2, 3].map((k) => `<button type="button" class="${k === z ? 'on' : ''}" data-act="amk" data-mk="${id}" data-do="zoom:${k}" aria-pressed="${k === z}">${fa(k)}×</button>`).join('')}</span>`;
+    return `<div class="amk" data-mk="${id}"><div class="row amk-tb">${tb}${zb}</div><div class="amk-sc" data-sc="${id}"><div class="amk-im" data-mk="${id}" style="width:${z * 100}%"><img src="${src}" alt="" draggable="false"><canvas class="amk-hl" aria-hidden="true"></canvas><svg viewBox="0 0 1000 1000" preserveAspectRatio="none" data-mk="${id}">${markerSvg(id, layers)}</svg></div></div><p class="fh">${hint}</p></div>`;
+  }
+  function markerSvg(id, layers) {
+    const st = MK[id], d = R.ED ? R.ED.draft : {};
+    return layers.map((l) => {
+      const v = getPath(d, l.k);
+      if (l.type === 'point') return Array.isArray(v) ? `<g class="amk-pt" style="--c:${l.c}"><circle cx="${v[0] * 1000}" cy="${v[1] * 1000}" r="14"/><circle cx="${v[0] * 1000}" cy="${v[1] * 1000}" r="4" class="in"/><text x="${v[0] * 1000 + 20}" y="${v[1] * 1000 - 16}">${esc(l.n)}</text></g>` : '';
+      const polys = l.type === 'polys' ? (v || []) : v && v.length ? [v] : [];
+      return polys.map((pl, pi) => `<g class="amk-pl${st.tool === l.k && st.drawing === pi ? ' drawing' : ''}" style="--c:${l.c}"><polygon points="${pl.map(([x, y]) => `${x * 1000},${y * 1000}`).join(' ')}"/>${st.tool === l.k ? pl.map(([x, y], vi) => `<circle class="h" cx="${x * 1000}" cy="${y * 1000}" r="9" data-l="${l.k}" data-p="${pi}" data-v="${vi}"/>`).join('') : ''}</g>`).join('');
+    }).join('');
+  }
+  const MKL = {}; /* id → layers, preview hook */
+  function mkRedraw(id) { const svg = $(`svg[data-mk="${id}"]`); if (svg && MKL[id]) svg.innerHTML = markerSvg(id, MKL[id].layers); }
+  function mkChanged(id) { setDirty(true); mkRedraw(id); if (MKL[id] && MKL[id].onChange) MKL[id].onChange(); if (MK[id] && MK[id].show) mkHighlight(id); }
+  function mkPt(svg, e) { const r = svg.getBoundingClientRect(); return [Math.min(1, Math.max(0, (e.clientX - r.left) / r.width)), Math.min(1, Math.max(0, (e.clientY - r.top) / r.height))].map((x) => Math.round(x * 1000) / 1000); }
+  let DRAG = null;
+  document.addEventListener('pointerdown', (e) => {
+    const svg = e.target.closest && e.target.closest('svg[data-mk]'); if (!svg || !R.ED) return;
+    const id = svg.dataset.mk, st = MK[id], L = MKL[id] && MKL[id].layers.find((l) => l.k === st.tool); if (!L) return;
+    e.preventDefault();
+    const h = e.target.closest('circle.h');
+    if (h) { DRAG = { id, l: h.dataset.l, p: +h.dataset.p, v: +h.dataset.v, svg }; svg.setPointerCapture(e.pointerId); return; }
+    const pt = mkPt(svg, e), d = R.ED.draft, near = (pl) => pl.length > 2 && Math.hypot(pl[0][0] - pt[0], pl[0][1] - pt[1]) < 0.018;
+    if (L.type === 'point') { setPath(d, L.k, pt); mkChanged(id); return; }
+    if (L.type === 'poly') {
+      const pl = getPath(d, L.k) || [];
+      if (st.drawing < 0) { if (pl.length > 2) { toast('برای کشیدن دوباره، «از نو بکشید» را بزنید. نقطه‌ها را می‌شود با کشیدن جابه‌جا کرد.'); return; } setPath(d, L.k, [pt]); st.drawing = 0; paint(true); mkChanged(id); return; }
+      if (near(pl)) { st.drawing = -1; paint(true); return; }
+      pl.push(pt); mkChanged(id); return;
+    }
+    let all = getPath(d, L.k); if (!all) { all = []; setPath(d, L.k, all); }
+    if (st.drawing < 0 || !all[st.drawing]) { all.push([pt]); st.drawing = all.length - 1; paint(true); mkChanged(id); return; }
+    const pl = all[st.drawing]; if (near(pl)) { st.drawing = -1; mkClean(d, L); paint(true); return; }
+    pl.push(pt); mkChanged(id);
+  });
+  document.addEventListener('pointermove', (e) => {
+    if (!DRAG || !R.ED) return; const d = R.ED.draft, L = MKL[DRAG.id].layers.find((l) => l.k === DRAG.l), pt = mkPt(DRAG.svg, e);
+    const pl = L.type === 'polys' ? getPath(d, L.k)[DRAG.p] : getPath(d, L.k); pl[DRAG.v] = pt; mkRedraw(DRAG.id);
+  });
+  document.addEventListener('pointerup', () => { if (!DRAG) return; const id = DRAG.id; DRAG = null; mkChanged(id); });
+  /* areas with fewer than three points are dropped when drawing stops */
+  function mkClean(d, L) { if (L.type === 'polys') { const all = getPath(d, L.k) || []; setPath(d, L.k, all.filter((pl) => pl.length > 2)); } }
+  ACT.amk = (b) => {
+    const id = b.dataset.mk, st = MK[id], d = R.ED && R.ED.draft, w = b.dataset.do; if (!d) return;
+    const L0 = MKL[id].layers.find((l) => l.k === st.tool);
+    if (w.startsWith('zoom:')) { st.zoom = +w.slice(5); paint(true); mkFocus(id); return; }
+    if (w.startsWith('tool:')) { mkClean(d, L0); st.tool = w.slice(5); st.drawing = -1; }
+    else if (w === 'finish') { st.drawing = -1; mkClean(d, L0); }
+    else if (w === 'new') { if (L0.type === 'poly') { setPath(d, L0.k, []); st.drawing = 0; setDirty(true); } else { mkClean(d, L0); let all = getPath(d, L0.k); if (!all) { all = []; setPath(d, L0.k, all); } all.push([]); st.drawing = all.length - 1; } }
+    else if (w === 'del') { const all = getPath(d, L0.k) || []; all.pop(); st.drawing = -1; setDirty(true); if (MKL[id].onChange) MKL[id].onChange(); }
+    paint(true);
+  };
+  document.addEventListener('change', (e) => { const id = e.target.dataset && e.target.dataset.amkShow; if (!id) return; MK[id].show = e.target.checked; mkHighlight(id); });
+  /* zoomed in: scroll to the middle of what is already marked */
+  function mkFocus(id) {
+    const sc = $(`.amk-sc[data-sc="${id}"]`), d = R.ED && R.ED.draft; if (!sc || !d) return;
+    const pts = []; MKL[id].layers.forEach((l) => { const v = getPath(d, l.k); if (l.type === 'point') { if (Array.isArray(v)) pts.push(v); } else (l.type === 'polys' ? v || [] : v ? [v] : []).forEach((pl) => pl.forEach((q) => pts.push(q))); });
+    const cx = pts.length ? pts.reduce((a, q) => a + q[0], 0) / pts.length : 0.5, cy = pts.length ? pts.reduce((a, q) => a + q[1], 0) / pts.length : 0.5;
+    const W = sc.scrollWidth, H = sc.scrollHeight; sc.scrollLeft = -(Math.max(0, W - sc.clientWidth) - Math.max(0, Math.min(W - sc.clientWidth, cx * W - sc.clientWidth / 2))); sc.scrollTop = Math.max(0, cy * H - sc.clientHeight / 2);
+    if (getComputedStyle(sc).direction !== 'rtl') sc.scrollLeft = Math.max(0, cx * W - sc.clientWidth / 2);
+  }
+  async function mkHighlight(id) {
+    const wrap = $(`.amk-im[data-mk="${id}"]`); if (!wrap) return; const cv = wrap.querySelector('.amk-hl'), img = wrap.querySelector('img');
+    if (!MK[id].show) { cv.width = cv.height = 0; return; }
+    const L = MKL[id].layers.find((l) => l.show); if (!L) return;
+    const im = await A.loadImg(img.src), W = 600, H = Math.round(600 * (im.naturalHeight / im.naturalWidth)), base = A.draw(im, W, H), d = base.getContext('2d').getImageData(0, 0, W, H);
+    const wts = A.stoneWeights(d.data, W, H, getPath(R.ED.draft, L.k) || []); cv.width = W; cv.height = H; const x = cv.getContext('2d'), o = x.createImageData(W, H);
+    for (let p = 0; p < W * H; p++) { const a = wts[p]; if (a > 0.05) { o.data[p * 4] = 236; o.data[p * 4 + 1] = 0; o.data[p * 4 + 2] = 140; o.data[p * 4 + 3] = Math.round(220 * Math.min(1, a * 1.4)); } }
+    x.putImageData(o, 0, 0);
+  }
+
+  /* ============ tab 1: pieces ============ */
+  VIEWS.atelier = () => {
+    const c = C0(), ids = Object.keys(c.items || {}).map(Number).filter((id) => prod(id));
+    head('آتلیه', null, `${storeLink('atelier', 'صفحه‌ی آتلیه')}`);
+    editor({
+      data: { on: c.on !== false, page: clone(c.page) },
+      view: (d) => `${tabs('atelier')}
+${noteBox('مشتری در صفحه‌ی این قطعه‌ها نگین، رنگ طلا یا زنجیر را خودش انتخاب می‌کند و هر تغییر را روی <b>عکس واقعی همان قطعه</b> می‌بیند. خود قطعه همان‌طور که در عکس است خریده می‌شود؛ هر انتخاب دیگری «سفارش ساخت» می‌شود و با عکس پیش‌نمایش، به سفارش‌های اختصاصی و اتوماسیون رستا می‌رود.')}
+<div class="grid2 wide-side"><div class="col">
+${card('قطعه‌های آتلیه', ids.length ? fa(ids.length) + ' قطعه' : '', ids.length ? `<div class="list">${ids.map((id) => { const p = prod(id), it = c.items[id], tags = [it.stone && `${fa(it.stone.opts.length)} نگین`, it.chain && `${fa(it.chain.opts.length)} زنجیر`, it.metal && it.metal.recolor && 'رنگ طلا روی عکس'].filter(Boolean); return `<a class="li" href="#atl-${id}">${thumb(pimg(p))}<span class="tx"><b>${esc(p.name)}</b><small>${tags.join('، ') || 'هنوز گزینه‌ای ندارد'}</small></span><span class="end">${it.on ? '<span class="chip st-ok">روشن</span>' : '<span class="chip">خاموش</span>'}</span>${I.left || ''}</a>`; }).join('')}</div>` : empty('هنوز قطعه‌ای به آتلیه اضافه نشده.', 'یک انگشتر نگین‌دار یا یک پلاک زنجیردار را اضافه کنید.'), { act: `<button class="btn sm" type="button" data-act="atl-add">${I.plus || ''}افزودن قطعه</button>` })}
+</div><div class="col">
+${card('صفحه‌ی آتلیه', 'در فروشگاه: منوی بالا و صفحه‌ی «آتلیه»', `<div class="stack">${fSw('آتلیه در فروشگاه روشن است', 'on', d.on, 'خاموش باشد، صفحه‌ها و گزینه‌ها از فروشگاه برداشته می‌شوند.')}${fIn('عنوان صفحه', 'page.title', d.page.title, { max: 40 })}${fIn('برچسب بالای عنوان', 'page.kick', d.page.kick, { max: 40 })}<a class="btn o sm" href="#ban-atelier" style="align-self:flex-start">${I.banner || ''}عکس و متن بنر صفحه</a></div>`)}
+</div></div>`,
+      save: (d) => { const c2 = C0(); c2.on = !!d.on; c2.page = Object.assign(c2.page, d.page); saveAll(c2); return { msg: 'ذخیره شد و روی فروشگاه اعمال شد.' }; }
+    });
+  };
+  ACT['atl-add'] = () => {
+    const c = C0(), have = Object.keys(c.items || {}).map(Number);
+    pickProducts(have, (ids) => {
+      const c2 = C0(); c2.items = c2.items || {};
+      const fresh = ids.filter((id) => !have.includes(id));
+      fresh.forEach((id) => { const p = prod(id); c2.items[id] = { on: 0, metal: { recolor: p && (p.metals || []).length > 1 ? 1 : 0 } }; });
+      saveAll(c2);
+      if (fresh.length) location.hash = '#atl-' + fresh[0]; else VIEWS.atelier();
+    }, 'قطعه‌هایی که در آتلیه ساخته می‌شوند');
+  };
+
+  /* ---------- one piece ---------- */
+  const isPendant = (p) => /^(pelak|gardanband)$/.test(p.cat);
+  VIEWS['atl-'] = (id) => {
+    const p = prod(id), c = C0(), it0 = (c.items || {})[id];
+    if (!p || !it0) { head('آتلیه', ['atelier', 'آتلیه']); show(empty('این قطعه در آتلیه نیست.', '', '<a class="btn o" href="#atelier">قطعه‌های آتلیه</a>')); return; }
+    const d0 = { on: !!it0.on, sOn: !!it0.stone, cOn: !!it0.chain, mOn: !!(it0.metal && it0.metal.recolor),
+      stone: clone(it0.stone || { region: [], opts: [{ s: 'brilliant', c: 'white', add: 0, def: 1 }] }),
+      chain: clone(it0.chain || { cut: [], bail: null, scale: 1, opts: [{ k: 'orig', add: 0, dw: 0, def: 1 }] }) };
+    head(p.name, ['atelier', 'آتلیه'], `${storeLink('p-' + p.id)}<button class="btn bad sm" type="button" data-act="atl-rm" data-id="${p.id}">${I.trash || ''}برداشتن از آتلیه</button>`);
+    const src = pimg(p), stones = c.stones, chains = c.chains;
+    const pv = { stone: 0, chain: 0, metal: p.metal };
+    let pvT = null, pvTok = 0;
+    editor({
+      data: d0,
+      re: /^(sOn|cOn|mOn|stone\.opts\.\d+\.s|chain\.opts\.\d+\.k)$/,
+      view: (d) => {
+        const sRows = d.stone.opts.map((o, i) => { const S = stones.find((x) => x.k === o.s) || stones[0], col = (S.colors || []).find((x) => x.k === o.c) || S.colors[0];
+          return `<div class="atl-or${o.def ? ' def' : ''}"><span class="sw-g">${gem(col && col.c)}</span>
+${fSel('نگین', `stone.opts.${i}.s`, o.s, stones.map((x) => [x.k, x.n]))}${fSel('رنگ', `stone.opts.${i}.c`, o.c, (S.colors || []).map((x) => [x.k, x.n]))}
+${fIn('اختلاف قیمت', `stone.opts.${i}.add`, o.add, { t: 'n', unit: 'تومان', im: 'numeric', hint: 'منفی یعنی ارزان‌تر' })}
+<div class="atl-oe">${o.def ? '<span class="chip st-ok">همان عکس</span>' : `<button class="btn g sm" type="button" data-act="atl-def" data-g="stone" data-i="${i}">همان عکس است</button>`}<span class="mute small" data-atl-pr="stone:${i}"></span>${!S.clear && !o.img ? '<span class="chip st-warn">عکس لازم دارد</span>' : ''}<button class="ib" type="button" data-act="atl-orm" data-g="stone" data-i="${i}" aria-label="حذف گزینه"${d.stone.opts.length > 1 ? '' : ' disabled'}>${I.trash || '×'}</button></div>
+<details class="atl-own"${o.img ? ' open' : ''}><summary>عکس واقعی همین گزینه <span class="mute small">(اختیاری)</span></summary>${oneImg('', `stone.opts.${i}.img`, o.img, 'اگر از قطعه با این نگین عکس دارید بگذارید؛ همان نمایش داده می‌شود. وگرنه رنگ نگین روی عکس اصلی عوض می‌شود.')}</details></div>`; }).join('');
+        const cRows = d.chain.opts.map((o, i) => { const ch = chains.find((x) => x.k === o.k);
+          return `<div class="atl-or${o.def ? ' def' : ''}"><span class="sw-g atl-cth">${o.k === 'orig' ? `<img src="${src}" alt="">` : ch ? `<img src="${IMG(ch.src)}" alt="">` : ''}</span>
+${fSel('زنجیر', `chain.opts.${i}.k`, o.k, [['orig', 'زنجیر خود قطعه']].concat(chains.map((x) => [x.k, x.n])))}
+${fIn('اختلاف وزن', `chain.opts.${i}.dw`, o.dw, { t: 'n', unit: 'گرم', im: 'decimal', hint: 'با نرخ روز حساب می‌شود' })}${fIn('مبلغ جدا', `chain.opts.${i}.add`, o.add, { t: 'n', unit: 'تومان', im: 'numeric', hint: 'مثلاً قیمت مروارید' })}
+<div class="atl-oe">${o.def ? '<span class="chip st-ok">همان عکس</span>' : `<button class="btn g sm" type="button" data-act="atl-def" data-g="chain" data-i="${i}">همان عکس است</button>`}<span class="mute small" data-atl-pr="chain:${i}"></span><button class="ib" type="button" data-act="atl-orm" data-g="chain" data-i="${i}" aria-label="حذف گزینه"${d.chain.opts.length > 1 ? '' : ' disabled'}>${I.trash || '×'}</button></div>
+<details class="atl-own"${o.img ? ' open' : ''}><summary>عکس واقعی همین گزینه <span class="mute small">(اختیاری)</span></summary>${oneImg('', `chain.opts.${i}.img`, o.img, 'اگر از قطعه با این زنجیر عکس دارید بگذارید؛ همان نمایش داده می‌شود.')}</details></div>`; }).join('');
+        MKL['st-' + id] = { layers: [{ k: 'stone.region', type: 'polys', n: 'دور نگین‌ها', c: '#E0007A', show: 1 }], onChange: pvSchedule };
+        MKL['ch-' + id] = { layers: [{ k: 'chain.cut', type: 'poly', n: 'دور آویز', c: '#E0007A' }, { k: 'chain.bail', type: 'point', n: 'جای زنجیر', c: '#1F6FEB' }], onChange: pvSchedule };
+        return `<div class="grid2 wide-side atl-ed"><div class="col">
+${card('این قطعه در آتلیه', '', `<div class="stack">${fSw('گزینه‌ها در صفحه‌ی قطعه دیده شوند', 'on', d.on, 'تا تنظیم‌ها کامل نشده، خاموش بماند.')}<div class="row atl-pinfo"><img class="atl-th" src="${src}" alt=""><span class="mute small">${esc(catName(p.cat))}، ${fw(p.w || 0)} گرم، طلای ${metalN(p.metal)}. قیمت هر گزینه با فرمول قیمت همین محصول و نرخ روز حساب می‌شود.</span></div></div>`)}
+${card('نگین', 'مشتری نوع و رنگ نگین را انتخاب می‌کند', `<div class="stack">${fSw('انتخاب نگین', 'sOn', d.sOn, 'برای قطعه‌های نگین‌دار')}${d.sOn ? `${marker('st-' + id, src, MKL['st-' + id].layers, 'دور جایی که نگین‌ها هستند یک یا چند ناحیه بکشید (روی عکس بزنید؛ برای بستن روی نقطه‌ی اول بزنید). فقط نگین‌های بی‌رنگ داخل ناحیه رنگ می‌گیرند و طلا دست نمی‌خورد. «نمایش نگین‌ها» را بزنید تا ببینید کدام نقطه‌ها رنگ می‌گیرند.')}
+<div class="atl-ol"><span class="fl">گزینه‌ها</span>${sRows}<button class="btn o sm" type="button" data-act="atl-oadd" data-g="stone" style="align-self:flex-start">${I.plus || ''}افزودن نگین</button></div>` : ''}</div>`)}
+${card('زنجیر', 'مشتری زنجیر آویز را عوض می‌کند', `<div class="stack">${fSw('انتخاب زنجیر', 'cOn', d.cOn, isPendant(p) ? 'برای پلاک و گردنبند' : 'بیشتر برای پلاک و گردنبند')}${d.cOn ? `${marker('ch-' + id, src, MKL['ch-' + id].layers, '«دور آویز»: دور خود پلاک (بدون زنجیر بالای آن) خط بکشید. «جای زنجیر»: جایی بزنید که زنجیر از آویز رد می‌شود. زمینه‌ی سفید خودکار برداشته می‌شود.')}
+<label class="f"><span class="fl">اندازه‌ی زنجیر نسبت به آویز <span class="mute small" id="atl-scv">${fa(Math.round((+d.chain.scale || 1) * 100))}٪</span></span><input type="range" min="0.6" max="1.6" step="0.02" value="${+d.chain.scale || 1}" data-f="chain.scale" data-t="n"></label>
+<div class="atl-ol"><span class="fl">گزینه‌ها</span>${cRows}<button class="btn o sm" type="button" data-act="atl-oadd" data-g="chain" style="align-self:flex-start">${I.plus || ''}افزودن زنجیر</button></div>` : ''}</div>`)}
+${card('رنگ طلا', '', `<div class="stack">${fSw('رنگ طلا روی عکس عوض شود', 'mOn', d.mOn, `رنگ‌های مجاز همین قطعه در «محصولات»: ${(p.metals || [p.metal]).map(metalN).join('، ')}`)}${d.mOn ? noteBox('رنگ طلای عکس (زرد یا رز) روی همان عکس به رنگی که مشتری انتخاب می‌کند برده می‌شود؛ نگین و مروارید و زمینه دست نمی‌خورند. از عکس طلای سفید رنگ ساخته نمی‌شود.') : ''}<a class="btn o sm" href="#p-${p.id}" style="align-self:flex-start">رنگ‌های مجاز در صفحه‌ی محصول</a></div>`)}
+</div><div class="col atl-side">
+${card('پیش‌نمایش', 'همان چیزی که مشتری می‌بیند', `<div class="atl-pvim"><img src="${src}" alt=""><canvas id="atl-pv" aria-hidden="true"></canvas><span class="atl-spin" id="atl-spin"></span></div>
+<div class="stack" style="margin-top:12px">${d.sOn ? `<label class="f"><span class="fl">نگین</span><select id="atl-pv-s">${d.stone.opts.map((o, i) => `<option value="${i}"${i === pv.stone ? ' selected' : ''}>${esc((stones.find((x) => x.k === o.s) || {}).n || '')} ${esc(((stones.find((x) => x.k === o.s) || { colors: [] }).colors.find((x) => x.k === o.c) || {}).n || '')}</option>`).join('')}</select></label>` : ''}
+${d.cOn ? `<label class="f"><span class="fl">زنجیر</span><select id="atl-pv-c">${d.chain.opts.map((o, i) => `<option value="${i}"${i === pv.chain ? ' selected' : ''}>${esc(o.k === 'orig' ? 'زنجیر خود قطعه' : (chains.find((x) => x.k === o.k) || {}).n || '')}</option>`).join('')}</select></label>` : ''}
+${d.mOn ? `<label class="f"><span class="fl">رنگ طلا</span><select id="atl-pv-m">${(p.metals || [p.metal]).map((m) => `<option value="${m}"${m === pv.metal ? ' selected' : ''}>طلای ${metalN(m)}</option>`).join('')}</select></label>` : ''}
+<p class="fh" id="atl-pv-pr"></p></div>`)}
+</div></div>`;
+      },
+      live: () => { const s = $('#atl-scv'); if (s && R.ED) s.textContent = fa(Math.round((+R.ED.draft.chain.scale || 1) * 100)) + '٪'; pvSchedule(); },
+      save: (d) => {
+        if (d.sOn && !(d.stone.region || []).some((pl) => pl.length > 2) && d.stone.opts.some((o) => !o.def && !o.img)) return { err: 'دور نگین‌ها روی عکس ناحیه بکشید؛ بدون آن رنگ نگین عوض نمی‌شود.' };
+        if (d.cOn && d.chain.opts.some((o) => o.k !== 'orig' && !o.img) && (!(d.chain.cut || []).length || !d.chain.bail)) return { err: 'دور آویز را بکشید و جای زنجیر را روی عکس بزنید.' };
+        const c2 = C0(), it = { on: d.on ? 1 : 0, metal: { recolor: d.mOn ? 1 : 0 } };
+        const fix = (o) => Object.assign(o, { add: +o.add || 0, dw: +o.dw || 0 });
+        if (d.sOn) it.stone = { region: d.stone.region || [], opts: d.stone.opts.map(fix) };
+        if (d.cOn) it.chain = { cut: d.chain.cut || [], bail: d.chain.bail, scale: +d.chain.scale || 1, opts: d.chain.opts.map(fix) };
+        [it.stone, it.chain].forEach((g) => { if (g && !g.opts.some((o) => o.def)) g.opts[0].def = 1; });
+        c2.items[id] = it; saveAll(c2);
+        return { msg: d.on ? 'ذخیره شد؛ گزینه‌ها در صفحه‌ی قطعه دیده می‌شوند.' : 'ذخیره شد (هنوز در فروشگاه خاموش است).' };
+      }
+    });
+    /* preview: the draft as the store will draw it */
+    function pvSchedule() { clearTimeout(pvT); pvT = setTimeout(pvDraw, 120); const s = $('#atl-spin'); if (s) s.classList.add('on'); }
+    async function pvDraw() {
+      const cv = $('#atl-pv'); if (!cv || !R.ED) return; const d = R.ED.draft, tok = ++pvTok;
+      ['s', 'c', 'm'].forEach((k) => { const el = $('#atl-pv-' + k); if (el) pv[{ s: 'stone', c: 'chain', m: 'metal' }[k]] = k === 'm' ? el.value : +el.value; });
+      const it = { on: 1, metal: { recolor: d.mOn ? 1 : 0 } };
+      if (d.sOn) it.stone = { region: d.stone.region || [], opts: d.stone.opts };
+      if (d.cOn && (d.chain.cut || []).length > 2 && d.chain.bail) it.chain = { cut: d.chain.cut, bail: d.chain.bail, scale: +d.chain.scale || 1, opts: d.chain.opts };
+      const sel = { stone: it.stone ? Math.min(pv.stone, it.stone.opts.length - 1) : 0, chain: it.chain ? Math.min(pv.chain, it.chain.opts.length - 1) : 0, metal: pv.metal };
+      try {
+        const pp = Object.assign({}, p, { imgs: p.imgs && p.imgs.length ? p.imgs : [{ src: p.img }] });
+        const out = await A.renderItem(pp, it, sel, 720); if (tok !== pvTok) return;
+        cv.width = out.width; cv.height = out.height; cv.getContext('2d').drawImage(out, 0, 0); cv.classList.add('on');
+        const v = varsOf(p)[0], pr = A.itemPrice(p, it, sel, v), el = $('#atl-pv-pr'); if (el) el.innerHTML = `قیمت این انتخاب امروز: <b>${tmn(pr.total)} تومان</b>، حدود ${fw(Math.round(pr.w * 10) / 10)} گرم.`;
+        $$('[data-atl-pr]').forEach((x) => { const [g, i] = x.dataset.atlPr.split(':'), s2 = Object.assign({}, sel, { [g]: +i }); if (!it[g]) { x.textContent = ''; return; } x.textContent = tmn(A.itemPrice(p, it, s2, v).total) + ' تومان'; });
+      } catch (e) { console.warn(e); }
+      const s = $('#atl-spin'); if (s && tok === pvTok) s.classList.remove('on');
+    }
+    R.ED.pvSchedule = pvSchedule;
+    setTimeout(pvDraw, 30);
+  };
+  document.addEventListener('change', (e) => { if (/^atl-pv-/.test(e.target.id) && R.ED && R.ED.pvSchedule) R.ED.pvSchedule(); });
+  ACT['atl-def'] = (b) => { const d = R.ED.draft, g = d[b.dataset.g]; g.opts.forEach((o, i) => { o.def = i === +b.dataset.i ? 1 : 0; }); setDirty(true); paint(true); };
+  ACT['atl-orm'] = (b) => { const d = R.ED.draft, g = d[b.dataset.g], i = +b.dataset.i, wasDef = g.opts[i].def; g.opts.splice(i, 1); if (wasDef && g.opts[0]) g.opts[0].def = 1; setDirty(true); paint(true); };
+  ACT['atl-oadd'] = (b) => {
+    const d = R.ED.draft, c = A.C;
+    if (b.dataset.g === 'stone') { const used = new Set(d.stone.opts.map((o) => o.s + ':' + o.c)); let nx = null; c.stones.some((s) => s.colors.some((col) => { if (col.on && !used.has(s.k + ':' + col.k)) { nx = { s: s.k, c: col.k }; return true; } return false; })); d.stone.opts.push(Object.assign({ s: 'atomi', c: 'white', add: 0 }, nx || {})); }
+    else { const used = new Set(d.chain.opts.map((o) => o.k)), nx = c.chains.find((x) => !used.has(x.k)); d.chain.opts.push({ k: nx ? nx.k : (c.chains[0] || {}).k || 'cable', add: 0, dw: 0 }); }
+    setDirty(true); paint(true);
+  };
+  ACT['atl-rm'] = async (b) => {
+    if (!(await ask('برداشتن از آتلیه', 'گزینه‌های نگین و زنجیر این قطعه پاک می‌شوند؛ خود محصول در فروشگاه می‌ماند.', 'برداشتن', 1))) return;
+    const c = C0(); delete c.items[b.dataset.id]; saveAll(c); R.setDirty(false); location.hash = '#atelier';
+  };
+
+  /* ============ tab 2: the written pendant ============ */
+  VIEWS['atelier-plate'] = () => {
+    const c = C0();
+    head('آتلیه', null, storeLink('plate', 'طراحی پلاک در فروشگاه'));
+    const P = clone(c.plate);
+    P._len = {}; P.chains.forEach((x) => { P._len[x.k] = (x.len || []).join('، '); });
+    let pvText = '', plT = null, plTok = 0;
+    editor({
+      data: P,
+      re: /^(styles\.|modes\.|oj\.t$)/,
+      view: (d) => `${tabs('atelier-plate')}
+<div class="grid2 wide-side"><div class="col">
+${card('طراحی پلاک', 'مشتری نوشته، فونت، شکل، اندازه، رنگ طلا و زنجیر را انتخاب می‌کند', `<div class="stack">${fSw('طراحی پلاک در فروشگاه روشن است', 'on', d.on)}<div class="cols2">${fSw('فقط نوشته (برش‌خورده)', 'styles.cut', d.styles.cut)}${fSw('روی پلاک (دایره، قلب، …)', 'styles.plate', d.styles.plate)}${fSw('نوشته‌ی حکاکی روی پلاک', 'modes.engrave', d.modes.engrave)}${fSw('نوشته‌ی برجسته روی پلاک', 'modes.raised', d.modes.raised)}</div></div>`)}
+${card('فونت‌ها', 'روشن‌ها به مشتری نشان داده می‌شوند؛ نامشان را هم می‌توانید عوض کنید', `<div class="atl-fl">${d.fonts.map((f, i) => { const F = A.fontOf(f.k); if (!F) return ''; return `<div class="atl-fr${f.on ? '' : ' off'}"><label class="sw"><input type="checkbox" data-f="fonts.${i}.on" data-t="b"${f.on ? ' checked' : ''}><i></i></label><span class="atl-fs" style="font-family:'atl-${F.k}';font-weight:${F.w || 400}">${esc(F.sample)}</span><input class="in" data-f="fonts.${i}.n" value="${esc(f.n)}" aria-label="نام فونت ${esc(F.fam)}"><span class="mute small ltr">${esc(F.fam)}</span><span class="chip plain">${F.fa ? 'فارسی' : 'English'}</span></div>`; }).join('')}</div><p class="fh">فونت‌ها آزاد (SIL Open Font License) هستند و از خود سایت بار می‌شوند. هر فونت برای ساخت کمی ضخیم‌تر می‌شود تا خط‌های نازک برش بخورند.</p>`)}
+${card('شکل‌های پلاک', '', `<div class="atl-shl">${d.shapes.map((s, i) => { const S = A.shapeOf(s.k); return S ? `<div class="atl-shr${s.on ? '' : ' off'}"><label class="sw"><input type="checkbox" data-f="shapes.${i}.on" data-t="b"${s.on ? ' checked' : ''}><i></i></label><span class="atl-shi">${A.shapeSvg(S.k)}</span><input class="in" data-f="shapes.${i}.n" value="${esc(s.n)}" aria-label="نام شکل"><span class="mute small">${fa(S.w)} × ${fa(S.h)} میلی‌متر در اندازه‌ی متوسط</span></div>` : ''; }).join('')}</div>`)}
+${card('قیمت، وزن و ساخت', 'وزن هر طرح از اندازه‌ی واقعی آن حساب می‌شود: مساحت × ضخامت × چگالی طلا', `<div class="cols3">${fSel('عیار', 'karat', d.karat, KARATS.map(([k, t]) => [k, t]))}${fIn('ضخامت ورق', 'thick', d.thick, { t: 'n', unit: 'میلی‌متر', im: 'decimal' })}${fIn('کمترین وزن پلاک', 'minW', d.minW, { t: 'n', unit: 'گرم', im: 'decimal' })}</div>
+<div class="cols3" style="margin-top:12px">${fSeg('اجرت ساخت پلاک', 'oj.t', d.oj.t, [['pct', 'درصد'], ['amt', 'مبلغ هر گرم']])}${fIn(d.oj.t === 'amt' ? 'مبلغ اجرت هر گرم' : 'درصد اجرت', 'oj.v', d.oj.v, { t: 'n', unit: d.oj.t === 'amt' ? 'تومان' : '٪', im: 'decimal' })}${fIn('زمان ساخت', 'days', d.days, { t: 'n', unit: 'روز کاری', im: 'numeric' })}</div>
+<p class="fh" style="margin-top:8px">اجرت به مشتری نشان داده نمی‌شود؛ فقط قیمت تقریبی و «نحوه محاسبه قیمت».</p>`)}
+${card('زنجیر، رنگ و نوشته', '', `<div class="stack">${d.chains.map((x, i) => `<div class="row">${fSw({ cable: 'زنجیر کابلی ظریف', cableB: 'زنجیر کابلی درشت', none: 'بدون زنجیر (فقط پلاک)' }[x.k] || x.k, `chains.${i}.on`, x.on)}${x.k !== 'none' ? `<label class="f" style="flex:1;min-width:200px"><span class="fl">طول‌ها (سانتی‌متر، با ویرگول)</span><input class="in ltr" dir="ltr" data-f="_len.${x.k}" value="${esc(d._len[x.k] || '')}" inputmode="numeric" placeholder="40, 45, 50"></label>` : ''}</div>`).join('')}
+<div class="f"><span class="fl">رنگ‌های طلا</span><div class="row">${['zard', 'sefid', 'roz'].map((m) => `<label class="chk"><input type="checkbox" data-atl-metal="${m}"${d.metals.includes(m) ? ' checked' : ''}><span>طلای ${metalN(m)}</span></label>`).join('')}</div></div>
+<div class="cols2">${fIn('بیشترین حرف فارسی', 'maxFa', d.maxFa, { t: 'n', im: 'numeric' })}${fIn('بیشترین حرف انگلیسی', 'maxEn', d.maxEn, { t: 'n', im: 'numeric' })}</div></div>`)}
+</div><div class="col atl-side">
+${card('پیش‌نمایش', 'با تنظیم‌های همین صفحه', `<label class="f"><span class="fl">نوشته‌ی نمونه</span><input class="in" id="atl-ppt" value="${esc(pvText)}" placeholder="مثلاً نیلوفر یا Nilou" dir="auto"></label>
+<div class="row" style="margin:10px 0"><select class="in" id="atl-ppf" style="flex:1">${d.fonts.filter((f) => f.on).map((f) => `<option value="${f.k}">${esc(f.n)}</option>`).join('')}</select><select class="in" id="atl-pps" style="flex:1"><option value="cut">فقط نوشته</option>${d.shapes.filter((s) => s.on).map((s) => `<option value="${s.k}">${esc(s.n)}</option>`).join('')}</select></div>
+<div class="atl-pvim"><canvas id="atl-ppc" aria-hidden="true"></canvas><span class="atl-spin" id="atl-spin"></span></div><p class="fh" id="atl-ppr" style="margin-top:8px"></p>`)}
+</div></div>`,
+      live: () => plSchedule(),
+      onChange: (f, d) => { const m = /^_len\.(.+)$/.exec(f); if (m) { const ch = d.chains.find((x) => x.k === m[1]); if (ch) ch.len = String(d._len[m[1]] || '').split(/[،,\s]+/).map((x) => +toEn(x)).filter((x) => x >= 30 && x <= 90); } },
+      save: (d) => {
+        if (!d.styles.cut && !d.styles.plate) return { err: 'دست‌کم یکی از «فقط نوشته» یا «روی پلاک» روشن باشد.' };
+        if (!d.fonts.some((f) => f.on)) return { err: 'دست‌کم یک فونت روشن باشد.' };
+        if (!d.metals.length) return { err: 'دست‌کم یک رنگ طلا را انتخاب کنید.' };
+        const c2 = C0(), o = clone(d); delete o._len; c2.plate = o; saveAll(c2); return { msg: 'ذخیره شد؛ طراحی پلاک در فروشگاه به‌روز شد.' };
+      }
+    });
+    d0fonts(P); setTimeout(plDraw, 40);
+    function plSchedule() { clearTimeout(plT); plT = setTimeout(plDraw, 160); const s = $('#atl-spin'); if (s) s.classList.add('on'); }
+    async function plDraw() {
+      const cv = $('#atl-ppc'); if (!cv || !R.ED) return; const d = R.ED.draft, tok = ++plTok;
+      const t = ($('#atl-ppt') || {}).value || '', fk = ($('#atl-ppf') || {}).value || 'nastaliq', sk = ($('#atl-pps') || {}).value || 'cut'; pvText = t;
+      await A.loadFont(fk); if (tok !== plTok || !$('#atl-ppc')) return;
+      const o = { text: t, font: fk, style: sk === 'cut' ? 'cut' : 'plate', shape: sk, mode: d.modes.engrave ? 'engrave' : 'raised', metal: d.metals[0] || 'zard', chain: (d.chains.find((x) => x.on && x.k !== 'none') || { k: 'none' }).k, len: 45, px: 640, thick: d.thick, sizeK: 'm' };
+      const r = A.renderPlate(cv, o); cv.classList.add('on');
+      const pr = A.platePrice(r, o, { plate: d }), el = $('#atl-ppr'); if (el) el.innerHTML = `${fa(Math.round(r.wMM))} × ${fa(Math.round(r.hMM))} میلی‌متر، حدود ${fw(Math.round(pr.w * 10) / 10)} گرم؛ قیمت امروز <b>${tmn(pr.total)} تومان</b>.${r.notes.length ? '<br>' + esc(r.notes.join(' ')) : ''}`;
+      const s = $('#atl-spin'); if (s) s.classList.remove('on');
+    }
+    R.ED.plDraw = plSchedule;
+  };
+  function d0fonts(P) { P.fonts.forEach((f) => A.loadFont(f.k).then(() => { const el = $(`.atl-fs[style*="atl-${f.k}'"]`); if (el) el.classList.add('ok'); })); }
+  document.addEventListener('input', (e) => { if (/^atl-pp[tfs]$/.test(e.target.id) && R.ED && R.ED.plDraw) R.ED.plDraw(); });
+  document.addEventListener('change', (e) => {
+    if (/^atl-pp[fs]$/.test(e.target.id) && R.ED && R.ED.plDraw) R.ED.plDraw();
+    const m = e.target.dataset && e.target.dataset.atlMetal; if (m && R.ED) { const a = R.ED.draft.metals; const i = a.indexOf(m); if (e.target.checked && i < 0) a.push(m); if (!e.target.checked && i >= 0) a.splice(i, 1); setDirty(true); if (R.ED.plDraw) R.ED.plDraw(); }
+  });
+
+  /* ============ tab 3: stones ============ */
+  let RING = null; /* the demo ring photo, for colour samples */
+  VIEWS['atelier-stones'] = () => {
+    const c = C0();
+    head('آتلیه', null, '');
+    editor({
+      data: { stones: clone(c.stones) },
+      re: /^stones\.\d+\.clear$/,
+      view: (d) => `${tabs('atelier-stones')}
+${noteBox('نگین‌های «شفاف» (برلیان، اتمی، یاقوت، زمرد، …) روی عکس واقعی رنگ می‌گیرند: رنگ را انتخاب کنید و نمونه را روی انگشتر ببینید. نگین‌های کدر مثل فیروزه را نمی‌شود از عکس برلیان ساخت؛ برای آن‌ها در هر قطعه عکس واقعی بگذارید.')}
+<div class="stack" style="margin-top:16px">${d.stones.map((s, i) => card('', '', `<div class="atl-stc"><div class="cols3">${fIn('نام نگین', `stones.${i}.n`, s.n)}${fSw('شفاف (رنگ روی عکس)', `stones.${i}.clear`, !!s.clear)}<div class="row" style="justify-content:flex-end"><button class="btn g sm" type="button" data-act="atl-srm" data-i="${i}"${d.stones.length > 1 ? '' : ' disabled'}>${I.trash || ''}حذف نگین</button></div></div>
+<div class="atl-cols">${s.colors.map((col, j) => `<div class="atl-col${col.on ? '' : ' off'}">${s.clear ? `<canvas class="atl-smp" data-smp="${i}:${j}" width="240" height="120" aria-hidden="true"></canvas>` : `<span class="atl-nos">${gem(col.c)}<small>نگین کدر؛ در هر قطعه عکس واقعی آن را بگذارید</small></span>`}<div class="row"><input type="color" value="${col.c || '#ffffff'}" data-f="stones.${i}.colors.${j}.c" aria-label="رنگ"${col.c ? '' : ' disabled title="بی‌رنگ: همان عکس"'}><input class="in" data-f="stones.${i}.colors.${j}.n" value="${esc(col.n)}" aria-label="نام رنگ"></div><div class="row"><label class="sw"><input type="checkbox" data-f="stones.${i}.colors.${j}.on" data-t="b"${col.on ? ' checked' : ''}><i></i><span><small>${col.on ? 'روشن' : 'خاموش'}</small></span></label><span class="grow"></span><button class="ib" type="button" data-act="atl-crm" data-i="${i}" data-j="${j}" aria-label="حذف رنگ"${s.colors.length > 1 ? '' : ' disabled'}>${I.trash || '×'}</button></div></div>`).join('')}<button class="atl-cadd" type="button" data-act="atl-cadd" data-i="${i}">${I.plus || '+'}<span>رنگ تازه</span></button></div></div>`, {})).join('')}
+<button class="btn o sm" type="button" data-act="atl-sadd" style="align-self:flex-start">${I.plus || ''}نگین تازه</button></div>`,
+      live: () => smpSchedule(),
+      save: (d) => { const c2 = C0(); d.stones.forEach((s) => { if (!s.k) s.k = 'st' + Date.now().toString(36) + Math.random().toString(36).slice(2, 4); s.colors.forEach((col) => { if (!col.k) col.k = 'c' + Math.random().toString(36).slice(2, 7); }); }); c2.stones = d.stones; saveAll(c2); return { msg: 'نگین‌ها ذخیره شدند.' }; }
+    });
+    smpSchedule();
+  };
+  let smpT = null;
+  function smpSchedule() { clearTimeout(smpT); smpT = setTimeout(smpDraw, 150); }
+  async function smpDraw() {
+    if (!R.ED || !R.ED.draft.stones) return;
+    if (!RING) { const it = (A.C.items || {})[3] || A.DEF.items[3]; const im = await A.loadImg(IMG('pr/3')); RING = { im, region: it.stone.region }; }
+    $$('canvas[data-smp]').forEach((cv) => {
+      const [i, j] = cv.dataset.smp.split(':').map(Number), col = ((R.ED.draft.stones[i] || {}).colors || [])[j]; if (!col) return;
+      const W = 480, base = A.draw(RING.im, W, W); if (col.c) A.recolorStones(base, RING.region, col.c, col.depth);
+      const x = cv.getContext('2d'); x.clearRect(0, 0, cv.width, cv.height); x.drawImage(base, 0.37 * W, 0.4 * W, 0.28 * W, 0.14 * W, 0, 0, cv.width, cv.height);
+    });
+  }
+  ACT['atl-sadd'] = () => { R.ED.draft.stones.push({ k: '', n: 'نگین تازه', clear: 1, colors: [{ k: '', n: 'رنگ', c: '#C0284A', on: 1 }] }); setDirty(true); paint(true); };
+  ACT['atl-srm'] = (b) => { R.ED.draft.stones.splice(+b.dataset.i, 1); setDirty(true); paint(true); };
+  ACT['atl-cadd'] = (b) => { R.ED.draft.stones[+b.dataset.i].colors.push({ k: '', n: 'رنگ تازه', c: '#3B6FD8', on: 1 }); setDirty(true); paint(true); };
+  ACT['atl-crm'] = (b) => { R.ED.draft.stones[+b.dataset.i].colors.splice(+b.dataset.j, 1); setDirty(true); paint(true); };
+
+  /* ============ tab 4: chains ============ */
+  VIEWS['atelier-chains'] = () => {
+    const c = C0();
+    head('آتلیه', null, '');
+    editor({
+      data: { chains: clone(c.chains), _open: 0 },
+      re: /^chains\.\d+\.(kind|src)$/,
+      view: (d) => `${tabs('atelier-chains')}
+${noteBox('هر زنجیر از یک عکس واقعی برداشته می‌شود: عکسی از خود زنجیر (یا یک گردنبند) روی زمینه‌ی سفید بگذارید، دور زنجیر خط بکشید و جایی را که آویز آویزان می‌شود بزنید. مروارید از عکس یک دانه مروارید ساخته می‌شود و روی همان مسیر زنجیر می‌نشیند.')}
+<div class="stack" style="margin-top:16px">${d.chains.map((ch, i) => {
+        MKL['cl-' + i] = ch.kind === 'pearl' ? { layers: [{ k: `chains.${i}._pc`, type: 'point', n: 'مرکز مروارید', c: '#1F6FEB' }], onChange: () => { const dd = R.ED.draft.chains[i]; dd.pearl = [dd._pc[0], dd._pc[1], dd.pearl[2]]; chSchedule(i); } } : { layers: [{ k: `chains.${i}.poly`, type: 'poly', n: 'دور زنجیر', c: '#E0007A' }, { k: `chains.${i}.anchor`, type: 'point', n: 'جای آویز', c: '#1F6FEB' }], onChange: () => chSchedule(i) };
+        if (ch.kind === 'pearl') ch._pc = [ch.pearl[0], ch.pearl[1]];
+        return `<details class="card atl-chc"${d._open === i ? ' open' : ''}><summary><span class="atl-cth">${ch.src ? `<img src="${IMG(ch.src)}" alt="">` : ''}</span><span class="tx"><b>${esc(ch.n)}</b><small>${ch.kind === 'pearl' ? 'مروارید از عکس' : 'زنجیر از عکس'}${ch.gpc ? '، ' + fw(ch.gpc) + ' گرم در هر سانتی‌متر' : ''}</small></span>${ch.on ? '<span class="chip st-ok">روشن</span>' : '<span class="chip">خاموش</span>'}</summary>
+<div class="grid2 atl-chg"><div class="stack">${fIn('نام', `chains.${i}.n`, ch.n)}<div class="cols2">${fSw('روشن', `chains.${i}.on`, !!ch.on)}${ch.kind === 'pearl' ? fIn('قطر مروارید', `chains.${i}.d`, ch.d, { t: 'n', unit: 'میلی‌متر', im: 'decimal' }) : fIn('وزن هر سانتی‌متر', `chains.${i}.gpc`, ch.gpc, { t: 'n', unit: 'گرم', im: 'decimal' })}</div>
+${oneImg('عکس', `chains.${i}.src`, ch.src, ch.kind === 'pearl' ? 'عکس نزدیک از یک مروارید روی زمینه‌ی سفید.' : 'عکس زنجیر یا گردنبند، از روبه‌رو، روی زمینه‌ی سفید.')}
+${ch.src ? marker('cl-' + i, IMG(ch.src), MKL['cl-' + i].layers, ch.kind === 'pearl' ? 'وسط مروارید بزنید و اندازه‌ی دایره را با نوار زیر تنظیم کنید.' : '«دور زنجیر»: دور خود زنجیر خط بکشید (بدون آویز یا قفل). «جای آویز»: پایین‌ترین نقطه‌ی زنجیر، جایی که آویز آویزان می‌شود.') : ''}
+${ch.kind === 'pearl' ? `<label class="f"><span class="fl">اندازه‌ی دایره‌ی مروارید</span><input type="range" min="0.008" max="0.1" step="0.0005" value="${ch.pearl[2]}" data-atl-pr="${i}"></label>` : `${fSel('رنگ طلای عکس', `chains.${i}.metal`, ch.metal || 'zard', [['zard', 'زرد'], ['roz', 'رز'], ['sefid', 'سفید']])}`}</div>
+<div class="stack"><span class="fl">نتیجه</span><div class="atl-pvim chk"><canvas data-chpv="${i}" aria-hidden="true"></canvas></div><p class="fh">${ch.kind === 'pearl' ? 'مرواریدها روی مسیر «' + esc((d.chains.find((x) => x.k === ch.path) || {}).n || '') + '» چیده می‌شوند.' : 'زمینه‌ی سفید خودکار برداشته می‌شود.'}</p><button class="btn bad sm" type="button" data-act="atl-chrm" data-i="${i}" style="align-self:flex-start">${I.trash || ''}حذف زنجیر</button></div></div></details>`; }).join('')}
+<div class="row"><button class="btn o sm" type="button" data-act="atl-chadd" data-k="photo">${I.plus || ''}زنجیر تازه از عکس</button><button class="btn o sm" type="button" data-act="atl-chadd" data-k="pearl">${I.plus || ''}مروارید تازه</button></div></div>`,
+      save: (d) => { const c2 = C0(); c2.chains = d.chains.map((ch) => { const o = clone(ch); delete o._pc; if (!o.k) o.k = 'ch' + Date.now().toString(36); return o; }); saveAll(c2); return { msg: 'زنجیرها ذخیره شدند.' }; }
+    });
+    setTimeout(() => R.ED && R.ED.draft.chains.forEach((x, i) => chSchedule(i)), 40);
+  };
+  document.addEventListener('toggle', (e) => { if (e.target.classList && e.target.classList.contains('atl-chc') && e.target.open && R.ED && R.ED.draft.chains) { const i = $$('.atl-chc').indexOf(e.target); R.ED.draft._open = i; chSchedule(i); } }, true);
+  document.addEventListener('input', (e) => { const i = e.target.dataset && e.target.dataset.atlPr; if (i != null && R.ED && R.ED.draft.chains) { R.ED.draft.chains[+i].pearl[2] = +e.target.value; setDirty(true); chSchedule(+i); } });
+  const chT = {};
+  function chSchedule(i) { clearTimeout(chT[i]); chT[i] = setTimeout(() => chDraw(i), 140); }
+  async function chDraw(i) {
+    const cv = $(`canvas[data-chpv="${i}"]`); if (!cv || !R.ED) return; const ch = R.ED.draft.chains[i]; if (!ch || !ch.src) return;
+    try {
+      let out;
+      if (ch.kind === 'pearl') { const saved = A.C; const tmp = clone(saved); tmp.chains = R.ED.draft.chains; A.C = tmp; try { out = (await A.pearlStrand(600, 600, ch, 1)).cv; } finally { A.C = saved; } }
+      else { if (!(ch.poly || []).length) return; out = A.cutout(A.draw(await A.loadImg(IMG(ch.src)), 600, 600), ch.poly); const x = out.getContext('2d'); if (ch.anchor) { x.fillStyle = '#1F6FEB'; x.beginPath(); x.arc(ch.anchor[0] * 600, ch.anchor[1] * 600, 6, 0, 7); x.fill(); } }
+      cv.width = out.width; cv.height = out.height; cv.getContext('2d').drawImage(out, 0, 0); cv.classList.add('on');
+    } catch (e) { console.warn(e); }
+  }
+  ACT['atl-chadd'] = (b) => { const d = R.ED.draft; d.chains.push(b.dataset.k === 'pearl' ? { k: '', n: 'رشته‌ی مروارید تازه', kind: 'pearl', src: '', on: 0, gpc: 0, metal: '', pearl: [0.5, 0.5, 0.03], path: 'cable', d: 5 } : { k: '', n: 'زنجیر تازه', kind: 'photo', src: '', on: 0, gpc: 0.05, metal: 'zard', poly: [], anchor: null }); d._open = d.chains.length - 1; setDirty(true); paint(true); };
+  ACT['atl-chrm'] = async (b) => { if (!(await ask('حذف زنجیر', 'این زنجیر از گزینه‌های همه‌ی قطعه‌ها برداشته می‌شود.', 'حذف', 1))) return; R.ED.draft.chains.splice(+b.dataset.i, 1); setDirty(true); paint(true); };
+
+  /* ============ the request page: the design the customer made ============ */
+  const reqView = VIEWS['req-'];
+  if (reqView) VIEWS['req-'] = (id) => {
+    reqView(id);
+    const r = (R.REC ? R.REC.reqs() : []).find((x) => x.id === id); if (!r || (r.kind !== 'atelier' && r.kind !== 'plate')) return;
+    const a = r.atl || {}, pl = a.plate;
+    const rows = r.kind === 'plate' && pl ? [['نوشته', `«${pl.text}»${pl.text2 && pl.style === 'plate' ? ' / «' + pl.text2 + '»' : ''}`], ['فونت', a.font || pl.font], ['شکل', pl.style === 'plate' ? `روی پلاک (${(A.shapeOf(pl.shape) || {}).n || pl.shape})، ${pl.mode === 'raised' ? 'برجسته' : 'حکاکی'}${pl.rim ? '، با حاشیه' : ''}` : 'فقط نوشته (برش‌خورده)'], ['اندازه', `${fa(Math.round(a.wMM * 2) / 2)} × ${fa(Math.round(a.hMM * 2) / 2)} میلی‌متر، ضخامت ${fa(a.thick || 0.8)}`], ['وزن تقریبی', `پلاک ${fw(a.piece)} گرم${a.chainW ? '، زنجیر ' + fw(a.chainW) + ' گرم' : ''}`], ['قیمت تقریبی هنگام سفارش', tmn(a.price || 0) + ' تومان']]
+      : [['نگین', r.stone || '—'], ['زنجیر', r.chain || '—'], ['رنگ طلا', r.metal], ['قیمت تقریبی هنگام سفارش', tmn(a.price || 0) + ' تومان']];
+    const html = `<div id="atl-reqc" style="margin-bottom:16px">${card(r.kind === 'plate' ? 'پلاک طراحی‌شده در آتلیه' : 'ساخته‌شده در آتلیه با انتخاب مشتری', 'پیش‌نمایشی که مشتری هنگام سفارش دید', `<div class="atl-rq">${(r.photos || [])[0] ? `<img src="${r.photos[0]}" alt="پیش‌نمایش طرح" data-act="zoom" data-src="${r.photos[0]}">` : ''}<dl class="specs">${rows.filter(([, v]) => v && v !== '—').map(([k, v]) => `<dt>${k}</dt><dd>${esc(v)}</dd>`).join('')}</dl></div>${r.kind === 'plate' ? noteBox('اندازه و وزن از خود طرح به میلی‌متر حساب شده‌اند. برای ساخت، همین نوشته و فونت را در نرم‌افزار طراحی پیاده کنید و طرح نهایی را برای تأیید مشتری بفرستید.') : ''}`)}</div>`;
+    stick(() => { const pg = $('#page'); if (pg && !$('#atl-reqc')) pg.insertAdjacentHTML('afterbegin', html); });
+  };
+  /* the panel's editors redraw their page; keep an added block after every redraw */
+  function stick(fn) { const ED = R.ED; if (ED) { const l0 = ED.live; ED.live = (d) => { if (l0) l0(d); fn(); }; } fn(); }
+
+  /* ============ product editor: a way into the atelier ============ */
+  const pView = VIEWS['p-'];
+  if (pView) VIEWS['p-'] = (id) => {
+    pView(id);
+    const p = prod(id); if (!p) return; const it = (A.C.items || {})[p.id];
+    const html = `<div id="atl-pc">${card('آتلیه', '', it ? `<p class="small mute" style="margin-bottom:10px">${it.on ? 'روشن' : 'خاموش'}؛ ${[it.stone && 'انتخاب نگین', it.chain && 'انتخاب زنجیر', it.metal && it.metal.recolor && 'رنگ طلا روی عکس'].filter(Boolean).join('، ') || 'بدون گزینه'}.</p><a class="btn o sm" href="#atl-${p.id}">${IC.atl}تنظیم در آتلیه</a>` : `<p class="small mute" style="margin-bottom:10px">مشتری نگین، رنگ طلا یا زنجیر این قطعه را خودش انتخاب کند و روی عکس واقعی ببیند.</p><button class="btn o sm" type="button" data-act="atl-add1" data-id="${p.id}">${IC.atl}افزودن به آتلیه</button>`)}</div>`;
+    stick(() => { if ($('#atl-pc')) return; const cols = $$('#page .grid2 > .col'), side = cols[1] || cols[0]; if (side) side.insertAdjacentHTML('beforeend', html); });
+  };
+  ACT['atl-add1'] = (b) => { const c = C0(), p = prod(b.dataset.id); c.items = c.items || {}; c.items[p.id] = { on: 0, metal: { recolor: (p.metals || []).length > 1 ? 1 : 0 } }; saveAll(c); R.setDirty(false); location.hash = '#atl-' + p.id; };
+
+  /* ---------- styles ---------- */
+  const css = document.createElement('style');
+  css.textContent = `
+.atl-tabs a{height:40px;padding:0 12px;font-size:13.5px;color:var(--mute);border-bottom:2px solid transparent;margin-bottom:-1px;white-space:nowrap;display:flex;align-items:center}
+.atl-tabs a.on{color:var(--ink);font-weight:600;border-bottom-color:var(--ink)}
+.grid2.wide-side{grid-template-columns:minmax(0,1fr) 380px}
+.atl-side{position:sticky;top:76px}
+.agem{display:inline-block;width:22px;height:22px;border-radius:50%;flex:none;background:radial-gradient(circle at 34% 30%,#fff 0 14%,color-mix(in srgb,var(--g) 55%,#fff) 32%,var(--g) 58%,color-mix(in srgb,var(--g) 55%,#000) 100%);box-shadow:inset 0 0 0 .5px rgba(0,0,0,.2)}
+.amk{display:flex;flex-direction:column;gap:10px}
+.amk-tb{gap:6px}
+.amk-tb .chk-s{display:inline-flex;align-items:center;gap:6px;font-size:12.5px;color:var(--ink-2);margin-inline-start:auto;cursor:pointer}
+.amk-tb .chk-s svg{width:16px;height:16px}
+.amk-im{position:relative;aspect-ratio:1/1;max-width:560px;width:100%;border:1px solid var(--line);border-radius:var(--r-s);overflow:hidden;background:#fff;touch-action:none;user-select:none}
+.amk-im img,.amk-im canvas,.amk-im svg{position:absolute;inset:0;width:100%;height:100%}
+.amk-im img{object-fit:cover;pointer-events:none}
+.amk-im canvas{pointer-events:none;mix-blend-mode:multiply}
+.amk-im svg{cursor:crosshair}
+.amk-pl polygon{fill:color-mix(in srgb,var(--c) 14%,transparent);stroke:var(--c);stroke-width:2.5;vector-effect:non-scaling-stroke;stroke-linejoin:round}
+.amk-pl.drawing polygon{stroke-dasharray:6 4;fill:color-mix(in srgb,var(--c) 8%,transparent)}
+.amk-pl .h{fill:#fff;stroke:var(--c);stroke-width:2;vector-effect:non-scaling-stroke;cursor:grab}
+.amk-pt circle{fill:color-mix(in srgb,var(--c) 22%,transparent);stroke:var(--c);stroke-width:2.5;vector-effect:non-scaling-stroke}
+.amk-pt circle.in{fill:var(--c)}
+.amk-pt text{font:600 26px var(--f);fill:var(--c);paint-order:stroke;stroke:#fff;stroke-width:5px}
+.atl-ol{display:flex;flex-direction:column;gap:10px}
+.atl-or{display:grid;grid-template-columns:34px repeat(3,minmax(0,1fr));gap:10px 12px;align-items:start;padding:14px;border:1px solid var(--line);border-radius:var(--r-s);background:var(--card)}
+.atl-or.def{border-color:var(--ink)}
+.atl-or .sw-g{display:grid;place-items:center;height:42px;margin-top:26px}
+.atl-or:has(.atl-cth) .sw-g{margin-top:22px}
+.atl-or .atl-oe{grid-column:2/-1;display:flex;align-items:center;gap:10px;flex-wrap:wrap}
+.atl-or .atl-oe .ib{margin-inline-start:auto}
+.atl-or .atl-own{grid-column:2/-1}
+.atl-own summary{cursor:pointer;font-size:12.5px;color:var(--ink-2);padding:2px 0}
+.atl-own .f{margin-top:8px}
+.atl-cth{display:block;width:44px;height:44px;border-radius:8px;overflow:hidden;background:#fff;border:1px solid var(--line);flex:none}
+.atl-cth img{width:100%;height:100%;object-fit:cover;transform:scale(1.8)}
+.atl-pvim{position:relative;aspect-ratio:1/1;border:1px solid var(--line);border-radius:var(--r-s);overflow:hidden;background:#fff}
+.atl-pvim.chk{background:repeating-conic-gradient(#F1F1F3 0 25%,#fff 0 50%) 0 0/20px 20px}
+.atl-pvim img,.atl-pvim canvas{position:absolute;inset:0;width:100%;height:100%;object-fit:cover}
+.atl-pvim canvas{opacity:0;transition:opacity .3s}
+.atl-pvim canvas.on{opacity:1}
+.atl-spin{position:absolute;top:10px;left:10px;width:18px;height:18px;border-radius:50%;border:1.5px solid rgba(0,0,0,.12);border-top-color:var(--ink);opacity:0}
+.atl-spin.on{opacity:1;animation:atl-sp .8s linear infinite}
+@keyframes atl-sp{to{transform:rotate(360deg)}}
+.atl-fl,.atl-shl{display:flex;flex-direction:column}
+.atl-fr,.atl-shr{display:grid;grid-template-columns:auto 140px minmax(0,1fr) auto auto;gap:12px;align-items:center;padding:8px 0;border-bottom:1px solid var(--line)}
+.atl-shr{grid-template-columns:auto minmax(0,220px) minmax(0,1fr)}
+.atl-fr:last-child,.atl-shr:last-child{border-bottom:0}
+.atl-fr.off .atl-fs,.atl-shr.off input{opacity:.45}
+.atl-fs{font-size:26px;line-height:1.6;text-align:center;white-space:nowrap;overflow:hidden}
+.atl-fr .in{min-height:36px;padding:6px 10px}
+.atl-cols{display:grid;grid-template-columns:repeat(auto-fill,minmax(170px,1fr));gap:12px;margin-top:14px}
+.atl-col{display:flex;flex-direction:column;gap:8px;padding:10px;border:1px solid var(--line);border-radius:var(--r-s)}
+.atl-col.off{opacity:.55}
+.atl-col canvas{width:100%;aspect-ratio:2/1;border-radius:6px;background:#fff}
+.atl-col input[type=color]{width:42px;height:36px;padding:2px;border:1px solid var(--line);border-radius:8px;background:#fff;flex:none}
+.atl-col .in{flex:1;min-width:0;min-height:36px;padding:6px 10px}
+.atl-col .grow{flex:1}
+.atl-cadd{display:flex;flex-direction:column;align-items:center;justify-content:center;gap:6px;min-height:150px;border:1.5px dashed var(--line);border-radius:var(--r-s);color:var(--mute);font-size:13px}
+.atl-cadd:hover{border-color:var(--ink);color:var(--ink)}
+.atl-cadd svg{width:20px;height:20px}
+.atl-chc{padding:0}
+.atl-chc>summary{display:flex;align-items:center;gap:12px;padding:14px 18px;cursor:pointer;list-style:none}
+.atl-chc>summary::-webkit-details-marker{display:none}
+.atl-chc>summary .tx{flex:1;display:flex;flex-direction:column}
+.atl-chc>summary .tx small{color:var(--mute);font-size:12.5px}
+.atl-chg{grid-template-columns:minmax(0,1fr) 320px;padding:0 18px 18px}
+.atl-th{width:56px;height:56px;border-radius:8px;object-fit:cover;background:var(--soft);border:1px solid var(--line);flex:none}
+.atl-pinfo{flex-wrap:nowrap;align-items:center}
+.amk-sc{max-width:560px;width:100%;overflow:auto;border:1px solid var(--line);border-radius:var(--r-s);overscroll-behavior:contain}
+.amk-sc .amk-im{max-width:none;border:0;border-radius:0}
+.amk-z{display:inline-flex;border:1px solid var(--line);border-radius:8px;overflow:hidden;margin-inline-start:auto}
+.amk-z button{height:30px;min-width:34px;font-size:12.5px;color:var(--ink-2)}
+.amk-z button.on{background:var(--ink);color:#fff}
+.amk-tb .chk-s{margin-inline-start:0}
+.atl-shi{display:grid;place-items:center;width:34px;height:34px;color:var(--ink-2)}
+.atl-shr{grid-template-columns:auto 34px minmax(0,220px) minmax(0,1fr)!important}
+.atl-nos{display:flex;flex-direction:column;align-items:center;justify-content:center;gap:8px;aspect-ratio:2/1;border-radius:6px;background:var(--soft);text-align:center;padding:8px}
+.atl-nos small{font-size:11.5px;color:var(--mute);line-height:1.6}
+.atl-rq{display:grid;grid-template-columns:200px minmax(0,1fr);gap:16px;align-items:start}
+.atl-rq img{width:100%;aspect-ratio:1/1;object-fit:cover;border:1px solid var(--line);border-radius:var(--r-s);background:#fff;cursor:zoom-in}
+.atl-rq .specs{display:grid;grid-template-columns:auto 1fr;gap:6px 14px;font-size:13px}
+.atl-rq .specs dt{color:var(--mute)}
+@media (max-width:899px){
+  .grid2.wide-side,.atl-chg{grid-template-columns:1fr}
+  .atl-side{position:static}
+  .atl-or{grid-template-columns:28px minmax(0,1fr)}
+  .atl-or>.f{grid-column:2}
+  .atl-or .sw-g{margin-top:24px}
+  .atl-fr{grid-template-columns:auto 100px minmax(0,1fr)}
+  .atl-fr .ltr,.atl-fr .chip{display:none}
+  .atl-rq{grid-template-columns:1fr}
+}`;
+  document.head.appendChild(css);
+})();
