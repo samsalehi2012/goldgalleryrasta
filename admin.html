@@ -398,11 +398,30 @@ details.adv[open]>summary svg{transform:rotate(180deg)}
 .fx-hl{box-shadow:0 0 0 3px #F6D58C;border-radius:10px;transition:box-shadow .3s}
 /* variants table */
 .vtbl{display:flex;flex-direction:column;gap:8px}
-.vh,.vr{display:grid;grid-template-columns:96px 120px 120px 90px 1fr 36px;gap:10px;align-items:center}
+.vhd,.vr{display:grid;grid-template-columns:96px 120px 120px 90px 1fr 36px;gap:10px;align-items:center}
 .vh span{font-size:12px;font-weight:600;color:var(--mute)}
 .vr .f input,.vr .f select{min-height:38px;padding:7px 10px}
 .vr .vp{font-size:13px;color:var(--ink-2);white-space:nowrap}
 .vr .vav{min-height:38px}
+.vhd span{font-size:12px;color:var(--mute);font-weight:600}
+.vr .vnum{display:flex;align-items:center;gap:6px}.vr .vnum input{width:100%;min-width:0;text-align:center}.vr .vnum small{color:var(--mute);font-size:12px}
+/* stock (انبار) */
+.stk-ts{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:12px;margin:16px 0}
+.stk-t{display:flex;flex-direction:column;align-items:flex-start;gap:2px;padding:14px 16px;border:1px solid var(--line);border-radius:12px;background:#fff;text-align:start;font:inherit;color:inherit;cursor:pointer}
+.stk-t b{font-size:22px;font-weight:700;font-variant-numeric:tabular-nums}.stk-t span{font-size:13px}.stk-t small{font-size:12px;color:var(--mute)}
+.stk-t.on{border-color:var(--ink);box-shadow:inset 0 0 0 1px var(--ink)}
+.stk-l{display:flex;flex-direction:column;border:1px solid var(--line);border-radius:12px;background:#fff;margin-bottom:12px}
+.stk-r{display:grid;grid-template-columns:minmax(200px,1.1fr) 130px 2fr;gap:14px;align-items:center;padding:12px 14px;border-top:1px solid var(--line)}
+.stk-r:first-child{border-top:0}
+.stk-p{display:flex;align-items:center;gap:10px;color:inherit;text-decoration:none;min-width:0}
+.stk-p .th{width:52px;height:52px;border-radius:8px;object-fit:cover;background:var(--soft);flex:none}.stk-p b{font-weight:600;line-height:1.6}.stk-p .tx{display:flex;flex-direction:column;min-width:0}.stk-p small{color:var(--mute);font-size:12px}
+.stk-vs{display:flex;flex-wrap:wrap;gap:8px}
+.stk-v{display:flex;align-items:center;gap:8px;padding:5px 5px 5px 10px;border:1px solid var(--line);border-radius:10px;background:#FAFBFC}
+.stk-v.z{background:#FFF5F4;border-color:#F3C7C3}
+.stk-n{display:inline-flex;align-items:center;border:1px solid var(--line);border-radius:8px;background:#fff}
+.stk-n .ib{width:30px;height:30px;font-size:17px;line-height:1}.stk-n input{width:38px;border:0;text-align:center;font:inherit;font-variant-numeric:tabular-nums;padding:4px 0;background:transparent}
+.stk-log .up{color:#1E7A46;font-weight:600}.stk-log .dn{color:#B3261E;font-weight:600}
+@media (max-width:900px){.stk-ts{grid-template-columns:repeat(2,minmax(0,1fr))}.stk-r{grid-template-columns:1fr auto}.stk-vs{grid-column:1/-1}}
 .vr .ib{width:34px;height:34px}
 .vr .ib svg{width:17px;height:17px}
 .vr .ib[disabled]{opacity:.3}
@@ -427,7 +446,7 @@ details.adv[open]>summary svg{transform:rotate(180deg)}
   .fixbar{margin:0 10px 10px;flex-wrap:wrap}
   .fixbar .fx-t{flex-basis:100%}
   .step{padding:14px;gap:10px}
-  .vh{display:none}
+  .vhd{display:none}
   .vr{grid-template-columns:1fr 1fr 1fr;border:1px solid var(--line);border-radius:10px;padding:10px;gap:8px}
   .vr .vav{grid-column:1/2}
   .vr .vp{grid-column:2/3;align-self:center}
@@ -548,9 +567,9 @@ body.with-pv .hpv{display:flex}
 <nav class="bnav" id="bnav" aria-label="بخش‌های اصلی"></nav>
 <div class="savebar" id="savebar" role="region" aria-label="تغییرات ذخیره‌نشده"><p>تغییرات ذخیره نشده‌اند</p><button class="btn g sm" type="button" data-act="discard">لغو تغییرات</button><button class="btn sm" type="button" data-act="save">ذخیره</button></div>
 <div class="toast" id="toast" role="status" aria-live="polite"></div>
-<script src="assets/js/data.js?v=56"></script>
-<script src="assets/js/atelier.js?v=56"></script>
-<script src="assets/js/admin.js?v=56"></script>
-<script src="assets/js/atelier-admin.js?v=56"></script>
+<script src="assets/js/data.js?v=57"></script>
+<script src="assets/js/atelier.js?v=57"></script>
+<script src="assets/js/admin.js?v=57"></script>
+<script src="assets/js/atelier-admin.js?v=57"></script>
 </body>
 </html>

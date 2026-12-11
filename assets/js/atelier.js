@@ -708,24 +708,28 @@ const ATL = (() => {
   /* a stone in a bezel takes another cut: for each pixel, where it would have been on the round stone and bezel.
      stone: along each ray, 0…outline → 0…radius; bezel: outline…outline+thickness (measured square to the outline) →
      radius…bezel; beyond: the photo around the bezel, pulled in or pushed out to meet the new bezel. sm: stone mask out */
+  /* the bezel stone in a new cut. The stone in the photo is the marked oval (round, or an oval of any proportion) with a bezel of
+     the same thickness all round (thickness = half-width × (bz − 1)); the new cut keeps the photo stone's width across the
+     finger, so the shank still meets the bezel where it did. Along every angle, the new stone takes the photo stone's pixels,
+     the new bezel the photo bezel's, and what lies beyond is pulled in or pushed out to meet it. */
   function reshapeSlot(d, W, H, S, cutK, bz, sm) {
-    const src = new Uint8ClampedArray(d), rs = S.rx, rb = rs * (bz || 1.17), t = rb - rs, U = cutPoly(cutK), P = U.map(([a, b]) => [a * rs, b * rs]);
-    const NA = 720, Bs = new Float32Array(NA + 1), Bo = new Float32Array(NA + 1); let mxO = rb;
+    const src = new Uint8ClampedArray(d), ex = S.rx, ey = S.ry || S.rx, rs = ex, t = rs * ((bz || 1.17) - 1), U = cutPoly(cutK), P = U.map(([a, b]) => [a * rs, b * rs]);
+    const NA = 720, Bs = new Float32Array(NA + 1), Bo = new Float32Array(NA + 1), Es = new Float32Array(NA + 1), Eo = new Float32Array(NA + 1); let mxO = Math.max(ex, ey) + t;
     for (let i = 0; i < NA; i++) {
       const th = (i / NA) * Math.PI * 2, c = Math.cos(th), s = Math.sin(th), b0 = rayHit(P, th); let r = b0;
       while (r < b0 + t * 5 && segDist(P, r * c, r * s) < t) r += 0.35;
-      Bs[i] = b0; Bo[i] = r; if (r > mxO) mxO = r;
+      Bs[i] = b0; Bo[i] = r; Es[i] = 1 / Math.hypot(c / ex, s / ey); Eo[i] = 1 / Math.hypot(c / (ex + t), s / (ey + t)); if (r > mxO) mxO = r;
     }
-    Bs[NA] = Bs[0]; Bo[NA] = Bo[0];
-    const Rm = mxO + rb * 0.75, x0 = Math.max(0, Math.floor(S.cx - Rm)), x1 = Math.min(W, Math.ceil(S.cx + Rm)), y0 = Math.max(0, Math.floor(S.cy - Rm)), y1 = Math.min(H, Math.ceil(S.cy + Rm)), o = [0, 0, 0];
+    Bs[NA] = Bs[0]; Bo[NA] = Bo[0]; Es[NA] = Es[0]; Eo[NA] = Eo[0];
+    const Rm = mxO + (Math.max(ex, ey) + t) * 0.75, x0 = Math.max(0, Math.floor(S.cx - Rm)), x1 = Math.min(W, Math.ceil(S.cx + Rm)), y0 = Math.max(0, Math.floor(S.cy - Rm)), y1 = Math.min(H, Math.ceil(S.cy + Rm)), o = [0, 0, 0];
     for (let y = y0; y < y1; y++) for (let x = x0; x < x1; x++) {
       const dx = x + 0.5 - S.cx, dy = y + 0.5 - S.cy, dd = Math.hypot(dx, dy); if (dd >= Rm) continue;
       let th = Math.atan2(dy, dx); if (th < 0) th += Math.PI * 2;
-      const fi = (th / (Math.PI * 2)) * NA, i0 = fi | 0, f = fi - i0, B = Bs[i0] * (1 - f) + Bs[i0 + 1] * f, Bout = Bo[i0] * (1 - f) + Bo[i0 + 1] * f;
+      const fi = (th / (Math.PI * 2)) * NA, i0 = fi | 0, f = fi - i0, lerp = (A) => A[i0] * (1 - f) + A[i0 + 1] * f, B = lerp(Bs), Bout = lerp(Bo), e = lerp(Es), eo = lerp(Eo);
       let r;
-      if (dd <= B) r = (dd / B) * rs;
-      else if (dd <= Bout) r = rs + ((dd - B) / Math.max(0.01, Bout - B)) * t;
-      else r = rb + (dd - Bout) * (Rm - rb) / Math.max(0.01, Rm - Bout);
+      if (dd <= B) r = (dd / B) * e;
+      else if (dd <= Bout) r = e + ((dd - B) / Math.max(0.01, Bout - B)) * (eo - e);
+      else r = eo + (dd - Bout) * (Rm - eo) / Math.max(0.01, Rm - Bout);
       samp(src, W, H, S.cx + (r / Math.max(dd, 1e-6)) * dx, S.cy + (r / Math.max(dd, 1e-6)) * dy, o);
       const i = (y * W + x) * 4; d[i] = o[0]; d[i + 1] = o[1]; d[i + 2] = o[2];
       if (sm) sm[y * W + x] = Math.max(sm[y * W + x], Math.min(1, Math.max(0, B - dd + 0.5)));
@@ -806,9 +810,11 @@ const ATL = (() => {
       });
     });
     /* the cut of the bezel stone */
-    const sm = new Float32Array(W * H), ci = selCut(it, sel), cut = ci >= 0 ? cutsOf(it)[ci] : null, cs = G.cutSlot || 0;
-    if (cut && cut.k !== 'round' && S[cs]) reshapeSlot(d, W, H, S[cs], cut.k, G.bz, sm);
-    S.forEach((T, i) => { if (cut && cut.k !== 'round' && i === cs) return; const [x0, y0, x1, y1] = bbox(T, 1.04, W, H); for (let yy = y0; yy < y1; yy++) for (let xx = x0; xx < x1; xx++) sm[yy * W + xx] = Math.max(sm[yy * W + xx], slotW(T, xx, yy, 1.02)); });
+    /* «همان عکس» (the photo's own cut, def) shows the photo; any other cut is drawn from the marked stone */
+    const sm = new Float32Array(W * H), ci = selCut(it, sel), cl = cutsOf(it), cut = ci >= 0 ? cl[ci] : null, cs = G.cutSlot || 0, c0 = cl.find((c) => c.def) || cl[0];
+    const reshape = !!(cut && S[cs] && !cut.def && !(c0 && cut.k === c0.k));
+    if (reshape) reshapeSlot(d, W, H, S[cs], cut.k, G.bz, sm);
+    S.forEach((T, i) => { if (reshape && i === cs) return; const [x0, y0, x1, y1] = bbox(T, 1.04, W, H); for (let yy = y0; yy < y1; yy++) for (let xx = x0; xx < x1; xx++) sm[yy * W + xx] = Math.max(sm[yy * W + xx], slotW(T, xx, yy, 1.02)); });
     x.putImageData(id, 0, 0);
     return sm;
   }
@@ -888,7 +894,7 @@ const ATL = (() => {
     }
     vals.sort((a2, b2) => a2 - b2); const thr = vals[Math.floor(vals.length * 0.97)] || 1e9, edges = [];
     for (let p = 0; p < W * H; p++) if (mg[p] > thr) edges.push(p);
-    const R = []; for (let r = Math.max(4, Math.round(r0)); r <= Math.round(r1); r++) R.push(r);
+    const R = [], rs = Math.max(1, Math.round(r1 / 60)); for (let r = Math.max(4, Math.round(r0)); r <= Math.round(r1); r += rs) R.push(r);
     const acc = R.map(() => new Float32Array(w * h));
     edges.forEach((p) => { const x = p % W, y = (p / W) | 0, ux = gx[p] / mg[p], uy = gy[p] / mg[p];
       R.forEach((r, i) => { for (const sg of [1, -1]) { const cx = Math.round((x + sg * r * ux) / Q), cy = Math.round((y + sg * r * uy) / Q); if (cx >= 0 && cy >= 0 && cx < w && cy < h) acc[i][cy * w + cx] += 1; } }); });
@@ -908,17 +914,40 @@ const ATL = (() => {
     for (let x = 0; x < W; x++) { seed(x); seed((H - 1) * W + x); } for (let y = 0; y < H; y++) { seed(y * W); seed(y * W + W - 1); }
     while (sp) { const p = st[--sp], x = p % W; if (x > 0) seed(p - 1); if (x < W - 1) seed(p + 1); if (p >= W) seed(p - W); if (p < N - W) seed(p + W); }
     const nearBg = blur(Float32Array.from(bg), W, H, 4, 1), found = [];
-    /* 1. coloured stones: their own colour (not the hues of yellow and rose gold) */
+    /* 1. coloured stones: their own colour (not the hues of yellow and rose gold). A big faceted stone breaks into dark facets,
+       white sparkles and coloured parts: its holes are filled and pieces of one stone are joined before its oval is fitted. */
     const col = new Uint8Array(N);
     for (let p = 0; p < N; p++) { if (bg[p] || nearBg[p] > 0.02) continue; const h = hue[p], s = sat[p]; if (s > 0.38 && !(h >= 12 && h <= 68) && !(s < 0.6 && h < 12)) col[p] = 1; }
     { const cl = blur(Float32Array.from(col), W, H, 2, 1), m = new Uint8Array(N); for (let p = 0; p < N; p++) m[p] = cl[p] > 0.45 ? 1 : 0;
-      const { lab, comps } = components(m, W, H, Math.round(N * 0.0001));
+      const { lab, comps } = components(m, W, H, Math.round(N * 0.0001)), cand = [];
       comps.forEach((c) => {
-        let n = 0, sx = 0, sy = 0, sxx = 0, syy = 0;
-        for (let y = c.y0; y <= c.y1; y++) for (let x = c.x0; x <= c.x1; x++) { const p = y * W + x; if (lab[p] !== c.id) continue; n++; sx += x; sy += y; sxx += x * x; syy += y * y; }
-        const cx = sx / n, cy = sy / n, ax = 2 * Math.sqrt(Math.max(1, sxx / n - cx * cx)), ay = 2 * Math.sqrt(Math.max(1, syy / n - cy * cy)), fill = n / (Math.PI * ax * ay), asp = Math.max(ax, ay) / Math.min(ax, ay);
-        if (fill < 0.6 || asp > 2.2 || Math.min(ax, ay) < 5 || Math.max(ax, ay) > W * 0.1) return;
-        found.push({ x: cx, y: cy, rx: ax + 1.5, ry: ay + 1.5, color: true, how: 'colour' });
+        /* inside = the component and the holes it closes (what cannot be reached from the edge of its box) */
+        const bx0 = Math.max(0, c.x0 - 1), by0 = Math.max(0, c.y0 - 1), bx1 = Math.min(W - 1, c.x1 + 1), by1 = Math.min(H - 1, c.y1 + 1), bw = bx1 - bx0 + 1, bh = by1 - by0 + 1;
+        const out = new Uint8Array(bw * bh), q = new Int32Array(bw * bh); let qn = 0;
+        const own = (x, y) => lab[y * W + x] === c.id, push = (x, y) => { const k = (y - by0) * bw + (x - bx0); if (!out[k] && !own(x, y)) { out[k] = 1; q[qn++] = k; } };
+        for (let x = bx0; x <= bx1; x++) { push(x, by0); push(x, by1); } for (let y = by0; y <= by1; y++) { push(bx0, y); push(bx1, y); }
+        while (qn) { const k = q[--qn], x = (k % bw) + bx0, y = ((k / bw) | 0) + by0; if (x > bx0) push(x - 1, y); if (x < bx1) push(x + 1, y); if (y > by0) push(x, y - 1); if (y < by1) push(x, y + 1); }
+        let n = 0, sx = 0, sy = 0, sxx = 0, syy = 0, hx = 0, hy = 0, ss = 0;
+        for (let y = by0; y <= by1; y++) for (let x = bx0; x <= bx1; x++) { if (out[(y - by0) * bw + (x - bx0)]) continue; const p = y * W + x; n++; sx += x; sy += y; sxx += x * x; syy += y * y;
+          if (col[p]) { const a = (hue[p] * Math.PI) / 180; hx += Math.cos(a) * sat[p]; hy += Math.sin(a) * sat[p]; ss += sat[p]; } }
+        cand.push({ n, sx, sy, sxx, syy, hx, hy, ss });
+      });
+      const fit = (c) => { const cx = c.sx / c.n, cy = c.sy / c.n; return { cx, cy, ax: 2 * Math.sqrt(Math.max(1, c.sxx / c.n - cx * cx)), ay: 2 * Math.sqrt(Math.max(1, c.syy / c.n - cy * cy)) }; };
+      const hueOf = (c) => { let h = (Math.atan2(c.hy, c.hx) * 180) / Math.PI; if (h < 0) h += 360; return h; };
+      /* pieces of one stone: one lies within the other's oval, or they touch and have the same colour */
+      for (let merged = true; merged;) {
+        merged = false;
+        for (let a = 0; a < cand.length && !merged; a++) for (let b = a + 1; b < cand.length && !merged; b++) {
+          const A = fit(cand[a]), B = fit(cand[b]), dh = Math.abs(((hueOf(cand[a]) - hueOf(cand[b]) + 540) % 360) - 180);
+          const inA = ((B.cx - A.cx) / (A.ax * 1.1)) ** 2 + ((B.cy - A.cy) / (A.ay * 1.1)) ** 2 <= 1, inB = ((A.cx - B.cx) / (B.ax * 1.1)) ** 2 + ((A.cy - B.cy) / (B.ay * 1.1)) ** 2 <= 1;
+          const touch = Math.hypot(A.cx - B.cx, A.cy - B.cy) < (Math.max(A.ax, A.ay) + Math.max(B.ax, B.ay)) * 0.62 && dh < 35;
+          if (inA || inB || touch) { const P = cand[a], Q = cand[b]; ['n', 'sx', 'sy', 'sxx', 'syy', 'hx', 'hy', 'ss'].forEach((k) => { P[k] += Q[k]; }); cand.splice(b, 1); merged = true; }
+        }
+      }
+      cand.forEach((c) => {
+        const { cx, cy, ax, ay } = fit(c), fill = c.n / (Math.PI * ax * ay), asp = Math.max(ax, ay) / Math.min(ax, ay);
+        if (fill < 0.6 || asp > 2.2 || Math.min(ax, ay) < 5 || Math.max(ax, ay) > W * 0.42) return;
+        found.push({ x: cx, y: cy, rx: ax + 1.5, ry: ay + 1.5, color: true, how: 'colour', hue: Math.round(hueOf(c)), sat: Math.round((Math.hypot(c.hx, c.hy) / Math.max(1e-6, c.ss)) * (c.ss / Math.max(1, c.n)) * 100) / 100 });
       }); }
     const near = (x, y, r) => found.some((g) => Math.hypot(g.x - x, g.y - y) < (Math.max(g.rx, g.ry) + r) * 0.8);
     /* 2. a row where coloured stones alternate: the colourless ones sit in the gaps, as big as their neighbours */
@@ -944,10 +973,11 @@ const ATL = (() => {
     let bz = 0;
     if (found.length === 1) {
       const g = found[0], ds = [];
-      for (let a = 60; a <= 120; a += 6) { const t = (a * Math.PI) / 180; for (let k = g.rx; k < g.rx * 2.2; k += 0.5) { const p = Math.round(g.y - k * Math.sin(t)) * W + Math.round(g.x + k * Math.cos(t)); if (bg[p]) { ds.push(k); break; } } }
-      if (ds.length) { ds.sort((a, b) => a - b); bz = Math.min(1.5, Math.max(1.04, (ds[ds.length >> 1] - 0.5) / g.rx)); }
+      for (let a = 60; a <= 120; a += 6) { const t = (a * Math.PI) / 180, E = 1 / Math.hypot(Math.cos(t) / g.rx, Math.sin(t) / g.ry);
+        for (let k = E; k < E + g.rx * 1.2; k += 0.5) { const yy = Math.round(g.y - k * Math.sin(t)), xx = Math.round(g.x + k * Math.cos(t)); if (yy < 0 || yy >= H || xx < 0 || xx >= W) break; if (bg[yy * W + xx]) { ds.push(k - E); break; } } }
+      if (ds.length) { ds.sort((a, b) => a - b); bz = Math.min(1.5, Math.max(1.03, 1 + (ds[ds.length >> 1] - 0.5) / g.rx)); }
     }
-    return { gems: found.map((g) => ({ s: [g.x / W, g.y / H, g.rx / W, g.ry / W].map((v) => Math.round(v * 10000) / 10000), color: g.color, how: g.how })), bz };
+    return { gems: found.map((g) => ({ s: [g.x / W, g.y / H, g.rx / W, g.ry / W].map((v) => Math.round(v * 10000) / 10000), color: g.color, how: g.how, hue: g.hue, sat: g.sat })), bz };
   }
   /* ---------- the builder: a pendant on a chain of the customer's choice, or a charm on a bracelet ---------- */
   const pendants = (c) => Object.entries((c || C).items || {}).filter(([id, it]) => it && it.on && it.chain && (it.chain.cut || []).length > 2 && it.chain.bail && typeof byId === 'function' && byId(+id)).map(([id, it]) => ({ pid: +id, it, p: byId(+id) }));

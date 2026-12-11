@@ -43,7 +43,8 @@
         : L.type !== 'point' ? (st.drawing >= 0 ? btn('finish', IC.done, 'پایان ناحیه', true) : btn('new', I.plus || '+', L.type === 'polys' ? 'ناحیه‌ی تازه' : 'از نو بکشید')) + (L.type === 'polys' ? btn('del', I.trash || '×', 'حذف آخرین ناحیه') : '') : '')
       + (layers.some((l) => l.show) ? `<label class="chk-s"><input type="checkbox" data-amk-show="${id}"${st.show ? ' checked' : ''}>${IC.eye}<span>نمایش نگین‌هایی که رنگ می‌گیرند</span></label>` : '');
     const z = st.zoom || 1, zb = `<span class="amk-z" role="group" aria-label="بزرگ‌نمایی">${[1, 2, 3].map((k) => `<button type="button" class="${k === z ? 'on' : ''}" data-act="amk" data-mk="${id}" data-do="zoom:${k}" aria-pressed="${k === z}">${fa(k)}×</button>`).join('')}</span>`;
-    return `<div class="amk" data-mk="${id}"><div class="row amk-tb">${tb}${zb}</div><div class="amk-sc" data-sc="${id}"><div class="amk-im" data-mk="${id}" style="width:${z * 100}%"><img src="${src}" alt="" draggable="false"><canvas class="amk-hl" aria-hidden="true"></canvas><svg viewBox="0 0 1000 1000" preserveAspectRatio="none" data-mk="${id}">${markerSvg(id, layers)}</svg></div></div><p class="fh">${hint}</p></div>`;
+    /* the photo's proportions are kept once known, so the zoomed box has its height before the photo is decoded again */
+    return `<div class="amk" data-mk="${id}"><div class="row amk-tb">${tb}${zb}</div><div class="amk-sc" data-sc="${id}" data-scz="${z}"><div class="amk-im" data-mk="${id}" style="width:${z * 100}%${st.ar ? `;aspect-ratio:${st.ar}` : ''}"><img src="${src}" alt="" draggable="false"><canvas class="amk-hl" aria-hidden="true"></canvas><svg viewBox="0 0 1000 1000" preserveAspectRatio="none" data-mk="${id}">${markerSvg(id, layers)}</svg></div></div><p class="fh">${hint}</p></div>`;
   }
   function markerSvg(id, layers) {
     const st = MK[id], d = R.ED ? R.ED.draft : {};
@@ -51,8 +52,9 @@
       const v = getPath(d, l.k);
       if (l.type === 'slots') {
         const on = st.tool === l.k, cs = d.cutOn ? +getPath(d, 'gems.cutSlot') || 0 : -1, bz = +getPath(d, 'gems.bz') || 1.17;
-        return (v || []).map((q, i) => { const cx = q[0] * 1000, cy = q[1] * 1000, rx = q[2] * 1000, ry = (q[3] || q[2]) * 1000, sel = on && st.sel === i;
-          return `<g class="amk-sl${sel ? ' sel' : ''}" style="--c:${l.c}"><ellipse cx="${cx}" cy="${cy}" rx="${rx}" ry="${ry}"/>${i === cs ? `<ellipse class="bz" cx="${cx}" cy="${cy}" rx="${rx * bz}" ry="${ry * bz}"/>` : ''}<text x="${cx}" y="${cy - ry * (i === cs ? bz : 1) - 10}" text-anchor="middle">${fa(i + 1)}</text>${sel ? `<circle class="h" cx="${cx}" cy="${cy}" r="8" data-l="${l.k}" data-p="${i}" data-v="m"/><circle class="h" cx="${cx + rx}" cy="${cy}" r="9" data-l="${l.k}" data-p="${i}" data-v="x"/><circle class="h" cx="${cx}" cy="${cy + ry}" r="9" data-l="${l.k}" data-p="${i}" data-v="y"/>` : ''}</g>`; }).join('');
+        /* the bezel: the same thickness all round, half-width × (bz − 1), as the store draws it */
+        return (v || []).map((q, i) => { const cx = q[0] * 1000, cy = q[1] * 1000, rx = q[2] * 1000, ry = (q[3] || q[2]) * 1000, sel = on && st.sel === i, tk = rx * (bz - 1);
+          return `<g class="amk-sl${sel ? ' sel' : ''}" style="--c:${l.c}"><ellipse cx="${cx}" cy="${cy}" rx="${rx}" ry="${ry}"/>${i === cs ? `<ellipse class="bz" cx="${cx}" cy="${cy}" rx="${rx + tk}" ry="${ry + tk}"/>` : ''}<text x="${cx}" y="${cy - ry - (i === cs ? tk : 0) - 10}" text-anchor="middle">${fa(i + 1)}</text>${sel ? `<circle class="h" cx="${cx}" cy="${cy}" r="8" data-l="${l.k}" data-p="${i}" data-v="m"/><circle class="h" cx="${cx + rx}" cy="${cy}" r="9" data-l="${l.k}" data-p="${i}" data-v="x"/><circle class="h" cx="${cx}" cy="${cy + ry}" r="9" data-l="${l.k}" data-p="${i}" data-v="y"/>` : ''}</g>`; }).join('');
       }
       if (l.type === 'point') return Array.isArray(v) ? `<g class="amk-pt" style="--c:${l.c}"><circle cx="${v[0] * 1000}" cy="${v[1] * 1000}" r="14"/><circle cx="${v[0] * 1000}" cy="${v[1] * 1000}" r="4" class="in"/><text x="${v[0] * 1000 + 20}" y="${v[1] * 1000 - 16}">${esc(l.n)}</text></g>` : '';
       const polys = l.type === 'polys' ? (v || []) : v && v.length ? [v] : [];
@@ -60,6 +62,7 @@
     }).join('');
   }
   const MKL = {}; /* id → layers, preview hook */
+  document.addEventListener('load', (e) => { const im = e.target; if (!im || im.tagName !== 'IMG') return; const w = im.closest && im.closest('.amk-im'); if (w && MK[w.dataset.mk] && im.naturalWidth) MK[w.dataset.mk].ar = Math.round((im.naturalWidth / im.naturalHeight) * 10000) / 10000; }, true);
   function mkRedraw(id) { const svg = $(`svg[data-mk="${id}"]`); if (svg && MKL[id]) svg.innerHTML = markerSvg(id, MKL[id].layers); }
   function mkChanged(id) { setDirty(true); mkRedraw(id); if (MKL[id] && MKL[id].onChange) MKL[id].onChange(); if (MK[id] && MK[id].show) mkHighlight(id); }
   function mkPt(svg, e) { const r = svg.getBoundingClientRect(); return [Math.min(1, Math.max(0, (e.clientX - r.left) / r.width)), Math.min(1, Math.max(0, (e.clientY - r.top) / r.height))].map((x) => Math.round(x * 1000) / 1000); }
@@ -120,8 +123,9 @@
     const sc = $(`.amk-sc[data-sc="${id}"]`), d = R.ED && R.ED.draft; if (!sc || !d) return;
     const pts = []; MKL[id].layers.forEach((l) => { const v = getPath(d, l.k); if (l.type === 'slots') { (v || []).forEach((q) => pts.push(q)); return; } if (l.type === 'point') { if (Array.isArray(v)) pts.push(v); } else (l.type === 'polys' ? v || [] : v ? [v] : []).forEach((pl) => pl.forEach((q) => pts.push(q))); });
     const cx = pts.length ? pts.reduce((a, q) => a + q[0], 0) / pts.length : 0.5, cy = pts.length ? pts.reduce((a, q) => a + q[1], 0) / pts.length : 0.5;
-    const W = sc.scrollWidth, H = sc.scrollHeight; sc.scrollLeft = -(Math.max(0, W - sc.clientWidth) - Math.max(0, Math.min(W - sc.clientWidth, cx * W - sc.clientWidth / 2))); sc.scrollTop = Math.max(0, cy * H - sc.clientHeight / 2);
-    if (getComputedStyle(sc).direction !== 'rtl') sc.scrollLeft = Math.max(0, cx * W - sc.clientWidth / 2);
+    const go = () => { const W = sc.scrollWidth, H = sc.scrollHeight; sc.scrollLeft = -(Math.max(0, W - sc.clientWidth) - Math.max(0, Math.min(W - sc.clientWidth, cx * W - sc.clientWidth / 2))); sc.scrollTop = Math.max(0, cy * H - sc.clientHeight / 2);
+      if (getComputedStyle(sc).direction !== 'rtl') sc.scrollLeft = Math.max(0, cx * W - sc.clientWidth / 2); };
+    go(); const im = sc.querySelector('img'); if (im && !im.complete) im.addEventListener('load', go, { once: true });
   }
   async function mkHighlight(id) {
     const wrap = $(`.amk-im[data-mk="${id}"]`); if (!wrap) return; const cv = wrap.querySelector('.amk-hl'), img = wrap.querySelector('img');
@@ -161,6 +165,60 @@ ${card('صفحه‌ی آتلیه', 'در فروشگاه: منوی بالا و ص
   };
 
   /* ---------- one piece ---------- */
+  /* ---------- visual guide: right and wrong marking, drawn on the store's own real photos (rings 36 and 37) ---------- */
+  const GD = {
+    r36: { src: 'pr/36', s: [0.495, 0.4994, 0.0367, 0.0367], bz: 1.167,
+      area: [[0.2511, 0.5289], [0.2622, 0.5133], [0.2911, 0.4989], [0.3333, 0.4867], [0.3889, 0.4778], [0.4222, 0.4756], [0.4422, 0.4722], [0.4556, 0.4644], [0.4722, 0.4544], [0.4944, 0.4489], [0.5178, 0.4511], [0.5356, 0.4622], [0.5467, 0.4733], [0.5889, 0.48], [0.6444, 0.4889], [0.6889, 0.4978], [0.7222, 0.5089], [0.7422, 0.5222], [0.7444, 0.5378], [0.7333, 0.5467], [0.7111, 0.54], [0.6667, 0.5289], [0.6111, 0.5211], [0.5611, 0.5178], [0.5444, 0.5244], [0.5311, 0.5422], [0.5133, 0.5533], [0.4944, 0.5556], [0.4756, 0.5489], [0.4611, 0.5333], [0.45, 0.52], [0.4222, 0.52], [0.3667, 0.5222], [0.3222, 0.5289]] },
+    r37: { src: 'pr/37', s: [[0.3094, 0.5028, 0.0233, 0.0344], [0.363, 0.5067, 0.0278, 0.0328], [0.4272, 0.5067, 0.0333, 0.0339], [0.5, 0.5072, 0.0317, 0.0344], [0.5717, 0.5089, 0.0339, 0.0339], [0.6344, 0.5067, 0.0272, 0.0328], [0.6894, 0.5067, 0.0233, 0.0339]] }
+  };
+  /* [key, ok?, caption, what to draw] */
+  const GUIDE = [
+    ['fit', 1, 'دایره درست روی لبه‌ی خود نگین نشسته است.'],
+    ['big', 0, 'بزرگ‌تر از نگین: فلزِ دور نگین هم جزو نگین حساب می‌شود و رنگ می‌گیرد.'],
+    ['small', 0, 'کوچک‌تر از نگین: لبه‌ی نگین قبلی دور نگین تازه می‌ماند.'],
+    ['oval', 1, 'نگین کشیده: دسته‌ی پایین دایره را بکشید تا بیضی شود و بالا و پایین نگین را بگیرد.'],
+    ['round', 0, 'نگین کشیده با دایره‌ی گرد: بالا و پایین نگین بیرون می‌ماند.'],
+    ['groups', 1, 'گروه‌ها: نگین‌هایی که با هم عوض می‌شوند یک گروه‌اند (اینجا ۱: چهار نگین رنگی، ۲: سه نگین بی‌رنگ بین آن‌ها).'],
+    ['bz', 1, 'قاب: خط‌چین آبی روی لبه‌ی بیرونی فلزِ دور نگین است.'],
+    ['bzbad', 0, 'خط‌چین روی رکاب افتاده است: قاب تازه پهن و نادرست ساخته می‌شود.']
+  ];
+  const GUIDE_M = [['area', 1, 'دور خود فلز، نزدیک به لبه‌اش، بدون سایه‌ی زیر انگشتر.'], ['areabad', 0, 'سایه و زمینه‌ی سفید هم داخل ناحیه است: رنگ طلا روی سایه هم می‌نشیند.']];
+  const gFig = ([k, ok, t]) => `<figure class="atl-gf"><canvas data-gd="${k}" width="360" height="270" aria-hidden="true"></canvas><figcaption><span class="${ok ? 'gok' : 'gno'}">${ok ? (I.check || '✓') + 'درست' : (I.x || '✕') + 'نادرست'}</span>${t}</figcaption></figure>`;
+  let guideOpen = null; /* null: open while the piece has no stones yet */
+  const guideBox = (hasStones) => `<details class="atl-guide" data-guide="gems"${(guideOpen == null ? !hasStones : guideOpen) ? ' open' : ''}><summary>${IC.eye}راهنمای تصویری: نگین‌ها را درست علامت بزنید</summary>
+<ol class="atl-gsteps"><li><b>نگین‌ها را پیدا کنید:</b> «پیدا کردن خودکار نگین‌ها» را بزنید، یا روی وسط هر نگین روی عکس بزنید.</li>
+<li><b>اندازه را دقیق کنید:</b> ×۲ یا ×۳ را بزنید؛ دایره‌ی هر نگین را بکشید تا جابه‌جا شود و دو دسته‌ی کنارش را بکشید تا لبه‌ی دایره درست روی لبه‌ی خود نگین بنشیند (شکل‌های زیر).</li>
+<li><b>گروه‌بندی:</b> نگین‌هایی که با هم عوض می‌شوند در یک گروه؛ برای هر گروه بگویید نگینِ عکس «بی‌رنگ» است یا «رنگی».</li>
+<li><b>نگین تکی در قاب:</b> «تراش نگین هم انتخابی باشد» را روشن کنید؛ در نمای نزدیک کنار اسلایدر، خط‌چین را روی لبه‌ی بیرونی فلزِ دور نگین بگذارید و تراشی را که نگینِ عکس دارد «همان عکس» بزنید (گرد، بیضی، …).</li>
+<li><b>امتحان کنید:</b> در «پیش‌نمایش» همه‌ی گزینه‌ها و تراش‌ها را ببینید؛ اگر جایی عجیب بود، دایره یا خط‌چین کمی جابه‌جاست.</li></ol>
+<div class="atl-gfs">${GUIDE.map(gFig).join('')}</div></details>`;
+  const guideBoxM = () => `<details class="atl-guide" data-guide="metal"><summary>${IC.eye}راهنمای تصویری: دور فلز</summary><div class="atl-gfs">${GUIDE_M.map(gFig).join('')}</div></details>`;
+  document.addEventListener('toggle', (e) => { const g = e.target; if (!g.dataset || !g.dataset.guide) return; if (g.dataset.guide === 'gems') guideOpen = g.open; if (g.open) guideDraw(); }, true);
+  async function guideDraw() {
+    const cvs = $$('.atl-guide[open] canvas[data-gd]'); if (!cvs.length) return;
+    const a36 = await A.loadImg(IMG(GD.r36.src)), a37 = await A.loadImg(IMG(GD.r37.src));
+    cvs.forEach((cv) => {
+      const k = cv.dataset.gd, x = cv.getContext('2d'), CW = cv.width, CH = cv.height;
+      const scene = { fit: [a36, GD.r36.s, 0.085], big: [a36, GD.r36.s, 0.085], small: [a36, GD.r36.s, 0.085], bz: [a36, GD.r36.s, 0.1], bzbad: [a36, GD.r36.s, 0.1],
+        oval: [a37, GD.r37.s[0], 0.06], round: [a37, GD.r37.s[0], 0.06], groups: [a37, [0.5, 0.505, 0.22], 0], area: [a36, [0.5, 0.505, 0.27], 0], areabad: [a36, [0.5, 0.52, 0.27], 0] }[k];
+      if (!scene) return; const [im, q, hh] = scene, W = im.naturalWidth, H = im.naturalHeight, half = (hh || q[2]) * W, ux = q[0] * W, uy = q[1] * H, hw = half, hhh = half * (CH / CW);
+      x.fillStyle = '#fff'; x.fillRect(0, 0, CW, CH); x.drawImage(im, ux - hw, uy - hhh, 2 * hw, 2 * hhh, 0, 0, CW, CH);
+      const P = (u, v) => [((u * W - (ux - hw)) / (2 * hw)) * CW, ((v * H - (uy - hhh)) / (2 * hhh)) * CH], K = CW / (2 * hw);
+      const ell = (sl, f, col, dash, fy) => { const [cx, cy] = P(sl[0], sl[1]), a = sl[2] * W * K * f, b = (fy != null ? fy : (sl[3] || sl[2]) * W * K * f); x.setLineDash(dash || []); x.lineWidth = 4.5; x.strokeStyle = 'rgba(255,255,255,.92)'; x.beginPath(); x.ellipse(cx, cy, a, b, 0, 0, Math.PI * 2); x.stroke(); x.lineWidth = 2.4; x.strokeStyle = col; x.stroke(); x.setLineDash([]); };
+      const num = (sl, n, col) => { const [cx, cy] = P(sl[0], sl[1]); const r = (sl[3] || sl[2]) * W * K; x.font = 'bold 20px Vazirmatn, sans-serif'; x.textAlign = 'center'; x.lineWidth = 4; x.strokeStyle = '#fff'; x.strokeText(fa(n), cx, cy - r - 8); x.fillStyle = col; x.fillText(fa(n), cx, cy - r - 8); };
+      const poly = (pts, col) => { x.beginPath(); pts.forEach(([u, v], i) => { const [px, py] = P(u, v); if (i) x.lineTo(px, py); else x.moveTo(px, py); }); x.closePath(); x.fillStyle = col + '33'; x.fill(); x.lineWidth = 2.4; x.strokeStyle = col; x.stroke(); };
+      const s36 = GD.r36.s, tk = s36[2] * ((GD.r36.bz) - 1);
+      if (k === 'fit') ell(s36, 1, '#E0007A');
+      else if (k === 'big') ell(s36, 1.32, '#E0007A');
+      else if (k === 'small') ell(s36, 0.66, '#E0007A');
+      else if (k === 'oval') ell(q, 1, '#E0007A');
+      else if (k === 'round') ell(q, 1, '#E0007A', null, q[2] * W * K);
+      else if (k === 'groups') GD.r37.s.forEach((sl, i) => { const g = i % 2 ? 2 : 1, col = g === 1 ? '#E0007A' : '#1F6FEB'; ell(sl, 1, col); num(sl, g, col); });
+      else if (k === 'bz' || k === 'bzbad') { ell(s36, 1, '#E0007A'); const t2 = k === 'bz' ? tk : s36[2] * 0.62; ell([s36[0], s36[1], s36[2] + t2, s36[2] + t2], 1, '#1F6FEB', [9, 6]); }
+      else if (k === 'area') poly(GD.r36.area, '#B8860B');
+      else if (k === 'areabad') poly([[0.23, 0.44], [0.5, 0.42], [0.77, 0.47], [0.78, 0.6], [0.5, 0.63], [0.22, 0.6]], '#B8860B');
+    });
+  }
   const isPendant = (p) => /^(pelak|gardanband)$/.test(p.cat);
   VIEWS['atl-'] = (id) => {
     const p = prod(id), c = C0(), it0 = (c.items || {})[id];
@@ -176,8 +234,22 @@ ${card('صفحه‌ی آتلیه', 'در فروشگاه: منوی بالا و ص
     if (!d0.gems.cuts.length) d0.gems.cuts = [{ k: 'round', add: 0, def: 1 }, { k: 'oval', add: 0 }, { k: 'square', add: 0 }, { k: 'heart', add: 0 }];
     head(p.name, ['atelier', 'آتلیه'], `${storeLink('p-' + p.id)}<button class="btn bad sm" type="button" data-act="atl-rm" data-id="${p.id}">${I.trash || ''}برداشتن از آتلیه</button>`);
     const src = pimg(p), stones = c.stones, chains = c.chains, cutsC = c.cuts || A.CUTS_DEF, white = p.metal === 'sefid';
-    const pv = { stone: 0, g: [], cut: 0, chain: 0, metal: p.metal };
+    const pv = { stone: 0, g: [], cut: Math.max(0, (d0.gems.cuts || []).findIndex((x) => x.def)), chain: 0, metal: p.metal }; /* the preview starts on the photo's own cut */
     let pvT = null, pvTok = 0;
+    /* the cut that is «همان عکس» should be the cut in the photo: an oval stone with «گرد» as the photo's cut gets a warning and a fix */
+    const photoCut = (G) => { const q = (G.slots || [])[+G.cutSlot || 0], c0 = (G.cuts || []).find((x) => x.def) || (G.cuts || [])[0]; if (!q || !c0) return '';
+      const ar = (q[3] || q[2]) / q[2]; if (c0.k !== 'round' || (ar < 1.12 && ar > 0.89)) return '';
+      return `<div class="atl-warn">${noteBox(`نگینِ این عکس بیضی است (${fa(Math.round(ar * 100) / 100)} برابر ${ar > 1 ? 'بلندتر از پهنا' : 'پهن‌تر از بلندی'})، ولی «گرد» به‌عنوان «همان عکس» زده شده. تراشی که «همان عکس» است همان عکس را نشان می‌دهد و بقیه‌ی تراش‌ها از روی آن ساخته می‌شوند؛ پس باید تراش واقعی عکس باشد.`)}<button class="btn sm" type="button" data-act="atl-cu-photo" data-k="oval">«بیضی» را «همان عکس» کن</button></div>`; };
+    /* close-up of the bezel stone beside the slider: the stone's edge (full line) and the bezel's outer edge (dashed) */
+    async function bzDraw() {
+      const cv = $('#atl-bzc'); if (!cv || !R.ED) return; const G = R.ED.draft.gems, q = (G.slots || [])[+G.cutSlot || 0], x = cv.getContext('2d');
+      x.fillStyle = '#F4F5F7'; x.fillRect(0, 0, cv.width, cv.height); if (!q) return;
+      const im = await A.loadImg(src), W = im.naturalWidth, H = im.naturalHeight, cx = q[0] * W, cy = q[1] * H, rx = q[2] * W, ry = (q[3] || q[2]) * W, tk = rx * ((+G.bz || 1.17) - 1), half = (Math.max(rx, ry) + tk) * 1.38, S = cv.width, k = S / (2 * half);
+      x.fillStyle = '#fff'; x.fillRect(0, 0, S, S); x.drawImage(im, cx - half, cy - half, 2 * half, 2 * half, 0, 0, S, S);
+      const ell = (a, b) => { x.beginPath(); x.ellipse(S / 2, S / 2, a * k, b * k, 0, 0, Math.PI * 2); x.stroke(); };
+      x.lineWidth = 2.5; x.strokeStyle = 'rgba(255,255,255,.9)'; x.setLineDash([]); ell(rx, ry); x.strokeStyle = '#E0007A'; x.lineWidth = 1.6; ell(rx, ry);
+      x.lineWidth = 3.4; x.strokeStyle = 'rgba(255,255,255,.95)'; x.setLineDash([9, 6]); ell(rx + tk, ry + tk); x.lineWidth = 2; x.strokeStyle = '#1F6FEB'; ell(rx + tk, ry + tk); x.setLineDash([]);
+    }
     const optRow = (o, path, i, act, data, many) => { const S = stones.find((x) => x.k === o.s) || stones[0], col = (S.colors || []).find((x) => x.k === o.c) || S.colors[0];
       return `<div class="atl-or${o.def ? ' def' : ''}"><span class="sw-g">${gem(col && col.c)}</span>
 ${fSel('نگین', `${path}.${i}.s`, o.s, stones.map((x) => [x.k, x.n]))}${fSel('رنگ', `${path}.${i}.c`, o.c, (S.colors || []).map((x) => [x.k, x.n]))}
@@ -202,16 +274,18 @@ ${fIn('اختلاف وزن', `chain.opts.${i}.dw`, o.dw, { t: 'n', unit: 'گرم
 <div class="atl-oe">${o.def ? '<span class="chip st-ok">همان عکس</span>' : `<button class="btn g sm" type="button" data-act="atl-o-def" data-g="chain" data-i="${i}">همان عکس است</button>`}<span class="mute small" data-atl-pr="chain:${i}"></span><button class="ib" type="button" data-act="atl-o-rm" data-g="chain" data-i="${i}" aria-label="حذف گزینه"${d.chain.opts.length > 1 ? '' : ' disabled'}>${I.trash || '×'}</button></div>
 <details class="atl-own"${o.img ? ' open' : ''}><summary>عکس واقعی همین گزینه <span class="mute small">(اختیاری)</span></summary>${oneImg('', `chain.opts.${i}.img`, o.img, 'اگر از قطعه با این زنجیر عکس دارید بگذارید؛ همان نمایش داده می‌شود.')}</details></div>`; }).join('');
         MKL['st-' + id] = { layers: [{ k: 'stone.region', type: 'polys', n: 'دور نگین‌ها', c: '#E0007A', show: 1 }], onChange: pvSchedule };
-        MKL['gm-' + id] = { layers: [{ k: 'gems.slots', type: 'slots', n: 'نگین‌ها', c: '#E0007A' }], onChange: pvSchedule,
+        MKL['gm-' + id] = { layers: [{ k: 'gems.slots', type: 'slots', n: 'نگین‌ها', c: '#E0007A' }], onChange: () => { pvSchedule(); bzDraw(); },
           onAdd: (k) => { const gs = R.ED.draft.gems.groups, gi = Math.min(gs.length - 1, Math.max(0, MK['gm-' + id].grp || 0)); gs[gi].slots = (gs[gi].slots || []).concat(k); },
           onDel: (k) => { const g = R.ED.draft.gems; g.groups.forEach((x) => { x.slots = (x.slots || []).filter((v) => v !== k).map((v) => (v > k ? v - 1 : v)); }); if (+g.cutSlot === k) g.cutSlot = 0; else if (+g.cutSlot > k) g.cutSlot = +g.cutSlot - 1; } };
         MKL['ch-' + id] = { layers: [{ k: 'chain.cut', type: 'poly', n: 'دور آویز', c: '#E0007A' }, { k: 'chain.bail', type: 'point', n: 'جای زنجیر', c: '#1F6FEB' }], onChange: pvSchedule };
         MKL['mt-' + id] = { layers: [{ k: 'area', type: 'polys', n: 'دور فلز', c: '#B8860B' }], onChange: pvSchedule };
-        const gemsUI = `<div class="atl-det"><button class="btn o sm" type="button" data-act="atl-detect" data-id="${p.id}">${IC.spark}پیدا کردن خودکار نگین‌ها</button><small class="fh">نگین‌های رنگی، نگین‌های بی‌رنگ بین آن‌ها در ردیف، و نگین گرد در قاب پیدا می‌شوند؛ بعد اندازه‌ها را با بزرگ‌نمایی بررسی کنید.</small></div>
+        const gemsUI = `${guideBox(nS > 0)}<div class="atl-det"><button class="btn o sm" type="button" data-act="atl-detect" data-id="${p.id}">${IC.spark}پیدا کردن خودکار نگین‌ها</button><small class="fh">نگین‌های رنگی، نگین‌های بی‌رنگ بین آن‌ها در ردیف، و نگین گرد در قاب پیدا می‌شوند؛ بعد اندازه‌ها را با بزرگ‌نمایی بررسی کنید.</small></div>
 ${marker('gm-' + id, src, MKL['gm-' + id].layers, 'روی وسط هر نگین بزنید تا دایره‌اش گذاشته شود؛ دایره را بکشید تا جابه‌جا شود و دو دسته‌ی کنارش را بکشید تا اندازه‌اش با لبه‌ی نگین یکی شود (نگین‌های کج‌دیده بیضی‌اند). برای عوض کردن، نگین واقعی دیگری از همین عکس در جای نگین گذاشته می‌شود یا رنگ خود نگین عوض می‌شود.')}
 <div class="atl-ol">${gBlocks}<button class="btn o sm" type="button" data-act="atl-gadd" style="align-self:flex-start">${I.plus || ''}افزودن گروه نگین</button></div>
 <div class="atl-cutbox">${fSw('تراش نگین هم انتخابی باشد', 'cutOn', d.cutOn, 'برای نگین تکی که در قاب (دور تا دور فلز) نشسته؛ نگین و قاب با هم به شکل تراش تازه درمی‌آیند و رکاب همان‌جا به قاب می‌رسد.')}
-${d.cutOn ? `<div class="cols2">${fSel('نگین قاب‌دار', 'gems.cutSlot', +G.cutSlot || 0, (G.slots || []).map((q, i) => [i, 'نگین ' + fa(i + 1)]), { t: 'n' })}<label class="f"><span class="fl">پهنای قاب دور نگین <span class="mute small" id="atl-bzv">${fa(Math.round(((+G.bz || 1.17) - 1) * 100))}٪</span></span><input type="range" min="1.03" max="1.6" step="0.005" value="${+G.bz || 1.17}" data-f="gems.bz" data-t="n"><small class="fh">دایره‌ی خط‌چین روی عکس باید روی لبه‌ی بیرونی قاب بنشیند.</small></label></div>
+${d.cutOn ? `${fSel('نگین قاب‌دار', 'gems.cutSlot', +G.cutSlot || 0, (G.slots || []).map((q, i) => [i, 'نگین ' + fa(i + 1)]), { t: 'n' })}
+<div class="atl-bzw"><canvas id="atl-bzc" width="260" height="260" aria-label="نمای نزدیک نگین قاب‌دار و قاب آن"></canvas><div class="atl-bzs"><label class="f"><span class="fl">پهنای قاب دور نگین <span class="mute small" id="atl-bzv">${fa(Math.round(((+G.bz || 1.17) - 1) * 100))}٪</span></span><input type="range" min="1.03" max="1.6" step="0.005" value="${+G.bz || 1.17}" data-f="gems.bz" data-t="n"></label><small class="fh">در این نمای نزدیک، <b class="atl-k1">خط پر</b> باید روی لبه‌ی خود نگین و <b class="atl-k2">خط‌چین</b> روی لبه‌ی بیرونی فلزِ دور نگین بنشیند. اگر دور نگین فقط بالا و پایین فلز دارد، خط‌چین را با همان فلز بالا و پایین یکی کنید.</small></div></div>
+${photoCut(G)}
 <div class="atl-ol"><span class="fl">تراش‌ها</span>${cutRows}<button class="btn o sm" type="button" data-act="atl-cu-add" style="align-self:flex-start">${I.plus || ''}افزودن تراش</button></div>` : ''}</div>`;
         return `<div class="grid2 wide-side atl-ed"><div class="col">
 ${card('این قطعه در آتلیه', '', `<div class="stack">${fSw('گزینه‌ها در صفحه‌ی قطعه دیده شوند', 'on', d.on, 'تا تنظیم‌ها کامل نشده، خاموش بماند.')}<div class="row atl-pinfo"><img class="atl-th" src="${src}" alt=""><span class="mute small">${esc(catName(p.cat))}، ${fw(p.w || 0)} گرم، طلای ${metalN(p.metal)}. قیمت هر گزینه با فرمول قیمت همین محصول و نرخ روز حساب می‌شود.</span></div></div>`)}
@@ -222,7 +296,7 @@ ${card('زنجیر', 'مشتری زنجیر آویز را عوض می‌کند',
 ${fIn('وزن خود آویز، بدون زنجیر', 'chain.pw', d.chain.pw, { t: 'n', unit: 'گرم', im: 'decimal', hint: 'برای سازنده‌ی گردنبند و دستبند؛ وزن زنجیر از طول انتخابی حساب می‌شود' })}
 <label class="f"><span class="fl">اندازه‌ی زنجیر نسبت به آویز <span class="mute small" id="atl-scv">${fa(Math.round((+d.chain.scale || 1) * 100))}٪</span></span><input type="range" min="0.6" max="1.6" step="0.02" value="${+d.chain.scale || 1}" data-f="chain.scale" data-t="n"></label>
 <div class="atl-ol"><span class="fl">گزینه‌ها</span>${cRows}<button class="btn o sm" type="button" data-act="atl-o-add" data-g="chain" style="align-self:flex-start">${I.plus || ''}افزودن زنجیر</button></div>` : ''}</div>`)}
-${card('رنگ طلا', '', `<div class="stack">${fSw('رنگ طلا روی عکس عوض شود', 'mOn', d.mOn, `رنگ‌های مجاز همین قطعه در «محصولات»: ${(p.metals || [p.metal]).map(metalN).join('، ')}`)}${d.mOn ? (white ? `${noteBox('عکس این قطعه طلای سفید است: طلای زرد و رز روی همان عکس ساخته می‌شود و رنگشان از عکس‌های طلای زرد و رز خود فروشگاه اندازه گرفته شده است. دور خود قطعه (بدون سایه و انعکاس زیر آن) ناحیه بکشید؛ فقط داخل آن رنگ می‌گیرد و نگین‌ها دست نمی‌خورند.')}${marker('mt-' + id, src, MKL['mt-' + id].layers, 'دور فلز قطعه را با چند نقطه بکشید؛ برای بستن روی نقطه‌ی اول بزنید.')}` : noteBox('رنگ طلای عکس (زرد یا رز) روی همان عکس به رنگی که مشتری انتخاب می‌کند برده می‌شود؛ نگین و مروارید و زمینه دست نمی‌خورند.')) : ''}<a class="btn o sm" href="#p-${p.id}" style="align-self:flex-start">رنگ‌های مجاز در صفحه‌ی محصول</a></div>`)}
+${card('رنگ طلا', '', `<div class="stack">${fSw('رنگ طلا روی عکس عوض شود', 'mOn', d.mOn, `رنگ‌های مجاز همین قطعه در «محصولات»: ${(p.metals || [p.metal]).map(metalN).join('، ')}`)}${d.mOn ? (white ? `${noteBox('عکس این قطعه طلای سفید است: طلای زرد و رز روی همان عکس ساخته می‌شود و رنگشان از عکس‌های طلای زرد و رز خود فروشگاه اندازه گرفته شده است. دور خود قطعه (بدون سایه و انعکاس زیر آن) ناحیه بکشید؛ فقط داخل آن رنگ می‌گیرد و نگین‌ها دست نمی‌خورند.')}${guideBoxM()}${marker('mt-' + id, src, MKL['mt-' + id].layers, 'دور فلز قطعه را با چند نقطه بکشید؛ برای بستن روی نقطه‌ی اول بزنید.')}` : noteBox('رنگ طلای عکس (زرد یا رز) روی همان عکس به رنگی که مشتری انتخاب می‌کند برده می‌شود؛ نگین و مروارید و زمینه دست نمی‌خورند.')) : ''}<a class="btn o sm" href="#p-${p.id}" style="align-self:flex-start">رنگ‌های مجاز در صفحه‌ی محصول</a></div>`)}
 </div><div class="col atl-side">
 ${card('پیش‌نمایش', 'همان چیزی که مشتری می‌بیند', `<div class="atl-pvim"><img src="${src}" alt=""><canvas id="atl-pv" aria-hidden="true"></canvas><span class="atl-spin" id="atl-spin"></span></div>
 <div class="stack" style="margin-top:12px">${d.sOn && d.mode === 'region' ? `<label class="f"><span class="fl">نگین</span><select id="atl-pv-s">${d.stone.opts.map((o, i) => `<option value="${i}"${i === pv.stone ? ' selected' : ''}>${esc(optLabel(o))}</option>`).join('')}</select></label>` : ''}
@@ -232,7 +306,7 @@ ${d.mOn ? `<label class="f"><span class="fl">رنگ طلا</span><select id="atl
 <p class="fh" id="atl-pv-pr"></p></div>`)}
 </div></div>`;
       },
-      live: () => { const s2 = $('#atl-scv'); if (s2 && R.ED) s2.textContent = fa(Math.round((+R.ED.draft.chain.scale || 1) * 100)) + '٪'; const b2 = $('#atl-bzv'); if (b2 && R.ED) { b2.textContent = fa(Math.round(((+R.ED.draft.gems.bz || 1.17) - 1) * 100)) + '٪'; mkRedraw('gm-' + id); } pvSchedule(); },
+      live: () => { guideDraw(); const s2 = $('#atl-scv'); if (s2 && R.ED) s2.textContent = fa(Math.round((+R.ED.draft.chain.scale || 1) * 100)) + '٪'; const b2 = $('#atl-bzv'); if (b2 && R.ED) { b2.textContent = fa(Math.round(((+R.ED.draft.gems.bz || 1.17) - 1) * 100)) + '٪'; mkRedraw('gm-' + id); bzDraw(); } pvSchedule(); },
       save: (d) => {
         const fix = (o) => Object.assign(o, { add: +o.add || 0, dw: +o.dw || 0 });
         const c2 = C0(), it = { on: d.on ? 1 : 0, metal: { recolor: d.mOn ? 1 : 0 } };
@@ -302,6 +376,7 @@ ${d.mOn ? `<label class="f"><span class="fl">رنگ طلا</span><select id="atl
     else { const used = new Set(d.chain.opts.map((o) => o.k)), nx = c.chains.find((x) => !used.has(x.k)); d.chain.opts.push({ k: nx ? nx.k : (c.chains[0] || {}).k || 'cable', add: 0, dw: 0 }); }
     setDirty(true); paint(true);
   };
+  ACT['atl-cu-photo'] = (b) => { const G = R.ED.draft.gems, k = b.dataset.k; if (!G.cuts.some((x) => x.k === k)) G.cuts.unshift({ k, add: 0 }); G.cuts.forEach((x) => { x.def = x.k === k ? 1 : 0; }); setDirty(true); paint(true); if (R.ED.pvSchedule) R.ED.pvSchedule(); };
   ACT['atl-cu-def'] = (b) => { setDef(R.ED.draft.gems.cuts, +b.dataset.i); setDirty(true); paint(true); };
   ACT['atl-cu-rm'] = (b) => { rmOpt(R.ED.draft.gems.cuts, +b.dataset.i); setDirty(true); paint(true); };
   ACT['atl-cu-add'] = () => { const l = R.ED.draft.gems.cuts, used = new Set(l.map((x) => x.k)), nx = (A.C.cuts || A.CUTS_DEF).find((x) => !used.has(x.k)); l.push({ k: nx ? nx.k : 'oval', add: 0 }); setDirty(true); paint(true); };
@@ -312,7 +387,7 @@ ${d.mOn ? `<label class="f"><span class="fl">رنگ طلا</span><select id="atl
     if (on && g.groups.length > 1) return; g.groups.forEach((x, j) => { x.slots = (x.slots || []).filter((v) => v !== k); if (j === gi) x.slots.push(k); x.slots.sort((p1, p2) => p1 - p2); });
     Object.keys(MK).forEach((m) => { if (m.startsWith('gm-')) MK[m].grp = gi; }); setDirty(true); paint(true); if (R.ED.pvSchedule) R.ED.pvSchedule(); };
   /* find the stones on the product photo: they replace the marked ones, grouped as coloured and colourless */
-  const HUE_STONE = (h, s) => (s < 0.45 && (h > 300 || h < 20) ? ['sapphire', 'pink'] : h >= 190 && h < 265 ? ['sapphire', 'blue'] : h >= 70 && h < 190 ? ['emerald', 'green'] : h >= 265 && h < 320 ? ['amethyst', 'violet'] : ['ruby', 'red']);
+  const HUE_STONE = (h, s) => (s < 0.45 && (h > 300 || h < 20) ? ['sapphire', 'pink'] : h >= 190 && h < 245 ? ['sapphire', 'blue'] : h >= 70 && h < 190 ? ['emerald', 'green'] : h >= 245 && h < 320 ? ['amethyst', 'violet'] : ['ruby', 'red']);
   ACT['atl-detect'] = async (b) => {
     const d = R.ED && R.ED.draft, p = prod(b.dataset.id); if (!d || !p) return;
     if ((d.gems.slots || []).length && !(await ask('پیدا کردن خودکار نگین‌ها', 'نگین‌هایی که روی عکس علامت زده‌اید جایشان را به نگین‌های پیدا شده می‌دهند. گزینه‌های هر گروه می‌مانند.', 'پیدا کن'))) return;
@@ -326,16 +401,21 @@ ${d.mOn ? `<label class="f"><span class="fl">رنگ طلا</span><select id="atl
       const groups = [];
       if (ci.length) {
         /* the colour of the photographed coloured stones, for the «same as the photo» option */
-        const g0 = r.gems[ci[0]], px = (Math.round(g0.s[1] * 900) * 900 + Math.round(g0.s[0] * 900)) * 4, rgb = [x[px], x[px + 1], x[px + 2]], mx = Math.max(...rgb), mn = Math.min(...rgb);
-        let h = 0; const dd = mx - mn || 1; if (mx === rgb[0]) h = ((rgb[1] - rgb[2]) / dd) % 6; else if (mx === rgb[1]) h = (rgb[2] - rgb[0]) / dd + 2; else h = (rgb[0] - rgb[1]) / dd + 4; h *= 60; if (h < 0) h += 360;
-        const [sk, ck] = HUE_STONE(h, mx ? dd / mx : 0), k0 = keep('color');
+        const g0 = r.gems[ci[0]]; let h = g0.hue, sv = g0.sat;
+        if (h == null) { const px = (Math.round(g0.s[1] * 900) * 900 + Math.round(g0.s[0] * 900)) * 4, rgb = [x[px], x[px + 1], x[px + 2]], mx = Math.max(...rgb), mn = Math.min(...rgb), dd = mx - mn || 1;
+          h = mx === rgb[0] ? ((rgb[1] - rgb[2]) / dd) % 6 : mx === rgb[1] ? (rgb[2] - rgb[0]) / dd + 2 : (rgb[0] - rgb[1]) / dd + 4; h *= 60; if (h < 0) h += 360; sv = mx ? dd / mx : 0; }
+        const [sk, ck] = HUE_STONE(h, sv), k0 = keep('color');
         groups.push({ n: k0 ? k0.n : wi.length ? 'نگین‌های رنگی' : 'نگین', slots: ci, src: 'color', opts: k0 ? k0.opts : [{ s: sk, c: ck, add: 0, def: 1 }, { s: 'ruby', c: 'red', add: 0 }, { s: 'emerald', c: 'green', add: 0 }, { s: 'brilliant', c: 'white', add: 0 }].filter((o, i, a) => a.findIndex((q) => q.s === o.s && q.c === o.c) === i) });
       }
       if (wi.length) { const k1 = keep('clear'); groups.push({ n: k1 ? k1.n : ci.length ? 'نگین‌های بی‌رنگ' : 'نگین', slots: wi, src: 'clear', opts: k1 ? k1.opts : [{ s: 'brilliant', c: 'white', add: 0, def: 1 }, { s: 'atomi', c: 'white', add: 0 }, { s: 'ruby', c: 'red', add: 0 }, { s: 'sapphire', c: 'blue', add: 0 }, { s: 'emerald', c: 'green', add: 0 }] }); }
-      G.groups = groups; G.cutSlot = 0; if (r.bz) G.bz = Math.round(r.bz * 1000) / 1000;
+      /* the bezel stone: the biggest one found; an oval one makes «بیضی» the photo's cut */
+      const big = r.gems.reduce((bi, g, i) => (g.s[2] * (g.s[3] || g.s[2]) > r.gems[bi].s[2] * (r.gems[bi].s[3] || r.gems[bi].s[2]) ? i : bi), 0), q = r.gems[big].s, ar = (q[3] || q[2]) / q[2];
+      G.groups = groups; G.cutSlot = big; if (r.bz) G.bz = Math.round(r.bz * 1000) / 1000;
+      const ovalPhoto = (ar >= 1.12 || ar <= 0.89) && (r.gems.length === 1 || r.bz);
+      if (ovalPhoto && G.cuts) { if (!G.cuts.some((c) => c.k === 'oval')) G.cuts.unshift({ k: 'oval', add: 0 }); G.cuts.forEach((c) => { c.def = c.k === 'oval' ? 1 : 0; }); }
       Object.keys(MK).forEach((m) => { if (m.startsWith('gm-')) { MK[m].sel = null; MK[m].zoom = Math.max(MK[m].zoom || 1, 2); } });
       setDirty(true); paint(true); setTimeout(() => mkFocus('gm-' + p.id), 60); if (R.ED.pvSchedule) R.ED.pvSchedule();
-      toast(`${fa(r.gems.length)} نگین پیدا شد${ci.length && wi.length ? ` (${fa(ci.length)} رنگی، ${fa(wi.length)} بی‌رنگ)` : ''}${r.bz ? '؛ قاب دور نگین هم اندازه گرفته شد' : ''}. اندازه‌ها را با بزرگ‌نمایی بررسی کنید.`);
+      toast(`${fa(r.gems.length)} نگین پیدا شد${ci.length && wi.length ? ` (${fa(ci.length)} رنگی، ${fa(wi.length)} بی‌رنگ)` : ''}${r.bz ? '؛ قاب دور نگین هم اندازه گرفته شد' : ''}${ovalPhoto && G.cuts ? '؛ نگین بیضی است و «بیضی» «همان عکس» شد' : ''}. اندازه‌ها را با بزرگ‌نمایی بررسی کنید.`);
     } catch (e) { console.warn(e); toast('پیدا کردن نگین‌ها ممکن نشد؛ وسط هر نگین را روی عکس بزنید.', true); }
     finally { b.disabled = false; }
   };
@@ -595,6 +675,26 @@ ${ch.kind === 'pearl' ? `<label class="f"><span class="fl">اندازه‌ی د�
 .atl-det .btn svg{width:17px;height:17px}
 .atl-det .fh{flex:1;min-width:220px;margin:0}
 .atl-cutbox{display:flex;flex-direction:column;gap:12px;padding-top:6px;border-top:1px dashed var(--line)}
+.atl-guide{border:1px solid var(--line);border-radius:12px;background:#FAFBFC;padding:0 14px}
+.atl-guide>summary{cursor:pointer;display:flex;align-items:center;gap:8px;padding:12px 0;font-weight:600;list-style:none}
+.atl-guide>summary::-webkit-details-marker{display:none}
+.atl-guide>summary svg{width:18px;height:18px}
+.atl-guide>summary::after{content:"";margin-inline-start:auto;width:8px;height:8px;border-inline-start:1.6px solid currentColor;border-bottom:1.6px solid currentColor;transform:rotate(-45deg);transition:transform .2s}
+.atl-guide[open]>summary::after{transform:rotate(135deg)}
+.atl-gsteps{margin:0 0 14px;padding-inline-start:22px;list-style:persian;display:flex;flex-direction:column;gap:6px;font-size:13.5px;line-height:1.9}
+.atl-gfs{display:grid;grid-template-columns:repeat(auto-fill,minmax(180px,1fr));gap:12px;padding-bottom:14px}
+.atl-gf{margin:0;display:flex;flex-direction:column;gap:6px}
+.atl-gf canvas{width:100%;height:auto;aspect-ratio:4/3;border-radius:10px;border:1px solid var(--line);background:#fff}
+.atl-gf figcaption{font-size:12.5px;line-height:1.8;color:var(--mute)}
+.atl-gf .gok,.atl-gf .gno{display:inline-flex;align-items:center;gap:3px;font-weight:700;margin-inline-end:6px}
+.atl-gf .gok{color:#1E7A46}.atl-gf .gno{color:#B3261E}
+.atl-gf .gok svg,.atl-gf .gno svg{width:14px;height:14px}
+.atl-bzw{display:flex;gap:16px;align-items:center}
+.atl-bzw canvas{width:150px;height:150px;flex:none;border-radius:12px;border:1px solid var(--line);background:#F4F5F7}
+.atl-bzs{flex:1;min-width:0;display:flex;flex-direction:column;gap:6px}
+.atl-k1{color:#E0007A;font-weight:600}.atl-k2{color:#1F6FEB;font-weight:600}
+.atl-warn{display:flex;flex-direction:column;gap:8px;align-items:flex-start}
+@media (max-width:640px){.atl-bzw{flex-direction:column;align-items:stretch}.atl-bzw canvas{width:200px;height:200px;align-self:center}}
 .atl-cic{color:var(--ink)}
 .atl-cr{grid-template-columns:34px repeat(2,minmax(0,1fr))}
 .atl-ol{display:flex;flex-direction:column;gap:10px}

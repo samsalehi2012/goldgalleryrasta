@@ -326,12 +326,31 @@ function sizeNum(x, kind) {
   if (kind === 'wrist' && n >= 100) n /= 10;
   return n;
 }
+/* ---------- stock ----------
+   Every size row of a ready-made piece has a count n (a row saved before counts existed: 1 if it was available, else 0).
+   Orders placed in this browser that the panel has not counted yet (no o.stk) are held back here, so the last piece cannot be
+   bought twice; the panel takes them off the count when it opens and puts them back if the order is cancelled. A made-to-order
+   piece (stock 'order') has no count. */
+const nOf = (v) => (v.n == null || v.n === '' ? (v.out ? 0 : 1) : Math.max(0, Math.round(+toEn(v.n)) || 0));
+const sizeKey = (x) => toEn(String(x == null ? '' : x)).trim();
+const resvKey = (id, size, k) => +id + '|' + sizeKey(size) + '|' + (+k || 18);
+let RESV = {};
+function stockResv() {
+  const m = {}; let os = []; try { os = JSON.parse(localStorage.getItem('rasta2-orders') || '[]'); } catch (e) { os = []; }
+  (Array.isArray(os) ? os : []).forEach((o) => { if (!o || o.sample || o.stk || o.status === 'cancel') return; (o.items || []).forEach((it) => { const key = resvKey(it.id, it.size, it.k); m[key] = (m[key] || 0) + (+it.qty || 1); }); });
+  RESV = m; return m;
+}
+stockResv();
 function varsOf(p) {
   const base = { size: '', k: +p.karat || 18, w: +p.w || 0, out: false };
-  if (Array.isArray(p.vars) && p.vars.length) return p.vars.map((v) => Object.assign({}, base, v, { k: +v.k || base.k, w: +v.w || 0 }));
-  if (p.sizes) return [50, 52, 54, 56, 58, 60].map((s) => Object.assign({}, base, { size: String(s) }));
-  return [base];
+  /* left: what can still be bought (the count less orders held back); none left = out */
+  const left = (v) => { if (p.stock === 'order') return v; v.left = Math.max(0, nOf(v) - (RESV[resvKey(p.id, v.size, v.k)] || 0)); if (v.left <= 0) v.out = true; return v; };
+  if (Array.isArray(p.vars) && p.vars.length) return p.vars.map((v) => left(Object.assign({}, base, v, { k: +v.k || base.k, w: +v.w || 0 })));
+  if (p.sizes) return [50, 52, 54, 56, 58, 60].map((s) => left(Object.assign({}, base, { size: String(s) })));
+  return [left(Object.assign({}, base))];
 }
+/* a ready-made piece whose every size has run out shows as out of stock (its page stays; the button becomes «سفارش ساخت مشابه») */
+P.forEach((p) => { if (p.stock === 'ready' && varsOf(p).every((v) => v.out)) { p.stock = 'out'; p.ready = false; p.soldOut = 1; } });
 const campOn = (C) => C && C.on && C.items && C.items.length && (!C.end || Date.parse(C.end) > Date.now());
 const campLive = () => (campOn(CAMP) ? CAMP : null);
 const campDiscC = (p, C) => { if (!campOn(C)) return 0; const it = C.items.find((x) => +x.id === p.id); return it ? Math.min(100, Math.max(0, it.pct !== '' && it.pct != null ? +it.pct : +C.pct || 0)) / 100 : 0; };

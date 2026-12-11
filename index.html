@@ -9,7 +9,7 @@
 <meta name="description" content="گالری طلای رستا: ساخت جواهرات سفارشی و خرید طلای ۱۸ عیار با قیمت لحظه‌ای، فاکتور رسمی">
 <meta name="theme-color" content="#820D1F">
 <link rel="manifest" href="manifest.webmanifest">
-<link rel="stylesheet" href="assets/css/atelier.css?v=56">
+<link rel="stylesheet" href="assets/css/atelier.css?v=57">
 <link rel="icon" type="image/png" sizes="32x32" href="assets/icons/favicon-32.png">
 <link rel="apple-touch-icon" href="assets/icons/apple-touch-icon.png">
 <meta name="apple-mobile-web-app-capable" content="yes">
@@ -1435,6 +1435,7 @@ label.btn{cursor:pointer}
 /* product price: weight line, price, and the formula on hover/tap (the making charge itself is never shown) */
 .pbox{display:flex;flex-direction:column;gap:4px}
 .pbox .pw{font-size:13px;color:var(--mute)}
+.pbox .last1{font-weight:600;color:#8A5A12}
 .pbox .prow{display:flex;align-items:baseline;justify-content:space-between;gap:12px;flex-wrap:wrap}
 .pbox .price{font-size:19px;font-weight:600;font-variant-numeric:tabular-nums}
 .howp{position:relative;display:inline-flex}
@@ -1619,8 +1620,8 @@ html.pv .pv-hl{outline:4px solid #E0A526!important;outline-offset:-4px;box-shado
 
 <div class="toast" id="toast" role="status" aria-live="polite"></div>
 
-<script src="assets/js/data.js?v=56"></script>
-<script src="assets/js/atelier.js?v=56"></script>
+<script src="assets/js/data.js?v=57"></script>
+<script src="assets/js/atelier.js?v=57"></script>
 <script>
 (() => {
 'use strict';
@@ -2025,7 +2026,7 @@ function collectionView(c) {
 /* product variants (size or karat) and the price box */
 let pdpVi = 0, pdpPid = null;
 const vlab = (v, hasSize, multiK) => [hasSize && v.size ? fa(v.size) : '', multiK || !hasSize ? fa(v.k) + ' عیار' : ''].filter(Boolean).join('، ');
-const pboxHTML = (v, pp) => `<span class="pw">${fw(v.w)} گرم طلای ${fa(v.k)} عیار</span><div class="prow"><span class="price">${money(pp.total)}${pp.d ? ` <s class="was">${tmn(pp.full)}</s>` : ''}</span><span class="howp"><button class="howb" type="button" data-act="howp" aria-describedby="howt">نحوه محاسبه قیمت</button><span class="howt" id="howt" role="tooltip">${priceFormula()}</span></span></div>`;
+const pboxHTML = (v, pp) => `<span class="pw">${fw(v.w)} گرم طلای ${fa(v.k)} عیار${v.left === 1 && !v.out ? '<b class="last1">، فقط یک عدد موجود است</b>' : ''}</span><div class="prow"><span class="price">${money(pp.total)}${pp.d ? ` <s class="was">${tmn(pp.full)}</s>` : ''}</span><span class="howp"><button class="howb" type="button" data-act="howp" aria-describedby="howt">نحوه محاسبه قیمت</button><span class="howt" id="howt" role="tooltip">${priceFormula()}</span></span></div>`;
 const bagVar = (b) => { const p = byId(b.id), vs = p ? varsOf(p) : []; let i = b.v != null ? b.v : vs.findIndex((v) => b.size && toLatin(v.size) === toLatin(String(b.size))); if (!(i >= 0 && i < vs.length)) i = 0; return vs[i]; };
 const bagPrice = (b) => { const p = byId(b.id); return p ? priceCalc(p, bagVar(b)).total : 0; };
 /* ---------- product page size box ----------
@@ -2109,6 +2110,8 @@ function addToBag(p) {
   if (!p) return;
   const id = p.id, mt = view.querySelector('.metal [aria-checked="true"]'), vi = pdpPid === p.id ? pdpVi : 0, v = varsOf(p)[vi] || varsOf(p)[0];
   const size = v.size ? toLatin(v.size) : null, metal = mt ? mt.dataset.m : 'zard', wr = pzKind(p) === 'bangle' && $('#pz-w') ? sizeNum($('#pz-w').value, 'wrist') : NaN, wrist = wr >= 12 && wr <= 25 ? wr : null;
+  const inBag = bag.filter((x) => x.id === id && (x.v || 0) === vi).reduce((a, x) => a + x.qty, 0);
+  if (v.left != null && inBag >= v.left) { toast(v.left ? `از ${v.size ? 'این سایز' : 'این قطعه'} فقط ${fa(v.left)} عدد موجود است و در سبد شماست.` : 'این قطعه دیگر موجود نیست.'); return; }
   const ex = bag.find((x) => x.id === id && (x.v || 0) === vi && (x.metal || 'zard') === metal && (x.wrist || null) === wrist); if (ex) ex.qty++; else bag.push({ id, qty: 1, size, metal, v: vi, wrist });
   saveBag(); buzz();
   document.querySelectorAll('.tabbar [data-bag-count]').forEach((el) => { el.classList.remove('bump'); void el.offsetWidth; el.classList.add('bump'); });
@@ -2250,10 +2253,13 @@ function placeOrder(f) {
     check('e-co-postal', /^\d{10}$/.test(postal) ? '' : 'کد پستی ۱۰ رقمی را بنویسید.', 'postal');
   }
   if (first) { first.scrollIntoView({ block: 'center', behavior: reduced.matches ? 'auto' : 'smooth' }); first.focus({ preventScroll: true }); return; }
+  /* a piece in the bag that has run out since it was added (bought in another order) */
+  const over = bag.find((b) => { const vv = bagVar(b); return vv && vv.left != null && bag.filter((x) => x.id === b.id && (x.v || 0) === (b.v || 0)).reduce((a, x) => a + x.qty, 0) > vv.left; });
+  if (over) { const op = byId(over.id), vv = bagVar(over); toast(vv.left ? `از «${esc(op ? op.name : '')}» فقط ${fa(vv.left)} عدد موجود است؛ تعداد را در سبد کم کنید.` : `«${esc(op ? op.name : '')}» دیگر موجود نیست؛ آن را از سبد بردارید یا سفارش ساخت بدهید.`); return; }
   const finish = () => {
     const sum = bagSum(), sc = shipCost(ship, sum);
     const o = { id: String(Date.now()).slice(-6), at: Date.now(), status: 'new', items: bag.map((b) => { const p = byId(b.id); const vv = bagVar(b); return { id: b.id, name: p.name, img: p.img, metal: b.metal || 'zard', size: b.size || null, wrist: b.wrist || null, qty: b.qty, price: bagPrice(b), w: vv.w, k: vv.k }; }), sum, ship, shipCost: sc, pay: v('pay') || 'gateway', total: sum + (sc || 0), name: v('name'), phone, prov: v('prov'), city: v('city'), address: v('address'), postal, note: v('note'), rate: RATE, buyer: session() };
-    store.set('orders', [o].concat(store.get('orders', [])));
+    store.set('orders', [o].concat(store.get('orders', []))); stockResv();
     store.set('addr', { name: o.name, phone, prov: o.prov, city: o.city, address: o.address, postal, ship });
     const a = me();
     if (a && ship !== 'gallery' && fd.get('saveaddr')) { a.addr = { prov: o.prov, city: o.city, address: o.address, postal }; if (!a.name) a.name = o.name; accPut(a); }
@@ -3543,7 +3549,9 @@ document.addEventListener('click', (e) => {
     addToBag(p);
   }
   else if (act === 'add') addToBag(byId(id));
-  else if (act === 'qty') { const it = bag[+b.dataset.i]; it.qty = Math.max(1, it.qty + (+b.dataset.d)); saveBag(); rerender(); }
+  else if (act === 'qty') { const it = bag[+b.dataset.i], d = +b.dataset.d, vv = bagVar(it), vi = it.v || 0, inBag = bag.filter((x) => x.id === it.id && (x.v || 0) === vi).reduce((a, x) => a + x.qty, 0);
+    if (d > 0 && vv && vv.left != null && inBag >= vv.left) { toast(`فقط ${fa(vv.left)} عدد از ${vv.size ? 'این سایز' : 'این قطعه'} موجود است.`); return; }
+    it.qty = Math.max(1, it.qty + d); saveBag(); rerender(); }
   else if (act === 'remove') { bag.splice(+b.dataset.i, 1); saveBag(); rerender(); }
   else if (act === 'pay') toast('در نسخه‌ی نهایی، این دکمه به درگاه پرداخت بانکی وصل می‌شود.');
   else if (act === 'mslide') { const box = $('#mhero'); if (box && box.goSlide) box.goSlide(+b.dataset.k); }
@@ -3739,6 +3747,6 @@ try {
 } catch (e) {}
 })();
 </script>
-<script src="assets/js/atelier-store.js?v=56"></script>
+<script src="assets/js/atelier-store.js?v=57"></script>
 </body>
 </html>
