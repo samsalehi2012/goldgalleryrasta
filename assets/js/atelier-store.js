@@ -39,10 +39,13 @@ const ATLS = (() => {
   let PS = null; /* { pid, it, sel:{stone,chain,metal,len}, ctaSave, availSave, tok } */
   const curMetal = () => { const b = q('.metal [aria-checked="true"]'); return b ? b.dataset.m : null; };
   const curVar = (p) => { const vs = varsOf(p); return vs[typeof R.pdpVi === 'number' && R.pdpPid === p.id ? R.pdpVi : 0] || vs[0]; };
-  function stoneGroups(it) { /* option list → stone types (in order) with their colour options */
-    const g = []; it.stone.opts.forEach((o, i) => { const s = A.stoneOf(o.s); if (!s) return; let e = g.find((x) => x.s === o.s); if (!e) g.push(e = { s: o.s, n: s.n, opts: [] }); e.opts.push({ i, c: o.c, col: A.colorOf(s, o.c) }); });
-    return g;
+  /* a group's options → stone types (in order), each with its colour options */
+  function stoneTypes(g) {
+    const t = []; g.opts.forEach((o, i) => { const st = A.stoneOf(o.s); if (!st) return; let e = t.find((x) => x.s === o.s); if (!e) t.push(e = { s: o.s, n: st.n, opts: [] }); e.opts.push({ i, c: o.c, col: A.colorOf(st, o.c) }); });
+    return t;
   }
+  const groups = (it) => A.groupsOf(it);
+  const gSel = (gi) => A.selG(PS.it, PS.sel, gi);
   /* a close-up of the real photo, centred on the point (fx, fy), k times larger */
   const zoom = (src, fx, fy, k) => `<i class="zm" style="background-image:url('${src}');background-size:${k * 100}%;background-position:${Math.min(100, Math.max(0, ((fx * k - 0.5) / (k - 1)) * 100))}% ${Math.min(100, Math.max(0, ((fy * k - 0.5) / (k - 1)) * 100))}%"></i>`;
   function chainThumb(p, it, o) {
@@ -51,39 +54,55 @@ const ATLS = (() => {
     if (ch.kind === 'pearl') return zoom(IMG(ch.src), ch.pearl[0], ch.pearl[1], 0.5 / Math.max(0.01, ch.pearl[2]) * 0.62);
     const [ax, ay] = ch.anchor; return zoom(IMG(ch.src), ax, Math.max(0, ay - 0.12), 3.2);
   }
+  /* a little map of the piece's stones, left to right as in the photo, in their chosen colours; this group's ringed */
+  function gemMap(it, gi) {
+    const G = it.gems; if (!G || !G.slots) return '';
+    const col = {}; G.groups.forEach((g, k) => { const o = g.opts[gSel(k)], c = o ? A.colorOf(A.stoneOf(o.s), o.c) : null; (g.slots || []).forEach((si) => { col[si] = [k, c && c.c]; }); });
+    return `<span class="atl-map" aria-hidden="true">${G.slots.map((s, i) => [s[0], i]).sort((a, b) => b[0] - a[0]).map(([, i]) => `<i class="gem${col[i] && col[i][0] === gi ? ' me' : ''}" style="${gemCss(col[i] && col[i][1])}"></i>`).join('')}</span>`;
+  }
   function studioHTML(p, it) {
-    const sel = PS.sel; let h = '';
-    if (it.stone && it.stone.opts.length > 1) {
-      const g = stoneGroups(it), cur = it.stone.opts[sel.stone] || it.stone.opts[0], cg = g.find((x) => x.s === cur.s) || g[0];
-      h += `<div class="atl-g" role="group" aria-labelledby="atl-sl"><span class="kick" id="atl-sl">نگین: <b id="atl-sn">${esc(A.optName(it, 'stone', sel.stone))}</b></span>
-<div class="atl-ops" role="radiogroup" aria-label="نوع نگین">${g.map((x) => { const c0 = x.opts.find((y) => y.i === sel.stone) || x.opts[0]; return `<button class="atl-op${x.s === cg.s ? ' on' : ''}" type="button" role="radio" aria-checked="${x.s === cg.s}" data-atl="st" data-i="${c0.i}"><i class="gem" style="${gemCss(c0.col && c0.col.c)}"></i>${esc(x.n)}</button>`; }).join('')}</div>
-${cg.opts.length > 1 ? `<div class="atl-dots" role="radiogroup" aria-label="رنگ ${esc(cg.n)}">${cg.opts.map((y) => `<button class="atl-dot${y.i === sel.stone ? ' on' : ''}" type="button" role="radio" aria-checked="${y.i === sel.stone}" data-atl="st" data-i="${y.i}" aria-label="${esc(y.col ? y.col.n : '')}" title="${esc(y.col ? y.col.n : '')}"><i class="gem" style="${gemCss(y.col && y.col.c)}"></i></button>`).join('')}</div>` : ''}</div>`;
+    const sel = PS.sel, gs = groups(it), many = gs.length > 1; let h = '';
+    gs.forEach((g, gi) => {
+      if (g.opts.length < 2) return;
+      const cur = g.opts[gSel(gi)] || g.opts[0], ts = stoneTypes(g), cg = ts.find((x) => x.s === cur.s) || ts[0], lab = many ? g.n : 'نگین', sid = `atl-sl${gi}`;
+      h += `<div class="atl-g" role="group" aria-labelledby="${sid}"><span class="kick" id="${sid}">${many ? gemMap(it, gi) : ''}${esc(lab)}: <b id="atl-sn${gi}">${esc(A.gemName(it, gi, gSel(gi)))}</b></span>
+<div class="atl-ops" role="radiogroup" aria-label="${esc(lab)}، نوع نگین">${ts.map((x) => { const c0 = x.opts.find((y) => y.i === gSel(gi)) || x.opts[0]; return `<button class="atl-op${x.s === cg.s ? ' on' : ''}" type="button" role="radio" aria-checked="${x.s === cg.s}" data-atl="st" data-g="${gi}" data-i="${c0.i}"><i class="gem" style="${gemCss(c0.col && c0.col.c)}"></i>${esc(x.n)}</button>`; }).join('')}</div>
+${cg.opts.length > 1 ? `<div class="atl-dots" role="radiogroup" aria-label="رنگ ${esc(cg.n)}">${cg.opts.map((y) => `<button class="atl-dot${y.i === gSel(gi) ? ' on' : ''}" type="button" role="radio" aria-checked="${y.i === gSel(gi)}" data-atl="st" data-g="${gi}" data-i="${y.i}" aria-label="${esc(y.col ? y.col.n : '')}" title="${esc(y.col ? y.col.n : '')}"><i class="gem" style="${gemCss(y.col && y.col.c)}"></i></button>`).join('')}</div>` : ''}</div>`;
+    });
+    const cuts = A.cutsOf(it);
+    if (cuts.length > 1) {
+      const ci = A.selCut(it, sel), g0 = gs[0], o0 = g0 ? g0.opts[gSel(0)] : null, col = o0 ? A.colorOf(A.stoneOf(o0.s), o0.c) : null;
+      h += `<div class="atl-g" role="group" aria-labelledby="atl-cutl"><span class="kick" id="atl-cutl">تراش نگین: <b id="atl-cutn">${esc(A.cutName(cuts[ci].k))}</b></span>
+<div class="atl-cuts" role="radiogroup" aria-label="تراش نگین" style="${gemCss(col && col.c)}">${cuts.map((c, i) => `<button class="atl-cut${i === ci ? ' on' : ''}" type="button" role="radio" aria-checked="${i === ci}" data-atl="cut" data-i="${i}">${A.cutSvg(c.k, 30)}<small>${esc(A.cutName(c.k))}</small></button>`).join('')}</div>
+<p class="atl-sub2">قاب دور نگین هم به شکل همان تراش ساخته می‌شود.</p></div>`;
     }
     if (it.chain && it.chain.opts.length > 1) {
       h += `<div class="atl-g" role="group" aria-labelledby="atl-cl"><span class="kick" id="atl-cl">زنجیر: <b id="atl-cn">${esc(A.optName(it, 'chain', sel.chain))}</b></span>
 <div class="atl-chs" role="radiogroup" aria-label="زنجیر">${it.chain.opts.map((o, i) => `<button class="atl-ch${i === sel.chain ? ' on' : ''}" type="button" role="radio" aria-checked="${i === sel.chain}" data-atl="ch" data-i="${i}"><span class="th">${chainThumb(p, it, o)}</span><span class="nm">${esc(o.k === 'orig' ? 'خود قطعه' : (A.chainOf(o.k) || {}).n || '')}</span></button>`).join('')}</div></div>`;
     }
-    return h ? `<div class="atl-studio" id="atl-studio">${h}<p class="atl-fine">${ic.eye}<span>عکس بالا عکس واقعی همین قطعه است؛ ${[it.stone && 'نگین', it.metal && it.metal.recolor && (p.metals || []).length > 1 && 'رنگ طلا', it.chain && 'زنجیر'].filter(Boolean).join('، ').replace(/، ([^،]+)$/, ' و $1')} روی همان عکس عوض می‌شود.</span></p></div>` : '';
+    const what = [gs.some((g) => g.opts.length > 1) && 'نگین', cuts.length > 1 && 'تراش نگین', it.metal && it.metal.recolor && (p.metals || []).length > 1 && 'رنگ طلا', it.chain && 'زنجیر'].filter(Boolean).join('، ').replace(/، ([^،]+)$/, ' و $1');
+    return h ? `<div class="atl-studio" id="atl-studio">${h}<p class="atl-fine">${ic.eye}<span>عکس بالا عکس واقعی همین قطعه است؛ ${what} روی همان عکس عوض می‌شود.</span></p></div>` : '';
   }
   function enhanceProduct(p) {
     const it = A.itemOf(p.id); if (!on() || !it || q('#atl-studio')) return;
-    const st0 = it.stone ? Math.max(0, it.stone.opts.findIndex((o) => o.def)) : 0, ch0 = it.chain ? Math.max(0, it.chain.opts.findIndex((o) => o.def)) : 0;
-    PS = { pid: p.id, it, sel: { stone: st0, chain: ch0, metal: curMetal() || p.metal }, def: { stone: st0, chain: ch0 }, tok: 0, ctas: {} };
+    const gs = groups(it), g0 = gs.map((g) => Math.max(0, g.opts.findIndex((o) => o.def))), cut0 = A.selCut(it, {}), ch0 = it.chain ? Math.max(0, it.chain.opts.findIndex((o) => o.def)) : 0;
+    PS = { pid: p.id, it, sel: { g: g0.slice(), cut: cut0, chain: ch0, metal: curMetal() || p.metal }, def: { g: g0.slice(), cut: cut0, chain: ch0 }, tok: 0, ctas: {} };
     const metalRow = q('.pd-i .metal'), anchor = metalRow ? metalRow.parentElement : q('.pd-i #pbox');
     if (!anchor) return;
     anchor.insertAdjacentHTML('afterend', studioHTML(p, it));
     /* the live picture sits over the first photo */
-    const im = q('#gal .im'); if (im && !q('#atl-live')) { im.classList.add('atl-host'); im.insertAdjacentHTML('beforeend', '<canvas id="atl-live" class="atl-live" aria-hidden="true"></canvas><span class="atl-busy" id="atl-busy" aria-hidden="true"></span>'); }
+    const im = q('#gal .im'); if (im && !q('#atl-live')) { im.classList.add('atl-host'); im.insertAdjacentHTML('beforeend', '<canvas id="atl-live" class="atl-live" aria-hidden="true"></canvas><span class="atl-busy" id="atl-busy" aria-hidden="true"></span>' + (it.gems ? '<span class="atl-loupe" id="atl-loupe" aria-hidden="true"><canvas></canvas></span>' : '')); }
     ['#pd-cta', '#pb-cta'].forEach((id) => { const el = q(id); if (el) PS.ctas[id] = el.innerHTML; });
     const av = q('.pd-i .avail'); if (av) PS.avail = [av.className, av.textContent];
     refresh(p, false);
   }
-  const isDef = () => PS && PS.sel.stone === PS.def.stone && PS.sel.chain === PS.def.chain && (!PS.it.metal || !PS.it.metal.recolor || PS.sel.metal === byId(PS.pid).metal);
+  const isDef = () => PS && PS.sel.g.every((v, i) => v === PS.def.g[i]) && PS.sel.cut === PS.def.cut && PS.sel.chain === PS.def.chain && (!PS.it.metal || !PS.it.metal.recolor || PS.sel.metal === byId(PS.pid).metal);
   async function refresh(p, draw = true) {
     if (!PS || PS.pid !== p.id) return;
     const it = PS.it, s = PS.sel; s.metal = curMetal() || p.metal;
     /* labels */
-    if (it.stone) { const n = q('#atl-sn'); if (n) n.textContent = A.optName(it, 'stone', s.stone); }
+    groups(it).forEach((g, gi) => { const n = q('#atl-sn' + gi); if (n) n.textContent = A.gemName(it, gi, gSel(gi)); });
+    const cn = q('#atl-cutn'), cuts = A.cutsOf(it); if (cn && cuts.length) cn.textContent = A.cutName(cuts[A.selCut(it, s)].k);
     if (it.chain) { const n = q('#atl-cn'); if (n) n.textContent = A.optName(it, 'chain', s.chain); }
     /* price and weight */
     const v = curVar(p), pr = A.itemPrice(p, it, s, v), bx = q('#pbox');
@@ -101,20 +120,33 @@ ${cg.opts.length > 1 ? `<div class="atl-dots" role="radiogroup" aria-label="رن
   async function paint(p) {
     const cv = q('#atl-live'), busy = q('#atl-busy'), host = q('#gal .im.atl-host'); if (!cv || !PS) return;
     const tok = ++PS.tok;
-    if (isDef()) { cv.classList.remove('on'); return; }
+    if (isDef()) { cv.classList.remove('on'); const L = q('#atl-loupe'); if (L) L.classList.remove('on'); return; }
     const g = q('#gal'); if (g && g.scrollLeft !== 0) g.scrollTo({ left: 0, behavior: reduced.matches ? 'auto' : 'smooth' });
     if (busy) busy.classList.add('on');
     try {
       const out = await A.renderItem(p, PS.it, PS.sel, 900);
       if (tok !== PS.tok) return;
       cv.width = out.width; cv.height = out.height; cv.getContext('2d').drawImage(out, 0, 0); cv.classList.add('on');
+      loupe(out);
     } catch (e) { console.warn(e); }
     if (busy && tok === PS.tok) busy.classList.remove('on');
     if (host) host.classList.add('ld');
   }
-  function pick(kind, i) {
+  /* the stones, closer: a round close-up of the same worked photo, centred on the stones */
+  function loupe(out) {
+    const L = q('#atl-loupe'); if (!L || !PS || !PS.it.gems) return;
+    const G = PS.it.gems, sl = G.slots || []; if (!sl.length) return;
+    const W = out.width, xs = sl.map((s) => s[0]), z = G.zoom || [];
+    const cx = (z[0] || (Math.min(...xs) + Math.max(...xs)) / 2) * W, cy = (z[1] || sl.reduce((a, s) => a + s[1], 0) / sl.length) * W;
+    const span = Math.max(...sl.map((s) => s[0] + s[2])) - Math.min(...sl.map((s) => s[0] - s[2])), side = (z[2] ? 1 / z[2] : Math.min(0.34, Math.max(0.16, span * 0.62 + 0.11))) * W;
+    const c = L.querySelector('canvas'), px = Math.round(Math.min(640, (L.clientWidth || 200) * Math.min(2, devicePixelRatio || 1)));
+    c.width = c.height = px; const x = c.getContext('2d'); x.fillStyle = '#fff'; x.fillRect(0, 0, px, px); x.imageSmoothingQuality = 'high';
+    x.drawImage(out, cx - side / 2, cy - side / 2, side, side, 0, 0, px, px);
+    L.classList.add('on');
+  }
+  function pick(kind, i, gi) {
     const p = byId(PS.pid); if (!p) return;
-    PS.sel[kind] = i;
+    if (kind === 'stone') PS.sel.g[gi || 0] = i; else PS.sel[kind] = i;
     const box = q('#atl-studio'); if (box) { box.outerHTML = studioHTML(p, PS.it); }
     buzz(); refresh(p);
   }
@@ -160,21 +192,22 @@ ${cg.opts.length > 1 ? `<div class="atl-dots" role="radiogroup" aria-label="رن
     }
     const v = curVar(p), pr = A.itemPrice(p, it, s, v), cv = q('#atl-live');
     let img = IMG(p.img); if (cv && cv.classList.contains('on')) img = dataUrl(cv, 640, true); else { try { img = dataUrl(await A.renderItem(p, it, s, 900), 640, true); } catch (e) { /* keep photo */ } }
-    const stone = it.stone ? A.optName(it, 'stone', s.stone) : '', chain = it.chain ? A.optName(it, 'chain', s.chain) : '', metal = 'طلای ' + metalName(s.metal);
-    const changes = [it.stone && s.stone !== PS.def.stone && 'نگین ' + stone, it.chain && s.chain !== PS.def.chain && chain, s.metal !== p.metal && metal].filter(Boolean);
-    const lines = [`${metal} ${fa(v.k)} عیار، حدود ${fw(Math.round(pr.w * 10) / 10)} گرم`].concat(stone ? ['نگین: ' + stone] : [], chain ? ['زنجیر: ' + chain] : [], sizeTxt ? [sizeTxt] : []);
+    const gs = groups(it), many = gs.length > 1, stone = gs.length ? A.stoneLine(it, s) : '', chain = it.chain ? A.optName(it, 'chain', s.chain) : '', metal = 'طلای ' + metalName(s.metal);
+    const cuts = A.cutsOf(it), ci = A.selCut(it, s), cutN = ci >= 0 ? A.cutName(cuts[ci].k) : '';
+    const changes = gs.map((g, gi) => s.g[gi] !== PS.def.g[gi] && (many ? g.n + ' ' : 'نگین ') + A.gemName(it, gi, s.g[gi])).concat([ci >= 0 && s.cut !== PS.def.cut && 'تراش ' + cutN, it.chain && s.chain !== PS.def.chain && chain, s.metal !== p.metal && metal]).filter(Boolean);
+    const lines = [`${metal} ${fa(v.k)} عیار، حدود ${fw(Math.round(pr.w * 10) / 10)} گرم`].concat(gs.map((g, gi) => (many ? g.n : 'نگین') + ': ' + A.gemName(it, gi, s.g[gi])), ci >= 0 ? ['تراش نگین: ' + cutN] : [], chain ? ['زنجیر: ' + chain] : [], sizeTxt ? [sizeTxt] : []);
     orderSheet({ title: 'سفارش ساخت با انتخاب شما', name: p.name, img, lines, total: pr.total,
       req: { kind: 'atelier', type: CAT2TYPE[p.cat] || (catOf(p.cat) || {}).name || 'سایر', karat: fa(v.k) + ' عیار', metal, stone, weight: `حدود ${fw(Math.round(pr.w * 10) / 10)} گرم`, size: sizeTxt, chain: it.chain ? chain : '',
         desc: `«${p.name}» با ${changes.join('، ') || 'انتخاب مشتری'}. قیمت تقریبی هنگام سفارش: ${tmn(pr.total)} تومان.`, ref: p.id, photos: img.startsWith('data:') ? [img] : [],
         product: { id: p.id, name: p.name, slug: p.slug, cat: p.cat, img: p.img, karat: v.k, metal: s.metal, w: v.w },
-        atl: { pid: p.id, stone: it.stone ? Object.assign({}, it.stone.opts[s.stone]) : null, chain: it.chain ? Object.assign({}, it.chain.opts[s.chain]) : null, metal: s.metal, price: pr.total, w: pr.w } } });
+        atl: { pid: p.id, stone: it.stone ? Object.assign({}, it.stone.opts[s.g[0]]) : null, gems: gs.map((g, gi) => ({ n: g.n, opt: Object.assign({}, g.opts[s.g[gi]]), name: A.gemName(it, gi, s.g[gi]) })), cut: ci >= 0 ? { k: cuts[ci].k, n: cutN } : null, chain: it.chain ? Object.assign({}, it.chain.opts[s.chain]) : null, metal: s.metal, price: pr.total, w: pr.w } } });
   }
 
   /* ============ 2. #atelier ============ */
   function hubView() {
     const pc = C().page, ids = itemsList();
     const pl = plateOn() ? `<a class="atl-feat" href="#plate"><span class="im"><canvas id="atl-hub-cv" aria-hidden="true"></canvas></span><span class="tx"><span class="kick">${ic.plate}طراحی پلاک</span><b>نوشته‌ی شما، از طلا</b><small>یک نام یا یک تاریخ، فارسی یا انگلیسی، با فونت دلخواه؛ تنها یا روی پلاک دایره، قلب، مربع و شکل‌های دیگر. پیش‌نمایش به اندازه‌ی واقعی است.</small><span class="cta">شروع طراحی</span></span></a>` : '';
-    const grid = ids.length ? `<section class="sec" aria-labelledby="atl-h2"><h2 class="t-sec" id="atl-h2">قطعه‌هایی که خودتان می‌سازید</h2><p class="atl-sub">نگین، رنگ طلا یا زنجیر را عوض کنید؛ تغییر را روی عکس واقعی همان قطعه می‌بینید.</p><div class="wrap grid atl-grid">${ids.map((id) => { const p = byId(id), it = A.itemOf(id); const tags = [it.stone && it.stone.opts.length > 1 && 'نگین', it.metal && it.metal.recolor && p.metals.length > 1 && 'رنگ طلا', it.chain && it.chain.opts.length > 1 && 'زنجیر'].filter(Boolean); return pcard(p).replace('<span class="sub">', `<span class="atl-tag">${ic.gem}${tags.join('، ')} به انتخاب شما</span><span class="sub">`); }).join('')}</div></section>` : '';
+    const grid = ids.length ? `<section class="sec" aria-labelledby="atl-h2"><h2 class="t-sec" id="atl-h2">قطعه‌هایی که خودتان می‌سازید</h2><p class="atl-sub">نگین، تراش نگین، رنگ طلا یا زنجیر را عوض کنید؛ تغییر را روی عکس واقعی همان قطعه می‌بینید.</p><div class="wrap grid atl-grid">${ids.map((id) => { const p = byId(id), it = A.itemOf(id); const tags = [A.groupsOf(it).some((g) => g.opts.length > 1) && 'نگین', A.cutsOf(it).length > 1 && 'تراش', it.metal && it.metal.recolor && p.metals.length > 1 && 'رنگ طلا', it.chain && it.chain.opts.length > 1 && 'زنجیر'].filter(Boolean); return pcard(p).replace('<span class="sub">', `<span class="atl-tag">${ic.gem}${tags.join('، ')} به انتخاب شما</span><span class="sub">`); }).join('')}</div></section>` : '';
     const how = `<section class="wrap atl-how" aria-label="ساخت در آتلیه"><ol><li><b>انتخاب کنید</b><span>نگین، رنگ طلا، زنجیر یا نوشته‌ی پلاک را خودتان انتخاب می‌کنید.</span></li><li><b>همان را ببینید</b><span>هر تغییر را همان لحظه روی عکس واقعی قطعه یا پیش‌نمایش به اندازه‌ی واقعی می‌بینید.</span></li><li><b>تأیید و ساخت</b><span>طرح نهایی و قیمت دقیق را پیش از ساخت در حسابتان تأیید می‌کنید و رستا آن را در کارگاه می‌سازد.</span></li></ol></section>`;
     return banHTML('atelier', esc(pc.title), esc(pc.kick), null, plateOn() ? '<a class="cta" href="#plate">طراحی پلاک</a>' : '') + `<div class="wrap atl-hub">${pl}</div>${grid}${how}`;
   }
@@ -327,7 +360,8 @@ ${md.engrave && md.raised ? `<div class="atl-row"><span class="kick">نوشته 
   document.addEventListener('click', (e) => {
     const b = e.target.closest('[data-atl]'); if (!b) return;
     const a = b.dataset.atl;
-    if (a === 'st') pick('stone', +b.dataset.i);
+    if (a === 'st') pick('stone', +b.dataset.i, +(b.dataset.g || 0));
+    else if (a === 'cut') pick('cut', +b.dataset.i);
     else if (a === 'ch') pick('chain', +b.dataset.i);
     else if (a === 'order') productOrder();
     else if (!PD) return;

@@ -76,9 +76,18 @@ const ATL = (() => {
     3: { on: 1, stone: { region: [[[0.346, 0.431], [0.366, 0.421], [0.432, 0.468], [0.418, 0.502], [0.39, 0.497], [0.33, 0.456]], [[0.445, 0.452], [0.472, 0.428], [0.54, 0.424], [0.587, 0.428], [0.603, 0.455], [0.588, 0.52], [0.562, 0.56], [0.5, 0.577], [0.455, 0.576], [0.43, 0.55], [0.426, 0.5]], [[0.575, 0.522], [0.6, 0.508], [0.626, 0.506], [0.687, 0.543], [0.676, 0.571], [0.645, 0.572], [0.588, 0.556]]],
       opts: [{ s: 'brilliant', c: 'white', add: 0, def: 1 }, { s: 'atomi', c: 'white', add: -6400000 }, { s: 'atomi', c: 'pink', add: -6400000 }, { s: 'atomi', c: 'blue', add: -6400000 }, { s: 'atomi', c: 'green', add: -6400000 }, { s: 'ruby', c: 'red', add: 4200000 }, { s: 'sapphire', c: 'blue', add: 3600000 }, { s: 'emerald', c: 'green', add: 5100000 }] }, metal: { recolor: 1 } },
     29: { on: 1, chain: { cut: [[0.355, 0.685], [0.44, 0.662], [0.478, 0.626], [0.494, 0.617], [0.536, 0.617], [0.568, 0.62], [0.632, 0.645], [0.634, 0.885], [0.355, 0.885]], bail: [0.511, 0.621], scale: 1,
-      opts: [{ k: 'orig', add: 0, dw: 0, def: 1 }, { k: 'cable', add: 0, dw: 0 }, { k: 'link', add: 0, dw: 13.6 }, { k: 'pearl', add: 9800000, dw: -1.9 }] }, metal: { recolor: 1 } }
+      opts: [{ k: 'orig', add: 0, dw: 0, def: 1 }, { k: 'cable', add: 0, dw: 0 }, { k: 'link', add: 0, dw: 13.6 }, { k: 'pearl', add: 9800000, dw: -1.9 }] }, metal: { recolor: 1 } },
+    /* one-by-one stones: a bezel solitaire (stone, colour and cut) and a band of sapphires and diamonds (each group on its own) */
+    36: { on: 1, gems: { slots: [[0.495, 0.4994, 0.0367, 0.0367]], bz: 1.167, cutSlot: 0,
+      groups: [{ n: 'نگین', slots: [0], src: 'clear', opts: [{ s: 'brilliant', c: 'white', add: 0, def: 1 }, { s: 'atomi', c: 'white', add: -5200000 }, { s: 'atomi', c: 'pink', add: -5200000 }, { s: 'atomi', c: 'blue', add: -5200000 }, { s: 'atomi', c: 'champ', add: -5200000 }, { s: 'ruby', c: 'red', add: 2800000 }, { s: 'sapphire', c: 'blue', add: 2100000 }, { s: 'sapphire', c: 'pink', add: 2100000 }, { s: 'emerald', c: 'green', add: 3400000 }, { s: 'amethyst', c: 'violet', add: -3900000 }] }],
+      cuts: [{ k: 'round', add: 0, def: 1 }, { k: 'oval', add: 0 }, { k: 'cushion', add: 0 }, { k: 'square', add: 0 }, { k: 'heart', add: 1500000 }, { k: 'pear', add: 0 }, { k: 'marquise', add: 800000 }] },
+      metal: { recolor: 1, area: [[[0.2511, 0.5289], [0.2622, 0.5133], [0.2911, 0.4989], [0.3333, 0.4867], [0.3889, 0.4778], [0.4222, 0.4756], [0.4422, 0.4722], [0.4556, 0.4644], [0.4722, 0.4544], [0.4944, 0.4489], [0.5178, 0.4511], [0.5356, 0.4622], [0.5467, 0.4733], [0.5889, 0.48], [0.6444, 0.4889], [0.6889, 0.4978], [0.7222, 0.5089], [0.7422, 0.5222], [0.7444, 0.5378], [0.7333, 0.5467], [0.7111, 0.54], [0.6667, 0.5289], [0.6111, 0.5211], [0.5611, 0.5178], [0.5444, 0.5244], [0.5311, 0.5422], [0.5133, 0.5533], [0.4944, 0.5556], [0.4756, 0.5489], [0.4611, 0.5333], [0.45, 0.52], [0.4222, 0.52], [0.3667, 0.5222], [0.3222, 0.5289], [0.2867, 0.5422], [0.2644, 0.5511], [0.2533, 0.5444]]] } },
+    37: { on: 1, gems: { slots: [[0.3094, 0.5028, 0.0233, 0.0344], [0.363, 0.5067, 0.0278, 0.0328], [0.4272, 0.5067, 0.0333, 0.0339], [0.5, 0.5072, 0.0317, 0.0344], [0.5717, 0.5089, 0.0339, 0.0339], [0.6344, 0.5067, 0.0272, 0.0328], [0.6894, 0.5067, 0.0233, 0.0339]], refl: [0.55, 0.625],
+      groups: [{ n: '۴ نگین یکی در میان', slots: [0, 2, 4, 6], src: 'color', opts: [{ s: 'sapphire', c: 'blue', add: 0, def: 1 }, { s: 'ruby', c: 'red', add: 6400000 }, { s: 'emerald', c: 'green', add: 7800000 }, { s: 'sapphire', c: 'pink', add: 0 }, { s: 'amethyst', c: 'violet', add: -5600000 }, { s: 'brilliant', c: 'white', add: 9200000 }] },
+        { n: '۳ نگین بین آن‌ها', slots: [1, 3, 5], src: 'clear', opts: [{ s: 'brilliant', c: 'white', add: 0, def: 1 }, { s: 'atomi', c: 'white', add: -4800000 }, { s: 'sapphire', c: 'blue', add: -1500000 }, { s: 'ruby', c: 'red', add: 2600000 }, { s: 'emerald', c: 'green', add: 3500000 }] }] },
+      metal: { recolor: 1, area: [[[0.2544, 0.4889], [0.2622, 0.4722], [0.28, 0.4644], [0.3333, 0.4611], [0.5, 0.46], [0.6667, 0.4611], [0.7222, 0.4644], [0.7378, 0.4722], [0.7456, 0.4911], [0.7444, 0.5222], [0.7356, 0.54], [0.7111, 0.5489], [0.6667, 0.5489], [0.5, 0.5489], [0.3333, 0.5489], [0.2833, 0.5489], [0.2644, 0.54], [0.2544, 0.52]]] } }
   };
-  const DEF = { v: 1, on: true, page: PAGE_DEF, stones: STONES_DEF, chains: CHAINS_DEF, plate: PLATE_DEF, items: ITEMS_DEF };
+  const DEF = { v: 1, on: true, page: PAGE_DEF, stones: STONES_DEF, chains: CHAINS_DEF, plate: PLATE_DEF, items: ITEMS_DEF, cuts: [], gone: [] };
   /* the two atelier pages get banners like every other page (panel → بنرها) */
   if (typeof CATDEF === 'object') {
     CATDEF.atelier = CATDEF.atelier || [PAGE_DEF.img, PAGE_DEF.pos, PAGE_DEF.txt];
@@ -97,10 +106,14 @@ const ATL = (() => {
     /* fonts and shapes added in a later version appear in an older saved list too */
     FONTS.forEach((f) => { if (!r.plate.fonts.some((x) => x.k === f.k)) r.plate.fonts.push({ k: f.k, on: !f.off, n: f.n }); });
     SHAPES.forEach((s) => { if (!r.plate.shapes.some((x) => x.k === s.k)) r.plate.shapes.push({ k: s.k, on: true, n: s.n }); });
+    /* pieces, stones and cuts added in a later version appear too, unless the panel took that piece out */
+    r.items = r.items || {}; r.gone = r.gone || [];
+    Object.keys(ITEMS_DEF).forEach((id) => { if (!r.items[id] && !r.gone.includes(+id)) r.items[id] = clone(ITEMS_DEF[id]); });
+    STONES_DEF.forEach((st) => { const have = r.stones.find((x) => x.k === st.k); if (!have) r.stones.push(clone(st)); else st.colors.forEach((c) => { if (!have.colors.some((x) => x.k === c.k)) have.colors.push(clone(c)); }); });
     return r;
   }
   function save(c) { try { localStorage.setItem(KEY, JSON.stringify(c)); return true; } catch (e) { return false; } }
-  let C = load();
+  let C = null;
 
   const fontOf = (k) => FONTS.find((f) => f.k === k);
   const shapeOf = (k) => SHAPES.find((s) => s.k === k);
@@ -531,17 +544,282 @@ const ATL = (() => {
     return { cv: out, anchor: path.anchor };
   }
 
+
+  /* ---------- stones one by one: each stone an ellipse on the photo («slot»), slots in groups (e.g. the coloured and the white
+     stones of a band), a group's stones changed together. Everything comes from the same photo:
+     · a coloured stone (sapphire) takes another colour by moving its hue, keeping its own facets and light;
+     · a stone that has to become another kind (sapphire → diamond, diamond → sapphire) is replaced by a real stone of that kind
+       from the same photo, the nearest one, fitted into the slot; only if the photo has none is the colour drawn over;
+     · a stone in a bezel can change cut: the stone and the bezel around it are bent from the round into the new outline,
+       the bezel keeping its thickness and light, the shank meeting it where it did. ---------- */
+  const CUTS = [
+    { k: 'round', n: 'گرد' }, { k: 'oval', n: 'بیضی' }, { k: 'cushion', n: 'کوشن' }, { k: 'square', n: 'مربع' },
+    { k: 'heart', n: 'قلب' }, { k: 'pear', n: 'اشکی' }, { k: 'marquise', n: 'مارکیز' }
+  ];
+  /* icons: the outline with a few facet lines */
+  const CUT_SVG = {
+    round: '<circle cx="12" cy="12" r="8.2"/><path d="M12 3.8v16.4M3.8 12h16.4M6.2 6.2l11.6 11.6M17.8 6.2 6.2 17.8" opacity=".35"/><circle cx="12" cy="12" r="3.6" opacity=".5"/>',
+    oval: '<ellipse cx="12" cy="12" rx="6.4" ry="9"/><path d="M12 3v18M5.6 12h12.8" opacity=".35"/><ellipse cx="12" cy="12" rx="2.8" ry="4" opacity=".5"/>',
+    cushion: '<rect x="4" y="4" width="16" height="16" rx="5.2"/><path d="M5.5 5.5l13 13M18.5 5.5l-13 13" opacity=".35"/><rect x="8.6" y="8.6" width="6.8" height="6.8" rx="2" opacity=".5"/>',
+    square: '<rect x="4.2" y="4.2" width="15.6" height="15.6" rx=".8"/><path d="M4.2 4.2 19.8 19.8M19.8 4.2 4.2 19.8M12 4.2v15.6M4.2 12h15.6" opacity=".35"/>',
+    heart: '<path d="M12 20.2S3.6 14.6 3.6 8.9A4.3 4.3 0 0 1 12 7.4a4.3 4.3 0 0 1 8.4 1.5c0 5.7-8.4 11.3-8.4 11.3z"/><path d="M12 7.4v12.8M6.5 11.5 12 14l5.5-2.5" opacity=".4"/>',
+    pear: '<path d="M12 2.8c2.6 3.4 6.6 7.2 6.6 11.1a6.6 6.6 0 0 1-13.2 0c0-3.9 4-7.7 6.6-11.1z"/><path d="M12 2.8v18M6.4 14h11.2" opacity=".35"/>',
+    marquise: '<path d="M12 2.5c4.4 3 6 6.4 6 9.5s-1.6 6.5-6 9.5c-4.4-3-6-6.4-6-9.5s1.6-6.5 6-9.5z"/><path d="M12 2.5v19M6 12h12" opacity=".35"/>'
+  };
+  const cutSvg = (k, sz) => `<svg viewBox="0 0 24 24" width="${sz || 30}" height="${sz || 30}" fill="none" stroke="currentColor" stroke-width="1.2" stroke-linejoin="round" aria-hidden="true">${CUT_SVG[k] || CUT_SVG.round}</svg>`;
+  const CUTS_DEF = CUTS.map((c) => ({ k: c.k, n: c.n, on: 1 }));
+  /* outline of a cut, around the stone's centre, y down; scaled so the line through the centre (where the shank meets the
+     bezel) is exactly as wide as the round stone */
+  const cutCache = {};
+  function cutPoly(k) {
+    if (cutCache[k]) return cutCache[k];
+    const N = 360, P = [];
+    for (let i = 0; i < N; i++) {
+      const t = (i / N) * Math.PI * 2, c = Math.cos(t), s = Math.sin(t);
+      if (k === 'oval') P.push([c, 1.36 * s]);
+      else if (k === 'cushion' || k === 'square') { const e = k === 'square' ? 2 / 14 : 2 / 3.3; P.push([Math.sign(c) * Math.pow(Math.abs(c), e), Math.sign(s) * Math.pow(Math.abs(s), e)]); }
+      else if (k === 'heart') { const x = 16 * Math.pow(Math.sin(t), 3), y = -(13 * Math.cos(t) - 5 * Math.cos(2 * t) - 2 * Math.cos(3 * t) - Math.cos(4 * t)); P.push([x, y * 1.06]); }
+      else if (k === 'marquise') { const L = 1.85, cc = (L * L - 1) / 2, R = cc + 1, a0 = Math.asin(L / R), u = i / N; /* right arc then left arc */
+        if (u < 0.5) { const a = -a0 + (u / 0.5) * 2 * a0; P.push([-cc + R * Math.cos(a), R * Math.sin(a)]); } else { const a = -a0 + ((u - 0.5) / 0.5) * 2 * a0; P.push([cc - R * Math.cos(a), -R * Math.sin(a)]); } }
+      else if (k === 'pear') { /* round bottom, shoulders tapering to the point at the top */
+        const u = i / N;
+        if (u < 0.5) { const a = u / 0.5 * Math.PI; P.push([Math.cos(a), Math.sin(a)]); }
+        else { const v = (u - 0.5) / 0.5, side = v < 0.5 ? -1 : 1, sv = v < 0.5 ? v / 0.5 : 1 - (v - 0.5) / 0.5; P.push([side * Math.pow(1 - Math.pow(sv, 1.55), 0.82), -1.65 * sv]); } }
+      else P.push([c, s]);
+    }
+    /* centre: the middle of the outline's area, so the new stone sits where the round one was */
+    let A = 0, gx = 0, gy = 0; for (let i = 0; i < N; i++) { const [x0, y0] = P[i], [x1, y1] = P[(i + 1) % N], cr = x0 * y1 - x1 * y0; A += cr; gx += (x0 + x1) * cr; gy += (y0 + y1) * cr; }
+    gx /= 3 * A; gy /= 3 * A;
+    const Q = P.map(([x, y]) => [x - gx, y - gy]), w = (rayHit(Q, 0) + rayHit(Q, Math.PI)) / 2;
+    return (cutCache[k] = Q.map(([x, y]) => [x / w, y / w]));
+  }
+  function rayHit(P, th) { /* distance from the centre to the outline along an angle (farthest crossing) */
+    const dx = Math.cos(th), dy = Math.sin(th); let best = 0;
+    for (let i = 0, n = P.length; i < n; i++) {
+      const [ax, ay] = P[i], [bx, by] = P[(i + 1) % n], ex = bx - ax, ey = by - ay, den = dx * ey - dy * ex; if (Math.abs(den) < 1e-12) continue;
+      const t = (ax * ey - ay * ex) / den, s = (ax * dy - ay * dx) / den; if (t > 0 && s >= 0 && s <= 1 && t > best) best = t;
+    }
+    return best;
+  }
+  function segDist(P, x, y) {
+    let m = Infinity;
+    for (let i = 0, n = P.length; i < n; i++) {
+      const [ax, ay] = P[i], [bx, by] = P[(i + 1) % n], ex = bx - ax, ey = by - ay, l2 = ex * ex + ey * ey || 1, t = Math.max(0, Math.min(1, ((x - ax) * ex + (y - ay) * ey) / l2));
+      const qx = ax + t * ex - x, qy = ay + t * ey - y, dd = qx * qx + qy * qy; if (dd < m) m = dd;
+    }
+    return Math.sqrt(m);
+  }
+  /* bilinear sample of an RGBA buffer */
+  function samp(s, W, H, x, y, out) {
+    x = Math.min(W - 1.001, Math.max(0, x - 0.5)); y = Math.min(H - 1.001, Math.max(0, y - 0.5));
+    const x0 = x | 0, y0 = y | 0, fx = x - x0, fy = y - y0, i00 = (y0 * W + x0) * 4, i10 = i00 + 4, i01 = i00 + W * 4, i11 = i01 + 4;
+    for (let c = 0; c < 3; c++) out[c] = (s[i00 + c] * (1 - fx) + s[i10 + c] * fx) * (1 - fy) + (s[i01 + c] * (1 - fx) + s[i11 + c] * fx) * fy;
+    return out;
+  }
+  /* slot [u, v, rx, ry] in pixels */
+  const slotPx = (sl, W, H) => ({ cx: sl[0] * W, cy: sl[1] * H, rx: sl[2] * W, ry: (sl[3] || sl[2]) * W });
+  /* weight of a pixel inside a slot (soft edge of ~1px), k = size factor */
+  function slotW(S, x, y, k) { const dx = (x + 0.5 - S.cx) / (S.rx * k), dy = (y + 0.5 - S.cy) / (S.ry * k), r = Math.sqrt(dx * dx + dy * dy), e = 1 / Math.max(2, Math.min(S.rx, S.ry) * k); return 1 - sstep(1 - e, 1 + e, r); }
+  const bbox = (S, k, W, H) => [Math.max(0, Math.floor(S.cx - S.rx * k - 2)), Math.max(0, Math.floor(S.cy - S.ry * k - 2)), Math.min(W, Math.ceil(S.cx + S.rx * k + 2)), Math.min(H, Math.ceil(S.cy + S.ry * k + 2))];
+  const rgb2hsv = (r, g, b) => { const mx = Math.max(r, g, b), mn = Math.min(r, g, b), d = mx - mn; let h = 0; if (d) { if (mx === r) h = ((g - b) / d) % 6; else if (mx === g) h = (b - r) / d + 2; else h = (r - g) / d + 4; h *= 60; if (h < 0) h += 360; } return [h, mx ? d / mx : 0, mx / 255]; };
+  const hsv2rgb = (h, s, v) => { const c = v * s, hh = (h / 60) % 6, x = c * (1 - Math.abs((hh % 2) - 1)), m = v - c; let r = 0, g = 0, b = 0; if (hh < 1) { r = c; g = x; } else if (hh < 2) { r = x; g = c; } else if (hh < 3) { g = c; b = x; } else if (hh < 4) { g = x; b = c; } else if (hh < 5) { r = x; b = c; } else { r = c; b = x; } return [(r + m) * 255, (g + m) * 255, (b + m) * 255]; };
+  const hexRgb = (hx) => { const m = /^#?([0-9a-f]{6})$/i.exec(hx || ''); if (!m) return null; const n = parseInt(m[1], 16); return [(n >> 16) & 255, (n >> 8) & 255, n & 255]; };
+  /* a colourless stone takes a colour (dark facets deep, glints stay white) — the same light as recolorStones */
+  function tintSlot(d, W, H, S, hex, depth) {
+    const T = hex2lin(hex); if (!T) return; const k = depth || 1, [x0, y0, x1, y1] = bbox(S, 1, W, H);
+    for (let y = y0; y < y1; y++) for (let x = x0; x < x1; x++) {
+      const a = slotW(S, x, y, 0.985); if (a <= 0.01) continue;
+      const i = (y * W + x) * 4, r = d[i], g = d[i + 1], b = d[i + 2], mx = Math.max(r, g, b), mn = Math.min(r, g, b), sat = mx ? (mx - mn) / mx : 0;
+      const wS = a * (1 - sstep(0.16, 0.32, sat)) * sstep(30, 80, mx); if (wS <= 0.01) continue;
+      const L = 0.2126 * LIN[r] + 0.7152 * LIN[g] + 0.0722 * LIN[b], sp = sstep(0.62, 0.95, L), base = Math.min(1, Math.pow(L, 0.85) * 1.55 * k);
+      d[i] = r + (srgb(T[0] * base * (1 - sp) + L * sp) - r) * wS; d[i + 1] = g + (srgb(T[1] * base * (1 - sp) + L * sp) - g) * wS; d[i + 2] = b + (srgb(T[2] * base * (1 - sp) + L * sp) - b) * wS;
+    }
+  }
+  /* a coloured stone takes another colour: hue to the new one, saturation and brightness scaled from the stone's own
+     typical values to the new stone's, so every facet keeps its light; white glints stay */
+  function stats(d, W, H, S) {
+    const [x0, y0, x1, y1] = bbox(S, 0.9, W, H), sv = [], vv = [], hs = [];
+    for (let y = y0; y < y1; y++) for (let x = x0; x < x1; x++) { if (slotW(S, x, y, 0.9) < 0.5) continue; const i = (y * W + x) * 4, [h, s, v] = rgb2hsv(d[i], d[i + 1], d[i + 2]); if (s > 0.3) { sv.push(s); vv.push(v); hs.push(h); } }
+    const med = (a) => (a.length ? a.sort((p, q) => p - q)[a.length >> 1] : 0.5);
+    return { s: med(sv), v: med(vv), h: med(hs) };
+  }
+  function hueSlot(d, W, H, S, hex, st0) {
+    const t = hexRgb(hex); if (!t) return; const [hT, sT, vT] = rgb2hsv(t[0], t[1], t[2]), st = st0 || stats(d, W, H, S), [x0, y0, x1, y1] = bbox(S, 1.06, W, H);
+    const ks = sT / Math.max(0.2, st.s), kv = vT / Math.max(0.15, st.v);
+    for (let y = y0; y < y1; y++) for (let x = x0; x < x1; x++) {
+      const a = slotW(S, x, y, 1.04); if (a <= 0.01) continue;
+      const i = (y * W + x) * 4, [h, s, v] = rgb2hsv(d[i], d[i + 1], d[i + 2]);
+      /* only the stone's own colour (and the dark facets); metal and glints are not coloured */
+      const dh = Math.min(Math.abs(h - st.h), 360 - Math.abs(h - st.h)), w = a * sstep(0.1, 0.24, s) * (1 - sstep(40, 70, dh)); if (w <= 0.01) continue;
+      const v2 = Math.min(1, v * kv * (1 - 0.12 * sstep(0.7, 1, v)) + 0.0), s2 = Math.min(1, s * ks), [r, g, b] = hsv2rgb(hT, s2, v2);
+      d[i] = d[i] + (r - d[i]) * w; d[i + 1] = d[i + 1] + (g - d[i + 1]) * w; d[i + 2] = d[i + 2] + (b - d[i + 2]) * w;
+    }
+  }
+  /* the faint coloured reflection under a coloured stone follows its colour (or turns neutral for a diamond) */
+  function reflSlot(d, W, H, S, refl, st, hex) {
+    if (!refl) return; const t = hex ? hexRgb(hex) : null, hT = t ? rgb2hsv(t[0], t[1], t[2])[0] : 0;
+    const y0 = Math.max(0, Math.floor(refl[0] * H)), y1 = Math.min(H, Math.ceil(refl[1] * H)), x0 = Math.max(0, Math.floor(S.cx - S.rx * 1.3)), x1 = Math.min(W, Math.ceil(S.cx + S.rx * 1.3));
+    for (let y = y0; y < y1; y++) for (let x = x0; x < x1; x++) {
+      const i = (y * W + x) * 4, [h, s, v] = rgb2hsv(d[i], d[i + 1], d[i + 2]); if (s < 0.008) continue;
+      const dh = Math.min(Math.abs(h - st.h), 360 - Math.abs(h - st.h)); if (dh > 60) continue;
+      const fx = 1 - sstep(0.8, 1.3, Math.abs(x + 0.5 - S.cx) / S.rx);
+      if (!t) { const L = (d[i] + d[i + 1] + d[i + 2]) / 3; d[i] += (L - d[i]) * fx; d[i + 1] += (L - d[i + 1]) * fx; d[i + 2] += (L - d[i + 2]) * fx; continue; }
+      const [r, g, b] = hsv2rgb(hT, s, v); d[i] += (r - d[i]) * fx; d[i + 1] += (g - d[i + 1]) * fx; d[i + 2] += (b - d[i + 2]) * fx;
+    }
+  }
+  /* put a real stone from the same photo into a slot (fitted to its ellipse, soft edge, prongs come with it) */
+  function pasteSlot(d, W, H, src, Sf, St) {
+    const [x0, y0, x1, y1] = bbox(St, 1.06, W, H), o = [0, 0, 0];
+    for (let y = y0; y < y1; y++) for (let x = x0; x < x1; x++) {
+      const dx = (x + 0.5 - St.cx) / St.rx, dy = (y + 0.5 - St.cy) / St.ry, r = Math.sqrt(dx * dx + dy * dy), a = 1 - sstep(0.94, 1.05, r); if (a <= 0.01) continue;
+      samp(src, W, H, Sf.cx + dx * Sf.rx, Sf.cy + dy * Sf.ry, o); const i = (y * W + x) * 4;
+      d[i] += (o[0] - d[i]) * a; d[i + 1] += (o[1] - d[i + 1]) * a; d[i + 2] += (o[2] - d[i + 2]) * a;
+    }
+  }
+  /* after a coloured stone is replaced: its colour left at the edge, on the prongs and metal around, turns neutral */
+  function neutralRim(d, W, H, S, st) {
+    const [x0, y0, x1, y1] = bbox(S, 1.32, W, H);
+    for (let y = y0; y < y1; y++) for (let x = x0; x < x1; x++) {
+      const dx = (x + 0.5 - S.cx) / S.rx, dy = (y + 0.5 - S.cy) / S.ry, r = Math.sqrt(dx * dx + dy * dy); if (r < 0.86 || r > 1.32) continue;
+      const i = (y * W + x) * 4, [h, sa, v] = rgb2hsv(d[i], d[i + 1], d[i + 2]), dh = Math.min(Math.abs(h - st.h), 360 - Math.abs(h - st.h)); if (sa < 0.06 || dh > 50) continue;
+      const w = sstep(0.06, 0.2, sa) * (1 - sstep(1.2, 1.32, r)), L = 255 * Math.min(1, v * (0.78 + 0.22 * v) + 0.06);
+      d[i] += (L - d[i]) * w; d[i + 1] += (L - d[i + 1]) * w; d[i + 2] += (L - d[i + 2]) * w;
+    }
+  }
+  /* no stone of that kind in the photo: a coloured stone made colourless (bright, its facets kept) */
+  function clearSlot(d, W, H, S) {
+    const [x0, y0, x1, y1] = bbox(S, 1.04, W, H);
+    for (let y = y0; y < y1; y++) for (let x = x0; x < x1; x++) {
+      const a = slotW(S, x, y, 1.02); if (a <= 0.01) continue; const i = (y * W + x) * 4, [, s, v] = rgb2hsv(d[i], d[i + 1], d[i + 2]), w = a * sstep(0.1, 0.24, s);
+      const L = 255 * Math.pow(Math.min(1, v * 1.05), 0.55) * 0.97; d[i] += (L - d[i]) * w; d[i + 1] += (L - d[i + 1]) * w; d[i + 2] += (L * 1.01 - d[i + 2]) * w;
+    }
+  }
+  /* a stone in a bezel takes another cut: for each pixel, where it would have been on the round stone and bezel.
+     stone: along each ray, 0…outline → 0…radius; bezel: outline…outline+thickness (measured square to the outline) →
+     radius…bezel; beyond: the photo around the bezel, pulled in or pushed out to meet the new bezel. sm: stone mask out */
+  function reshapeSlot(d, W, H, S, cutK, bz, sm) {
+    const src = new Uint8ClampedArray(d), rs = S.rx, rb = rs * (bz || 1.17), t = rb - rs, U = cutPoly(cutK), P = U.map(([a, b]) => [a * rs, b * rs]);
+    const NA = 720, Bs = new Float32Array(NA + 1), Bo = new Float32Array(NA + 1); let mxO = rb;
+    for (let i = 0; i < NA; i++) {
+      const th = (i / NA) * Math.PI * 2, c = Math.cos(th), s = Math.sin(th), b0 = rayHit(P, th); let r = b0;
+      while (r < b0 + t * 5 && segDist(P, r * c, r * s) < t) r += 0.35;
+      Bs[i] = b0; Bo[i] = r; if (r > mxO) mxO = r;
+    }
+    Bs[NA] = Bs[0]; Bo[NA] = Bo[0];
+    const Rm = mxO + rb * 0.75, x0 = Math.max(0, Math.floor(S.cx - Rm)), x1 = Math.min(W, Math.ceil(S.cx + Rm)), y0 = Math.max(0, Math.floor(S.cy - Rm)), y1 = Math.min(H, Math.ceil(S.cy + Rm)), o = [0, 0, 0];
+    for (let y = y0; y < y1; y++) for (let x = x0; x < x1; x++) {
+      const dx = x + 0.5 - S.cx, dy = y + 0.5 - S.cy, dd = Math.hypot(dx, dy); if (dd >= Rm) continue;
+      let th = Math.atan2(dy, dx); if (th < 0) th += Math.PI * 2;
+      const fi = (th / (Math.PI * 2)) * NA, i0 = fi | 0, f = fi - i0, B = Bs[i0] * (1 - f) + Bs[i0 + 1] * f, Bout = Bo[i0] * (1 - f) + Bo[i0 + 1] * f;
+      let r;
+      if (dd <= B) r = (dd / B) * rs;
+      else if (dd <= Bout) r = rs + ((dd - B) / Math.max(0.01, Bout - B)) * t;
+      else r = rb + (dd - Bout) * (Rm - rb) / Math.max(0.01, Rm - Bout);
+      samp(src, W, H, S.cx + (r / Math.max(dd, 1e-6)) * dx, S.cy + (r / Math.max(dd, 1e-6)) * dy, o);
+      const i = (y * W + x) * 4; d[i] = o[0]; d[i + 1] = o[1]; d[i + 2] = o[2];
+      if (sm) sm[y * W + x] = Math.max(sm[y * W + x], Math.min(1, Math.max(0, B - dd + 0.5)));
+    }
+  }
+  /* white gold → yellow or rose: inside the marked metal area, everything that is not the white paper or a stone takes the
+     colour of polished gold at the same brightness (highlights stay pale, dark reflections go deep) */
+  /* colour of polished gold for each brightness (linear rgb ÷ luminance), measured on the store's own yellow and rose gold
+     photos: deep and saturated in the dark reflections, paler towards the highlights */
+  const GOLD_RAMP = {
+    L: [0.04, 0.1, 0.22, 0.4, 0.6, 0.8, 0.95],
+    zard: [[2.1, 1.85, 1.65, 1.48, 1.35, 1.21, 1.08], [0.76, 0.83, 0.89, 0.92, 0.95, 0.98, 0.99], [0.14, 0.19, 0.25, 0.33, 0.45, 0.6, 0.78]],
+    roz: [[2.7, 2.1, 1.73, 1.54, 1.37, 1.2, 1.07], [0.56, 0.73, 0.83, 0.88, 0.92, 0.96, 0.99], [0.2, 0.37, 0.51, 0.6, 0.69, 0.78, 0.9]]
+  };
+  const DIM = { zard: 0.86, roz: 0.84 }; /* gold reflects less light than white gold under the same lamps */
+  function rampAt(k, L) {
+    const X = GOLD_RAMP.L, Y = GOLD_RAMP[k]; let i = 0; while (i < X.length - 2 && L > X[i + 1]) i++;
+    const f = Math.min(1, Math.max(0, (L - X[i]) / (X[i + 1] - X[i]))); return [0, 1, 2].map((c) => Y[c][i] + (Y[c][i + 1] - Y[c][i]) * f);
+  }
+  function whiteMetalTo(cv, to, area, stoneM) {
+    if (!GOLD_RAMP[to]) return cv;
+    const W = cv.width, H = cv.height, x = cv.getContext('2d'), id = x.getImageData(0, 0, W, H), d = id.data;
+    const A = area && area.length ? polyMask(W, H, area, 1) : null;
+    /* the paper: white that reaches the edge of the photo */
+    const bg = new Uint8Array(W * H), st = new Int32Array(W * H); let sp = 0;
+    const isW = (p) => { const i = p * 4; return Math.min(d[i], d[i + 1], d[i + 2]) > 236; };
+    const seed = (p) => { if (!bg[p] && isW(p)) { bg[p] = 1; st[sp++] = p; } };
+    for (let i = 0; i < W; i++) { seed(i); seed((H - 1) * W + i); } for (let j = 0; j < H; j++) { seed(j * W); seed(j * W + W - 1); }
+    while (sp) { const p = st[--sp], xx = p % W; if (xx > 0) seed(p - 1); if (xx < W - 1) seed(p + 1); if (p >= W) seed(p - W); if (p < W * (H - 1)) seed(p + W); }
+    const bgs = blur(Float32Array.from(bg), W, H, 1, 1), dim = DIM[to] || 0.85;
+    for (let p = 0; p < W * H; p++) {
+      const a = (A ? A[p] : 1) * (1 - bgs[p]) * (1 - (stoneM ? stoneM[p] : 0)); if (a <= 0.01) continue;
+      const i = p * 4, r = d[i], g = d[i + 1], b = d[i + 2], L0 = 0.2126 * LIN[r] + 0.7152 * LIN[g] + 0.0722 * LIN[b];
+      const L = L0 * (dim + (1 - dim) * sstep(0.75, 1, L0)), k = rampAt(to, L);
+      d[i] = r + (srgb(L * k[0]) - r) * a; d[i + 1] = g + (srgb(L * k[1]) - g) * a; d[i + 2] = b + (srgb(L * k[2]) - b) * a;
+    }
+    x.putImageData(id, 0, 0); return cv;
+  }
+  /* an item's stone groups: the one-by-one stones, or the older «area» stones (one group) */
+  function groupsOf(it) {
+    if (it.gems && it.gems.groups) return it.gems.groups;
+    if (it.stone) return [{ n: 'نگین', region: it.stone.region, src: 'clear', opts: it.stone.opts, legacy: 1 }];
+    return [];
+  }
+  const selG = (it, sel, gi) => { const gs = groupsOf(it), g = gs[gi]; if (!g) return 0; const v = sel.g ? sel.g[gi] : gi === 0 ? sel.stone : undefined; return v == null || !g.opts[v] ? Math.max(0, g.opts.findIndex((o) => o.def)) : v; };
+  const cutsOf = (it) => (it.gems && it.gems.cuts && it.gems.cuts.length ? it.gems.cuts.filter((c) => { const cc = (C.cuts || []).find((x) => x.k === c.k); return !cc || cc.on !== false; }) : []);
+  const selCut = (it, sel) => { const cs = cutsOf(it); if (!cs.length) return -1; const v = sel.cut; return v == null || !cs[v] ? Math.max(0, cs.findIndex((c) => c.def)) : v; };
+  const cutName = (k) => { const c = (C.cuts || []).find((x) => x.k === k) || CUTS.find((x) => x.k === k); return c ? c.n : ''; };
+  /* the stones of a one-by-one item as the customer chose them, drawn into cv (base: the untouched photo at the same size) */
+  function drawGems(cv, base, it, sel) {
+    const G = it.gems, W = cv.width, H = cv.height, x = ctx2(cv), id = x.getImageData(0, 0, W, H), d = id.data, src = ctx2(base).getImageData(0, 0, W, H).data;
+    const S = (G.slots || []).map((sl) => slotPx(sl, W, H)), kind = [], st = [];
+    G.groups.forEach((g) => (g.slots || []).forEach((si) => { kind[si] = g.src || 'clear'; }));
+    /* the best real stone to borrow: close in size first (less scaling, sharper), then close by (same angle to the camera) */
+    const score = (a, to) => Math.abs(Math.log(a.rx / to.rx)) * 3 + Math.abs(Math.log(a.ry / to.ry)) * 3 + Math.hypot(a.cx - to.cx, a.cy - to.cy) / (to.rx * 10);
+    const donors = (k, to) => S.map((s, i) => [s, i]).filter(([, i]) => kind[i] === k).sort((a, b) => score(a[0], to) - score(b[0], to));
+    const defOf = (g) => g.opts.find((o) => o.def) || g.opts[0];
+    G.groups.forEach((g, gi) => {
+      const o = g.opts[selG(it, sel, gi)]; if (!o || o.def) return;
+      const s0 = stoneOf(o.s), col = colorOf(s0, o.c), hex = col && col.c ? col.c : '', d0 = defOf(g);
+      (g.slots || []).forEach((si) => {
+        const T = S[si]; if (!T) return; const from = kind[si];
+        if (!hex) { /* to a colourless stone */
+          if (from === 'clear') return;
+          const [dn] = donors('clear', T); const sc = stats(src, W, H, T);
+          if (dn) pasteSlot(d, W, H, src, dn[0], T); else clearSlot(d, W, H, T);
+          neutralRim(d, W, H, T, sc);
+          reflSlot(d, W, H, T, G.refl, sc, '');
+          return;
+        }
+        if (from === 'color') { const sc = stats(src, W, H, T); if (!(o.s === d0.s && o.c === d0.c)) { hueSlot(d, W, H, T, hex, sc); reflSlot(d, W, H, T, G.refl, sc, hex); } return; }
+        /* a colourless stone becomes coloured: a real coloured stone of the photo, moved to the new colour; else tinted */
+        const [dn] = donors('color', T);
+        if (dn) {
+          pasteSlot(d, W, H, src, dn[0], T); const dg = G.groups.find((gg) => (gg.slots || []).includes(dn[1])), dd = dg ? defOf(dg) : null, sc = stats(src, W, H, dn[0]);
+          if (!(dd && dd.s === o.s && dd.c === o.c)) hueSlot(d, W, H, T, hex, sc);
+        } else tintSlot(d, W, H, T, hex, col.depth);
+      });
+    });
+    /* the cut of the bezel stone */
+    const sm = new Float32Array(W * H), ci = selCut(it, sel), cut = ci >= 0 ? cutsOf(it)[ci] : null, cs = G.cutSlot || 0;
+    if (cut && cut.k !== 'round' && S[cs]) reshapeSlot(d, W, H, S[cs], cut.k, G.bz, sm);
+    S.forEach((T, i) => { if (cut && cut.k !== 'round' && i === cs) return; const [x0, y0, x1, y1] = bbox(T, 1.04, W, H); for (let yy = y0; yy < y1; yy++) for (let xx = x0; xx < x1; xx++) sm[yy * W + xx] = Math.max(sm[yy * W + xx], slotW(T, xx, yy, 1.02)); });
+    x.putImageData(id, 0, 0);
+    return sm;
+  }
+
+  /* the settings, now that every catalogue is defined (cuts: renamed or switched off in the panel) */
+  function withCuts(r) { r.cuts = Array.isArray(r.cuts) ? r.cuts : []; CUTS_DEF.forEach((c) => { if (!r.cuts.some((x) => x.k === c.k)) r.cuts.push(clone(c)); }); return r; }
+  C = withCuts(load());
+
   /* ---------- an item as the customer chose it ---------- */
   /* sel: { stone: index in it.stone.opts, chain: index in it.chain.opts, metal }  →  canvas of the real photo, worked on */
   async function renderItem(p, it, sel, W) {
     const base = await loadImg(URLOF(p.imgs ? p.imgs[0].src : p.img)), size = W || base.naturalWidth || 900;
     let cv = draw(base, size, size);
-    const from = p.metal || 'zard';
-    const so = it.stone && it.stone.opts[sel.stone || 0], co = it.chain && it.chain.opts[sel.chain || 0];
-    /* a real photo of this exact choice wins */
-    const own = (so && !so.def && so.img) || (co && !co.def && co.img);
-    if (own) { cv = draw(await loadImg(URLOF(own)), size, size); return recolorMetal(cv, from, it.metal && it.metal.recolor ? sel.metal : from); }
-    if (so && !so.def) { const st = stoneOf(so.s), col = colorOf(st, so.c); if (col && col.c) recolorStones(cv, it.stone.region, col.c, col.depth); }
+    const from = p.metal || 'zard', toM = it.metal && it.metal.recolor && sel.metal ? sel.metal : from;
+    const metal = (c, sm) => (toM === from ? c : from === 'sefid' ? whiteMetalTo(c, toM, it.metal.area, sm) : recolorMetal(c, from, toM));
+    const gs = groupsOf(it), co = it.chain && it.chain.opts[sel.chain || 0], ci = selCut(it, sel), cut = ci >= 0 ? cutsOf(it)[ci] : null;
+    /* a real photo of this exact choice wins (when it is the only change) */
+    const changed = gs.map((g, gi) => g.opts[selG(it, sel, gi)]).concat(co ? [co] : [], cut ? [cut] : []).filter((o) => o && !o.def);
+    if (changed.length === 1 && changed[0].img) { cv = draw(await loadImg(URLOF(changed[0].img)), size, size); return metal(cv, null); }
+    let sm = null;
+    if (it.gems && it.gems.groups) sm = drawGems(cv, draw(base, size, size), it, sel);
+    else if (it.stone) { const so = it.stone.opts[selG(it, sel, 0)]; if (so && !so.def) { const st = stoneOf(so.s), col = colorOf(st, so.c); if (col && col.c) recolorStones(cv, it.stone.region, col.c, col.depth); } }
     if (co && co.k !== 'orig') {
       const ch = chainOf(co.k);
       if (ch) {
@@ -560,22 +838,32 @@ const ATL = (() => {
         cv = out;
       }
     }
-    if (it.metal && it.metal.recolor && sel.metal && sel.metal !== from) recolorMetal(cv, from, sel.metal);
-    return cv;
+    return metal(cv, sm);
   }
-  /* price of a chosen item: the product's own price formula on the weight with the chain change, plus stone/chain amounts */
+  /* every choice of an item: its stone groups, the cut, the chain */
+  function choices(it, sel) {
+    const gs = groupsOf(it), co = it.chain && it.chain.opts[sel.chain || 0], ci = selCut(it, sel), cu = ci >= 0 ? cutsOf(it)[ci] : null;
+    return gs.map((g, gi) => g.opts[selG(it, sel, gi)] || {}).concat(co ? [co] : [], cu ? [cu] : []);
+  }
+  /* price of a chosen item: the product's own price formula on the weight with the changes, plus the stone/chain/cut amounts */
   function itemPrice(p, it, sel, v) {
-    const so = it.stone && it.stone.opts[sel.stone || 0], co = it.chain && it.chain.opts[sel.chain || 0];
-    const dw = (+((co || {}).dw) || 0) + (+((so || {}).dw) || 0), add = (+((co || {}).add) || 0) + (+((so || {}).add) || 0);
+    const all = choices(it, sel), dw = all.reduce((a, o) => a + (+o.dw || 0), 0), add = all.reduce((a, o) => a + (+o.add || 0), 0);
     const vv = Object.assign({}, v || varsOf(p)[0]); vv.w = Math.max(0.1, (+vv.w || 0) + dw);
     const pc = priceCalc(p, vv);
     return { total: Math.max(0, pc.total + add), w: vv.w, k: vv.k, d: pc.d };
   }
-  const isDefault = (it, sel, p) => !(sel.stone && it.stone && !it.stone.opts[sel.stone].def) && !(sel.chain && it.chain && !it.chain.opts[sel.chain].def) && (!sel.metal || sel.metal === p.metal);
+  const isDefault = (it, sel, p) => choices(it, sel).every((o) => !o || o.def) && (!it.metal || !it.metal.recolor || !sel.metal || sel.metal === p.metal);
+  /* names: one stone option, a group's choice, the whole stone choice in one line */
+  const gemName = (it, gi, i) => { const g = groupsOf(it)[gi], o = g && g.opts[i]; if (!o) return ''; const s = stoneOf(o.s), c = colorOf(s, o.c); return s ? s.n + (c && s.colors.length > 1 ? ' ' + c.n : '') : ''; };
   const optName = (it, kind, i) => {
-    if (kind === 'stone') { const o = it.stone.opts[i]; const s = stoneOf(o.s), c = colorOf(s, o.c); return s ? s.n + (c && s.colors.length > 1 ? ' ' + c.n : '') : ''; }
+    if (kind === 'stone') return gemName(it, 0, i);
     const o = it.chain.opts[i]; if (o.k === 'orig') return 'زنجیر خود قطعه'; const ch = chainOf(o.k); return ch ? ch.n : '';
   };
+  function stoneLine(it, sel) {
+    const gs = groupsOf(it), parts = gs.map((g, gi) => (gs.length > 1 ? g.n + ': ' : '') + gemName(it, gi, selG(it, sel, gi)));
+    const ci = selCut(it, sel); if (ci >= 0) parts.push('تراش ' + cutName(cutsOf(it)[ci].k));
+    return parts.join('، ');
+  }
   /* written pendant price: weight from the design + chain by length, through the store's price formula */
   function platePrice(r, o, S) {
     const P = (S || C).plate, ch = o.chain && o.chain !== 'none' ? (o.chain === 'cableB' ? 0.075 : 0.045) * (+o.len || 45) : 0;
@@ -586,9 +874,10 @@ const ATL = (() => {
   }
 
   return {
-    KEY, DEF, FONTS, SHAPES, METAL_F0, get C() { return C; }, set C(v) { C = v; }, load, save, reload() { C = load(); return C; },
+    KEY, DEF, FONTS, SHAPES, METAL_F0, get C() { return C; }, set C(v) { C = v; }, load: () => withCuts(load()), save, reload() { C = withCuts(load()); return C; },
     shapeSvg, fontOf, shapeOf, stoneOf, chainOf, colorOf, itemOf, isFa, loadFont, fontCss,
-    renderPlate, renderItem, itemPrice, platePrice, isDefault, optName,
+    renderPlate, renderItem, itemPrice, platePrice, isDefault, optName, gemName, stoneLine, groupsOf, selG, cutsOf, selCut, cutName, cutSvg, CUTS, CUTS_DEF, cutPoly, choices,
+    drawGems, whiteMetalTo, reshapeSlot, slotPx,
     loadImg, draw, recolorMetal, recolorStones, stoneWeights, cutout, polyMask, pearlStrand, mk, URLOF, PAGE_DEF, PLATE_DEF, STONES_DEF, CHAINS_DEF
   };
 })();

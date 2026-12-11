@@ -88,16 +88,21 @@ const P_RAW = [
   [32, 'پلاک حرف', 'pelak', 'حرف دلخواه شما با طلای زرد.'],
   [33, 'پلاک دانه', 'pelak', 'دانه‌ی توپر و براق طلا.'],
   [34, 'پلاک دانه‌ی کوچک', 'pelak', 'دانه‌ی کوچک و براق طلا.'],
-  [35, 'دستبند بند قرمز با قلب', 'accessory', 'بند قرمز با قلب باز طلا.']
+  [35, 'دستبند بند قرمز با قلب', 'accessory', 'بند قرمز با قلب باز طلا.'],
+  [36, 'انگشتر تک‌نگین قاب‌دار', 'angoshtar', 'رکاب باریک طلای سفید با یک نگین برلیان در قاب گرد.', 1],
+  [37, 'انگشتر ردیفی یاقوت کبود و برلیان', 'angoshtar', 'هفت نگین گرد روی رکاب طلای سفید؛ یاقوت کبود و برلیان یکی در میان.', 1]
 ].map(([id, name, cat, note, sizes]) => ({ id, name, cat, note, sizes: !!sizes, img: 'pr/' + id, alt: id === 29 ? null : 'pr/' + id + 'm' }));
-const WT = [0, 3.4, 1.9, 4.1, 3.6, 4.8, 14.5, 5.2, 18.6, 2.4, 2.4, 2.9, 2.1, 3.3, 9.8, 8.7, 6.4, 6.2, 9.4, 3.1, 24.5, 16.8, 5.6, 4.4, 5.1, 7.9, 3.2, 4.6, 3.4, 4.2, 2.3, 5.7, 1.8, 2.6, 1.4, 1.1];
-const STONED = [3, 12, 22, 23, 24], ALLCOLORS = [2, 9, 12, 16, 19, 23, 26, 29, 30, 32, 33, 34], TO_ORDER = [5, 6, 8, 14, 18, 20, 21];
+const WT = [0, 3.4, 1.9, 4.1, 3.6, 4.8, 14.5, 5.2, 18.6, 2.4, 2.4, 2.9, 2.1, 3.3, 9.8, 8.7, 6.4, 6.2, 9.4, 3.1, 24.5, 16.8, 5.6, 4.4, 5.1, 7.9, 3.2, 4.6, 3.4, 4.2, 2.3, 5.7, 1.8, 2.6, 1.4, 1.1, 1.6, 3.2];
+/* photographed in white gold; stones paid apart from the gold (متعلقات, toman, sample amounts) */
+const WHITE = [36, 37], P_STONEPR = { 36: 14800000, 37: 21600000 };
+const STONED = [3, 12, 22, 23, 24, 36, 37], ALLCOLORS = [2, 9, 12, 16, 19, 23, 26, 29, 30, 32, 33, 34], TO_ORDER = [5, 6, 8, 14, 18, 20, 21];
 P_RAW.forEach((p) => {
   p.w = WT[p.id];
   p.stone = STONED.includes(p.id);
-  p.metal = /رز/.test(p.name) ? 'roz' : /دورنگ/.test(p.name) ? 'sefid' : 'zard';
-  p.metals = ALLCOLORS.includes(p.id) ? ['zard', 'sefid', 'roz'] : /دورنگ/.test(p.name) ? ['zard', 'sefid'] : [p.metal];
+  p.metal = WHITE.includes(p.id) ? 'sefid' : /رز/.test(p.name) ? 'roz' : /دورنگ/.test(p.name) ? 'sefid' : 'zard';
+  p.metals = WHITE.includes(p.id) ? ['sefid', 'zard', 'roz'] : ALLCOLORS.includes(p.id) ? ['zard', 'sefid', 'roz'] : /دورنگ/.test(p.name) ? ['zard', 'sefid'] : [p.metal];
   p.ready = !TO_ORDER.includes(p.id);
+  if (P_STONEPR[p.id]) p.acc = P_STONEPR[p.id];
 });
 const COLS_DEF = [
   { slug: 'iran-bastan', name: 'ایران باستان', img: 'feature_iran', ids: [14, 20, 8, 18, 33, 5, 6], feat: true, featText: 'نقش‌ها و فرم‌های کهن ایران، با طلای ۱۸ عیار.', featImg: 'feature_iran', featAlt: 'دو انگشتر زنجیری طلا روی ساتن فیروزه‌ای', story: ['الهام این کالکشن از نقش‌برجسته‌ها، زنجیرها و زیورهای ایران باستان است؛ فرم‌هایی که هزاران سال پیش نشانه‌ی جایگاه و هویت بودند.', 'طراحان رستا این نقش‌ها را ساده‌تر و سبک‌تر کرده‌اند تا بشود هر روز به تن کرد. همه‌ی قطعه‌ها با طلای ۱۸ عیار در کارگاه رستا ساخته می‌شوند.'] },
@@ -110,9 +115,9 @@ const COLS_DEF = [
 const LISTS_DEF = {
   loved: [23, 29, 6, 17, 3, 20, 19, 13, 33, 14, 22, 12],
   best: [26, 29, 17, 3, 6, 16, 32, 19, 13, 24, 2],
-  fresh: [24, 25, 15, 11, 10, 28, 18, 31, 1],
+  fresh: [37, 36, 24, 25, 15, 11, 10, 28, 18, 31, 1],
   gifts: [29, 26, 13, 35, 32, 17, 19, 23, 30, 12],
-  wedding: [1, 2, 3, 4, 5, 23, 24, 15, 19, 12]
+  wedding: [1, 2, 36, 37, 3, 4, 5, 23, 24, 15, 19, 12]
 };
 const PLURAL_DEF = { halghe: 'حلقه‌ها', angoshtar: 'انگشترها', dastband: 'دستبندها', bangle: 'بنگل‌ها', alangoo: 'النگوها', goshvare: 'گوشواره‌ها', gardanband: 'گردنبندها', pelak: 'پلاک‌ها', accessory: 'اکسسوری‌ها' };
 const CATIMG_DEF = { wedding: 'pr/2m', angoshtar: 'pr/3m', gardanband: 'pr/21m', goshvare: 'pr/17m', dastband: 'pr/9m', halghe: 'pr/1m', bangle: 'pr/14m', alangoo: 'pr/16m', pelak: 'pr/30m', accessory: 'pr/35m' };
@@ -254,7 +259,10 @@ function normP(p) {
   return q;
 }
 const CATS = (RDB.cats || CATS_DEF).map(normC);
-const PALL = (RDB.products || P_RAW).map(normP);
+/* products added in a later version join a catalogue the panel already saved, unless the panel deleted them */
+const P_LATER = [36, 37];
+const laterP = (list, gone) => P_LATER.filter((id) => !(list || []).some((p) => p.id === id) && !(gone || []).includes(id)).map((id) => P_RAW.find((p) => p.id === id)).filter(Boolean);
+const PALL = (RDB.products ? RDB.products.concat(laterP(RDB.products, RDB.gone)) : P_RAW).map(normP);
 const P = PALL.filter((p) => p.status !== 'draft');
 const byId = (id) => P.find((p) => p.id === +id);
 const keep = (ids) => (ids || []).map(Number).filter((id) => byId(id));

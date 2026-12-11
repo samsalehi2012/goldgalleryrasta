@@ -95,6 +95,24 @@
 .atl-ft small{font-size:11.5px;color:var(--mute)}
 .atl-ft:hover{border-color:var(--ink)}
 .atl-ft.on{border-color:var(--ink);box-shadow:inset 0 0 0 1px var(--ink)}
+/* close-up of the stones over the product photo, drawn from the same worked photo */
+.atl-loupe{position:absolute;inset-inline-end:auto;left:4%;bottom:4%;width:34%;aspect-ratio:1;border-radius:50%;background:#fff;box-shadow:0 0 0 3px #fff,0 8px 28px rgba(0,0,0,.16);opacity:0;transform:scale(.92);transition:opacity .35s var(--ease,ease),transform .35s var(--ease,ease);pointer-events:none;z-index:3}
+.atl-loupe.on{opacity:1;transform:none}
+.atl-loupe canvas{display:block;width:100%;height:100%;border-radius:50%}
+.atl-loupe small{position:absolute;inset-inline:0;bottom:-26px;text-align:center;font-size:11px;color:var(--mute);letter-spacing:.02em}
+/* which stones a group changes: the piece's stones in a row, this group's ringed */
+.atl-map{display:inline-flex;gap:4px;align-items:center;margin-inline-end:8px;padding:3px 6px;border-radius:999px;background:var(--pearl,#f4f2ee);vertical-align:-3px;direction:rtl}
+.atl-map .gem{width:9px;height:9px;opacity:.3}
+.atl-map .gem.me{opacity:1;box-shadow:0 0 0 1px #fff,0 0 0 2px var(--ink)}
+/* stone cut on a product: the outline drawn in the chosen stone's colour */
+.atl-cuts{display:grid;grid-auto-flow:column;grid-auto-columns:minmax(0,1fr);gap:6px}
+.atl-cut{display:flex;flex-direction:column;align-items:center;gap:3px;min-width:0;padding:10px 2px 7px;border:1px solid var(--line);background:#fff;color:var(--ink);font:inherit;cursor:pointer;transition:border-color .2s,background-color .2s}
+.atl-cut svg{fill:color-mix(in srgb,var(--g,#E9ECF1) 30%,#fff)}
+.atl-cut small{font-size:11.5px;color:var(--mute);line-height:1.5;white-space:nowrap}
+.atl-cut:hover{border-color:var(--ink)}
+.atl-cut.on{border-color:var(--ink);box-shadow:inset 0 0 0 1px var(--ink)}
+.atl-cut.on small{color:var(--ink)}
+.atl-sub2{margin:8px 0 0;font-size:12px;color:var(--mute);line-height:1.8}
 .atl-shps{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:8px;margin-top:12px}
 .atl-shp{display:flex;flex-direction:column;align-items:center;gap:4px;padding:12px 4px 8px;border:1px solid var(--line);background:#fff;color:var(--ink);font:inherit;cursor:pointer;transition:border-color .2s}
 .atl-shp small{font-size:11.5px;color:var(--mute);line-height:1.5}
@@ -164,6 +182,11 @@
   .atl-fts::-webkit-scrollbar{display:none}
   .atl-ft{flex:0 0 118px;border:0;border-radius:var(--r-md);background:var(--pearl)}
   .atl-ft.on{background:#fff;box-shadow:0 0 0 2px var(--ink)}
+  .atl-cuts{display:flex;overflow-x:auto;scrollbar-width:none;margin:0 calc(-1 * var(--pad));padding:2px var(--pad) 4px}
+  .atl-cuts::-webkit-scrollbar{display:none}
+  .atl-cut{flex:0 0 72px;border:0;border-radius:var(--r-md);background:var(--pearl)}
+  .atl-cut.on{background:#fff;box-shadow:0 0 0 2px var(--ink)}
+  .atl-cut:active{transform:scale(.97)}
   .atl-shps{display:flex;overflow-x:auto;scrollbar-width:none;margin:12px calc(-1 * var(--pad)) 0;padding:2px var(--pad) 4px}
   .atl-shps::-webkit-scrollbar{display:none}
   .atl-shp{flex:0 0 78px;border:0;border-radius:var(--r-md);background:var(--pearl)}

@@ -66,7 +66,8 @@ const RAWP = (p) => { const q = clone(p); ['img', 'alt', 'imgAlt', 'ready', '_pr
 function freshDB() {
   const r = LS.get('db', {}) || {};
   return {
-    products: clone(r.products || P_RAW.map((p) => RAWP(normP(p)))),
+    products: clone(r.products ? r.products.concat(laterP(r.products, r.gone).map((p) => RAWP(normP(p)))) : P_RAW.map((p) => RAWP(normP(p)))),
+    gone: clone(r.gone || []),
     cats: clone(r.cats || CATS_DEF.map(normC)),
     cols: clone(r.cols || COLS_DEF),
     lists: Object.assign(clone(LISTS_DEF), clone(r.lists || {})),
@@ -895,7 +896,7 @@ ${isNew ? '' : `<div class="row"><button class="btn o sm" type="button" data-act
 ACT['slug-gen'] = () => { ED.draft.slug = slugify(ED.draft.name || ED.draft.title || '') || ''; setDirty(true); paint(true); };
 ACT['p-del'] = async () => {
   const id = ED.draft.id; if (!(await ask('حذف محصول', `«${esc(ED.draft.name)}» از فروشگاه، فهرست‌ها، کالکشن‌ها و ردیف تخفیف حذف می‌شود. اگر فقط موقتاً نمی‌خواهید دیده شود، آن را «پیش‌نویس» یا «ناموجود» کنید.`, 'حذف محصول', 1))) return;
-  db.products = db.products.filter((p) => p.id !== id); Object.values(db.lists).forEach((l) => { const i = l.indexOf(id); if (i >= 0) l.splice(i, 1); }); db.cols.forEach((c) => { c.ids = c.ids.filter((x) => x !== id); }); db.camp.items = db.camp.items.filter((x) => +x.id !== id);
+  db.products = db.products.filter((p) => p.id !== id); if (P_LATER.includes(id) && !db.gone.includes(id)) db.gone.push(id); Object.values(db.lists).forEach((l) => { const i = l.indexOf(id); if (i >= 0) l.splice(i, 1); }); db.cols.forEach((c) => { c.ids = c.ids.filter((x) => x !== id); }); db.camp.items = db.camp.items.filter((x) => +x.id !== id);
   persist(); setDirty(false); ED = null; toast('محصول حذف شد.'); location.hash = '#products';
 };
 ACT['p-dup'] = () => {
