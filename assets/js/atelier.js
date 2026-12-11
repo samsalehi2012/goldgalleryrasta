@@ -608,7 +608,7 @@ const ATL = (() => {
     const dx = Math.cos(th), dy = Math.sin(th); let best = 0;
     for (let i = 0, n = P.length; i < n; i++) {
       const [ax, ay] = P[i], [bx, by] = P[(i + 1) % n], ex = bx - ax, ey = by - ay, den = dx * ey - dy * ex; if (Math.abs(den) < 1e-12) continue;
-      const t = (ax * ey - ay * ex) / den, s = (ax * dy - ay * dx) / den; if (t > 0 && s >= 0 && s <= 1 && t > best) best = t;
+      const t = (ax * ey - ay * ex) / den, s = (ax * dy - ay * dx) / den; if (t > 0 && s >= -1e-7 && s <= 1 + 1e-7 && t > best) best = t; /* a ray through a corner of the outline must not slip between its two edges */
     }
     return best;
   }
@@ -630,7 +630,63 @@ const ATL = (() => {
   /* slot [u, v, rx, ry] in pixels */
   const slotPx = (sl, W, H) => ({ cx: sl[0] * W, cy: sl[1] * H, rx: sl[2] * W, ry: (sl[3] || sl[2]) * W });
   /* weight of a pixel inside a slot (soft edge of ~1px), k = size factor */
-  function slotW(S, x, y, k) { const dx = (x + 0.5 - S.cx) / (S.rx * k), dy = (y + 0.5 - S.cy) / (S.ry * k), r = Math.sqrt(dx * dx + dy * dy), e = 1 / Math.max(2, Math.min(S.rx, S.ry) * k); return 1 - sstep(1 - e, 1 + e, r); }
+  function slotW(S, x, y, k) { const r = rN(S, x, y) / k, e = 1 / Math.max(2, Math.min(S.rx, S.ry) * k); return 1 - sstep(1 - e, 1 + e, r); }
+  /* ---------- a stone of any shape ----------
+     A slot may carry its own outline (q[4]: points on the photo, 0…1, joined by a smooth curve), and the bezel stone takes the
+     shape of the photo's own cut («همان عکس», heart, pear, …) fitted to its box when it has none. S.poly is that outline around
+     its centre (S.cx, S.cy = the middle of its area); rx, ry are its reach, so every box and mask still covers it. */
+  function smoothClosed(pts, n) {
+    const out = [], m = pts.length;
+    for (let i = 0; i < m; i++) {
+      const p0 = pts[(i + m - 1) % m], p1 = pts[i], p2 = pts[(i + 1) % m], p3 = pts[(i + 2) % m];
+      for (let j = 0; j < n; j++) { const t = j / n, t2 = t * t, t3 = t2 * t;
+        out.push([0, 1].map((c) => 0.5 * (2 * p1[c] + (-p0[c] + p2[c]) * t + (2 * p0[c] - 5 * p1[c] + 4 * p2[c] - p3[c]) * t2 + (-p0[c] + 3 * p1[c] - 3 * p2[c] + p3[c]) * t3))); }
+    }
+    return out;
+  }
+  function setPoly(S, poly) {
+    let A = 0, gx = 0, gy = 0; const n = poly.length;
+    for (let i = 0; i < n; i++) { const [x0, y0] = poly[i], [x1, y1] = poly[(i + 1) % n], cr = x0 * y1 - x1 * y0; A += cr; gx += (x0 + x1) * cr; gy += (y0 + y1) * cr; }
+    if (Math.abs(A) < 1e-6) return S; gx /= 3 * A; gy /= 3 * A;
+    S.cx = gx; S.cy = gy; S.poly = poly.map(([x, y]) => [x - gx, y - gy]); S.rx = Math.max(1, ...S.poly.map((q) => Math.abs(q[0]))); S.ry = Math.max(1, ...S.poly.map((q) => Math.abs(q[1]))); S._rt = null; return S;
+  }
+  /* a cut's outline in the box of an oval slot */
+  function fitCut(k, S) {
+    const U = cutPoly(k).filter((_, i) => i % 4 === 0); let x0 = Infinity, x1 = -Infinity, y0 = Infinity, y1 = -Infinity;
+    U.forEach(([x, y]) => { x0 = Math.min(x0, x); x1 = Math.max(x1, x); y0 = Math.min(y0, y); y1 = Math.max(y1, y); });
+    const sx = (2 * S.rx) / (x1 - x0), sy = (2 * S.ry) / (y1 - y0), mx = (x0 + x1) / 2, my = (y0 + y1) / 2;
+    return U.map(([x, y]) => [S.cx + (x - mx) * sx, S.cy + (y - my) * sy]);
+  }
+  /* the cut that is the photo's own (def) */
+  const photoCut = (G) => { const l = G.cuts || [], c = l.find((x) => x.def) || l[0]; return c ? c.k : ''; };
+  function slotsOf(G, W, H) {
+    const k0 = photoCut(G), cs = +G.cutSlot || 0;
+    return (G.slots || []).map((q, i) => {
+      const S = slotPx(q, W, H);
+      if (Array.isArray(q[4]) && q[4].length >= 3) setPoly(S, smoothClosed(q[4].map(([u, v]) => [u * W, v * H]), 6));
+      else if (i === cs && k0 && k0 !== 'round' && k0 !== 'oval') setPoly(S, fitCut(k0, S));
+      return S;
+    });
+  }
+  /* distance from the centre in stone radii along that direction (1 = on the outline) */
+  function radTab(S) { if (S._rt) return S._rt; const t = new Float32Array(361); for (let i = 0; i < 360; i++) t[i] = rayHit(S.poly, (i / 360) * Math.PI * 2) || 1; t[360] = t[0]; return (S._rt = t); }
+  function rN(S, x, y) {
+    const dx = x + 0.5 - S.cx, dy = y + 0.5 - S.cy; if (!S.poly) return Math.sqrt((dx / S.rx) ** 2 + (dy / S.ry) ** 2);
+    let th = Math.atan2(dy, dx); if (th < 0) th += Math.PI * 2; const t = radTab(S), f = (th / (Math.PI * 2)) * 360, i = f | 0, g = f - i;
+    return Math.hypot(dx, dy) / Math.max(0.5, t[i] * (1 - g) + t[i + 1] * g);
+  }
+  /* the bezel's outer edge in pixels: its own points (G.bzo), else an even band of thickness half-width × (bz − 1) */
+  /* n points around an outline at even angles from its centre (for points the panel lets you drag) */
+  function outlineAt(S, n) { const out = []; for (let j = 0; j < n; j++) { const th = (j / n) * Math.PI * 2, r = S.poly ? rayHit(S.poly, th) : 1 / Math.hypot(Math.cos(th) / S.rx, Math.sin(th) / S.ry); out.push([S.cx + r * Math.cos(th), S.cy + r * Math.sin(th)]); } return out; }
+  function polyAt(pts, cx, cy, n) { const P = pts.map(([x, y]) => [x - cx, y - cy]), out = []; for (let j = 0; j < n; j++) { const th = (j / n) * Math.PI * 2, r = rayHit(P, th); out.push([cx + r * Math.cos(th), cy + r * Math.sin(th)]); } return out; }
+  function bezelPoly(G, S, W, H, bz) {
+    if (Array.isArray(G.bzo) && G.bzo.length >= 3) return smoothClosed(G.bzo.map(([u, v]) => [u * W, v * H]), 6);
+    const N = 120, out = [], E = (th) => (S.poly ? rayHit(S.poly, th) : 1 / Math.hypot(Math.cos(th) / S.rx, Math.sin(th) / S.ry)), rs = (E(0) + E(Math.PI)) / 2, t = rs * ((bz || +G.bz || 1.17) - 1);
+    for (let i = 0; i < N; i++) { const th = (i / N) * Math.PI * 2, c = Math.cos(th), s = Math.sin(th); let r;
+      if (!S.poly) r = 1 / Math.hypot(c / (S.rx + t), s / (S.ry + t)); else { r = E(th); while (r < E(th) + t * 4 && segDist(S.poly, r * c, r * s) < t) r += 0.35; }
+      out.push([S.cx + r * c, S.cy + r * s]); }
+    return out;
+  }
   const bbox = (S, k, W, H) => [Math.max(0, Math.floor(S.cx - S.rx * k - 2)), Math.max(0, Math.floor(S.cy - S.ry * k - 2)), Math.min(W, Math.ceil(S.cx + S.rx * k + 2)), Math.min(H, Math.ceil(S.cy + S.ry * k + 2))];
   const rgb2hsv = (r, g, b) => { const mx = Math.max(r, g, b), mn = Math.min(r, g, b), d = mx - mn; let h = 0; if (d) { if (mx === r) h = ((g - b) / d) % 6; else if (mx === g) h = (b - r) / d + 2; else h = (r - g) / d + 4; h *= 60; if (h < 0) h += 360; } return [h, mx ? d / mx : 0, mx / 255]; };
   const hsv2rgb = (h, s, v) => { const c = v * s, hh = (h / 60) % 6, x = c * (1 - Math.abs((hh % 2) - 1)), m = v - c; let r = 0, g = 0, b = 0; if (hh < 1) { r = c; g = x; } else if (hh < 2) { r = x; g = c; } else if (hh < 3) { g = c; b = x; } else if (hh < 4) { g = x; b = c; } else if (hh < 5) { r = x; b = c; } else { r = c; b = x; } return [(r + m) * 255, (g + m) * 255, (b + m) * 255]; };
@@ -682,7 +738,7 @@ const ATL = (() => {
   function pasteSlot(d, W, H, src, Sf, St) {
     const [x0, y0, x1, y1] = bbox(St, 1.06, W, H), o = [0, 0, 0];
     for (let y = y0; y < y1; y++) for (let x = x0; x < x1; x++) {
-      const dx = (x + 0.5 - St.cx) / St.rx, dy = (y + 0.5 - St.cy) / St.ry, r = Math.sqrt(dx * dx + dy * dy), a = 1 - sstep(0.94, 1.05, r); if (a <= 0.01) continue;
+      const dx = (x + 0.5 - St.cx) / St.rx, dy = (y + 0.5 - St.cy) / St.ry, r = rN(St, x, y), a = 1 - sstep(0.94, 1.05, r); if (a <= 0.01) continue;
       samp(src, W, H, Sf.cx + dx * Sf.rx, Sf.cy + dy * Sf.ry, o); const i = (y * W + x) * 4;
       d[i] += (o[0] - d[i]) * a; d[i + 1] += (o[1] - d[i + 1]) * a; d[i + 2] += (o[2] - d[i + 2]) * a;
     }
@@ -691,7 +747,7 @@ const ATL = (() => {
   function neutralRim(d, W, H, S, st) {
     const [x0, y0, x1, y1] = bbox(S, 1.32, W, H);
     for (let y = y0; y < y1; y++) for (let x = x0; x < x1; x++) {
-      const dx = (x + 0.5 - S.cx) / S.rx, dy = (y + 0.5 - S.cy) / S.ry, r = Math.sqrt(dx * dx + dy * dy); if (r < 0.86 || r > 1.32) continue;
+      const r = rN(S, x, y); if (r < 0.86 || r > 1.32) continue;
       const i = (y * W + x) * 4, [h, sa, v] = rgb2hsv(d[i], d[i + 1], d[i + 2]), dh = Math.min(Math.abs(h - st.h), 360 - Math.abs(h - st.h)); if (sa < 0.06 || dh > 50) continue;
       const w = sstep(0.06, 0.2, sa) * (1 - sstep(1.2, 1.32, r)), L = 255 * Math.min(1, v * (0.78 + 0.22 * v) + 0.06);
       d[i] += (L - d[i]) * w; d[i + 1] += (L - d[i + 1]) * w; d[i + 2] += (L - d[i + 2]) * w;
@@ -712,20 +768,41 @@ const ATL = (() => {
      the same thickness all round (thickness = half-width × (bz − 1)); the new cut keeps the photo stone's width across the
      finger, so the shank still meets the bezel where it did. Along every angle, the new stone takes the photo stone's pixels,
      the new bezel the photo bezel's, and what lies beyond is pulled in or pushed out to meet it. */
-  function reshapeSlot(d, W, H, S, cutK, bz, sm) {
-    const src = new Uint8ClampedArray(d), ex = S.rx, ey = S.ry || S.rx, rs = ex, t = rs * ((bz || 1.17) - 1), U = cutPoly(cutK), P = U.map(([a, b]) => [a * rs, b * rs]);
-    const NA = 720, Bs = new Float32Array(NA + 1), Bo = new Float32Array(NA + 1), Es = new Float32Array(NA + 1), Eo = new Float32Array(NA + 1); let mxO = Math.max(ex, ey) + t;
+  /* the bezel stone in a new cut. The photo's stone is its outline (an oval, or any shape), its bezel the band out to the bezel's
+     own edge, which may be thick in one direction and nothing in another (a bezel only above and below, the shank meeting the
+     stone at the sides). The new cut keeps the photo stone's width across the finger; along every angle the new stone takes
+     the photo stone's pixels, the new bezel the photo bezel's at that angle with the same thickness, and what lies beyond is
+     pulled in or pushed out to meet it. */
+  function reshapeSlot(d, W, H, S, cutK, bz, sm, bzo) {
+    const src = new Uint8ClampedArray(d), NA = 720, A = () => new Float32Array(NA + 1), Es = A(), Eo = A(), Ts = A(), Bs = A(), Bo = A();
+    const SP = S.poly || null, BP = bzo && bzo.length > 2 ? bzo.map(([x, y]) => [x - S.cx, y - S.cy]) : null, ey = S.ry || S.rx;
+    for (let i = 0; i < NA; i++) { const th = (i / NA) * Math.PI * 2; Es[i] = SP ? rayHit(SP, th) : 1 / Math.hypot(Math.cos(th) / S.rx, Math.sin(th) / ey); }
+    for (let i = 0; i < NA; i++) if (!(Es[i] > 0)) Es[i] = (Es[(i + NA - 1) % NA] + Es[(i + 1) % NA]) / 2 || S.rx;
+    const rs = (Es[0] + Es[NA / 2]) / 2, t = rs * ((bz || 1.17) - 1), U = cutPoly(cutK), P = U.map(([a, b]) => [a * rs, b * rs]);
+    let mxO = 0, mxE = 0, mxT = 0;
     for (let i = 0; i < NA; i++) {
-      const th = (i / NA) * Math.PI * 2, c = Math.cos(th), s = Math.sin(th), b0 = rayHit(P, th); let r = b0;
-      while (r < b0 + t * 5 && segDist(P, r * c, r * s) < t) r += 0.35;
-      Bs[i] = b0; Bo[i] = r; Es[i] = 1 / Math.hypot(c / ex, s / ey); Eo[i] = 1 / Math.hypot(c / (ex + t), s / (ey + t)); if (r > mxO) mxO = r;
+      const th = (i / NA) * Math.PI * 2, c = Math.cos(th), s = Math.sin(th);
+      if (BP) Eo[i] = Math.max(Es[i], rayHit(BP, th) || Es[i]);
+      else if (SP) { let r = Es[i]; while (r < Es[i] + t * 4 && segDist(SP, r * c, r * s) < t) r += 0.35; Eo[i] = r; }
+      else Eo[i] = 1 / Math.hypot(c / (S.rx + t), s / (ey + t));
+      Ts[i] = Math.max(0, Eo[i] - Es[i]); if (Ts[i] > mxT) mxT = Ts[i];
     }
-    Bs[NA] = Bs[0]; Bo[NA] = Bo[0]; Es[NA] = Es[0]; Eo[NA] = Eo[0];
-    const Rm = mxO + (Math.max(ex, ey) + t) * 0.75, x0 = Math.max(0, Math.floor(S.cx - Rm)), x1 = Math.min(W, Math.ceil(S.cx + Rm)), y0 = Math.max(0, Math.floor(S.cy - Rm)), y1 = Math.min(H, Math.ceil(S.cy + Rm)), o = [0, 0, 0];
+    /* the new bezel is never much thicker than the bezel usually is: metal standing tall in one place (the V in a heart's
+       notch) is pressed into the band instead of being stretched into a tower */
+    const tz = Array.from(Ts.subarray(0, NA)).filter((v) => v > 0.5).sort((a, b) => a - b), tCap = tz.length ? tz[tz.length >> 1] * 1.35 + 1 : Infinity;
+    for (let i = 0; i < NA; i++) {
+      const th = (i / NA) * Math.PI * 2, c = Math.cos(th), s = Math.sin(th), tt = Math.min(Ts[i], tCap), b0 = rayHit(P, th); let r = b0;
+      while (r < b0 + mxT * 5 + t * 5 && segDist(P, r * c, r * s) < tt) r += 0.35;
+      Bs[i] = b0; Bo[i] = r;
+    }
+    for (let i = 0; i < NA; i++) if (!(Bs[i] > 0)) { const a = Bs[(i + NA - 1) % NA], b = Bs[(i + 1) % NA]; Bs[i] = (a + b) / 2 || a || b; Bo[i] = (Bo[(i + NA - 1) % NA] + Bo[(i + 1) % NA]) / 2; } /* never a hole in the outline */
+    for (let i = 0; i < NA; i++) { mxO = Math.max(mxO, Bo[i], Eo[i]); mxE = Math.max(mxE, Es[i]); }
+    [Es, Eo, Bs, Bo].forEach((X) => { X[NA] = X[0]; });
+    const Rm = mxO + (mxE + t) * 0.75, x0 = Math.max(0, Math.floor(S.cx - Rm)), x1 = Math.min(W, Math.ceil(S.cx + Rm)), y0 = Math.max(0, Math.floor(S.cy - Rm)), y1 = Math.min(H, Math.ceil(S.cy + Rm)), o = [0, 0, 0];
     for (let y = y0; y < y1; y++) for (let x = x0; x < x1; x++) {
       const dx = x + 0.5 - S.cx, dy = y + 0.5 - S.cy, dd = Math.hypot(dx, dy); if (dd >= Rm) continue;
       let th = Math.atan2(dy, dx); if (th < 0) th += Math.PI * 2;
-      const fi = (th / (Math.PI * 2)) * NA, i0 = fi | 0, f = fi - i0, lerp = (A) => A[i0] * (1 - f) + A[i0 + 1] * f, B = lerp(Bs), Bout = lerp(Bo), e = lerp(Es), eo = lerp(Eo);
+      const fi = (th / (Math.PI * 2)) * NA, i0 = fi | 0, f = fi - i0, lerp = (X) => X[i0] * (1 - f) + X[i0 + 1] * f, B = lerp(Bs), Bout = lerp(Bo), e = lerp(Es), eo = lerp(Eo);
       let r;
       if (dd <= B) r = (dd / B) * e;
       else if (dd <= Bout) r = e + ((dd - B) / Math.max(0.01, Bout - B)) * (eo - e);
@@ -734,6 +811,38 @@ const ATL = (() => {
       const i = (y * W + x) * 4; d[i] = o[0]; d[i + 1] = o[1]; d[i + 2] = o[2];
       if (sm) sm[y * W + x] = Math.max(sm[y * W + x], Math.min(1, Math.max(0, B - dd + 0.5)));
     }
+  }
+  /* the bezel from the photo: along each direction from the stone, metal that soon reaches the paper is bezel (its thickness
+     is how far); metal that goes on (the shank) means no bezel there, so the shank meets the stone as in the photo */
+  function bgMask(d, W, H) {
+    const bg = new Uint8Array(W * H), st = new Int32Array(W * H); let sp = 0;
+    const isW = (p) => { const i = p * 4; return Math.min(d[i], d[i + 1], d[i + 2]) > 232; };
+    const seed = (p) => { if (!bg[p] && isW(p)) { bg[p] = 1; st[sp++] = p; } };
+    for (let x = 0; x < W; x++) { seed(x); seed((H - 1) * W + x); } for (let y = 0; y < H; y++) { seed(y * W); seed(y * W + W - 1); }
+    while (sp) { const p = st[--sp], x = p % W; if (x > 0) seed(p - 1); if (x < W - 1) seed(p + 1); if (p >= W) seed(p - W); if (p < W * H - W) seed(p + W); }
+    return bg;
+  }
+  function bezelFromPhoto(cv, G) {
+    const W = cv.width, H = cv.height, d = ctx2(cv).getImageData(0, 0, W, H).data, bg = bgMask(d, W, H), S = slotsOf(G, W, H)[+G.cutSlot || 0]; if (!S) return null;
+    const N = 36, E = (th) => (S.poly ? rayHit(S.poly, th) : 1 / Math.hypot(Math.cos(th) / S.rx, Math.sin(th) / S.ry)), rs = (E(0) + E(Math.PI)) / 2, raw = [];
+    for (let j = 0; j < N; j++) {
+      const th = (j / N) * Math.PI * 2, c = Math.cos(th), s = Math.sin(th), e = E(th); let hit = -1;
+      for (let k = e + 1; k < e + rs * 0.9; k += 0.5) { const x = Math.round(S.cx + k * c), y = Math.round(S.cy + k * s); if (x < 0 || y < 0 || x >= W || y >= H) break; if (bg[y * W + x]) { hit = k - e; break; } }
+      raw.push(hit);
+    }
+    /* a bezel is one band around the top and the bottom of the stone (across the finger from the shank): start there and go
+       round while the metal still reaches the paper soon; it thins towards its ends, and where it grows again it is the shank */
+    const Tk = new Array(N).fill(0), seed = (deg) => { const j0 = Math.round((deg / 360) * N) % N; for (let k = 0; k <= 3; k++) for (const j of [(j0 + k) % N, (j0 - k + N) % N]) if (raw[j] >= 0 && raw[j] < rs * 0.6) return j; return -1; };
+    [90, 270].forEach((deg) => {
+      const j0 = seed(deg); if (j0 < 0) return; const c0 = raw[j0]; Tk[j0] = c0;
+      [1, -1].forEach((dir) => { let prev = c0, down = false;
+        for (let k = 1; k < N / 2; k++) { const j = (j0 + dir * k + N) % N, v = raw[j];
+          if (v < 0 || v > Math.max(c0, prev) * 1.6 + 3 || v < c0 * 0.12) break;
+          if (v < prev * 0.92) down = true; else if (down && v > prev * 1.25 + 2) break;
+          Tk[j] = Math.max(Tk[j], v); prev = v; } });
+    });
+    for (let j = 0; j < N; j++) Tk[j] = Math.max(0, Tk[j] - 0.5);
+    return Tk.map((v, j) => { const th = (j / N) * Math.PI * 2, r = E(th) + v; return [Math.round(((S.cx + r * Math.cos(th)) / W) * 10000) / 10000, Math.round(((S.cy + r * Math.sin(th)) / H) * 10000) / 10000]; });
   }
   /* white gold → yellow or rose: inside the marked metal area, everything that is not the white paper or a stone takes the
      colour of polished gold at the same brightness (highlights stay pale, dark reflections go deep) */
@@ -781,7 +890,7 @@ const ATL = (() => {
   /* the stones of a one-by-one item as the customer chose them, drawn into cv (base: the untouched photo at the same size) */
   function drawGems(cv, base, it, sel) {
     const G = it.gems, W = cv.width, H = cv.height, x = ctx2(cv), id = x.getImageData(0, 0, W, H), d = id.data, src = ctx2(base).getImageData(0, 0, W, H).data;
-    const S = (G.slots || []).map((sl) => slotPx(sl, W, H)), kind = [], st = [];
+    const S = slotsOf(G, W, H), kind = [], st = [];
     G.groups.forEach((g) => (g.slots || []).forEach((si) => { kind[si] = g.src || 'clear'; }));
     /* the best real stone to borrow: close in size first (less scaling, sharper), then close by (same angle to the camera) */
     const score = (a, to) => Math.abs(Math.log(a.rx / to.rx)) * 3 + Math.abs(Math.log(a.ry / to.ry)) * 3 + Math.hypot(a.cx - to.cx, a.cy - to.cy) / (to.rx * 10);
@@ -813,7 +922,7 @@ const ATL = (() => {
     /* «همان عکس» (the photo's own cut, def) shows the photo; any other cut is drawn from the marked stone */
     const sm = new Float32Array(W * H), ci = selCut(it, sel), cl = cutsOf(it), cut = ci >= 0 ? cl[ci] : null, cs = G.cutSlot || 0, c0 = cl.find((c) => c.def) || cl[0];
     const reshape = !!(cut && S[cs] && !cut.def && !(c0 && cut.k === c0.k));
-    if (reshape) reshapeSlot(d, W, H, S[cs], cut.k, G.bz, sm);
+    if (reshape) reshapeSlot(d, W, H, S[cs], cut.k, G.bz, sm, Array.isArray(G.bzo) && G.bzo.length >= 3 ? bezelPoly(G, S[cs], W, H) : null);
     S.forEach((T, i) => { if (reshape && i === cs) return; const [x0, y0, x1, y1] = bbox(T, 1.04, W, H); for (let yy = y0; yy < y1; yy++) for (let xx = x0; xx < x1; xx++) sm[yy * W + xx] = Math.max(sm[yy * W + xx], slotW(T, xx, yy, 1.02)); });
     x.putImageData(id, 0, 0);
     return sm;
@@ -930,7 +1039,12 @@ const ATL = (() => {
         let n = 0, sx = 0, sy = 0, sxx = 0, syy = 0, hx = 0, hy = 0, ss = 0;
         for (let y = by0; y <= by1; y++) for (let x = bx0; x <= bx1; x++) { if (out[(y - by0) * bw + (x - bx0)]) continue; const p = y * W + x; n++; sx += x; sy += y; sxx += x * x; syy += y * y;
           if (col[p]) { const a = (hue[p] * Math.PI) / 180; hx += Math.cos(a) * sat[p]; hy += Math.sin(a) * sat[p]; ss += sat[p]; } }
-        cand.push({ n, sx, sy, sxx, syy, hx, hy, ss });
+        /* its edge in every direction, from the middle of its area (for a stone that is not an oval) */
+        const gx = sx / n, gy = sy / n, NR = 48, rays = [];
+        for (let k = 0; k < NR; k++) { const th = (k / NR) * Math.PI * 2, c = Math.cos(th), s2 = Math.sin(th); let r = 0;
+          for (let t = 0.5; t < Math.max(bw, bh); t += 0.5) { const x = Math.round(gx + t * c), y = Math.round(gy + t * s2); if (x < bx0 || y < by0 || x > bx1 || y > by1 || out[(y - by0) * bw + (x - bx0)]) break; r = t; }
+          rays.push(r); }
+        cand.push({ n, sx, sy, sxx, syy, hx, hy, ss, rays, gx, gy });
       });
       const fit = (c) => { const cx = c.sx / c.n, cy = c.sy / c.n; return { cx, cy, ax: 2 * Math.sqrt(Math.max(1, c.sxx / c.n - cx * cx)), ay: 2 * Math.sqrt(Math.max(1, c.syy / c.n - cy * cy)) }; };
       const hueOf = (c) => { let h = (Math.atan2(c.hy, c.hx) * 180) / Math.PI; if (h < 0) h += 360; return h; };
@@ -941,13 +1055,28 @@ const ATL = (() => {
           const A = fit(cand[a]), B = fit(cand[b]), dh = Math.abs(((hueOf(cand[a]) - hueOf(cand[b]) + 540) % 360) - 180);
           const inA = ((B.cx - A.cx) / (A.ax * 1.1)) ** 2 + ((B.cy - A.cy) / (A.ay * 1.1)) ** 2 <= 1, inB = ((A.cx - B.cx) / (B.ax * 1.1)) ** 2 + ((A.cy - B.cy) / (B.ay * 1.1)) ** 2 <= 1;
           const touch = Math.hypot(A.cx - B.cx, A.cy - B.cy) < (Math.max(A.ax, A.ay) + Math.max(B.ax, B.ay)) * 0.62 && dh < 35;
-          if (inA || inB || touch) { const P = cand[a], Q = cand[b]; ['n', 'sx', 'sy', 'sxx', 'syy', 'hx', 'hy', 'ss'].forEach((k) => { P[k] += Q[k]; }); cand.splice(b, 1); merged = true; }
+          if (inA || inB || touch) { const P = cand[a], Q = cand[b]; ['n', 'sx', 'sy', 'sxx', 'syy', 'hx', 'hy', 'ss'].forEach((k) => { P[k] += Q[k]; }); P.rays = null; cand.splice(b, 1); merged = true; }
         }
       }
       cand.forEach((c) => {
         const { cx, cy, ax, ay } = fit(c), fill = c.n / (Math.PI * ax * ay), asp = Math.max(ax, ay) / Math.min(ax, ay);
         if (fill < 0.6 || asp > 2.2 || Math.min(ax, ay) < 5 || Math.max(ax, ay) > W * 0.42) return;
-        found.push({ x: cx, y: cy, rx: ax + 1.5, ry: ay + 1.5, color: true, how: 'colour', hue: Math.round(hueOf(c)), sat: Math.round((Math.hypot(c.hx, c.hy) / Math.max(1e-6, c.ss)) * (c.ss / Math.max(1, c.n)) * 100) / 100 });
+        const g = { x: cx, y: cy, rx: ax + 1.5, ry: ay + 1.5, color: true, how: 'colour', hue: Math.round(hueOf(c)), sat: Math.round((Math.hypot(c.hx, c.hy) / Math.max(1e-6, c.ss)) * (c.ss / Math.max(1, c.n)) * 100) / 100 };
+        /* not an oval (a heart, a pear, a marquise …): its own edge becomes its outline, and the cut it looks like is named */
+        if (c.rays && Math.min(ax, ay) > W * 0.045) {
+          const NR = c.rays.length, pts = c.rays.map((r, k) => [c.gx + (r + 0.5) * Math.cos((k / NR) * Math.PI * 2), c.gy + (r + 0.5) * Math.sin((k / NR) * Math.PI * 2)]);
+          const re = c.rays.map((r, k) => 1 / Math.hypot(Math.cos((k / NR) * Math.PI * 2) / (ax + 1.5), Math.sin((k / NR) * Math.PI * 2) / (ay + 1.5))), mr = re.reduce((a2, b2) => a2 + b2, 0) / NR;
+          const off = Math.max(...c.rays.map((r, k) => Math.abs(r + 0.5 - re[k]))) / mr;
+          if (off > 0.14) {
+            const xs = pts.map((p) => p[0]), ys = pts.map((p) => p[1]), B = { cx: (Math.min(...xs) + Math.max(...xs)) / 2, cy: (Math.min(...ys) + Math.max(...ys)) / 2, rx: (Math.max(...xs) - Math.min(...xs)) / 2, ry: (Math.max(...ys) - Math.min(...ys)) / 2 };
+            let best = '', bs = Infinity;
+            ['heart', 'pear', 'marquise', 'cushion', 'square', 'oval'].forEach((k) => { const F = fitCut(k, B).map(([x, y]) => [x - c.gx, y - c.gy]); let e = 0;
+              for (let j = 0; j < NR; j++) e += Math.abs((rayHit(F, (j / NR) * Math.PI * 2) || 0) - (c.rays[j] + 0.5)); e /= NR * mr; if (e < bs) { bs = e; best = k; } });
+            g.shape = best; g.poly = pts.filter((_, k) => k % 2 === 0).map(([x, y]) => [Math.round((x / W) * 10000) / 10000, Math.round((y / H) * 10000) / 10000]);
+            g.x = B.cx; g.y = B.cy; g.rx = B.rx; g.ry = B.ry;
+          }
+        }
+        found.push(g);
       }); }
     const near = (x, y, r) => found.some((g) => Math.hypot(g.x - x, g.y - y) < (Math.max(g.rx, g.ry) + r) * 0.8);
     /* 2. a row where coloured stones alternate: the colourless ones sit in the gaps, as big as their neighbours */
@@ -977,7 +1106,7 @@ const ATL = (() => {
         for (let k = E; k < E + g.rx * 1.2; k += 0.5) { const yy = Math.round(g.y - k * Math.sin(t)), xx = Math.round(g.x + k * Math.cos(t)); if (yy < 0 || yy >= H || xx < 0 || xx >= W) break; if (bg[yy * W + xx]) { ds.push(k - E); break; } } }
       if (ds.length) { ds.sort((a, b) => a - b); bz = Math.min(1.5, Math.max(1.03, 1 + (ds[ds.length >> 1] - 0.5) / g.rx)); }
     }
-    return { gems: found.map((g) => ({ s: [g.x / W, g.y / H, g.rx / W, g.ry / W].map((v) => Math.round(v * 10000) / 10000), color: g.color, how: g.how, hue: g.hue, sat: g.sat })), bz };
+    return { gems: found.map((g) => ({ s: [g.x / W, g.y / H, g.rx / W, g.ry / W].map((v) => Math.round(v * 10000) / 10000).concat(g.poly ? [g.poly] : []), color: g.color, how: g.how, hue: g.hue, sat: g.sat, shape: g.shape || '' })), bz };
   }
   /* ---------- the builder: a pendant on a chain of the customer's choice, or a charm on a bracelet ---------- */
   const pendants = (c) => Object.entries((c || C).items || {}).filter(([id, it]) => it && it.on && it.chain && (it.chain.cut || []).length > 2 && it.chain.bail && typeof byId === 'function' && byId(+id)).map(([id, it]) => ({ pid: +id, it, p: byId(+id) }));
@@ -1030,7 +1159,7 @@ const ATL = (() => {
     KEY, DEF, FONTS, SHAPES, METAL_F0, get C() { return C; }, set C(v) { C = v; }, load: () => withCuts(load()), save, reload() { C = withCuts(load()); return C; },
     shapeSvg, fontOf, shapeOf, stoneOf, chainOf, colorOf, itemOf, isFa, loadFont, fontCss,
     renderPlate, renderItem, itemPrice, platePrice, isDefault, optName, gemName, stoneLine, groupsOf, selG, cutsOf, selCut, cutName, cutSvg, CUTS, CUTS_DEF, cutPoly, choices,
-    drawGems, whiteMetalTo, reshapeSlot, slotPx, detectGems, renderBuild, buildPrice, pendants, bases, pieceW, BUILD_DEF,
+    drawGems, whiteMetalTo, reshapeSlot, slotPx, slotsOf, bezelPoly, bezelFromPhoto, smoothClosed, outlineAt, polyAt, detectGems, renderBuild, buildPrice, pendants, bases, pieceW, BUILD_DEF,
     loadImg, draw, recolorMetal, recolorStones, stoneWeights, cutout, polyMask, pearlStrand, mk, URLOF, PAGE_DEF, PLATE_DEF, STONES_DEF, CHAINS_DEF
   };
 })();
