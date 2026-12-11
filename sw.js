@@ -1,5 +1,8 @@
-/* Rasta PWA service worker: app shell offline, images cache-first, video always from network. */
-const VERSION = 'rasta-v55';
+/* Rasta PWA service worker.
+   Pages, scripts and styles: network first (checked with the server every time, so an update shows on the very next visit); the cached copy only when offline.
+   index.html and admin.html load scripts as file.js?v=N (scripts/release.py), so a new page never gets old scripts from the browser's memory.
+   Images and fonts: cache first (every release has a new VERSION, which empties the cache). Video: always the network. */
+const VERSION = 'rasta-v56';
 const SHELL = [
   './',
   './index.html',
@@ -17,8 +20,12 @@ const SHELL = [
   './assets/img/poster_hero.webp'
 ];
 
+const CODE = /(?:\/|\.html|\.js|\.css|\.json|\.webmanifest)$/;
+const keep = (key, res) => { if (res && res.ok && res.type === 'basic') { const copy = res.clone(); return caches.open(VERSION).then((c) => c.put(key, copy)).then(() => res, () => res); } return res; };
+
 self.addEventListener('install', (event) => {
-  event.waitUntil(caches.open(VERSION).then((c) => c.addAll(SHELL)).then(() => self.skipWaiting()));
+  // cache: 'reload' skips the browser's HTTP cache, so a new release never stores the files of the old one
+  event.waitUntil(caches.open(VERSION).then((c) => c.addAll(SHELL.map((u) => new Request(u, { cache: 'reload' })))).then(() => self.skipWaiting()));
 });
 
 self.addEventListener('activate', (event) => {
@@ -29,6 +36,9 @@ self.addEventListener('activate', (event) => {
   );
 });
 
+// the page asks which release this is, to reload only when it is older
+self.addEventListener('message', (event) => { if (event.data === 'version' && event.ports && event.ports[0]) event.ports[0].postMessage(VERSION); });
+
 self.addEventListener('fetch', (event) => {
   const req = event.request;
   if (req.method !== 'GET') return;
@@ -37,21 +47,25 @@ self.addEventListener('fetch', (event) => {
   if (url.pathname.endsWith('.mp4')) return; // range requests: leave video to the network
 
   if (req.mode === 'navigate') {
+    const page = /\/admin\.html$/.test(url.pathname) ? './admin.html' : './index.html';
     event.respondWith(
-      fetch(req)
-        .then((res) => { const copy = res.clone(); caches.open(VERSION).then((c) => c.put('./index.html', copy)); return res; })
-        .catch(() => caches.match('./index.html'))
+      fetch(url.href, { cache: 'no-cache', credentials: 'same-origin', redirect: 'manual' })
+        .then((res) => keep(page, res))
+        .catch(() => caches.match(page).then((hit) => hit || caches.match('./index.html')))
+    );
+    return;
+  }
+
+  if (CODE.test(url.pathname)) {
+    event.respondWith(
+      fetch(req, { cache: 'no-cache' })
+        .then((res) => keep(req, res))
+        .catch(() => caches.match(req, { ignoreSearch: true }).then((hit) => hit || Response.error())) // ?v= addresses fall back to the copy kept at install
     );
     return;
   }
 
   event.respondWith(
-    caches.match(req).then((hit) => {
-      const fresh = fetch(req).then((res) => {
-        if (res && res.ok) { const copy = res.clone(); caches.open(VERSION).then((c) => c.put(req, copy)); }
-        return res;
-      }).catch(() => hit);
-      return hit || fresh;
-    })
+    caches.match(req).then((hit) => hit || fetch(req).then((res) => keep(req, res)))
   );
 });

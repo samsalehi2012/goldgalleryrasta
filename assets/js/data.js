@@ -262,12 +262,23 @@ const CATS = (RDB.cats || CATS_DEF).map(normC);
 /* products added in a later version join a catalogue the panel already saved, unless the panel deleted them */
 const P_LATER = [36, 37];
 const laterP = (list, gone) => P_LATER.filter((id) => !(list || []).some((p) => p.id === id) && !(gone || []).includes(id)).map((id) => P_RAW.find((p) => p.id === id)).filter(Boolean);
+/* Lists saved by the panel before a product in P_LATER existed do not hold it: put it where the default list has it (once; laterSeen records that the panel has saved it, so removing it in the panel sticks). */
+const laterLists = (lists, r) => {
+  const out = Object.assign({}, lists), skip = (r.laterSeen || []).concat(r.gone || []);
+  P_LATER.filter((id) => !skip.includes(id)).forEach((id) => Object.keys(LISTS_DEF).forEach((k) => {
+    const d = LISTS_DEF[k], at = d.indexOf(id);
+    if (at < 0 || !Array.isArray(out[k]) || out[k].includes(id)) return;
+    const prev = d.slice(0, at).reverse().find((x) => out[k].includes(x));
+    out[k] = out[k].slice(); out[k].splice(prev === undefined ? 0 : out[k].indexOf(prev) + 1, 0, id);
+  }));
+  return out;
+};
 const PALL = (RDB.products ? RDB.products.concat(laterP(RDB.products, RDB.gone)) : P_RAW).map(normP);
 const P = PALL.filter((p) => p.status !== 'draft');
 const byId = (id) => P.find((p) => p.id === +id);
 const keep = (ids) => (ids || []).map(Number).filter((id) => byId(id));
 const COLS = (RDB.cols || COLS_DEF).filter((c) => c.status !== 'draft').map((c) => Object.assign({ story: [], seoTitle: '', seoDesc: '' }, c, { ids: keep(c.ids) }));
-const LISTS = Object.fromEntries(Object.entries(Object.assign({}, LISTS_DEF, RDB.lists || {})).map(([k, v]) => [k, keep(v)]));
+const LISTS = Object.fromEntries(Object.entries(Object.assign({}, LISTS_DEF, RDB.lists ? laterLists(RDB.lists, RDB) : {})).map(([k, v]) => [k, keep(v)]));
 const colOf = (slug) => COLS.find((c) => c.slug === slug);
 const catOf = (slug) => CATS.find((c) => c.slug === slug);
 const PLURAL = Object.fromEntries(CATS.map((c) => [c.slug, c.plural]));
