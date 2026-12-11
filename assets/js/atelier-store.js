@@ -10,6 +10,7 @@ const ATLS = (() => {
   const A = ATL, C = () => A.C;
   const q = (s, r) => (r || document).querySelector(s), qa = (s, r) => [...(r || document).querySelectorAll(s)];
   const DRAFT = 'rasta2-atl-draft';
+  const BLD = {}; /* the necklace and bracelet builder fills this (describe, open, active, act) */
   const on = () => C().on !== false;
   const itemsList = () => Object.keys(C().items || {}).map(Number).filter((id) => A.itemOf(id) && byId(id));
   const plateOn = () => on() && C().plate.on !== false;
@@ -80,13 +81,15 @@ ${cg.opts.length > 1 ? `<div class="atl-dots" role="radiogroup" aria-label="رن
       h += `<div class="atl-g" role="group" aria-labelledby="atl-cl"><span class="kick" id="atl-cl">زنجیر: <b id="atl-cn">${esc(A.optName(it, 'chain', sel.chain))}</b></span>
 <div class="atl-chs" role="radiogroup" aria-label="زنجیر">${it.chain.opts.map((o, i) => `<button class="atl-ch${i === sel.chain ? ' on' : ''}" type="button" role="radio" aria-checked="${i === sel.chain}" data-atl="ch" data-i="${i}"><span class="th">${chainThumb(p, it, o)}</span><span class="nm">${esc(o.k === 'orig' ? 'خود قطعه' : (A.chainOf(o.k) || {}).n || '')}</span></button>`).join('')}</div></div>`;
     }
+    if (buildOn() && A.pendants().some((pe) => pe.pid === p.id)) h += `<a class="atl-tobuild" href="#d-${enc({ k: 'b', d: { t: 'neck', pend: p.id } })}">${ic.gem}<span>این آویز را در <b>سازنده</b> با زنجیر و طول دلخواه، یا روی دستبند ببینید</span>${R.I.left || ''}</a>`;
     const what = [gs.some((g) => g.opts.length > 1) && 'نگین', cuts.length > 1 && 'تراش نگین', it.metal && it.metal.recolor && (p.metals || []).length > 1 && 'رنگ طلا', it.chain && 'زنجیر'].filter(Boolean).join('، ').replace(/، ([^،]+)$/, ' و $1');
-    return h ? `<div class="atl-studio" id="atl-studio">${h}<p class="atl-fine">${ic.eye}<span>عکس بالا عکس واقعی همین قطعه است؛ ${what} روی همان عکس عوض می‌شود.</span></p></div>` : '';
+    return h ? `<div class="atl-studio" id="atl-studio">${h}${studioActs()}<p class="atl-fine">${ic.eye}<span>عکس بالا عکس واقعی همین قطعه است؛ ${what} روی همان عکس عوض می‌شود.</span></p></div>` : '';
   }
   function enhanceProduct(p) {
     const it = A.itemOf(p.id); if (!on() || !it || q('#atl-studio')) return;
     const gs = groups(it), g0 = gs.map((g) => Math.max(0, g.opts.findIndex((o) => o.def))), cut0 = A.selCut(it, {}), ch0 = it.chain ? Math.max(0, it.chain.opts.findIndex((o) => o.def)) : 0;
     PS = { pid: p.id, it, sel: { g: g0.slice(), cut: cut0, chain: ch0, metal: curMetal() || p.metal }, def: { g: g0.slice(), cut: cut0, chain: ch0 }, tok: 0, ctas: {} };
+    let opened = null; if (PEND && PEND.k === 'p' && +PEND.i === p.id) { opened = selOf(PEND, it); PS.sel.g = opened.g; PS.sel.cut = opened.cut; PS.sel.chain = opened.chain; } PEND = null;
     const metalRow = q('.pd-i .metal'), anchor = metalRow ? metalRow.parentElement : q('.pd-i #pbox');
     if (!anchor) return;
     anchor.insertAdjacentHTML('afterend', studioHTML(p, it));
@@ -94,7 +97,9 @@ ${cg.opts.length > 1 ? `<div class="atl-dots" role="radiogroup" aria-label="رن
     const im = q('#gal .im'); if (im && !q('#atl-live')) { im.classList.add('atl-host'); im.insertAdjacentHTML('beforeend', '<canvas id="atl-live" class="atl-live" aria-hidden="true"></canvas><span class="atl-busy" id="atl-busy" aria-hidden="true"></span>' + (it.gems ? '<span class="atl-loupe" id="atl-loupe" aria-hidden="true"><canvas></canvas></span>' : '')); }
     ['#pd-cta', '#pb-cta'].forEach((id) => { const el = q(id); if (el) PS.ctas[id] = el.innerHTML; });
     const av = q('.pd-i .avail'); if (av) PS.avail = [av.className, av.textContent];
+    if (opened && opened.metal && opened.metal !== curMetal() && (p.metals || []).includes(opened.metal)) { const mb = q(`.metal [data-m="${opened.metal}"]`); if (mb) mb.click(); }
     refresh(p, false);
+    if (opened) { toast('طرح باز شد؛ هر چیزی را خواستید عوض کنید یا سفارش دهید.'); const st = q('#atl-studio'); if (st && !app.matches) st.scrollIntoView({ block: 'center', behavior: reduced.matches ? 'auto' : 'smooth' }); }
   }
   const isDef = () => PS && PS.sel.g.every((v, i) => v === PS.def.g[i]) && PS.sel.cut === PS.def.cut && PS.sel.chain === PS.def.chain && (!PS.it.metal || !PS.it.metal.recolor || PS.sel.metal === byId(PS.pid).metal);
   async function refresh(p, draw = true) {
@@ -108,7 +113,7 @@ ${cg.opts.length > 1 ? `<div class="atl-dots" role="radiogroup" aria-label="رن
     const v = curVar(p), pr = A.itemPrice(p, it, s, v), bx = q('#pbox');
     if (bx) { const pc = priceCalc(p, v); bx.innerHTML = pboxHTML(Object.assign({}, v, { w: Math.round(pr.w * 100) / 100 }), Object.assign({}, pc, { total: pr.total, d: isDef() ? pc.d : 0 })); }
     /* buttons: the photographed piece is bought as usual; any change is made to order */
-    const def = isDef(), av = q('.pd-i .avail');
+    const def = isDef(), av = q('.pd-i .avail'), acts = q('#atl-acts'); if (acts) acts.hidden = def;
     if (def) { Object.entries(PS.ctas).forEach(([id, h]) => { const el = q(id); if (el && el.dataset.atl) { el.innerHTML = h; delete el.dataset.atl; } }); if (av && PS.avail) { av.className = PS.avail[0]; av.textContent = PS.avail[1]; } }
     else {
       [['#pd-cta', 'btn block add-inline'], ['#pb-cta', 'btn']].forEach(([id, cls]) => { const el = q(id); if (!el) return; if (!el.dataset.atl) PS.ctas[id] = el.innerHTML; el.dataset.atl = '1'; el.innerHTML = `<button class="${cls}" type="button" data-atl="order">سفارش ساخت با این انتخاب</button>`; });
@@ -209,9 +214,11 @@ ${cg.opts.length > 1 ? `<div class="atl-dots" role="radiogroup" aria-label="رن
     const pl = plateOn() ? `<a class="atl-feat" href="#plate"><span class="im"><canvas id="atl-hub-cv" aria-hidden="true"></canvas></span><span class="tx"><span class="kick">${ic.plate}طراحی پلاک</span><b>نوشته‌ی شما، از طلا</b><small>یک نام یا یک تاریخ، فارسی یا انگلیسی، با فونت دلخواه؛ تنها یا روی پلاک دایره، قلب، مربع و شکل‌های دیگر. پیش‌نمایش به اندازه‌ی واقعی است.</small><span class="cta">شروع طراحی</span></span></a>` : '';
     const grid = ids.length ? `<section class="sec" aria-labelledby="atl-h2"><h2 class="t-sec" id="atl-h2">قطعه‌هایی که خودتان می‌سازید</h2><p class="atl-sub">نگین، تراش نگین، رنگ طلا یا زنجیر را عوض کنید؛ تغییر را روی عکس واقعی همان قطعه می‌بینید.</p><div class="wrap grid atl-grid">${ids.map((id) => { const p = byId(id), it = A.itemOf(id); const tags = [A.groupsOf(it).some((g) => g.opts.length > 1) && 'نگین', A.cutsOf(it).length > 1 && 'تراش', it.metal && it.metal.recolor && p.metals.length > 1 && 'رنگ طلا', it.chain && it.chain.opts.length > 1 && 'زنجیر'].filter(Boolean); return pcard(p).replace('<span class="sub">', `<span class="atl-tag">${ic.gem}${tags.join('، ')} به انتخاب شما</span><span class="sub">`); }).join('')}</div></section>` : '';
     const how = `<section class="wrap atl-how" aria-label="ساخت در آتلیه"><ol><li><b>انتخاب کنید</b><span>نگین، رنگ طلا، زنجیر یا نوشته‌ی پلاک را خودتان انتخاب می‌کنید.</span></li><li><b>همان را ببینید</b><span>هر تغییر را همان لحظه روی عکس واقعی قطعه یا پیش‌نمایش به اندازه‌ی واقعی می‌بینید.</span></li><li><b>تأیید و ساخت</b><span>طرح نهایی و قیمت دقیق را پیش از ساخت در حسابتان تأیید می‌کنید و رستا آن را در کارگاه می‌سازد.</span></li></ol></section>`;
-    return banHTML('atelier', esc(pc.title), esc(pc.kick), null, plateOn() ? '<a class="cta" href="#plate">طراحی پلاک</a>' : '') + `<div class="wrap atl-hub">${pl}</div>${grid}${how}`;
+    const bl = buildOn() ? `<a class="atl-feat atl-feat2" href="#build"><span class="im"><canvas id="atl-hub-bcv" aria-hidden="true"></canvas></span><span class="tx"><span class="kick">${ic.gem}سازنده</span><b>گردنبند و دستبند را خودتان بسازید</b><small>آویز را انتخاب کنید، زنجیر و طولش را عوض کنید، یا آن را روی دستبند بگذارید؛ همه روی عکس واقعی قطعه‌ها، با قیمت امروز.</small><span class="cta">شروع ساختن</span></span></a>` : '';
+    return banHTML('atelier', esc(pc.title), esc(pc.kick), null, plateOn() ? '<a class="cta" href="#plate">طراحی پلاک</a>' : '') + `<div class="wrap atl-hub">${pl}${bl}</div>${grid}${how}`;
   }
   async function hubAfter() {
+    const bc = q('#atl-hub-bcv'); if (bc) A.renderBuild(bfix(BDEF()), 900).then((o) => { if (!q('#atl-hub-bcv')) return; bc.width = o.width; bc.height = o.height; bc.getContext('2d').drawImage(o, 0, 0); bc.classList.add('on'); }).catch(() => {});
     const cv = q('#atl-hub-cv'); if (!cv) return;
     const d = draft(), on1 = fontsOn(true).concat(fontsOn(false)), f = d.text && on1.some((x) => x.k === d.font) ? d.font : (on1.find((x) => x.k === 'nastaliq') || on1[0] || { k: 'nastaliq' }).k;
     await A.loadFont(f);
@@ -267,10 +274,10 @@ ${md.engrave && md.raised ? `<div class="atl-row"><span class="kick">نوشته 
     ${sec(st.cut && st.plate ? 5 : 4, 'رنگ طلا', `<div class="metal atl-metal" role="radiogroup" aria-label="رنگ طلا">${METALS.filter((m) => P.metals.includes(m.k)).map((m) => `<button type="button" role="radio" data-atl="metal" data-m="${m.k}" aria-checked="${m.k === PD.metal}" aria-label="طلای ${m.n}" style="--c:${m.c}"></button>`).join('')}<span class="atl-mn" id="atl-mn">طلای ${metalName(PD.metal)}</span></div>`)}
     ${chains.length ? sec(st.cut && st.plate ? 6 : 5, 'زنجیر', `<div class="atl-ops" role="radiogroup" aria-label="زنجیر">${chains.map((c) => `<button class="atl-op${c.k === PD.chain ? ' on' : ''}" type="button" role="radio" aria-checked="${c.k === PD.chain}" data-atl="chain" data-v="${c.k}">${CHN[c.k] || c.k}</button>`).join('')}</div><div id="atl-lens">${PD.chain !== 'none' ? chainLen(curCh) : ''}</div>`) : ''}
     <div class="atl-sum" id="atl-sum"></div>
-    <div class="atl-cta"><button class="btn block" type="button" data-atl="plate-order">ثبت سفارش ساخت</button><p class="atl-fine">${ic.hand}<span>طرح نهایی و قیمت دقیق را پیش از ساخت برایتان می‌فرستیم تا تأیید کنید. ساخت حدود ${fa(+P.days || 7)} روز کاری.</span></p></div>
+    <div class="atl-cta"><button class="btn block" type="button" data-atl="plate-order">ثبت سفارش ساخت</button><div class="atl-acts"><button class="atl-act" type="button" data-atl="save">${R.I.heartS || ''}<span>ذخیره در طرح‌های من</span></button><button class="atl-act" type="button" data-atl="share">${R.I.share || ''}<span>اشتراک طرح</span></button></div><p class="atl-fine">${ic.hand}<span>طرح نهایی و قیمت دقیق را پیش از ساخت برایتان می‌فرستیم تا تأیید کنید. ساخت حدود ${fa(+P.days || 7)} روز کاری.</span></p></div>
   </div>
 </div>
-<div class="atl-bar" id="atl-bar"><span><small>قیمت تقریبی</small><b id="atl-barp"></b></span><button class="btn" type="button" data-atl="plate-order">ثبت سفارش</button></div>`;
+<div class="atl-bar" id="atl-bar"><span><small>قیمت تقریبی</small><b id="atl-barp"></b></span><button class="sq atl-bsave" type="button" data-atl="save" aria-label="ذخیره در طرح‌های من">${R.I.heartS || ''}</button><button class="btn" type="button" data-atl="plate-order">ثبت سفارش</button></div>`;
   }
   function pdOpts(px) { return Object.assign({}, PD, { text: PD.text, px, thick: C().plate.thick }); }
   function pdSchedule(fast) { clearTimeout(pdT); pdT = setTimeout(pdRender, fast ? 0 : 140); const b = q('#atl-pbusy'); if (b) b.classList.add('on'); }
@@ -335,6 +342,200 @@ ${md.engrave && md.raised ? `<div class="atl-row"><span class="kick">نوشته 
     document.body.classList.add('atl-on');
   }
 
+
+
+  /* ============ 4. #build — necklace and bracelet builder: a pendant on the chain you choose, or a charm on a bracelet ============ */
+  const BKEY = 'rasta2-atl-build';
+  const buildOn = () => on() && (C().build || {}).on !== false && A.pendants().length > 0;
+  const BDEF = () => { const B = C().build, pe = A.pendants()[0], ba = A.bases()[0], ch = C().chains.find((c) => c.on); return { t: 'neck', pend: pe ? pe.pid : 0, chain: ch ? ch.k : 'cable', len: +B.neck.def || 45, base: ba ? ba.pid : 0, wrist: +B.wrist.def || 17, metal: 'zard' }; };
+  let BS = null, BTok = 0, BR = null;
+  const bload = () => { let d = null; try { d = JSON.parse(localStorage.getItem(BKEY) || 'null'); } catch (e) { d = null; } return Object.assign(BDEF(), d || {}); };
+  const bsave = () => { try { localStorage.setItem(BKEY, JSON.stringify(BS)); } catch (e) { /* demo */ } };
+  /* keep choices that still exist (a pendant or chain taken out in the panel falls back to the first) */
+  function bfix(b) {
+    const pes = A.pendants(), bas = A.bases(), chs = C().chains.filter((c) => c.on), B = C().build;
+    if (!pes.some((x) => x.pid === +b.pend)) b.pend = b.t === 'wrist' ? 0 : (pes[0] || {}).pid || 0;
+    if (!chs.some((c) => c.k === b.chain)) b.chain = (chs[0] || {}).k || 'cable';
+    if (!bas.some((x) => x.pid === +b.base)) b.base = (bas[0] || {}).pid || 0;
+    if (!B.neck.lens.map(Number).includes(+b.len)) b.len = +B.neck.def || +B.neck.lens[0] || 45;
+    if (!B.wrist.sizes.map(Number).includes(+b.wrist)) b.wrist = +B.wrist.def || 17;
+    if (!['zard', 'sefid', 'roz'].includes(b.metal)) b.metal = 'zard';
+    if (!bas.length) b.t = 'neck';
+    return b;
+  }
+  const LEN_N = { 40: 'نزدیک گردن', 42: 'بالای ترقوه', 45: 'روی ترقوه', 50: 'کمی زیر ترقوه', 55: 'روی سینه', 60: 'بلند' };
+  const lenName = (L) => LEN_N[L] || (L < 42 ? 'نزدیک گردن' : L < 48 ? 'روی ترقوه' : L < 53 ? 'زیر ترقوه' : 'روی سینه');
+  /* where each length falls: a line drawing of neck and shoulders */
+  function neckSvg(sel) {
+    const lens = C().build.neck.lens.map(Number).sort((a, b) => a - b), depth = (L) => 40 + (L - 38) * 3.4;
+    return `<svg class="atl-neck" viewBox="0 0 220 140" aria-hidden="true"><path d="M86 0c0 18 0 30-6 38C64 54 28 60 10 76M134 0c0 18 0 30 6 38 16 16 52 22 70 38" fill="none" stroke="currentColor" stroke-width="1.2" opacity=".55"/>${lens.map((L) => { const d = depth(L), on1 = L === +sel; return `<path d="M82 34Q110 ${2 * d - 34} 138 34" fill="none" stroke="${on1 ? 'var(--ink)' : 'currentColor'}" stroke-width="${on1 ? 1.8 : 1}" opacity="${on1 ? 1 : 0.28}"/>${on1 ? `<circle cx="110" cy="${d + 3}" r="3.2" fill="var(--ink)"/>` : ''}`; }).join('')}</svg>`;
+  }
+  const pendThumb = (pe) => zoom(IMG(pe.p.img), pe.it.chain.bail[0], Math.min(0.9, pe.it.chain.bail[1] + 0.07), 3);
+  const baseThumb = (ba) => zoom(IMG(ba.p.img), 0.5, 0.5, 1.15);
+  function buildView() {
+    BS = bfix(bload()); const B = C().build, pes = A.pendants(), bas = A.bases(), chs = C().chains.filter((c) => c.on), wr = BS.t === 'wrist';
+    const tile = (on1, act, v, th, n) => `<button class="atl-ch${on1 ? ' on' : ''}" type="button" role="radio" aria-checked="${on1}" data-atl="${act}" data-v="${v}"><span class="th">${th}</span><span class="nm">${esc(n)}</span></button>`;
+    const sec = (n, t, body) => `<section class="atl-s" aria-labelledby="atl-b${n}"><h2 id="atl-b${n}"><span>${fa(n)}</span>${t}</h2>${body}</section>`;
+    const metals = `<div class="metal atl-metal" role="radiogroup" aria-label="رنگ طلا">${METALS.map((m) => `<button type="button" role="radio" data-atl="bmetal" data-m="${m.k}" aria-checked="${m.k === BS.metal}" aria-label="طلای ${m.n}" style="--c:${m.c}"></button>`).join('')}</div><span class="atl-sub2" id="atl-bmn">طلای ${metalName(BS.metal)}</span>`;
+    const chainTh = (c) => (c.kind === 'pearl' ? zoom(IMG(c.src), c.pearl[0], c.pearl[1], 0.5 / Math.max(0.01, c.pearl[2]) * 0.62) : zoom(IMG(c.src), c.anchor[0], Math.max(0, c.anchor[1] - 0.12), 3.2));
+    const neck = `${sec(1, 'آویز', `<div class="atl-chs atl-bp" role="radiogroup" aria-label="آویز">${pes.map((pe) => tile(pe.pid === +BS.pend, 'bpend', pe.pid, pendThumb(pe), pe.p.name)).join('')}</div>`)}
+${sec(2, 'زنجیر', `<div class="atl-chs" role="radiogroup" aria-label="زنجیر">${chs.map((c) => tile(c.k === BS.chain, 'bchain', c.k, chainTh(c), c.n)).join('')}</div>`)}
+${sec(3, 'طول', `<div class="atl-len"><div class="atl-ops sm" role="radiogroup" aria-label="طول گردنبند">${B.neck.lens.map(Number).map((L) => `<button class="atl-op${L === +BS.len ? ' on' : ''}" type="button" role="radio" aria-checked="${L === +BS.len}" data-atl="blen" data-v="${L}">${fa(L)}</button>`).join('')}</div><div class="atl-lenv" id="atl-lenv">${neckSvg(BS.len)}<span>${fa(BS.len)} سانتی‌متر: <b>${lenName(+BS.len)}</b></span></div></div>`)}
+${sec(4, 'رنگ طلا', metals)}`;
+    const wrist = `${sec(1, 'دستبند', `<div class="atl-chs atl-bb" role="radiogroup" aria-label="دستبند">${bas.map((ba) => tile(ba.pid === +BS.base, 'bbase', ba.pid, baseThumb(ba), ba.p.name)).join('')}</div>`)}
+${sec(2, 'آویز کوچک', `<div class="atl-chs atl-bp" role="radiogroup" aria-label="آویز کوچک">${tile(!+BS.pend, 'bpend', 0, '<span class="atl-none">بدون آویز</span>', 'فقط دستبند')}${pes.map((pe) => tile(pe.pid === +BS.pend, 'bpend', pe.pid, pendThumb(pe), pe.p.name)).join('')}</div>`)}
+${sec(3, 'اندازه‌ی مچ', `<div class="atl-ops sm" role="radiogroup" aria-label="دور مچ">${B.wrist.sizes.map(Number).map((n) => `<button class="atl-op${n === +BS.wrist ? ' on' : ''}" type="button" role="radio" aria-checked="${n === +BS.wrist}" data-atl="bwrist" data-v="${n}">${fa(n)}</button>`).join('')}</div><p class="atl-sub2">دور مچ به سانتی‌متر. نمی‌دانید؟ <a href="#bracelet-size">راهنمای سایز دستبند</a></p>`)}
+${sec(4, 'رنگ طلا', metals)}`;
+    return `<div class="wrap crumbs"><a href="#atelier">${esc(C().page.title)}</a> / <span>سازنده‌ی گردنبند و دستبند</span></div>
+<div class="wrap atl-pd atl-bd">
+  <div class="atl-stage" id="atl-stage">
+    <div class="atl-cvw atl-bcv"><canvas id="atl-bcv" role="img" aria-label="پیش‌نمایش قطعه"></canvas><span class="atl-busy" id="atl-bbusy" aria-hidden="true"></span><span class="atl-loupe" id="atl-bl" aria-hidden="true"><canvas></canvas></span></div>
+    <p class="atl-dim" id="atl-bdim" aria-live="polite"></p>
+  </div>
+  <div class="atl-form">
+    <div class="atl-head"><span class="kick">${esc(C().page.title)}</span><h1>سازنده‌ی گردنبند و دستبند</h1><p>آویز، زنجیر، طول و رنگ طلا را خودتان کنار هم بگذارید؛ هر قطعه از عکس واقعی خودش است و همان را رستا در کارگاه از طلای ${fa(B.karat || 18)} عیار برایتان می‌سازد.</p></div>
+    ${bas.length ? `<div class="atl-seg atl-bt" role="tablist" aria-label="نوع قطعه"><button type="button" role="tab" aria-selected="${!wr}" data-atl="btype" data-v="neck">گردنبند</button><button type="button" role="tab" aria-selected="${wr}" data-atl="btype" data-v="wrist">دستبند</button></div>` : ''}
+    ${wr ? wrist : neck}
+    <div class="atl-bsum" id="atl-bsum"></div>
+    <div class="atl-cta"><button class="btn block" type="button" data-atl="border">ثبت سفارش ساخت</button><div class="atl-acts"><button class="atl-act" type="button" data-atl="save">${R.I.heartS || ''}<span>ذخیره در طرح‌های من</span></button><button class="atl-act" type="button" data-atl="share">${R.I.share || ''}<span>اشتراک طرح</span></button></div><p class="atl-fine">${ic.hand}<span>طرح نهایی و قیمت دقیق را پیش از ساخت برایتان می‌فرستیم تا تأیید کنید. ساخت حدود ${fa(+B.days || 7)} روز کاری.</span></p></div>
+  </div>
+</div>
+<div class="atl-bar" id="atl-bar"><span><small>قیمت تقریبی</small><b id="atl-barp"></b></span><button class="sq atl-bsave" type="button" data-atl="save" aria-label="ذخیره در طرح‌های من">${R.I.heartS || ''}</button><button class="btn" type="button" data-atl="border">ثبت سفارش</button></div>`;
+  }
+  const bLines = (b) => { const pe = A.pendants().find((x) => x.pid === +b.pend), ch = A.chainOf(b.chain), ba = A.bases().find((x) => x.pid === +b.base);
+    return b.t === 'wrist' ? [ba ? ba.p.name : 'دستبند', pe ? 'آویز ' + pe.p.name : 'بدون آویز', `دور مچ ${fa(b.wrist)} سانتی‌متر`, 'طلای ' + metalName(b.metal)]
+      : [pe ? 'آویز ' + pe.p.name : '', ch ? ch.n : '', `طول ${fa(b.len)} سانتی‌متر`, 'طلای ' + metalName(b.metal)].filter(Boolean); };
+  function bSum() {
+    const pr = A.buildPrice(BS), el = q('#atl-bsum'), bp = q('#atl-barp'), dm = q('#atl-bdim');
+    if (el) el.innerHTML = `<div><small>قیمت تقریبی امروز</small><b>${money(pr.total)}</b></div><div><small>وزن تقریبی طلا</small><b>${fw(Math.round(pr.w * 10) / 10)} گرم</b></div>`;
+    if (bp) bp.innerHTML = money(pr.total);
+    if (dm) dm.textContent = bLines(BS).join('، ');
+    return pr;
+  }
+  async function bDraw() {
+    const cv = q('#atl-bcv'), busy = q('#atl-bbusy'); if (!cv || !BS) return; const tok = ++BTok;
+    if (busy) busy.classList.add('on');
+    try {
+      const out = await A.renderBuild(BS, 900); if (tok !== BTok) return; BR = out;
+      cv.width = out.width; cv.height = out.height; cv.getContext('2d').drawImage(out, 0, 0); cv.classList.add('on');
+      /* close-up on the pendant (or the charm) */
+      const L = q('#atl-bl'), pe = A.pendants().find((x) => x.pid === +BS.pend), ba = A.bases().find((x) => x.pid === +BS.base);
+      if (L) {
+        const c2 = L.querySelector('canvas'), px = Math.round(Math.min(560, (L.clientWidth || 180) * Math.min(2, devicePixelRatio || 1)));
+        /* only where the piece is small in the picture: a charm, a small pendant */
+        const cw = pe ? Math.max(...pe.it.chain.cut.map((v) => v[0])) - Math.min(...pe.it.chain.cut.map((v) => v[0])) : 1;
+        const pt = BS.t === 'wrist' ? (ba && pe ? [ba.hang[0], ba.hang[1] + 0.05] : null) : pe && cw < 0.2 ? [pe.it.chain.bail[0], pe.it.chain.bail[1] + 0.05] : null;
+        if (pt) { c2.width = c2.height = px; const x = c2.getContext('2d'), side = 0.26 * out.width; x.fillStyle = '#fff'; x.fillRect(0, 0, px, px); x.imageSmoothingQuality = 'high'; x.drawImage(out, pt[0] * out.width - side / 2, pt[1] * out.width - side / 2, side, side, 0, 0, px, px); L.classList.add('on'); } else L.classList.remove('on');
+      }
+    } catch (e) { console.warn(e); }
+    if (busy && tok === BTok) busy.classList.remove('on');
+  }
+  /* one choice changed: marks, labels and price at once, the picture after */
+  function bPick(k, v) {
+    if (!BS) return;
+    BS[k] = k === 'chain' || k === 't' || k === 'metal' ? v : +v; bfix(BS); bsave(); buzz();
+    if (k === 't') {
+      const host = q('.atl-bd'); if (!host) return; const cr = host.previousElementSibling, bar = q('#atl-bar'), tmp = document.createElement('div'); tmp.innerHTML = buildView();
+      if (cr && cr.classList.contains('crumbs')) cr.remove(); if (bar) bar.remove(); host.replaceWith(...tmp.childNodes); bSum(); bDraw(); return;
+    }
+    const act = { pend: 'bpend', chain: 'bchain', len: 'blen', base: 'bbase', wrist: 'bwrist', metal: 'bmetal' }[k];
+    qa(`[data-atl="${act}"]`).forEach((x) => { const o = String(x.dataset.v != null ? x.dataset.v : x.dataset.m) === String(BS[k]); x.classList.toggle('on', o); x.setAttribute('aria-checked', String(o)); });
+    if (k === 'len') { const lv = q('#atl-lenv'); if (lv) lv.innerHTML = `${neckSvg(BS.len)}<span>${fa(BS.len)} سانتی‌متر: <b>${lenName(+BS.len)}</b></span>`; }
+    if (k === 'metal') { const n = q('#atl-bmn'); if (n) n.textContent = 'طلای ' + metalName(BS.metal); }
+    bSum(); if (k !== 'len' && k !== 'wrist') bDraw();
+  }
+  function buildOrder() {
+    if (!BS) return; if (BS.t === 'neck' && !+BS.pend) { toast2('اول یک آویز انتخاب کنید.'); return; }
+    const pr = bSum(), lines = bLines(BS), cv = q('#atl-bcv'), img = cv && cv.classList.contains('on') ? dataUrl(cv, 640, true) : '', wr = BS.t === 'wrist', ch = A.chainOf(BS.chain);
+    orderSheet({ title: wr ? 'سفارش ساخت دستبند' : 'سفارش ساخت گردنبند', name: wr ? 'دستبندی که ساختید' : 'گردنبندی که ساختید', img: img || IMG('pr/23m'), lines, total: pr.total,
+      req: { kind: 'atelier', type: wr ? 'دستبند' : 'گردنبند', karat: fa(C().build.karat || 18) + ' عیار', metal: 'طلای ' + metalName(BS.metal), stone: '', weight: `حدود ${fw(Math.round(pr.w * 10) / 10)} گرم`, size: wr ? `دور مچ ${fa(BS.wrist)} سانتی‌متر` : `طول ${fa(BS.len)} سانتی‌متر`, chain: wr ? '' : ch ? ch.n : '',
+        desc: `${wr ? 'دستبند' : 'گردنبند'} ساخته‌شده در سازنده: ${lines.join('، ')}. قیمت تقریبی هنگام سفارش: ${tmn(pr.total)} تومان.`, photos: img ? [img] : [],
+        atl: { build: Object.assign({}, BS), lines, price: pr.total, w: pr.w } } });
+  }
+  Object.assign(BLD, {
+    active: () => !!(BS && q('#atl-bcv')),
+    describe: (d) => { const b = bfix(Object.assign(BDEF(), d)); const pr = A.buildPrice(b); return { name: b.t === 'wrist' ? 'دستبندی که ساختم' : 'گردنبندی که ساختم', lines: bLines(b), price: pr.total }; },
+    open: (d) => { try { localStorage.setItem(BKEY, JSON.stringify(Object.assign(BDEF(), d))); } catch (e) { /* demo */ } },
+    act: (a) => { const spec = { k: 'b', d: Object.assign({}, BS) }; if (a === 'save') { const cv = q('#atl-bcv'); saveDesign(spec, cv && cv.classList.contains('on') ? cv : BR); } else shareDesign(spec, BS.t === 'wrist' ? 'دستبندی که در رستا ساختم' : 'گردنبندی که در رستا ساختم'); }
+  });
+  function buildAfter() { bSum(); bDraw(); document.body.classList.add('atl-on'); }
+
+  /* ============ «طرح‌های من»: a design is saved with its picture, opened again, or shared as a link ============ */
+  /* spec: what the customer chose, short enough for a link — p: a product's choices, pl: a written pendant, b: a builder piece */
+  const DKEY = 'rasta2-designs';
+  let PEND = null; /* a design being opened: applied when its page is drawn */
+  const designs = () => { try { const a = JSON.parse(localStorage.getItem(DKEY) || '[]'); return Array.isArray(a) ? a.filter((d) => d && d.spec) : []; } catch (e) { return []; } };
+  const putDesigns = (a) => { try { localStorage.setItem(DKEY, JSON.stringify(a.slice(0, 40))); return true; } catch (e) { return false; } };
+  const nDesigns = () => designs().length;
+  const enc = (o) => { const b = new TextEncoder().encode(JSON.stringify(o)); let bin = ''; b.forEach((x) => { bin += String.fromCharCode(x); }); return btoa(bin).replace(/\+/g, '-').replace(/\//g, '_').replace(/=+$/, ''); };
+  const dec = (c) => { try { const b = atob(String(c).replace(/-/g, '+').replace(/_/g, '/')); return JSON.parse(new TextDecoder().decode(Uint8Array.from(b, (ch) => ch.charCodeAt(0)))); } catch (e) { return null; } };
+  const linkOf = (code) => location.href.split('#')[0] + '#d-' + code;
+  /* name, summary lines and today's price of a design (prices follow the day's gold rate) */
+  function describe(spec) {
+    if (!spec) return null;
+    if (spec.k === 'p') {
+      const p = byId(spec.i), it = A.itemOf(spec.i); if (!p || !it) return null;
+      const sel = selOf(spec, it), gs = A.groupsOf(it), cuts = A.cutsOf(it), ci = A.selCut(it, sel);
+      const lines = gs.map((g, gi) => (gs.length > 1 ? g.n + ': ' : 'نگین ') + A.gemName(it, gi, A.selG(it, sel, gi))).concat(ci >= 0 && cuts.length > 1 ? ['تراش ' + A.cutName(cuts[ci].k)] : [], it.chain ? [A.optName(it, 'chain', sel.chain)] : [], ['طلای ' + metalName(sel.metal || p.metal)]);
+      return { name: p.name, lines, price: A.itemPrice(p, it, sel, varsOf(p)[0]).total };
+    }
+    if (spec.k === 'pl') {
+      const d = spec.d || {}, sh = (C().plate.shapes.find((x) => x.k === d.shape) || A.shapeOf(d.shape) || {}).n, f = (C().plate.fonts.find((x) => x.k === d.font) || A.fontOf(d.font) || {}).n;
+      const price = spec.w ? A.platePrice({ w: spec.w }, d).total : 0;
+      return { name: `پلاک «${d.text || ''}»`, lines: [f && 'فونت ' + f, d.style === 'plate' ? 'روی پلاک ' + (sh || '') : 'فقط نوشته', 'طلای ' + metalName(d.metal || 'zard'), d.chain === 'none' ? 'بدون زنجیر' : `زنجیر ${fa(d.len || 45)} سانتی‌متر`].filter(Boolean), price };
+    }
+    if (spec.k === 'b' && BLD.describe) return BLD.describe(spec.d || {});
+    return null;
+  }
+  const selOf = (spec, it) => {
+    const gs = A.groupsOf(it), g = gs.map((gr, gi) => { const v = (spec.g || [])[gi]; return gr.opts[v] ? v : Math.max(0, gr.opts.findIndex((o) => o.def)); });
+    const cuts = A.cutsOf(it), c = cuts[spec.c] ? spec.c : A.selCut(it, {}), ch = it.chain && it.chain.opts[spec.h] ? spec.h : it.chain ? Math.max(0, it.chain.opts.findIndex((o) => o.def)) : 0;
+    return { g, cut: c, chain: ch, metal: spec.m || null, stone: g[0] };
+  };
+  async function saveDesign(spec, cv) {
+    const code = enc(spec), all = designs().filter((d) => d.code !== code), info = describe(spec);
+    let img = ''; try { img = cv ? dataUrl(cv, 360, spec.k === 'p') : ''; } catch (e) { img = ''; }
+    all.unshift({ id: String(Date.now()).slice(-8), at: Date.now(), code, spec, img, name: info ? info.name : 'طرح', w: spec.w || 0 });
+    if (!putDesigns(all)) { all[0].img = ''; if (!putDesigns(all)) { toast2('ذخیره نشد: فضای مرورگر پر است.'); return; } }
+    if (R.counts) R.counts(); buzz();
+    toast(`در «طرح‌های من» ذخیره شد <a href="#designs">دیدن</a>`);
+  }
+  /* share: the phone's share sheet, else the link copied, else a sheet with the link to copy */
+  async function shareDesign(spec, title) {
+    const url = linkOf(enc(spec)), text = (title || 'طرحی که در رستا ساختم') + '؛ می‌توانید ببینید یا تغییرش دهید:';
+    try { if (navigator.share) { await navigator.share({ title: 'طرح من در رستا', text, url }); return; } } catch (e) { if (e && e.name === 'AbortError') return; }
+    try { await navigator.clipboard.writeText(url); toast('لینک طرح کپی شد؛ برای هر کسی بفرستید.'); return; } catch (e) { /* no clipboard */ }
+    openSheet('اشتراک طرح', `<div class="atl-shr"><p>این لینک را بفرستید؛ هر کس بازش کند، همین طرح را می‌بیند و می‌تواند تغییرش دهد یا سفارش دهد.</p><input class="atl-shr-in" value="${esc(url)}" readonly dir="ltr" onfocus="this.select()"></div>`, !app.matches);
+  }
+  const dcard = (d) => {
+    const info = describe(d.spec); if (!info) return '';
+    return `<article class="atl-dc"><a class="im" href="#d-${d.code}" aria-label="باز کردن طرح ${esc(info.name)}">${d.img ? `<img src="${d.img}" alt="" loading="lazy">` : `<span class="ph">${ic.gem}</span>`}</a>
+<div class="tx"><b>${esc(info.name)}</b><small>${esc(info.lines.join('، '))}</small>${info.price ? `<span class="pr">امروز حدود ${money(info.price)}</span>` : ''}</div>
+<div class="ac"><a class="btn sm" href="#d-${d.code}">ادامه<span class="atl-hm"> و سفارش</span></a><button class="ib" type="button" data-atl="dshare" data-c="${d.code}" aria-label="اشتراک طرح">${R.I.share || ''}</button><button class="ib" type="button" data-atl="drm" data-c="${d.code}" aria-label="حذف طرح">${R.I.x || '×'}</button></div></article>`;
+  };
+  function designsBlock() {
+    const all = designs(); if (!all.length) return '';
+    return `<section class="wrap atl-dz" aria-labelledby="atl-dzh"><div class="atl-dzh"><h2 class="t-sec" id="atl-dzh">طرح‌های من</h2>${all.length > 4 ? `<a href="#designs">همه‌ی ${fa(all.length)} طرح</a>` : ''}</div><div class="atl-dcs">${all.slice(0, 4).map(dcard).join('')}</div></section>`;
+  }
+  function designsView() {
+    const all = designs();
+    const head = `<div class="page-head wrap"><h1>طرح‌های من</h1>${all.length ? `<span class="kick" style="font-weight:400">${fa(all.length)} طرح</span>` : ''}</div>`;
+    if (!all.length) return head + `<div class="wrap empty atl-dempty"><p>طرحی که در آتلیه می‌سازید (نگین و تراش، زنجیر، پلاک با نوشته‌ی خودتان، گردنبند و دستبند) را با «ذخیره در طرح‌های من» نگه دارید؛ هر وقت خواستید بازش کنید، تغییرش دهید، سفارش دهید یا برای کسی بفرستید.</p><div class="row"><a class="btn" href="#atelier">رفتن به آتلیه</a>${plateOn() ? '<a class="btn o" href="#plate">طراحی پلاک</a>' : ''}</div></div>`;
+    return head + `<div class="wrap atl-dcs all">${all.map(dcard).join('')}</div><p class="wrap atl-fine">${ic.eye}<span>قیمت‌ها با نرخ امروز طلا حساب می‌شوند. طرح‌ها روی همین دستگاه نگه داشته می‌شوند؛ با «اشتراک» لینکشان را هر جا بخواهید بفرستید.</span></p>`;
+  }
+  /* #d-<code>: the design opens on its own page, ready to change or order */
+  function openDesign(code) {
+    const spec = dec(code);
+    if (!spec || !describe(spec)) { toast2('این طرح دیگر در فروشگاه نیست.'); location.replace('#atelier'); return; }
+    if (spec.k === 'p') { PEND = spec; location.replace('#p-' + spec.i); }
+    else if (spec.k === 'pl') { try { localStorage.setItem(DRAFT, JSON.stringify(Object.assign({}, DEF_D, spec.d))); } catch (e) { /* demo */ } PEND = { k: 'pl' }; location.replace('#plate'); }
+    else if (spec.k === 'b' && BLD.open) { BLD.open(spec.d || {}); PEND = { k: 'b' }; location.replace('#build'); }
+  }
+  /* the product studio: a changed piece can be kept or shared */
+  const studioActs = () => `<div class="atl-acts" id="atl-acts"${isDef() ? ' hidden' : ''}><button class="atl-act" type="button" data-atl="save">${R.I.heartS || ''}<span>ذخیره در طرح‌های من</span></button><button class="atl-act" type="button" data-atl="share">${R.I.share || ''}<span>اشتراک طرح</span></button></div>`;
+  const specP = () => ({ k: 'p', i: PS.pid, g: PS.sel.g.slice(), c: PS.sel.cut, h: PS.sel.chain, m: PS.sel.metal });
+  const specPl = () => ({ k: 'pl', d: Object.assign({}, PD), w: PR ? Math.round(PR.w * 100) / 100 : 0 });
+
   /* ============ request page: the design the customer ordered ============ */
   function reqBlock(r) {
     if (!r || (r.kind !== 'atelier' && r.kind !== 'plate') || !(r.photos || [])[0]) return '';
@@ -345,11 +546,17 @@ ${md.engrave && md.raised ? `<div class="atl-row"><span class="kick">نوشته 
   function route(h) {
     if (!on()) return null;
     if (h === 'atelier') return { bar: [C().page.title], html: hubView(), title: C().page.title + ' | گالری طلای رستا', desc: C().page.txt };
+    if (h === 'build' && buildOn()) return { bar: ['سازنده'], html: buildView(), title: 'سازنده‌ی گردنبند و دستبند طلا | گالری طلای رستا', desc: 'گردنبند و دستبند طلای ۱۸ عیار را خودتان بسازید: آویز، زنجیر، طول و رنگ طلا را انتخاب کنید و روی عکس واقعی ببینید؛ قیمت با نرخ روز.', flow: true };
+    if (h === 'designs') return { bar: ['طرح‌های من'], html: designsView(), title: 'طرح‌های من · رستا', desc: '' };
+    if (h.startsWith('d-')) return { bar: ['طرح'], html: '<div class="wrap" style="min-height:50vh"></div>', title: 'طرح · رستا', desc: '' };
     if (h === 'plate' && plateOn()) return { bar: ['طراحی پلاک'], html: plateView(), title: 'طراحی پلاک طلا با نوشته‌ی دلخواه | گالری طلای رستا', desc: 'پلاک طلای ۱۸ عیار با نوشته‌ی فارسی یا انگلیسی و فونت دلخواه؛ تنها یا روی پلاک دایره، قلب و مربع. پیش‌نمایش به اندازه‌ی واقعی و قیمت با نرخ روز.', flow: true };
     return null;
   }
   function after(h) {
-    document.body.classList.toggle('atl-on', h === 'plate');
+    document.body.classList.toggle('atl-on', h === 'plate' || h === 'build');
+    if (h !== 'build') BS = null;
+    if (h === 'build') { buildAfter(); return; }
+    if (h.startsWith('d-')) { setTimeout(() => openDesign(h.slice(2)), 0); return; }
     if (h === 'atelier') hubAfter();
     else if (h === 'plate') plateAfter();
     else if (h.startsWith('p-')) { const p = byId(h.slice(2)); if (p) enhanceProduct(p); }
@@ -364,6 +571,21 @@ ${md.engrave && md.raised ? `<div class="atl-row"><span class="kick">نوشته 
     else if (a === 'cut') pick('cut', +b.dataset.i);
     else if (a === 'ch') pick('chain', +b.dataset.i);
     else if (a === 'order') productOrder();
+    else if (a === 'btype') { if (BS && BS.t !== b.dataset.v) { BS.t = b.dataset.v; if (BS.t === 'wrist') BS.pend = 0; else if (!+BS.pend) BS.pend = (A.pendants()[0] || {}).pid || 0; bPick('t', BS.t); } }
+    else if (a === 'bpend') bPick('pend', b.dataset.v);
+    else if (a === 'bchain') bPick('chain', b.dataset.v);
+    else if (a === 'blen') bPick('len', b.dataset.v);
+    else if (a === 'bbase') bPick('base', b.dataset.v);
+    else if (a === 'bwrist') bPick('wrist', b.dataset.v);
+    else if (a === 'bmetal') bPick('metal', b.dataset.m);
+    else if (a === 'border') buildOrder();
+    else if (a === 'dshare') { const d = designs().find((x) => x.code === b.dataset.c); if (d) shareDesign(d.spec, d.name); }
+    else if (a === 'drm') { const all = designs(), i = all.findIndex((x) => x.code === b.dataset.c); if (i < 0) return; const gone = all.splice(i, 1)[0]; putDesigns(all); if (R.counts) R.counts(); R.rerender(); toast('طرح «' + esc(gone.name) + '» حذف شد'); }
+    else if (a === 'save' || a === 'share') {
+      if (BLD.active && BLD.active()) BLD.act(a);
+      else if (PD && q('#atl-cv')) { if (!letters(PD.text)) { const e2 = q('#e-atlt'); if (e2) e2.textContent = 'اول نوشته‌ی پلاک را بنویسید.'; const t = q('#atl-t'); if (t) t.focus(); return; } if (a === 'save') saveDesign(specPl(), q('#atl-cv')); else shareDesign(specPl(), 'پلاکی که در رستا طراحی کردم'); }
+      else if (PS) { const cv = q('#atl-live'); if (a === 'save') { if (cv && cv.classList.contains('on')) saveDesign(specP(), cv); else A.renderItem(byId(PS.pid), PS.it, PS.sel, 900).then((c) => saveDesign(specP(), c)); } else shareDesign(specP(), byId(PS.pid).name + ' به انتخاب من'); }
+    }
     else if (!PD) return;
     else if (a === 'lang') pdLang(b.dataset.v, false);
     else if (a === 'font') { PD.font = b.dataset.k; qa('#atl-fts .atl-ft').forEach((x) => { const o = x === b; x.classList.toggle('on', o); x.setAttribute('aria-checked', String(o)); }); saveDraft(); pdSchedule(true); }
@@ -377,6 +599,12 @@ ${md.engrave && md.raised ? `<div class="atl-row"><span class="kick">نوشته 
     } else if (a === 'metal') { PD.metal = b.dataset.m; b.parentElement.querySelectorAll('[role="radio"]').forEach((x) => x.setAttribute('aria-checked', String(x === b))); const n = q('#atl-mn'); if (n) n.textContent = 'طلای ' + metalName(PD.metal); saveDraft(); pdSchedule(true); }
     else if (a === 'plate-order') plateOrder();
   });
+  /* the product's heart, on a changed piece, keeps the design (the piece as photographed stays a normal wishlist item) */
+  document.addEventListener('click', (e) => {
+    const b = e.target.closest && e.target.closest('[data-act="wish"]'); if (!b || !PS || isDef() || +b.dataset.id !== PS.pid) return;
+    e.preventDefault(); e.stopImmediatePropagation();
+    const cv = q('#atl-live'); if (cv && cv.classList.contains('on')) saveDesign(specP(), cv); else A.renderItem(byId(PS.pid), PS.it, PS.sel, 900).then((c) => saveDesign(specP(), c));
+  }, true);
   /* the store's own controls on the product page: gold colour, size and size chips change the picture or the price */
   document.addEventListener('click', (e) => {
     if (!PS) return; const b = e.target.closest('[data-act="metal"],[data-act="pvar"]'); if (!b) return;
@@ -395,13 +623,14 @@ ${md.engrave && md.raised ? `<div class="atl-row"><span class="kick">نوشته 
   function links() {
     if (!on()) return;
     const tn = q('#topnav'); if (tn && !tn.querySelector('[href="#atelier"]')) { const bz = tn.querySelector('[href="#bespoke"]'); const a = document.createElement('a'); a.href = '#atelier'; a.textContent = 'آتلیه'; if (bz) bz.after(a); else tn.append(a); }
-    const fb = q('#foot-cols a[href="#bespoke"]'); if (fb && !q('#foot-cols a[href="#atelier"]')) { const a = document.createElement('a'); a.href = '#atelier'; a.textContent = C().page.title; fb.after(a); if (plateOn()) { const b = document.createElement('a'); b.href = '#plate'; b.textContent = 'طراحی پلاک'; a.after(b); } }
+    const fb = q('#foot-cols a[href="#bespoke"]'); if (fb && !q('#foot-cols a[href="#atelier"]')) { const a = document.createElement('a'); a.href = '#atelier'; a.textContent = C().page.title; fb.after(a); if (plateOn()) { const b = document.createElement('a'); b.href = '#plate'; b.textContent = 'طراحی پلاک'; a.after(b); } if (buildOn()) { const b2 = document.createElement('a'); b2.href = '#build'; b2.textContent = 'سازنده‌ی گردنبند و دستبند'; (q('#foot-cols a[href="#plate"]') || a).after(b2); } }
   }
-  const has = (h) => on() && (h === 'atelier' || (h === 'plate' && plateOn()));
+  const has = (h) => (h === 'designs' || h.startsWith('d-')) || (on() && (h === 'atelier' || (h === 'plate' && plateOn()) || (h === 'build' && buildOn())));
   const card = () => (on() ? ['#atelier', esc(C().page.title), (((R.cms ? R.cms().cats : null) || {}).atelier || {}).img || C().page.img || 'pr/23m', plateOn() ? 'طراحی پلاک، نگین و زنجیر' : 'نگین و زنجیر به انتخاب شما'] : null);
   links();
   /* the store may have drawn its first page before this file arrived */
   setTimeout(() => { const c = R.cur; if (c && (has(c) || c.startsWith('p-') || c.startsWith('req-'))) R.rerender(); }, 0);
-  return { route, after, has, card, reqBlock, hubView, plateView, enhanceProduct, links };
+  if (R.counts) R.counts();
+  return { route, after, has, card, reqBlock, hubView, plateView, enhanceProduct, links, nDesigns, designsBlock, designs, enc, dec };
 })();
 window.ATLS = ATLS;

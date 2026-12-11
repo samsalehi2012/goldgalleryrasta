@@ -14,6 +14,7 @@
     done: sv('<path d="m5 12.5 4.5 4.5L19 7.5"/>'),
     eye: sv('<path d="M2.5 12s3.5-6.5 9.5-6.5 9.5 6.5 9.5 6.5-3.5 6.5-9.5 6.5S2.5 12 2.5 12z"/><circle cx="12" cy="12" r="3"/>'),
     redo: sv('<path d="M4 12a8 8 0 1 0 2.4-5.7L4 8.5"/><path d="M4 4v4.5h4.5"/>'),
+    spark: sv('<path d="M12 3.5 13.8 9l5.7 1.8-5.7 1.9L12 18.5l-1.8-5.8L4.5 10.8 10.2 9z"/><path d="M18.5 3.5v3M17 5h3"/>'),
     gemO: sv('<circle cx="12" cy="12" r="7.5"/><circle cx="12" cy="12" r="2.6"/><path d="M12 4.5v5M12 14.6v4.9M4.5 12h5M14.6 12h4.9"/>')
   };
   const C0 = () => A.load();
@@ -24,7 +25,7 @@
   if (shopG && !shopG[1].some((x) => x[0] === 'atelier')) { const at = shopG[1].findIndex((x) => x[0] === 'cols'); shopG[1].splice(at < 0 ? shopG[1].length : at + 1, 0, ['atelier', 'آتلیه (اسمبل)', IC.atl]); }
   SECTION.atl = 'atelier'; SECTION.atelier = 'atelier';
 
-  const TABS = [['atelier', 'قطعه‌ها'], ['atelier-plate', 'طراحی پلاک'], ['atelier-stones', 'نگین‌ها'], ['atelier-chains', 'زنجیرها']];
+  const TABS = [['atelier', 'قطعه‌ها'], ['atelier-plate', 'طراحی پلاک'], ['atelier-build', 'سازنده'], ['atelier-stones', 'نگین‌ها'], ['atelier-chains', 'زنجیرها']];
   const tabs = (cur) => `<nav class="tabs atl-tabs" aria-label="بخش‌های آتلیه">${TABS.map(([h, n]) => `<a href="#${h}" class="${h === cur ? 'on' : ''}"${h === cur ? ' aria-current="page"' : ''}>${n}</a>`).join('')}</nav>`;
   const gem = (hex) => `<i class="agem" style="--g:${hex || '#E9ECF1'}"></i>`;
   const storeLink = (h, t) => `<a class="btn o sm" href="index.html#${h}" target="_blank" rel="noopener">${I.ext || ''}${t || 'دیدن در فروشگاه'}</a>`;
@@ -206,7 +207,8 @@ ${fIn('اختلاف وزن', `chain.opts.${i}.dw`, o.dw, { t: 'n', unit: 'گرم
           onDel: (k) => { const g = R.ED.draft.gems; g.groups.forEach((x) => { x.slots = (x.slots || []).filter((v) => v !== k).map((v) => (v > k ? v - 1 : v)); }); if (+g.cutSlot === k) g.cutSlot = 0; else if (+g.cutSlot > k) g.cutSlot = +g.cutSlot - 1; } };
         MKL['ch-' + id] = { layers: [{ k: 'chain.cut', type: 'poly', n: 'دور آویز', c: '#E0007A' }, { k: 'chain.bail', type: 'point', n: 'جای زنجیر', c: '#1F6FEB' }], onChange: pvSchedule };
         MKL['mt-' + id] = { layers: [{ k: 'area', type: 'polys', n: 'دور فلز', c: '#B8860B' }], onChange: pvSchedule };
-        const gemsUI = `${marker('gm-' + id, src, MKL['gm-' + id].layers, 'روی وسط هر نگین بزنید تا دایره‌اش گذاشته شود؛ دایره را بکشید تا جابه‌جا شود و دو دسته‌ی کنارش را بکشید تا اندازه‌اش با لبه‌ی نگین یکی شود (نگین‌های کج‌دیده بیضی‌اند). برای عوض کردن، نگین واقعی دیگری از همین عکس در جای نگین گذاشته می‌شود یا رنگ خود نگین عوض می‌شود.')}
+        const gemsUI = `<div class="atl-det"><button class="btn o sm" type="button" data-act="atl-detect" data-id="${p.id}">${IC.spark}پیدا کردن خودکار نگین‌ها</button><small class="fh">نگین‌های رنگی، نگین‌های بی‌رنگ بین آن‌ها در ردیف، و نگین گرد در قاب پیدا می‌شوند؛ بعد اندازه‌ها را با بزرگ‌نمایی بررسی کنید.</small></div>
+${marker('gm-' + id, src, MKL['gm-' + id].layers, 'روی وسط هر نگین بزنید تا دایره‌اش گذاشته شود؛ دایره را بکشید تا جابه‌جا شود و دو دسته‌ی کنارش را بکشید تا اندازه‌اش با لبه‌ی نگین یکی شود (نگین‌های کج‌دیده بیضی‌اند). برای عوض کردن، نگین واقعی دیگری از همین عکس در جای نگین گذاشته می‌شود یا رنگ خود نگین عوض می‌شود.')}
 <div class="atl-ol">${gBlocks}<button class="btn o sm" type="button" data-act="atl-gadd" style="align-self:flex-start">${I.plus || ''}افزودن گروه نگین</button></div>
 <div class="atl-cutbox">${fSw('تراش نگین هم انتخابی باشد', 'cutOn', d.cutOn, 'برای نگین تکی که در قاب (دور تا دور فلز) نشسته؛ نگین و قاب با هم به شکل تراش تازه درمی‌آیند و رکاب همان‌جا به قاب می‌رسد.')}
 ${d.cutOn ? `<div class="cols2">${fSel('نگین قاب‌دار', 'gems.cutSlot', +G.cutSlot || 0, (G.slots || []).map((q, i) => [i, 'نگین ' + fa(i + 1)]), { t: 'n' })}<label class="f"><span class="fl">پهنای قاب دور نگین <span class="mute small" id="atl-bzv">${fa(Math.round(((+G.bz || 1.17) - 1) * 100))}٪</span></span><input type="range" min="1.03" max="1.6" step="0.005" value="${+G.bz || 1.17}" data-f="gems.bz" data-t="n"><small class="fh">دایره‌ی خط‌چین روی عکس باید روی لبه‌ی بیرونی قاب بنشیند.</small></label></div>
@@ -217,6 +219,7 @@ ${card('نگین', 'مشتری نوع و رنگ نگین (و تراش آن) را
 ${d.mode === 'gems' ? gemsUI : `${marker('st-' + id, src, MKL['st-' + id].layers, 'دور جایی که نگین‌ها هستند یک یا چند ناحیه بکشید (روی عکس بزنید؛ برای بستن روی نقطه‌ی اول بزنید). فقط نگین‌های بی‌رنگ داخل ناحیه رنگ می‌گیرند و طلا دست نمی‌خورد. «نمایش نگین‌ها» را بزنید تا ببینید کدام نقطه‌ها رنگ می‌گیرند.')}
 <div class="atl-ol"><span class="fl">گزینه‌ها</span>${sRows}<button class="btn o sm" type="button" data-act="atl-o-add" data-g="stone" style="align-self:flex-start">${I.plus || ''}افزودن نگین</button></div>`}` : ''}</div>`)}
 ${card('زنجیر', 'مشتری زنجیر آویز را عوض می‌کند', `<div class="stack">${fSw('انتخاب زنجیر', 'cOn', d.cOn, isPendant(p) ? 'برای پلاک و گردنبند' : 'بیشتر برای پلاک و گردنبند')}${d.cOn ? `${marker('ch-' + id, src, MKL['ch-' + id].layers, '«دور آویز»: دور خود پلاک (بدون زنجیر بالای آن) خط بکشید. «جای زنجیر»: جایی بزنید که زنجیر از آویز رد می‌شود. زمینه‌ی سفید خودکار برداشته می‌شود.')}
+${fIn('وزن خود آویز، بدون زنجیر', 'chain.pw', d.chain.pw, { t: 'n', unit: 'گرم', im: 'decimal', hint: 'برای سازنده‌ی گردنبند و دستبند؛ وزن زنجیر از طول انتخابی حساب می‌شود' })}
 <label class="f"><span class="fl">اندازه‌ی زنجیر نسبت به آویز <span class="mute small" id="atl-scv">${fa(Math.round((+d.chain.scale || 1) * 100))}٪</span></span><input type="range" min="0.6" max="1.6" step="0.02" value="${+d.chain.scale || 1}" data-f="chain.scale" data-t="n"></label>
 <div class="atl-ol"><span class="fl">گزینه‌ها</span>${cRows}<button class="btn o sm" type="button" data-act="atl-o-add" data-g="chain" style="align-self:flex-start">${I.plus || ''}افزودن زنجیر</button></div>` : ''}</div>`)}
 ${card('رنگ طلا', '', `<div class="stack">${fSw('رنگ طلا روی عکس عوض شود', 'mOn', d.mOn, `رنگ‌های مجاز همین قطعه در «محصولات»: ${(p.metals || [p.metal]).map(metalN).join('، ')}`)}${d.mOn ? (white ? `${noteBox('عکس این قطعه طلای سفید است: طلای زرد و رز روی همان عکس ساخته می‌شود و رنگشان از عکس‌های طلای زرد و رز خود فروشگاه اندازه گرفته شده است. دور خود قطعه (بدون سایه و انعکاس زیر آن) ناحیه بکشید؛ فقط داخل آن رنگ می‌گیرد و نگین‌ها دست نمی‌خورند.')}${marker('mt-' + id, src, MKL['mt-' + id].layers, 'دور فلز قطعه را با چند نقطه بکشید؛ برای بستن روی نقطه‌ی اول بزنید.')}` : noteBox('رنگ طلای عکس (زرد یا رز) روی همان عکس به رنگی که مشتری انتخاب می‌کند برده می‌شود؛ نگین و مروارید و زمینه دست نمی‌خورند.')) : ''}<a class="btn o sm" href="#p-${p.id}" style="align-self:flex-start">رنگ‌های مجاز در صفحه‌ی محصول</a></div>`)}
@@ -249,7 +252,7 @@ ${d.mOn ? `<label class="f"><span class="fl">رنگ طلا</span><select id="atl
           it.stone = { region: d.stone.region || [], opts: d.stone.opts.map(fix) }; if (!it.stone.opts.some((o) => o.def)) it.stone.opts[0].def = 1;
         }
         if (d.cOn && d.chain.opts.some((o) => o.k !== 'orig' && !o.img) && (!(d.chain.cut || []).length || !d.chain.bail)) return { err: 'دور آویز را بکشید و جای زنجیر را روی عکس بزنید.' };
-        if (d.cOn) { it.chain = { cut: d.chain.cut || [], bail: d.chain.bail, scale: +d.chain.scale || 1, opts: d.chain.opts.map(fix) }; if (!it.chain.opts.some((o) => o.def)) it.chain.opts[0].def = 1; }
+        if (d.cOn) { it.chain = { cut: d.chain.cut || [], bail: d.chain.bail, scale: +d.chain.scale || 1, pw: +d.chain.pw || 0, opts: d.chain.opts.map(fix) }; if (!it.chain.opts.some((o) => o.def)) it.chain.opts[0].def = 1; }
         c2.items[id] = it; saveAll(c2);
         return { msg: d.on ? 'ذخیره شد؛ گزینه‌ها در صفحه‌ی قطعه دیده می‌شوند.' : 'ذخیره شد (هنوز در فروشگاه خاموش است).' };
       }
@@ -308,6 +311,34 @@ ${d.mOn ? `<label class="f"><span class="fl">رنگ طلا</span><select id="atl
   ACT['atl-gslot'] = (b) => { const g = R.ED.draft.gems, gi = +b.dataset.gi, k = +b.dataset.s, on = (g.groups[gi].slots || []).includes(k);
     if (on && g.groups.length > 1) return; g.groups.forEach((x, j) => { x.slots = (x.slots || []).filter((v) => v !== k); if (j === gi) x.slots.push(k); x.slots.sort((p1, p2) => p1 - p2); });
     Object.keys(MK).forEach((m) => { if (m.startsWith('gm-')) MK[m].grp = gi; }); setDirty(true); paint(true); if (R.ED.pvSchedule) R.ED.pvSchedule(); };
+  /* find the stones on the product photo: they replace the marked ones, grouped as coloured and colourless */
+  const HUE_STONE = (h, s) => (s < 0.45 && (h > 300 || h < 20) ? ['sapphire', 'pink'] : h >= 190 && h < 265 ? ['sapphire', 'blue'] : h >= 70 && h < 190 ? ['emerald', 'green'] : h >= 265 && h < 320 ? ['amethyst', 'violet'] : ['ruby', 'red']);
+  ACT['atl-detect'] = async (b) => {
+    const d = R.ED && R.ED.draft, p = prod(b.dataset.id); if (!d || !p) return;
+    if ((d.gems.slots || []).length && !(await ask('پیدا کردن خودکار نگین‌ها', 'نگین‌هایی که روی عکس علامت زده‌اید جایشان را به نگین‌های پیدا شده می‌دهند. گزینه‌های هر گروه می‌مانند.', 'پیدا کن'))) return;
+    b.disabled = true;
+    try {
+      const im = await A.loadImg(pimg(p)), cv = A.draw(im, 900, 900), r = A.detectGems(cv), x = cv.getContext('2d').getImageData(0, 0, 900, 900).data;
+      if (!r.gems.length) { toast('نگینی پیدا نشد؛ وسط هر نگین را روی عکس بزنید.', true); return; }
+      const G = d.gems; G.slots = r.gems.map((g) => g.s);
+      const ci = r.gems.map((g, i) => (g.color ? i : -1)).filter((i) => i >= 0), wi = r.gems.map((g, i) => (g.color ? -1 : i)).filter((i) => i >= 0);
+      const old = G.groups || [], keep = (src) => old.find((g) => (g.src || 'clear') === src);
+      const groups = [];
+      if (ci.length) {
+        /* the colour of the photographed coloured stones, for the «same as the photo» option */
+        const g0 = r.gems[ci[0]], px = (Math.round(g0.s[1] * 900) * 900 + Math.round(g0.s[0] * 900)) * 4, rgb = [x[px], x[px + 1], x[px + 2]], mx = Math.max(...rgb), mn = Math.min(...rgb);
+        let h = 0; const dd = mx - mn || 1; if (mx === rgb[0]) h = ((rgb[1] - rgb[2]) / dd) % 6; else if (mx === rgb[1]) h = (rgb[2] - rgb[0]) / dd + 2; else h = (rgb[0] - rgb[1]) / dd + 4; h *= 60; if (h < 0) h += 360;
+        const [sk, ck] = HUE_STONE(h, mx ? dd / mx : 0), k0 = keep('color');
+        groups.push({ n: k0 ? k0.n : wi.length ? 'نگین‌های رنگی' : 'نگین', slots: ci, src: 'color', opts: k0 ? k0.opts : [{ s: sk, c: ck, add: 0, def: 1 }, { s: 'ruby', c: 'red', add: 0 }, { s: 'emerald', c: 'green', add: 0 }, { s: 'brilliant', c: 'white', add: 0 }].filter((o, i, a) => a.findIndex((q) => q.s === o.s && q.c === o.c) === i) });
+      }
+      if (wi.length) { const k1 = keep('clear'); groups.push({ n: k1 ? k1.n : ci.length ? 'نگین‌های بی‌رنگ' : 'نگین', slots: wi, src: 'clear', opts: k1 ? k1.opts : [{ s: 'brilliant', c: 'white', add: 0, def: 1 }, { s: 'atomi', c: 'white', add: 0 }, { s: 'ruby', c: 'red', add: 0 }, { s: 'sapphire', c: 'blue', add: 0 }, { s: 'emerald', c: 'green', add: 0 }] }); }
+      G.groups = groups; G.cutSlot = 0; if (r.bz) G.bz = Math.round(r.bz * 1000) / 1000;
+      Object.keys(MK).forEach((m) => { if (m.startsWith('gm-')) { MK[m].sel = null; MK[m].zoom = Math.max(MK[m].zoom || 1, 2); } });
+      setDirty(true); paint(true); setTimeout(() => mkFocus('gm-' + p.id), 60); if (R.ED.pvSchedule) R.ED.pvSchedule();
+      toast(`${fa(r.gems.length)} نگین پیدا شد${ci.length && wi.length ? ` (${fa(ci.length)} رنگی، ${fa(wi.length)} بی‌رنگ)` : ''}${r.bz ? '؛ قاب دور نگین هم اندازه گرفته شد' : ''}. اندازه‌ها را با بزرگ‌نمایی بررسی کنید.`);
+    } catch (e) { console.warn(e); toast('پیدا کردن نگین‌ها ممکن نشد؛ وسط هر نگین را روی عکس بزنید.', true); }
+    finally { b.disabled = false; }
+  };
   ACT['atl-rm'] = async (b) => {
     if (!(await ask('برداشتن از آتلیه', 'گزینه‌های نگین و زنجیر این قطعه پاک می‌شوند؛ خود محصول در فروشگاه می‌ماند.', 'برداشتن', 1))) return;
     const c = C0(), id = +b.dataset.id; delete c.items[id]; c.gone = c.gone || []; if (A.DEF.items[id] && !c.gone.includes(id)) c.gone.push(id); saveAll(c); R.setDirty(false); location.hash = '#atelier';
@@ -368,6 +399,64 @@ ${card('پیش‌نمایش', 'با تنظیم‌های همین صفحه', `<la
     const m = e.target.dataset && e.target.dataset.atlMetal; if (m && R.ED) { const a = R.ED.draft.metals; const i = a.indexOf(m); if (e.target.checked && i < 0) a.push(m); if (!e.target.checked && i >= 0) a.splice(i, 1); setDirty(true); if (R.ED.plDraw) R.ED.plDraw(); }
   });
 
+  /* ============ tab: the builder ============ */
+  VIEWS['atelier-build'] = () => {
+    const c = C0();
+    head('آتلیه', null, `${storeLink('build', 'سازنده در فروشگاه')}`);
+    const pes = A.pendants(c);
+    editor({
+      data: { build: clone(c.build) },
+      re: /^build\.wrist\.bases\.\d+\.(pid|on)$/,
+      view: (d) => {
+        const B = d.build, bs = B.wrist.bases || [];
+        bs.forEach((b, i) => { MKL['bh-' + i] = { layers: [{ k: `build.wrist.bases.${i}.hang`, type: 'point', n: 'جای آویز', c: '#1F6FEB' }], onChange: () => bhSchedule(i) }; });
+        const pend = pes.length ? `<div class="list">${pes.map((pe) => `<a class="li" href="#atl-${pe.pid}">${thumb(pimg(pe.p))}<span class="tx"><b>${esc(pe.p.name)}</b><small>وزن خود آویز ${fw(A.pieceW(pe))} گرم</small></span>${I.left || ''}</a>`).join('')}</div>` : empty('هنوز آویزی آماده نیست.', 'در «قطعه‌ها» یک پلاک را اضافه کنید و دور آویز و جای زنجیر را روی عکسش علامت بزنید.');
+        return `${tabs('atelier-build')}
+${noteBox('مشتری در «سازنده» آویز، زنجیر، طول و رنگ طلا را خودش کنار هم می‌گذارد، یا آویز را روی دستبند می‌گذارد. همه از عکس‌های واقعی: آویز از عکس خودش جدا می‌شود و روی زنجیرهای «زنجیرها» یا دستبندهای همین صفحه می‌نشیند. قیمت: وزن زنجیر به طول انتخابی (وزن هر سانتی‌متر) + وزن خود آویز، با فرمول فروشگاه.')}
+<div class="grid2 wide-side"><div class="col">
+${card('سازنده', 'در فروشگاه: صفحه‌ی آتلیه و صفحه‌ی هر آویز', `<div class="stack">${fSw('سازنده در فروشگاه روشن است', 'build.on', B.on !== false)}<div class="cols3">${fIn('اجرت', 'build.oj.v', B.oj.v, { t: 'n', unit: B.oj.t === 'amt' ? 'تومان در گرم' : 'درصد', im: 'decimal' })}${fSel('نوع اجرت', 'build.oj.t', B.oj.t, [['pct', 'درصد نرخ طلا'], ['amt', 'مبلغ هر گرم']])}${fIn('عیار', 'build.karat', B.karat, { t: 'n', im: 'numeric' })}</div>${fIn('زمان ساخت', 'build.days', B.days, { t: 'n', unit: 'روز کاری', im: 'numeric' })}</div>`)}
+${card('گردنبند', '', `<div class="stack">${fIn('طول‌ها', 'build.neck.lens', (B.neck.lens || []).map((x) => fa(x)).join('، '), { t: 'list', hint: 'سانتی‌متر، با ویرگول جدا کنید' })}${fIn('طول پیش‌فرض', 'build.neck.def', B.neck.def, { t: 'n', unit: 'سانتی‌متر', im: 'numeric' })}<span class="fl">آویزها</span>${pend}<p class="fh">هر پلاکی که در «قطعه‌ها» دور آویز و جای زنجیرش علامت خورده باشد، اینجا هست. زنجیرها از زبانه‌ی «زنجیرها» می‌آیند.</p></div>`)}
+${card('دستبند', 'دستبندهایی که آویز کوچک می‌گیرند', `<div class="stack">${fIn('اندازه‌های مچ', 'build.wrist.sizes', (B.wrist.sizes || []).map((x) => fa(x)).join('، '), { t: 'list', hint: 'سانتی‌متر' })}${fIn('اندازه‌ی پیش‌فرض', 'build.wrist.def', B.wrist.def, { t: 'n', unit: 'سانتی‌متر', im: 'numeric' })}
+${bs.map((b, i) => { const p = prod(b.pid); return `<details class="card atl-chc"${d._open === i ? ' open' : ''}><summary><span class="atl-cth">${p ? `<img src="${pimg(p)}" alt="">` : ''}</span><span class="tx"><b>${esc(p ? p.name : 'دستبند')}</b><small>${b.on !== false ? 'روشن' : 'خاموش'}${b.hang ? '' : '، جای آویز علامت نخورده'}</small></span></summary>
+<div class="grid2 atl-chg"><div class="stack"><div class="cols2">${fSel('دستبند', `build.wrist.bases.${i}.pid`, b.pid, db_bracelets().map((x) => [x.id, x.name]), { t: 'n' })}${fSw('روشن', `build.wrist.bases.${i}.on`, b.on !== false)}</div>
+${p ? marker('bh-' + i, pimg(p), MKL['bh-' + i].layers, '«جای آویز»: نقطه‌ای از دستبند که آویز کوچک به آن آویزان می‌شود (معمولاً پایین‌ترین حلقه).') : ''}
+<label class="f"><span class="fl">اندازه‌ی آویز نسبت به عکس دستبند <span class="mute small">${fa(Math.round((+b.cs || 1) * 100))}٪</span></span><input type="range" min="0.5" max="1.5" step="0.02" value="${+b.cs || 1}" data-f="build.wrist.bases.${i}.cs" data-t="n"></label></div>
+<div class="stack"><span class="fl">نتیجه</span><div class="atl-pvim chk"><canvas data-bhpv="${i}" aria-hidden="true"></canvas></div><button class="btn bad sm" type="button" data-act="atl-brm" data-i="${i}" style="align-self:flex-start">${I.trash || ''}برداشتن</button></div></div></details>`; }).join('')}
+<button class="btn o sm" type="button" data-act="atl-badd" style="align-self:flex-start">${I.plus || ''}افزودن دستبند</button></div>`)}
+</div><div class="col atl-side">${card('نمونه', '', `<div class="atl-pvim"><canvas id="atl-bpv" aria-hidden="true"></canvas><span class="atl-spin" id="atl-spin"></span></div><p class="fh" id="atl-bpvt"></p>`)}</div></div>`;
+      },
+      live: () => { (R.ED.draft.build.wrist.bases || []).forEach((b, i) => bhSchedule(i)); bpvSchedule(); },
+      save: (d) => {
+        const c2 = C0(), B = d.build, nums = (v) => (Array.isArray(v) ? v : String(v || '').split(/[،,]/)).map((x) => +String(x).trim().replace(/[۰-۹]/g, (m) => '۰۱۲۳۴۵۶۷۸۹'.indexOf(m))).filter((x) => x > 0);
+        B.neck.lens = nums(B.neck.lens); B.wrist.sizes = nums(B.wrist.sizes);
+        if (!B.neck.lens.length) return { err: 'دست‌کم یک طول گردنبند بنویسید.', f: 'build.neck.lens' };
+        if (!B.neck.lens.includes(+B.neck.def)) B.neck.def = B.neck.lens[Math.floor(B.neck.lens.length / 2)];
+        if (B.wrist.sizes.length && !B.wrist.sizes.includes(+B.wrist.def)) B.wrist.def = B.wrist.sizes[Math.floor(B.wrist.sizes.length / 2)];
+        B.on = B.on !== false ? 1 : 0; B.wrist.bases = (B.wrist.bases || []).map((b) => ({ pid: +b.pid, hang: b.hang, cs: +b.cs || 1, on: b.on !== false ? 1 : 0 }));
+        c2.build = B; saveAll(c2); return { msg: 'ذخیره شد و روی فروشگاه اعمال شد.' };
+      }
+    });
+    setTimeout(() => { (R.ED.draft.build.wrist.bases || []).forEach((b, i) => bhSchedule(i)); bpvSchedule(); }, 30);
+  };
+  const db_bracelets = () => (R.db ? R.db.products : []).filter((p) => /dastband/.test(p.cat));
+  const bhT = {}; let bpvT = null;
+  function bhSchedule(i) { clearTimeout(bhT[i]); bhT[i] = setTimeout(() => bhDraw(i), 160); }
+  async function bhDraw(i) {
+    const cv = $(`[data-bhpv="${i}"]`); if (!cv || !R.ED) return; const b = R.ED.draft.build.wrist.bases[i]; if (!b || !b.hang) return;
+    const pe = A.pendants()[1] || A.pendants()[0]; const C1 = A.C, keep = C1.build; C1.build = R.ED.draft.build;
+    try { const out = await A.renderBuild({ t: 'wrist', base: +b.pid, pend: pe ? pe.pid : 0, metal: 'zard', wrist: 17 }, 600); cv.width = out.width; cv.height = out.height; cv.getContext('2d').drawImage(out, 0, 0); cv.classList.add('on'); } catch (e) { console.warn(e); }
+    C1.build = keep;
+  }
+  function bpvSchedule() { clearTimeout(bpvT); bpvT = setTimeout(bpvDraw, 200); }
+  async function bpvDraw() {
+    const cv = $('#atl-bpv'); if (!cv || !R.ED) return; const pe = A.pendants()[0]; if (!pe) return;
+    const C1 = A.C, keep = C1.build; C1.build = R.ED.draft.build; const b = { t: 'neck', pend: pe.pid, chain: 'cable', len: +R.ED.draft.build.neck.def || 45, metal: 'zard' };
+    try { const out = await A.renderBuild(b, 600); cv.width = out.width; cv.height = out.height; cv.getContext('2d').drawImage(out, 0, 0); cv.classList.add('on'); const pr = A.buildPrice(b), t = $('#atl-bpvt'); if (t) t.innerHTML = `${esc(pe.p.name)} با زنجیر کابلی ${fa(b.len)} سانتی‌متر: امروز <b>${tmn(pr.total)} تومان</b>، ${fw(pr.w)} گرم.`; } catch (e) { console.warn(e); }
+    C1.build = keep; const s2 = $('#atl-spin'); if (s2) s2.classList.remove('on');
+  }
+  ACT['atl-badd'] = () => { const d = R.ED.draft, have = new Set((d.build.wrist.bases || []).map((b) => +b.pid)), nx = db_bracelets().find((p) => !have.has(p.id)); if (!nx) { toast('همه‌ی دستبندها اضافه شده‌اند.'); return; } d.build.wrist.bases.push({ pid: nx.id, hang: null, cs: 1, on: 1 }); d._open = d.build.wrist.bases.length - 1; setDirty(true); paint(true); };
+  ACT['atl-brm'] = (b) => { R.ED.draft.build.wrist.bases.splice(+b.dataset.i, 1); setDirty(true); paint(true); };
+
   /* ============ tab 3: stones ============ */
   let RING = null; /* the demo ring photo, for colour samples */
   VIEWS['atelier-stones'] = () => {
@@ -416,6 +505,7 @@ ${noteBox('هر زنجیر از یک عکس واقعی برداشته می‌ش�
         if (ch.kind === 'pearl') ch._pc = [ch.pearl[0], ch.pearl[1]];
         return `<details class="card atl-chc"${d._open === i ? ' open' : ''}><summary><span class="atl-cth">${ch.src ? `<img src="${IMG(ch.src)}" alt="">` : ''}</span><span class="tx"><b>${esc(ch.n)}</b><small>${ch.kind === 'pearl' ? 'مروارید از عکس' : 'زنجیر از عکس'}${ch.gpc ? '، ' + fw(ch.gpc) + ' گرم در هر سانتی‌متر' : ''}</small></span>${ch.on ? '<span class="chip st-ok">روشن</span>' : '<span class="chip">خاموش</span>'}</summary>
 <div class="grid2 atl-chg"><div class="stack">${fIn('نام', `chains.${i}.n`, ch.n)}<div class="cols2">${fSw('روشن', `chains.${i}.on`, !!ch.on)}${ch.kind === 'pearl' ? fIn('قطر مروارید', `chains.${i}.d`, ch.d, { t: 'n', unit: 'میلی‌متر', im: 'decimal' }) : fIn('وزن هر سانتی‌متر', `chains.${i}.gpc`, ch.gpc, { t: 'n', unit: 'گرم', im: 'decimal' })}</div>
+${fIn(ch.kind === 'pearl' ? 'قیمت مروارید هر سانتی‌متر' : 'مبلغ جدا هر سانتی‌متر', `chains.${i}.ppc`, ch.ppc || 0, { t: 'n', unit: 'تومان', im: 'numeric', hint: 'در سازنده‌ی گردنبند با طول انتخابی حساب می‌شود' + (ch.kind === 'pearl' ? '؛ ' + 'گیره و نخ طلا با وزن هر سانتی‌متر' : '') })}${ch.kind === 'pearl' ? fIn('وزن طلای گیره و قفل، هر سانتی‌متر', `chains.${i}.gpc`, ch.gpc, { t: 'n', unit: 'گرم', im: 'decimal' }) : ''}
 ${oneImg('عکس', `chains.${i}.src`, ch.src, ch.kind === 'pearl' ? 'عکس نزدیک از یک مروارید روی زمینه‌ی سفید.' : 'عکس زنجیر یا گردنبند، از روبه‌رو، روی زمینه‌ی سفید.')}
 ${ch.src ? marker('cl-' + i, IMG(ch.src), MKL['cl-' + i].layers, ch.kind === 'pearl' ? 'وسط مروارید بزنید و اندازه‌ی دایره را با نوار زیر تنظیم کنید.' : '«دور زنجیر»: دور خود زنجیر خط بکشید (بدون آویز یا قفل). «جای آویز»: پایین‌ترین نقطه‌ی زنجیر، جایی که آویز آویزان می‌شود.') : ''}
 ${ch.kind === 'pearl' ? `<label class="f"><span class="fl">اندازه‌ی دایره‌ی مروارید</span><input type="range" min="0.008" max="0.1" step="0.0005" value="${ch.pearl[2]}" data-atl-pr="${i}"></label>` : `${fSel('رنگ طلای عکس', `chains.${i}.metal`, ch.metal || 'zard', [['zard', 'زرد'], ['roz', 'رز'], ['sefid', 'سفید']])}`}</div>
@@ -448,8 +538,9 @@ ${ch.kind === 'pearl' ? `<label class="f"><span class="fl">اندازه‌ی د�
     const r = (R.REC ? R.REC.reqs() : []).find((x) => x.id === id); if (!r || (r.kind !== 'atelier' && r.kind !== 'plate')) return;
     const a = r.atl || {}, pl = a.plate;
     const rows = r.kind === 'plate' && pl ? [['نوشته', `«${pl.text}»${pl.text2 && pl.style === 'plate' ? ' / «' + pl.text2 + '»' : ''}`], ['فونت', a.font || pl.font], ['شکل', pl.style === 'plate' ? `روی پلاک (${(A.shapeOf(pl.shape) || {}).n || pl.shape})، ${pl.mode === 'raised' ? 'برجسته' : 'حکاکی'}${pl.rim ? '، با حاشیه' : ''}` : 'فقط نوشته (برش‌خورده)'], ['اندازه', `${fa(Math.round(a.wMM * 2) / 2)} × ${fa(Math.round(a.hMM * 2) / 2)} میلی‌متر، ضخامت ${fa(a.thick || 0.8)}`], ['وزن تقریبی', `پلاک ${fw(a.piece)} گرم${a.chainW ? '، زنجیر ' + fw(a.chainW) + ' گرم' : ''}`], ['قیمت تقریبی هنگام سفارش', tmn(a.price || 0) + ' تومان']]
+      : a.build ? (a.lines || []).map((l, i) => [i === 0 ? (a.build.t === 'wrist' ? 'دستبند' : 'آویز') : '‌', l]).concat([['قیمت تقریبی هنگام سفارش', tmn(a.price || 0) + ' تومان']])
       : (a.gems && a.gems.length ? a.gems.map((g) => [a.gems.length > 1 ? g.n : 'نگین', g.name]).concat(a.cut ? [['تراش نگین', a.cut.n]] : []) : [['نگین', r.stone || '—']]).concat([['زنجیر', r.chain || '—'], ['رنگ طلا', r.metal], ['قیمت تقریبی هنگام سفارش', tmn(a.price || 0) + ' تومان']]);
-    const html = `<div id="atl-reqc" style="margin-bottom:16px">${card(r.kind === 'plate' ? 'پلاک طراحی‌شده در آتلیه' : 'ساخته‌شده در آتلیه با انتخاب مشتری', 'پیش‌نمایشی که مشتری هنگام سفارش دید', `<div class="atl-rq">${(r.photos || [])[0] ? `<img src="${r.photos[0]}" alt="پیش‌نمایش طرح" data-act="zoom" data-src="${r.photos[0]}">` : ''}<dl class="specs">${rows.filter(([, v]) => v && v !== '—').map(([k, v]) => `<dt>${k}</dt><dd>${esc(v)}</dd>`).join('')}</dl></div>${r.kind === 'plate' ? noteBox('اندازه و وزن از خود طرح به میلی‌متر حساب شده‌اند. برای ساخت، همین نوشته و فونت را در نرم‌افزار طراحی پیاده کنید و طرح نهایی را برای تأیید مشتری بفرستید.') : ''}`)}</div>`;
+    const html = `<div id="atl-reqc" style="margin-bottom:16px">${card(r.kind === 'plate' ? 'پلاک طراحی‌شده در آتلیه' : a.build ? (a.build.t === 'wrist' ? 'دستبند ساخته‌شده در سازنده' : 'گردنبند ساخته‌شده در سازنده') : 'ساخته‌شده در آتلیه با انتخاب مشتری', 'پیش‌نمایشی که مشتری هنگام سفارش دید', `<div class="atl-rq">${(r.photos || [])[0] ? `<img src="${r.photos[0]}" alt="پیش‌نمایش طرح" data-act="zoom" data-src="${r.photos[0]}">` : ''}<dl class="specs">${rows.filter(([, v]) => v && v !== '—').map(([k, v]) => `<dt>${k}</dt><dd>${esc(v)}</dd>`).join('')}</dl></div>${r.kind === 'plate' ? noteBox('اندازه و وزن از خود طرح به میلی‌متر حساب شده‌اند. برای ساخت، همین نوشته و فونت را در نرم‌افزار طراحی پیاده کنید و طرح نهایی را برای تأیید مشتری بفرستید.') : ''}`)}</div>`;
     stick(() => { const pg = $('#page'); if (pg && !$('#atl-reqc')) pg.insertAdjacentHTML('afterbegin', html); });
   };
   /* the panel's editors redraw their page; keep an added block after every redraw */
@@ -500,6 +591,9 @@ ${ch.kind === 'pearl' ? `<label class="f"><span class="fl">اندازه‌ی د�
 .atl-slc{display:flex;flex-wrap:wrap;gap:6px}
 .atl-sch{min-width:34px;height:32px;padding:0 8px;border:1px solid var(--line);border-radius:999px;background:#fff;font:inherit;font-size:12.5px;color:var(--ink-2);cursor:pointer}
 .atl-sch.on{background:#E0007A;border-color:#E0007A;color:#fff}
+.atl-det{display:flex;align-items:center;gap:12px;flex-wrap:wrap}
+.atl-det .btn svg{width:17px;height:17px}
+.atl-det .fh{flex:1;min-width:220px;margin:0}
 .atl-cutbox{display:flex;flex-direction:column;gap:12px;padding-top:6px;border-top:1px dashed var(--line)}
 .atl-cic{color:var(--ink)}
 .atl-cr{grid-template-columns:34px repeat(2,minmax(0,1fr))}

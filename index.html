@@ -1862,7 +1862,8 @@ const saveBag = () => { store.set('bag', bag); counts(); };
 function counts() {
   const n = bagCount();
   document.querySelectorAll('[data-bag-count]').forEach((el) => { el.textContent = n ? fa(n) : ''; });
-  document.querySelectorAll('[data-wish-count]').forEach((el) => { el.textContent = wish.length ? fa(wish.length) : ''; });
+  const nw = wish.length + (window.ATLS && ATLS.nDesigns ? ATLS.nDesigns() : 0); /* saved designs count with the wishlist */
+  document.querySelectorAll('[data-wish-count]').forEach((el) => { el.textContent = nw ? fa(nw) : ''; });
 }
 const buzz = () => { try { if (navigator.vibrate) navigator.vibrate(8); } catch (e) {} };
 
@@ -2265,15 +2266,15 @@ function placeOrder(f) {
 }
 let justOrdered = null;
 const wishView = () => {
-  const items = wish.map(byId).filter(Boolean);
-  return items.length ? `<div class="page-head wrap"><h1>علاقه‌مندی‌ها</h1><span class="kick" style="font-weight:400">${fa(items.length)} قطعه</span></div><div class="wrap grid">${items.map((p) => pcard(p, { rm: true })).join('')}</div>`
+  const items = wish.map(byId).filter(Boolean), dz = window.ATLS && ATLS.designsBlock ? ATLS.designsBlock() : '', nd = window.ATLS && ATLS.nDesigns ? ATLS.nDesigns() : 0;
+  return items.length || dz ? `<div class="page-head wrap"><h1>علاقه‌مندی‌ها</h1><span class="kick" style="font-weight:400">${[items.length && fa(items.length) + ' قطعه', nd && fa(nd) + ' طرح'].filter(Boolean).join('، ')}</span></div>${dz}${items.length ? `${dz ? '<h2 class="t-sec wrap atl-wh">قطعه‌ها</h2>' : ''}<div class="wrap grid">${items.map((p) => pcard(p, { rm: true })).join('')}</div>` : ''}`
     : `<div class="page-head wrap"><h1>علاقه‌مندی‌ها</h1></div>${empty('هنوز قطعه‌ای را نشان نکرده‌اید. روی قلب کنار هر قطعه بزنید.', '#shop', 'خرید کنید')}`;
 };
 const accountView = () => `<div class="page-head wrap"><h1>حساب من</h1></div>
 <div class="wrap" style="padding-bottom:16px">
 ${accHead()}
 <h2 class="sh">خرید</h2><div class="list">
-${lrow('سفارش‌های من', { href: '#orders', icon: I.box })}${lrow('علاقه‌مندی‌ها', { href: '#wish', icon: I.heartS, extra: wish.length ? `<span class="cnt">${fa(wish.length)}</span>` : '' })}${me() ? lrow('اطلاعات حساب و نشانی', { href: '#profile', icon: I.home }) + lrow('خروج از حساب', { act: 'logout', icon: I.out }) : ''}
+${lrow('سفارش‌های من', { href: '#orders', icon: I.box })}${lrow('علاقه‌مندی‌ها', { href: '#wish', icon: I.heartS, extra: wish.length ? `<span class="cnt">${fa(wish.length)}</span>` : '' })}${window.ATLS && ATLS.nDesigns ? lrow('طرح‌های من', { href: '#designs', icon: I.spark, extra: ATLS.nDesigns() ? `<span class="cnt">${fa(ATLS.nDesigns())}</span>` : '' }) : ''}${me() ? lrow('اطلاعات حساب و نشانی', { href: '#profile', icon: I.home }) + lrow('خروج از حساب', { act: 'logout', icon: I.out }) : ''}
 </div>
 <h2 class="sh">گالری رستا</h2><div class="list">
 ${lrow('سفارش اختصاصی', { href: '#bespoke', icon: I.pen })}${pageOf('size-guide') ? lrow(esc(pageOf('size-guide').title), { href: '#size-guide', icon: I.ruler }) : ''}${lrow('تماس با گالری', { href: '#visit', icon: I.chat })}
@@ -3715,7 +3716,7 @@ $('#foot-cols').innerHTML = [
 ].map(([t, links]) => [t, links.filter(([, hh]) => !hh.startsWith('#page-') || pageOf(hh.slice(6)))]).filter(([, links]) => links.length).map(([t, links]) => `<details ${app.matches ? '' : 'open'}><summary>${t}</summary><div class="in">${links.map(([n, hh]) => `<a href="${hh}">${n}</a>`).join('')}</div></details>`).join('');
 
 /* ---------- the atelier (assets/js/atelier-store.js) builds on these ---------- */
-window.RASTA = { fa, esc, I, money, tmn, fw, banHTML, abar, pcard, pboxHTML, metalName, catHref, cms, openSheet, closeSheet, toast, buzz, otpStart, logIn, session, me, phFa, normPh, allReqs, putReqs, store, app, reduced, pzKind, rerender: () => rerender(),
+window.RASTA = { counts, empty, fa, esc, I, money, tmn, fw, banHTML, abar, pcard, pboxHTML, metalName, catHref, cms, openSheet, closeSheet, toast, buzz, otpStart, logIn, session, me, phFa, normPh, allReqs, putReqs, store, app, reduced, pzKind, rerender: () => rerender(),
   get pdpVi() { return pdpVi; }, get pdpPid() { return pdpPid; }, get cur() { return cur; }, setSent(id) { justSent = id; }, setNew(ph) { newAcct = ph; } };
 addEventListener('hashchange', onNav);
 app.addEventListener('change', () => { if (cur) route(cur, 0); });
