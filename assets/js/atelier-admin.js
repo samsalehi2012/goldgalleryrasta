@@ -234,13 +234,18 @@ ${card('صفحه‌ی آتلیه', 'در فروشگاه: منوی بالا و ص
     const p = prod(id), c = C0(), it0 = (c.items || {})[id];
     if (!p || !it0) { head('آتلیه', ['atelier', 'آتلیه']); show(empty('این قطعه در آتلیه نیست.', '', '<a class="btn o" href="#atelier">قطعه‌های آتلیه</a>')); return; }
     const g0 = it0.gems ? clone(it0.gems) : null;
-    const d0 = { on: !!it0.on, sOn: !!(it0.stone || it0.gems), cOn: !!it0.chain, mOn: !!(it0.metal && it0.metal.recolor),
+    const d0 = { on: !!it0.on, sOn: !!(it0.stone || it0.gems), cOn: !!it0.chain, cEnds: !!(it0.chain && Array.isArray(it0.chain.ends)), mOn: !!(it0.metal && it0.metal.recolor),
       mode: it0.gems ? 'gems' : it0.stone ? 'region' : 'gems',
       stone: clone(it0.stone || { region: [], opts: [{ s: 'brilliant', c: 'white', add: 0, def: 1 }] }),
       gems: Object.assign({ slots: [], groups: [{ n: 'نگین', slots: [], src: 'clear', opts: [{ s: 'brilliant', c: 'white', add: 0, def: 1 }] }], bz: 1.17, cutSlot: 0, cuts: [] }, g0 || {}),
       cutOn: !!(g0 && g0.cuts && g0.cuts.length),
       area: clone((it0.metal && it0.metal.area) || []),
-      chain: clone(it0.chain || { cut: [], bail: null, scale: 1, opts: [{ k: 'orig', add: 0, dw: 0, def: 1 }] }) };
+      chain: clone(it0.chain || { cut: [], bail: null, scale: 1, opts: [{ k: 'orig', add: 0, dw: 0, def: 1 }] }),
+      mimgs: clone((it0.metal && it0.metal.imgs) || {}) };
+    /* photos of whole combinations: saved by stone, colour and kind; edited by place in each list */
+    { const gl = it0.gems ? it0.gems.groups.map((g) => g.opts) : it0.stone ? [it0.stone.opts] : [], cl = (it0.gems && it0.gems.cuts) || [], hl = (it0.chain && it0.chain.opts) || [];
+      const at = (l, f) => Math.max(0, l.findIndex(f));
+      d0.photos = (it0.photos || []).map((f) => ({ g: gl.map((l, gi) => at(l, (o) => f.g && f.g[gi] && o.s === f.g[gi].s && o.c === f.g[gi].c)), cut: at(cl, (c) => c.k === f.cut), chain: at(hl, (o) => o.k === f.chain), metal: f.metal || p.metal, img: f.img })); }
     if (!d0.gems.cuts.length) d0.gems.cuts = [{ k: 'round', add: 0, def: 1 }, { k: 'oval', add: 0 }, { k: 'square', add: 0 }, { k: 'heart', add: 0 }];
     head(p.name, ['atelier', 'آتلیه'], `${storeLink('p-' + p.id)}<button class="btn bad sm" type="button" data-act="atl-rm" data-id="${p.id}">${I.trash || ''}برداشتن از آتلیه</button>`);
     const src = pimg(p), stones = c.stones, chains = c.chains, cutsC = c.cuts || A.CUTS_DEF, white = p.metal === 'sefid';
@@ -261,6 +266,16 @@ ${card('صفحه‌ی آتلیه', 'در فروشگاه: منوی بالا و ص
       const line = (pts, col, w, dash) => { x.setLineDash(dash || []); x.beginPath(); pts.forEach((p, i) => { const [a, b] = P(p); if (i) x.lineTo(a, b); else x.moveTo(a, b); }); x.closePath(); x.lineWidth = w + 1.8; x.strokeStyle = 'rgba(255,255,255,.92)'; x.stroke(); x.lineWidth = w; x.strokeStyle = col; x.stroke(); x.setLineDash([]); };
       line(ol, '#E0007A', 1.6); line(bp, '#1F6FEB', 2, [9, 6]);
     }
+    /* «عکس واقعی ترکیب‌ها»: for the combinations customers ask for most, a real photo shown when the choice matches exactly */
+    const photosCard = (d) => {
+      const gl = d.sOn ? (d.mode === 'gems' ? d.gems.groups.map((g) => ({ n: g.n || 'نگین', opts: g.opts })) : [{ n: 'نگین', opts: d.stone.opts }]) : [];
+      const cl = d.sOn && d.mode === 'gems' && d.cutOn ? d.gems.cuts || [] : [], hl = d.cOn ? d.chain.opts : [], ms = d.mOn ? p.metals || [p.metal] : [p.metal];
+      if (!gl.length && !cl.length && hl.length < 2 && ms.length < 2) return '';
+      const rows = (d.photos || []).map((f, i) => `<div class="atl-phr"><div class="atl-phs">${gl.map((g, gi) => fSel(gl.length > 1 ? g.n : 'نگین', `photos.${i}.g.${gi}`, f.g[gi] || 0, g.opts.map((o, k) => [k, optLabel(o)]), { t: 'n' })).join('')}
+${cl.length ? fSel('تراش', `photos.${i}.cut`, f.cut || 0, cl.map((c, k) => [k, (cutsC.find((x) => x.k === c.k) || {}).n || c.k]), { t: 'n' }) : ''}${hl.length > 1 ? fSel('زنجیر', `photos.${i}.chain`, f.chain || 0, hl.map((o, k) => [k, o.k === 'orig' ? 'زنجیر خود قطعه' : (chains.find((x) => x.k === o.k) || {}).n || o.k]), { t: 'n' }) : ''}${ms.length > 1 ? fSel('رنگ طلا', `photos.${i}.metal`, f.metal || p.metal, ms.map((m) => [m, 'طلای ' + metalN(m)])) : ''}</div>
+<div class="atl-phb">${oneImg('عکس همین ترکیب', `photos.${i}.img`, f.img, '')}${f.img ? '' : '<span class="chip st-warn">بدون عکس ذخیره نمی‌شود</span>'}<button class="ib" type="button" data-act="atl-ph-rm" data-i="${i}" aria-label="حذف">${I.trash || '×'}</button></div></div>`).join('');
+      return card('عکس واقعی ترکیب‌ها', 'اختیاری؛ هر جا عکس واقعی داشته باشید همان نشان داده می‌شود', `<div class="stack">${noteBox('برای ترکیب‌هایی که مشتری زیاد می‌خواهد (مثلاً قلب + یاقوت سرخ + طلای رز) اگر از خود قطعه عکس دارید، اینجا بگذارید؛ وقتی مشتری دقیقاً همین ترکیب را انتخاب کند همین عکس نشان داده می‌شود. ترکیب‌های دیگر مثل حالا روی عکس اصلی ساخته می‌شوند. عکس تک‌گزینه‌ها (یک نگین، یک تراش، یک زنجیر، یک رنگ طلا) کنار همان گزینه است. بهترین عکس: همان زاویه و اندازه‌ی عکس اصلی، روی زمینه‌ی سفید.')}<div class="atl-ol">${rows}<button class="btn o sm" type="button" data-act="atl-ph-add" style="align-self:flex-start">${I.plus || ''}افزودن عکس ترکیب</button></div></div>`);
+    };
     const optRow = (o, path, i, act, data, many) => { const S = stones.find((x) => x.k === o.s) || stones[0], col = (S.colors || []).find((x) => x.k === o.c) || S.colors[0];
       return `<div class="atl-or${o.def ? ' def' : ''}"><span class="sw-g">${gem(col && col.c)}</span>
 ${fSel('نگین', `${path}.${i}.s`, o.s, stones.map((x) => [x.k, x.n]))}${fSel('رنگ', `${path}.${i}.c`, o.c, (S.colors || []).map((x) => [x.k, x.n]))}
@@ -269,7 +284,7 @@ ${fIn('اختلاف قیمت', `${path}.${i}.add`, o.add, { t: 'n', unit: 'تو�
 <details class="atl-own"${o.img ? ' open' : ''}><summary>عکس واقعی همین گزینه <span class="mute small">(اختیاری)</span></summary>${oneImg('', `${path}.${i}.img`, o.img, 'اگر از قطعه با این نگین عکس دارید بگذارید؛ همان نمایش داده می‌شود. وگرنه نگین روی عکس اصلی عوض می‌شود.')}</details></div>`; };
     editor({
       data: d0,
-      re: /^(sOn|cOn|mOn|mode|cutOn|stone\.opts\.\d+\.s|gems\.groups\.\d+\.(opts\.\d+\.s|src)|gems\.cuts\.\d+\.k|chain\.opts\.\d+\.k)$/,
+      re: /^(sOn|cOn|cEnds|mOn|mode|cutOn|stone\.opts\.\d+\.s|gems\.groups\.\d+\.(opts\.\d+\.s|src)|gems\.cuts\.\d+\.k|chain\.opts\.\d+\.k)$/,
       view: (d) => {
         const G = d.gems, nS = (G.slots || []).length;
         const sRows = d.stone.opts.map((o, i) => optRow(o, 'stone.opts', i, 'atl-o', 'data-g="stone"', d.stone.opts.length > 1)).join('');
@@ -277,7 +292,8 @@ ${fIn('اختلاف قیمت', `${path}.${i}.add`, o.add, { t: 'n', unit: 'تو�
 <div class="f"><span class="fl">نگین‌های این گروه روی عکس</span>${nS ? `<div class="atl-slc">${G.slots.map((q, si) => `<button type="button" class="atl-sch${(g.slots || []).includes(si) ? ' on' : ''}" data-act="atl-gslot" data-gi="${gi}" data-s="${si}" aria-pressed="${(g.slots || []).includes(si)}">${fa(si + 1)}</button>`).join('')}</div><small class="fh">نگینی که اینجا بزنید از گروه دیگر به این گروه می‌آید.</small>` : '<small class="fh">اول روی عکس، وسط نگین‌ها را بزنید.</small>'}</div>
 <div class="atl-ol"><span class="fl">گزینه‌ها</span>${g.opts.map((o, i) => optRow(o, `gems.groups.${gi}.opts`, i, 'atl-go', `data-gi="${gi}"`, g.opts.length > 1)).join('')}<button class="btn o sm" type="button" data-act="atl-go-add" data-gi="${gi}" style="align-self:flex-start">${I.plus || ''}افزودن نگین</button></div></div>`).join('');
         const cutRows = (G.cuts || []).map((cu, i) => `<div class="atl-or atl-cr${cu.def ? ' def' : ''}"><span class="sw-g atl-cic">${A.cutSvg(cu.k, 30)}</span>${fSel('تراش', `gems.cuts.${i}.k`, cu.k, cutsC.map((x) => [x.k, x.n]))}${fIn('اختلاف قیمت', `gems.cuts.${i}.add`, cu.add, { t: 'n', unit: 'تومان', im: 'numeric', hint: 'نگین و قاب تازه' })}
-<div class="atl-oe">${cu.def ? '<span class="chip st-ok">همان عکس</span>' : `<button class="btn g sm" type="button" data-act="atl-cu-def" data-i="${i}">همان عکس است</button>`}<span class="mute small" data-atl-pr="cut:${i}"></span><button class="ib" type="button" data-act="atl-cu-rm" data-i="${i}" aria-label="حذف تراش"${G.cuts.length > 1 ? '' : ' disabled'}>${I.trash || '×'}</button></div></div>`).join('');
+<div class="atl-oe">${cu.def ? '<span class="chip st-ok">همان عکس</span>' : `<button class="btn g sm" type="button" data-act="atl-cu-def" data-i="${i}">همان عکس است</button>`}<span class="mute small" data-atl-pr="cut:${i}"></span><button class="ib" type="button" data-act="atl-cu-rm" data-i="${i}" aria-label="حذف تراش"${G.cuts.length > 1 ? '' : ' disabled'}>${I.trash || '×'}</button></div>
+<details class="atl-own"${cu.img ? ' open' : ''}><summary>عکس واقعی همین تراش <span class="mute small">(اختیاری)</span></summary>${oneImg('', `gems.cuts.${i}.img`, cu.img, 'اگر از قطعه با این تراش عکس دارید بگذارید؛ همان نمایش داده می‌شود. وگرنه نگین و قاب روی عکس اصلی به این تراش درمی‌آیند.')}</details></div>`).join('');
         const cRows = d.chain.opts.map((o, i) => { const ch = chains.find((x) => x.k === o.k);
           return `<div class="atl-or${o.def ? ' def' : ''}"><span class="sw-g atl-cth">${o.k === 'orig' ? `<img src="${src}" alt="">` : ch ? `<img src="${IMG(ch.src)}" alt="">` : ''}</span>
 ${fSel('زنجیر', `chain.opts.${i}.k`, o.k, [['orig', 'زنجیر خود قطعه']].concat(chains.map((x) => [x.k, x.n])))}
@@ -291,7 +307,9 @@ ${fIn('اختلاف وزن', `chain.opts.${i}.dw`, o.dw, { t: 'n', unit: 'گرم
               + (R.ED.draft.cutOn && st.sel === (+G.cutSlot || 0) ? (Array.isArray(G.bzo) ? b('bzuni', IC.redo + 'قاب یکنواخت') : b('bzfree', IC.poly + 'دور قاب آزاد')) + b('bzphoto', IC.spark + 'ضخامت قاب از روی عکس') : ''); },
           onAdd: (k) => { const gs = R.ED.draft.gems.groups, gi = Math.min(gs.length - 1, Math.max(0, MK['gm-' + id].grp || 0)); gs[gi].slots = (gs[gi].slots || []).concat(k); },
           onDel: (k) => { const g = R.ED.draft.gems; g.groups.forEach((x) => { x.slots = (x.slots || []).filter((v) => v !== k).map((v) => (v > k ? v - 1 : v)); }); if (+g.cutSlot === k) { g.cutSlot = 0; delete g.bzo; } else if (+g.cutSlot > k) { g.cutSlot = +g.cutSlot - 1; g.bzs = g.cutSlot; } } };
-        MKL['ch-' + id] = { layers: [{ k: 'chain.cut', type: 'poly', n: 'دور آویز', c: '#E0007A' }, { k: 'chain.bail', type: 'point', n: 'جای زنجیر', c: '#1F6FEB' }], onChange: pvSchedule };
+        if (d.cOn && d.cEnds && !Array.isArray(d.chain.ends)) { const cu = d.chain.cut || [], xs = cu.map((v) => v[0]), ys = cu.map((v) => v[1]); d.chain.ends = cu.length > 2 ? [[Math.min(...xs), Math.min(...ys)], [Math.max(...xs), Math.min(...ys)]] : [[0.4, 0.75], [0.6, 0.75]]; }
+        if (!d.cEnds && d.chain.ends) delete d.chain.ends;
+        MKL['ch-' + id] = { layers: [{ k: 'chain.cut', type: 'poly', n: 'دور آویز', c: '#E0007A' }].concat(d.cEnds ? [{ k: 'chain.ends.0', type: 'point', n: 'سر چپ زنجیر', c: '#1F6FEB' }, { k: 'chain.ends.1', type: 'point', n: 'سر راست زنجیر', c: '#0A9D58' }] : [{ k: 'chain.bail', type: 'point', n: 'جای زنجیر', c: '#1F6FEB' }]), onChange: pvSchedule };
         MKL['mt-' + id] = { layers: [{ k: 'area', type: 'polys', n: 'دور فلز', c: '#B8860B' }], onChange: pvSchedule };
         const gemsUI = `${guideBox(nS > 0)}<div class="atl-det"><button class="btn o sm" type="button" data-act="atl-detect" data-id="${p.id}">${IC.spark}پیدا کردن خودکار نگین‌ها</button><small class="fh">نگین‌های رنگی، نگین‌های بی‌رنگ بین آن‌ها در ردیف، و نگین گرد در قاب پیدا می‌شوند؛ بعد اندازه‌ها را با بزرگ‌نمایی بررسی کنید.</small></div>
 ${marker('gm-' + id, src, MKL['gm-' + id].layers, 'روی وسط هر نگین بزنید تا دایره‌اش گذاشته شود؛ دایره را بکشید تا جابه‌جا شود و دو دسته‌ی کنارش را بکشید تا اندازه‌اش با لبه‌ی نگین یکی شود (نگین‌های کج‌دیده بیضی‌اند). برای عوض کردن، نگین واقعی دیگری از همین عکس در جای نگین گذاشته می‌شود یا رنگ خود نگین عوض می‌شود.')}
@@ -306,11 +324,12 @@ ${card('این قطعه در آتلیه', '', `<div class="stack">${fSw('گزی�
 ${card('نگین', 'مشتری نوع و رنگ نگین (و تراش آن) را انتخاب می‌کند', `<div class="stack">${fSw('انتخاب نگین', 'sOn', d.sOn, 'برای قطعه‌های نگین‌دار')}${d.sOn ? `${fSeg('روش', 'mode', d.mode, [['gems', 'هر نگین جدا'], ['region', 'ناحیه‌ی نگین‌های ریز']])}<small class="fh" style="margin-top:-6px">${d.mode === 'gems' ? 'برای نگین‌های درشت و شمردنی (تک‌نگین، ردیفی): هر نگین جدا علامت می‌خورد، نگین‌ها گروه‌بندی می‌شوند و تراش هم عوض می‌شود.' : 'برای ردیف یا خوشه‌ای از نگین‌های ریز بی‌رنگ: دور همه یک یا چند ناحیه کشیده می‌شود و رنگ همه با هم عوض می‌شود.'}</small>
 ${d.mode === 'gems' ? gemsUI : `${marker('st-' + id, src, MKL['st-' + id].layers, 'دور جایی که نگین‌ها هستند یک یا چند ناحیه بکشید (روی عکس بزنید؛ برای بستن روی نقطه‌ی اول بزنید). فقط نگین‌های بی‌رنگ داخل ناحیه رنگ می‌گیرند و طلا دست نمی‌خورد. «نمایش نگین‌ها» را بزنید تا ببینید کدام نقطه‌ها رنگ می‌گیرند.')}
 <div class="atl-ol"><span class="fl">گزینه‌ها</span>${sRows}<button class="btn o sm" type="button" data-act="atl-o-add" data-g="stone" style="align-self:flex-start">${I.plus || ''}افزودن نگین</button></div>`}` : ''}</div>`)}
-${card('زنجیر', 'مشتری زنجیر آویز را عوض می‌کند', `<div class="stack">${fSw('انتخاب زنجیر', 'cOn', d.cOn, isPendant(p) ? 'برای پلاک و گردنبند' : 'بیشتر برای پلاک و گردنبند')}${d.cOn ? `${marker('ch-' + id, src, MKL['ch-' + id].layers, '«دور آویز»: دور خود پلاک (بدون زنجیر بالای آن) خط بکشید. «جای زنجیر»: جایی بزنید که زنجیر از آویز رد می‌شود. زمینه‌ی سفید خودکار برداشته می‌شود.')}
+${card('زنجیر', 'مشتری زنجیر آویز را عوض می‌کند', `<div class="stack">${fSw('انتخاب زنجیر', 'cOn', d.cOn, isPendant(p) ? 'برای پلاک و گردنبند' : 'بیشتر برای پلاک و گردنبند')}${d.cOn ? `${fSw('زنجیر از دو سر قطعه وصل است', 'cEnds', d.cEnds, 'برای گردنبند میله‌ای، لبخند، گره یا دانه که زنجیر از دو طرف به آن می‌رسد')}${marker('ch-' + id, src, MKL['ch-' + id].layers, d.cEnds ? '«دور آویز»: دور خود قطعه (بدون زنجیر) خط بکشید. «سر چپ» و «سر راست»: دو جایی را بزنید که زنجیر به دو سر قطعه می‌رسد. زمینه‌ی سفید خودکار برداشته می‌شود.' : '«دور آویز»: دور خود پلاک (بدون زنجیر بالای آن) خط بکشید. «جای زنجیر»: جایی بزنید که زنجیر از آویز رد می‌شود. زمینه‌ی سفید خودکار برداشته می‌شود.')}
 ${fIn('وزن خود آویز، بدون زنجیر', 'chain.pw', d.chain.pw, { t: 'n', unit: 'گرم', im: 'decimal', hint: 'برای سازنده‌ی گردنبند و دستبند؛ وزن زنجیر از طول انتخابی حساب می‌شود' })}
 <label class="f"><span class="fl">اندازه‌ی زنجیر نسبت به آویز <span class="mute small" id="atl-scv">${fa(Math.round((+d.chain.scale || 1) * 100))}٪</span></span><input type="range" min="0.6" max="1.6" step="0.02" value="${+d.chain.scale || 1}" data-f="chain.scale" data-t="n"></label>
 <div class="atl-ol"><span class="fl">گزینه‌ها</span>${cRows}<button class="btn o sm" type="button" data-act="atl-o-add" data-g="chain" style="align-self:flex-start">${I.plus || ''}افزودن زنجیر</button></div>` : ''}</div>`)}
-${card('رنگ طلا', '', `<div class="stack">${fSw('رنگ طلا روی عکس عوض شود', 'mOn', d.mOn, `رنگ‌های مجاز همین قطعه در «محصولات»: ${(p.metals || [p.metal]).map(metalN).join('، ')}`)}${d.mOn ? (white ? `${noteBox('عکس این قطعه طلای سفید است: طلای زرد و رز روی همان عکس ساخته می‌شود و رنگشان از عکس‌های طلای زرد و رز خود فروشگاه اندازه گرفته شده است. دور خود قطعه (بدون سایه و انعکاس زیر آن) ناحیه بکشید؛ فقط داخل آن رنگ می‌گیرد و نگین‌ها دست نمی‌خورند.')}${guideBoxM()}${marker('mt-' + id, src, MKL['mt-' + id].layers, 'دور فلز قطعه را با چند نقطه بکشید؛ برای بستن روی نقطه‌ی اول بزنید.')}` : noteBox('رنگ طلای عکس (زرد یا رز) روی همان عکس به رنگی که مشتری انتخاب می‌کند برده می‌شود؛ نگین و مروارید و زمینه دست نمی‌خورند.')) : ''}<a class="btn o sm" href="#p-${p.id}" style="align-self:flex-start">رنگ‌های مجاز در صفحه‌ی محصول</a></div>`)}
+${card('رنگ طلا', '', `<div class="stack">${fSw('رنگ طلا روی عکس عوض شود', 'mOn', d.mOn, `رنگ‌های مجاز همین قطعه در «محصولات»: ${(p.metals || [p.metal]).map(metalN).join('، ')}`)}${d.mOn ? (white ? `${noteBox('عکس این قطعه طلای سفید است: طلای زرد و رز روی همان عکس ساخته می‌شود و رنگشان از عکس‌های طلای زرد و رز خود فروشگاه اندازه گرفته شده است. دور خود قطعه (بدون سایه و انعکاس زیر آن) ناحیه بکشید؛ فقط داخل آن رنگ می‌گیرد و نگین‌ها دست نمی‌خورند.')}${guideBoxM()}${marker('mt-' + id, src, MKL['mt-' + id].layers, 'دور فلز قطعه را با چند نقطه بکشید؛ برای بستن روی نقطه‌ی اول بزنید.')}` : noteBox('رنگ طلای عکس (زرد یا رز) روی همان عکس به رنگی که مشتری انتخاب می‌کند برده می‌شود؛ نگین و مروارید و زمینه دست نمی‌خورند.')) : ''}${d.mOn ? (p.metals || [p.metal]).filter((m) => m !== p.metal).map((m) => `<details class="atl-own"${d.mimgs[m] ? ' open' : ''}><summary>عکس واقعی همین قطعه در طلای ${metalN(m)} <span class="mute small">(اختیاری)</span></summary>${oneImg('', `mimgs.${m}`, d.mimgs[m], `اگر از همین قطعه در طلای ${metalN(m)} عکس دارید (همان زاویه، زمینه‌ی سفید) بگذارید؛ برای این رنگ همان نشان داده می‌شود.`)}</details>`).join('') : ''}<a class="btn o sm" href="#p-${p.id}" style="align-self:flex-start">رنگ‌های مجاز در صفحه‌ی محصول</a></div>`)}
+${photosCard(d)}
 </div><div class="col atl-side">
 ${card('پیش‌نمایش', 'همان چیزی که مشتری می‌بیند', `<div class="atl-pvim"><img src="${src}" alt=""><canvas id="atl-pv" aria-hidden="true"></canvas><span class="atl-spin" id="atl-spin"></span></div>
 <div class="stack" style="margin-top:12px">${d.sOn && d.mode === 'region' ? `<label class="f"><span class="fl">نگین</span><select id="atl-pv-s">${d.stone.opts.map((o, i) => `<option value="${i}"${i === pv.stone ? ' selected' : ''}>${esc(optLabel(o))}</option>`).join('')}</select></label>` : ''}
@@ -325,7 +344,8 @@ ${d.mOn ? `<label class="f"><span class="fl">رنگ طلا</span><select id="atl
         const fix = (o) => Object.assign(o, { add: +o.add || 0, dw: +o.dw || 0 });
         const c2 = C0(), it = { on: d.on ? 1 : 0, metal: { recolor: d.mOn ? 1 : 0 } };
         if (d.mOn && white && (d.area || []).some((pl) => pl.length > 2)) it.metal.area = d.area.filter((pl) => pl.length > 2);
-        if (d.mOn && white && !it.metal.area) return { err: 'برای رنگ طلا، دور فلز قطعه را روی عکس ناحیه بکشید.' };
+        const mimgs = {}; (p.metals || []).forEach((m) => { if (m !== p.metal && d.mimgs && d.mimgs[m]) mimgs[m] = d.mimgs[m]; }); if (d.mOn && Object.keys(mimgs).length) it.metal.imgs = mimgs;
+        if (d.mOn && white && !it.metal.area && (p.metals || []).some((m) => m !== p.metal && !mimgs[m])) return { err: 'برای رنگ طلا، دور فلز قطعه را روی عکس ناحیه بکشید (یا برای هر رنگ عکس واقعی بگذارید).' };
         if (d.sOn && d.mode === 'gems') {
           const G = d.gems, n = (G.slots || []).length;
           if (!n) return { err: 'روی عکس، وسط نگین‌ها را بزنید تا دایره‌شان گذاشته شود.' };
@@ -340,18 +360,28 @@ ${d.mOn ? `<label class="f"><span class="fl">رنگ طلا</span><select id="atl
           if (!(d.stone.region || []).some((pl) => pl.length > 2) && d.stone.opts.some((o) => !o.def && !o.img)) return { err: 'دور نگین‌ها روی عکس ناحیه بکشید؛ بدون آن رنگ نگین عوض نمی‌شود.' };
           it.stone = { region: d.stone.region || [], opts: d.stone.opts.map(fix) }; if (!it.stone.opts.some((o) => o.def)) it.stone.opts[0].def = 1;
         }
+        const ends = d.cEnds && Array.isArray(d.chain.ends) && d.chain.ends.length === 2 && d.chain.ends.every(Array.isArray) ? d.chain.ends : null;
+        if (ends) d.chain.bail = [(ends[0][0] + ends[1][0]) / 2, (ends[0][1] + ends[1][1]) / 2];
         if (d.cOn && d.chain.opts.some((o) => o.k !== 'orig' && !o.img) && (!(d.chain.cut || []).length || !d.chain.bail)) return { err: 'دور آویز را بکشید و جای زنجیر را روی عکس بزنید.' };
-        if (d.cOn) { it.chain = { cut: d.chain.cut || [], bail: d.chain.bail, scale: +d.chain.scale || 1, pw: +d.chain.pw || 0, opts: d.chain.opts.map(fix) }; if (!it.chain.opts.some((o) => o.def)) it.chain.opts[0].def = 1; }
+        if (d.cOn) { it.chain = { cut: d.chain.cut || [], bail: d.chain.bail, scale: +d.chain.scale || 1, pw: +d.chain.pw || 0, opts: d.chain.opts.map(fix) }; if (ends) it.chain.ends = ends; if (!it.chain.opts.some((o) => o.def)) it.chain.opts[0].def = 1; }
+        const ph = photosOut(d); if (ph.length) it.photos = ph;
         c2.items[id] = it; saveAll(c2);
         return { msg: d.on ? 'ذخیره شد؛ گزینه‌ها در صفحه‌ی قطعه دیده می‌شوند.' : 'ذخیره شد (هنوز در فروشگاه خاموش است).' };
       }
     });
+    /* combination photos as saved: each group's stone and colour, the cut's and chain's kind, the gold colour */
+    function photosOut(d) {
+      const gl = d.sOn ? (d.mode === 'gems' ? d.gems.groups.map((g) => g.opts) : [d.stone.opts]) : [], cl = d.sOn && d.mode === 'gems' && d.cutOn ? d.gems.cuts || [] : [], hl = d.cOn ? d.chain.opts : [];
+      return (d.photos || []).filter((f) => f && f.img).map((f) => ({ g: gl.map((l, gi) => { const o = l[+f.g[gi] || 0] || l[0]; return o ? { s: o.s, c: o.c } : null; }),
+        cut: cl.length ? (cl[+f.cut || 0] || cl[0]).k : '', chain: hl.length ? (hl[+f.chain || 0] || hl[0]).k : '', metal: d.mOn ? f.metal || p.metal : p.metal, img: f.img }));
+    }
     /* preview: the draft as the store will draw it */
     function draftItem(d) {
-      const it = { on: 1, metal: { recolor: d.mOn ? 1 : 0, area: d.area } };
+      const it = { on: 1, metal: { recolor: d.mOn ? 1 : 0, area: d.area, imgs: d.mimgs || {} }, photos: photosOut(d) };
       if (d.sOn && d.mode === 'gems') it.gems = Object.assign({}, d.gems, { cuts: d.cutOn ? d.gems.cuts : [] });
       else if (d.sOn) it.stone = { region: d.stone.region || [], opts: d.stone.opts };
-      if (d.cOn && (d.chain.cut || []).length > 2 && d.chain.bail) it.chain = { cut: d.chain.cut, bail: d.chain.bail, scale: +d.chain.scale || 1, opts: d.chain.opts };
+      const de = d.cEnds && Array.isArray(d.chain.ends) && d.chain.ends.length === 2 && d.chain.ends.every(Array.isArray) ? d.chain.ends : null;
+      if (d.cOn && (d.chain.cut || []).length > 2 && (d.chain.bail || de)) it.chain = Object.assign({ cut: d.chain.cut, bail: d.chain.bail || [(de[0][0] + de[1][0]) / 2, (de[0][1] + de[1][1]) / 2], scale: +d.chain.scale || 1, opts: d.chain.opts }, de ? { ends: de } : {});
       return it;
     }
     function pvSchedule() { clearTimeout(pvT); pvT = setTimeout(pvDraw, 120); const s2 = $('#atl-spin'); if (s2) s2.classList.add('on'); }
@@ -380,7 +410,11 @@ ${d.mOn ? `<label class="f"><span class="fl">رنگ طلا</span><select id="atl
   /* option rows: «همان عکس است», remove, add — for the area stones (data-g), a stone group (data-gi), cuts and chains */
   const optList = (b) => { const d = R.ED.draft; return b.dataset.gi != null ? d.gems.groups[+b.dataset.gi].opts : b.dataset.g === 'cuts' ? d.gems.cuts : d[b.dataset.g].opts; };
   const setDef = (list, i) => list.forEach((o, k) => { o.def = k === i ? 1 : 0; });
-  const rmOpt = (list, i) => { const was = list[i].def; list.splice(i, 1); if (was && list[0]) list[0].def = 1; };
+  const rmOpt = (list, i) => { const was = list[i].def; list.splice(i, 1); if (was && list[0]) list[0].def = 1; phShift(list, i); };
+  /* an option taken out of a list: combination photos that pointed past it move up one; one that pointed at it goes to the first */
+  const phShift = (list, i) => { const d = R.ED && R.ED.draft; if (!d || !d.photos) return;
+    const mv = (v) => (+v === i ? 0 : +v > i ? +v - 1 : +v);
+    d.photos.forEach((f) => { if (list === d.chain.opts) f.chain = mv(f.chain); else if (d.gems && list === d.gems.cuts) f.cut = mv(f.cut); else if (list === d.stone.opts && d.mode !== 'gems') f.g[0] = mv(f.g[0]); else (d.gems.groups || []).forEach((g, gi) => { if (g.opts === list) f.g[gi] = mv(f.g[gi]); }); }); };
   const nextStone = (list) => { const used = new Set(list.map((o) => o.s + ':' + o.c)); let nx = null; A.C.stones.some((st) => st.colors.some((col) => { if (col.on && !used.has(st.k + ':' + col.k)) { nx = { s: st.k, c: col.k }; return true; } return false; })); return Object.assign({ s: 'atomi', c: 'white', add: 0 }, nx || {}); };
   ACT['atl-o-def'] = ACT['atl-go-def'] = (b) => { setDef(optList(b), +b.dataset.i); setDirty(true); paint(true); };
   ACT['atl-o-rm'] = ACT['atl-go-rm'] = (b) => { rmOpt(optList(b), +b.dataset.i); setDirty(true); paint(true); };
@@ -409,6 +443,9 @@ ${d.mOn ? `<label class="f"><span class="fl">رنگ طلا</span><select id="atl
   };
   ACT['atl-cu-photo'] = (b) => { const G = R.ED.draft.gems, k = b.dataset.k; if (!G.cuts.some((x) => x.k === k)) G.cuts.unshift({ k, add: 0 }); G.cuts.forEach((x) => { x.def = x.k === k ? 1 : 0; }); setDirty(true); paint(true); if (R.ED.pvSchedule) R.ED.pvSchedule(); };
   ACT['atl-cu-def'] = (b) => { setDef(R.ED.draft.gems.cuts, +b.dataset.i); setDirty(true); paint(true); };
+  ACT['atl-ph-add'] = () => { const d = R.ED.draft, gl = d.sOn ? (d.mode === 'gems' ? d.gems.groups.map((g) => g.opts) : [d.stone.opts]) : [], df = (l) => Math.max(0, l.findIndex((o) => o.def));
+    (d.photos = d.photos || []).push({ g: gl.map(df), cut: df((d.gems && d.gems.cuts) || []), chain: df(d.chain.opts || []), metal: '', img: '' }); setDirty(true); paint(true); };
+  ACT['atl-ph-rm'] = (b) => { const d = R.ED.draft; (d.photos || []).splice(+b.dataset.i, 1); setDirty(true); paint(true); };
   ACT['atl-cu-rm'] = (b) => { rmOpt(R.ED.draft.gems.cuts, +b.dataset.i); setDirty(true); paint(true); };
   ACT['atl-cu-add'] = () => { const l = R.ED.draft.gems.cuts, used = new Set(l.map((x) => x.k)), nx = (A.C.cuts || A.CUTS_DEF).find((x) => !used.has(x.k)); l.push({ k: nx ? nx.k : 'oval', add: 0 }); setDirty(true); paint(true); };
   ACT['atl-gadd'] = () => { const g = R.ED.draft.gems; g.groups.push({ n: 'نگین‌های گروه ' + fa(g.groups.length + 1), slots: [], src: 'clear', opts: [{ s: 'brilliant', c: 'white', add: 0, def: 1 }] }); setDirty(true); paint(true); };
@@ -740,6 +777,11 @@ ${ch.kind === 'pearl' ? `<label class="f"><span class="fl">اندازه‌ی د�
 .atl-or .atl-own{grid-column:2/-1}
 .atl-own summary{cursor:pointer;font-size:12.5px;color:var(--ink-2);padding:2px 0}
 .atl-own .f{margin-top:8px}
+.atl-phr{display:flex;flex-direction:column;gap:10px;padding:14px;border:1px solid var(--line);border-radius:var(--r-s);background:var(--card)}
+.atl-phs{display:grid;grid-template-columns:repeat(auto-fill,minmax(150px,1fr));gap:10px 12px}
+.atl-phb{display:flex;align-items:flex-end;gap:12px;flex-wrap:wrap}
+.atl-phb .f{flex:1 1 220px;margin:0}
+.atl-phb .ib{margin-inline-start:auto}
 .atl-cth{display:block;width:44px;height:44px;border-radius:8px;overflow:hidden;background:#fff;border:1px solid var(--line);flex:none}
 .atl-cth img{width:100%;height:100%;object-fit:cover;transform:scale(1.8)}
 .atl-pvim{position:relative;aspect-ratio:1/1;border:1px solid var(--line);border-radius:var(--r-s);overflow:hidden;background:#fff}

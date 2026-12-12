@@ -90,7 +90,32 @@ const ATL = (() => {
     37: { on: 1, gems: { slots: [[0.3094, 0.5028, 0.0233, 0.0344], [0.363, 0.5067, 0.0278, 0.0328], [0.4272, 0.5067, 0.0333, 0.0339], [0.5, 0.5072, 0.0317, 0.0344], [0.5717, 0.5089, 0.0339, 0.0339], [0.6344, 0.5067, 0.0272, 0.0328], [0.6894, 0.5067, 0.0233, 0.0339]], refl: [0.55, 0.625],
       groups: [{ n: '۴ نگین یکی در میان', slots: [0, 2, 4, 6], src: 'color', opts: [{ s: 'sapphire', c: 'blue', add: 0, def: 1 }, { s: 'ruby', c: 'red', add: 6400000 }, { s: 'emerald', c: 'green', add: 7800000 }, { s: 'sapphire', c: 'pink', add: 0 }, { s: 'amethyst', c: 'violet', add: -5600000 }, { s: 'brilliant', c: 'white', add: 9200000 }] },
         { n: '۳ نگین بین آن‌ها', slots: [1, 3, 5], src: 'clear', opts: [{ s: 'brilliant', c: 'white', add: 0, def: 1 }, { s: 'atomi', c: 'white', add: -4800000 }, { s: 'sapphire', c: 'blue', add: -1500000 }, { s: 'ruby', c: 'red', add: 2600000 }, { s: 'emerald', c: 'green', add: 3500000 }] }] },
-      metal: { recolor: 1, area: [[[0.2544, 0.4889], [0.2622, 0.4722], [0.28, 0.4644], [0.3333, 0.4611], [0.5, 0.46], [0.6667, 0.4611], [0.7222, 0.4644], [0.7378, 0.4722], [0.7456, 0.4911], [0.7444, 0.5222], [0.7356, 0.54], [0.7111, 0.5489], [0.6667, 0.5489], [0.5, 0.5489], [0.3333, 0.5489], [0.2833, 0.5489], [0.2644, 0.54], [0.2544, 0.52]]] } }
+      metal: { recolor: 1, area: [[[0.2544, 0.4889], [0.2622, 0.4722], [0.28, 0.4644], [0.3333, 0.4611], [0.5, 0.46], [0.6667, 0.4611], [0.7222, 0.4644], [0.7378, 0.4722], [0.7456, 0.4911], [0.7444, 0.5222], [0.7356, 0.54], [0.7111, 0.5489], [0.6667, 0.5489], [0.5, 0.5489], [0.3333, 0.5489], [0.2833, 0.5489], [0.2644, 0.54], [0.2544, 0.52]]] } },
+    /* more pieces: the scattered-stones bracelet, the knot necklaces (their small stones and the chain), the smile, link and bean
+       necklaces (the chain: a bar takes the chain at both ends, «ends»; a bean or a link hangs from both its ends too; pearls follow
+       the drape of the piece's own chain; a photographed chain is not offered on these yet: cut at the ends it shows) */
+    12: { on: 1, gems: { slots: [[0.2167, 0.5822, 0.015, 0.0139], [0.7822, 0.5811, 0.015, 0.0133], [0.5011, 0.65, 0.015, 0.0133], [0.2033, 0.4189, 0.0122, 0.0067], [0.8011, 0.42, 0.0133, 0.0078]],
+      groups: [{ n: 'نگین‌ها', slots: [0, 1, 2, 3, 4], src: 'clear', opts: [{ s: 'brilliant', c: 'white', add: 0, def: 1 }, { s: 'ruby', c: 'red', add: 4200000 }, { s: 'sapphire', c: 'blue', add: 3600000 }, { s: 'emerald', c: 'green', add: 5100000 }, { s: 'amethyst', c: 'violet', add: -2000000 }, { s: 'sapphire', c: 'pink', add: 3600000 }] }] }, metal: { recolor: 1 } },
+    23: { on: 1, stone: { region: [[[0.4804, 0.8078], [0.4867, 0.8033], [0.4989, 0.8022], [0.5089, 0.8018], [0.5178, 0.8067], [0.5289, 0.82], [0.5378, 0.8333], [0.5367, 0.8433], [0.5311, 0.8478], [0.5222, 0.8478], [0.5156, 0.8489], [0.5089, 0.8467], [0.5022, 0.84], [0.4956, 0.8311], [0.4878, 0.82], [0.4818, 0.8144]], [[0.5289, 0.8144], [0.5322, 0.8078], [0.5389, 0.8], [0.5467, 0.7956], [0.55, 0.8], [0.5478, 0.8067], [0.5422, 0.8133], [0.5344, 0.8189], [0.53, 0.8189]], [[0.4544, 0.8433], [0.4667, 0.8389], [0.48, 0.8356], [0.4889, 0.8367], [0.49, 0.8444], [0.4822, 0.85], [0.4689, 0.8533], [0.4589, 0.8544], [0.4544, 0.85]]],
+      opts: [{ s: 'brilliant', c: 'white', add: 0, def: 1 }, { s: 'atomi', c: 'white', add: -6400000 }, { s: 'atomi', c: 'pink', add: -6400000 }, { s: 'atomi', c: 'blue', add: -6400000 }, { s: 'atomi', c: 'green', add: -6400000 }, { s: 'ruby', c: 'red', add: 4200000 }, { s: 'sapphire', c: 'blue', add: 3600000 }, { s: 'emerald', c: 'green', add: 5100000 }] },
+      chain: { cut: [[0.3967, 0.8067], [0.4444, 0.8033], [0.48, 0.8], [0.4944, 0.7956], [0.5333, 0.7933], [0.5511, 0.7889], [0.5689, 0.7956], [0.5667, 0.8044], [0.5956, 0.8078], [0.6022, 0.8122], [0.6011, 0.8267], [0.5556, 0.83], [0.5311, 0.8356], [0.5222, 0.8511], [0.5, 0.8511], [0.4778, 0.8489], [0.4556, 0.86], [0.4444, 0.8511], [0.4467, 0.8411], [0.4667, 0.8356], [0.4778, 0.8267], [0.4444, 0.8222], [0.3978, 0.82]], ends: [[0.3967, 0.8078], [0.6, 0.8111]], bail: [0.4983, 0.8094], scale: 1,
+      opts: [{ k: 'orig', add: 0, dw: 0, def: 1 }, { k: 'pearl', add: 9800000, dw: -1.9 }] }, metal: { recolor: 1 } },
+    24: { on: 1, stone: { region: [[[0.4819, 0.7889], [0.4889, 0.7856], [0.5, 0.7867], [0.5139, 0.7883], [0.5278, 0.7972], [0.5389, 0.8139], [0.5444, 0.8306], [0.5417, 0.8417], [0.5333, 0.8472], [0.5222, 0.8472], [0.5111, 0.8456], [0.5028, 0.8389], [0.4956, 0.8222], [0.4889, 0.8056], [0.4828, 0.7956]], [[0.5556, 0.8122], [0.5722, 0.8044], [0.6, 0.7933], [0.6278, 0.7822], [0.6556, 0.7667], [0.6667, 0.76], [0.6733, 0.7622], [0.6733, 0.7711], [0.6556, 0.78], [0.6278, 0.7911], [0.6, 0.8011], [0.5778, 0.8089], [0.5589, 0.8144]], [[0.4278, 0.8333], [0.4417, 0.8289], [0.4556, 0.8267], [0.4694, 0.8267], [0.4778, 0.8289], [0.4778, 0.8344], [0.4639, 0.84], [0.4472, 0.8433], [0.4333, 0.8433], [0.4267, 0.8394]]],
+      opts: [{ s: 'brilliant', c: 'white', add: 0, def: 1 }, { s: 'atomi', c: 'white', add: -6400000 }, { s: 'atomi', c: 'pink', add: -6400000 }, { s: 'atomi', c: 'blue', add: -6400000 }, { s: 'atomi', c: 'green', add: -6400000 }, { s: 'ruby', c: 'red', add: 4200000 }, { s: 'sapphire', c: 'blue', add: 3600000 }, { s: 'emerald', c: 'green', add: 5100000 }] },
+      chain: { cut: [[0.3289, 0.7644], [0.3533, 0.7622], [0.4778, 0.7933], [0.4944, 0.7822], [0.5222, 0.7811], [0.5556, 0.7889], [0.6556, 0.7578], [0.6733, 0.76], [0.6933, 0.7667], [0.6889, 0.7756], [0.6222, 0.8022], [0.5778, 0.8156], [0.6222, 0.8178], [0.6578, 0.8278], [0.6533, 0.8333], [0.6, 0.8356], [0.5333, 0.8356], [0.5222, 0.85], [0.4944, 0.8511], [0.4778, 0.8422], [0.4389, 0.8378], [0.4133, 0.8533], [0.4067, 0.8489], [0.4222, 0.8311], [0.4389, 0.82], [0.3778, 0.8], [0.3311, 0.7778]], ends: [[0.3322, 0.7667], [0.6889, 0.7667]], bail: [0.5106, 0.7667], scale: 1,
+      opts: [{ k: 'orig', add: 0, dw: 0, def: 1 }, { k: 'pearl', add: 9800000, dw: -1.9 }] }, metal: { recolor: 1 } },
+    25: { on: 1, chain: { cut: [[0.4022, 0.8022], [0.4133, 0.7889], [0.4389, 0.7911], [0.4889, 0.7978], [0.5222, 0.7911], [0.5556, 0.7911], [0.5722, 0.7911], [0.5833, 0.7956], [0.5922, 0.8111], [0.5889, 0.8333], [0.5667, 0.8467], [0.5111, 0.8533], [0.5, 0.8578], [0.4778, 0.8556], [0.4333, 0.8467], [0.4067, 0.8333], [0.4011, 0.8167]], ends: [[0.4089, 0.7933], [0.5711, 0.7922]], bail: [0.49, 0.7928], scale: 1,
+      opts: [{ k: 'orig', add: 0, dw: 0, def: 1 }, { k: 'pearl', add: 9800000, dw: -1.9 }] }, metal: { recolor: 1 } },
+    26: { on: 1, chain: { cut: [[0.3322, 0.7656], [0.3478, 0.7644], [0.3533, 0.7778], [0.3778, 0.7956], [0.4333, 0.8156], [0.5, 0.8233], [0.5667, 0.8156], [0.6222, 0.7956], [0.6467, 0.7789], [0.6511, 0.7644], [0.6667, 0.7633], [0.6733, 0.7711], [0.6867, 0.7822], [0.6833, 0.7933], [0.6644, 0.7956], [0.6333, 0.8167], [0.5667, 0.8411], [0.5, 0.8489], [0.4333, 0.8411], [0.3667, 0.8178], [0.3333, 0.7978], [0.3189, 0.7933], [0.3211, 0.78], [0.3267, 0.7722]], ends: [[0.3244, 0.7711], [0.6789, 0.7667]], bail: [0.5017, 0.7689], scale: 1,
+      opts: [{ k: 'orig', add: 0, dw: 0, def: 1 }, { k: 'pearl', add: 9800000, dw: -1.9 }] }, metal: { recolor: 1 } },
+    27: { on: 1, chain: { cut: [[0.3, 0.7844], [0.3378, 0.7456], [0.3567, 0.7622], [0.3467, 0.7733], [0.3667, 0.7933], [0.4111, 0.8167], [0.4667, 0.8289], [0.5, 0.8311], [0.5333, 0.8289], [0.5889, 0.8167], [0.6311, 0.7933], [0.6533, 0.7733], [0.6444, 0.7622], [0.66, 0.7444], [0.7022, 0.7822], [0.6911, 0.7956], [0.6778, 0.7911], [0.6556, 0.8089], [0.6222, 0.8289], [0.5556, 0.8489], [0.5, 0.8556], [0.4444, 0.8489], [0.3778, 0.8289], [0.3389, 0.8089], [0.3222, 0.7911], [0.3133, 0.8011]], ends: [[0.3122, 0.7622], [0.6878, 0.7622]], bail: [0.5, 0.7622], scale: 1,
+      opts: [{ k: 'orig', add: 0, dw: 0, def: 1 }, { k: 'pearl', add: 9800000, dw: -1.9 }] }, metal: { recolor: 1 } },
+    28: { on: 1, chain: { cut: [[0.1944, 0.7311], [0.2144, 0.7278], [0.2111, 0.7389], [0.2222, 0.7556], [0.2889, 0.7911], [0.3667, 0.8244], [0.4444, 0.8444], [0.5, 0.85], [0.5667, 0.8444], [0.6444, 0.8244], [0.7222, 0.7944], [0.7778, 0.7644], [0.7911, 0.7422], [0.7867, 0.73], [0.8022, 0.7333], [0.8244, 0.7667], [0.8222, 0.7778], [0.7978, 0.7778], [0.7333, 0.8089], [0.6556, 0.8422], [0.5667, 0.8611], [0.5, 0.8644], [0.4333, 0.8578], [0.3556, 0.84], [0.2778, 0.8089], [0.2, 0.7756], [0.1778, 0.7744], [0.1844, 0.7556]], ends: [[0.1844, 0.7422], [0.8144, 0.7444]], bail: [0.4994, 0.7433], scale: 1,
+      opts: [{ k: 'orig', add: 0, dw: 0, def: 1 }, { k: 'pearl', add: 9800000, dw: -1.9 }] }, metal: { recolor: 1 } },
+    33: { on: 1, chain: { cut: [[0.4378, 0.7833], [0.4422, 0.7689], [0.4556, 0.7589], [0.4778, 0.7578], [0.5, 0.7667], [0.5278, 0.76], [0.5667, 0.7522], [0.5933, 0.7578], [0.6044, 0.7733], [0.6044, 0.7911], [0.5956, 0.8222], [0.5778, 0.8444], [0.5444, 0.8578], [0.5111, 0.86], [0.4778, 0.8533], [0.4556, 0.8311], [0.44, 0.8056]], ends: [[0.4444, 0.7711], [0.5933, 0.7644]], bail: [0.5189, 0.7678], scale: 1,
+      opts: [{ k: 'orig', add: 0, dw: 0, def: 1 }, { k: 'pearl', add: 9800000, dw: -1.9 }] }, metal: { recolor: 1 } },
+    34: { on: 1, chain: { cut: [[0.4622, 0.8244], [0.4667, 0.8111], [0.4778, 0.8044], [0.4889, 0.8033], [0.5, 0.8089], [0.5167, 0.8044], [0.5311, 0.8044], [0.5433, 0.8111], [0.5489, 0.8244], [0.5444, 0.8389], [0.5289, 0.8511], [0.5022, 0.8589], [0.4778, 0.8533], [0.4667, 0.8411]], ends: [[0.4678, 0.8089], [0.5422, 0.81]], bail: [0.505, 0.8094], scale: 1,
+      opts: [{ k: 'orig', add: 0, dw: 0, def: 1 }, { k: 'pearl', add: 9800000, dw: -1.9 }] }, metal: { recolor: 1 } }
   };
   /* the necklace and bracelet builder: pendants are the pieces whose outline is marked (chain), bracelets carry a charm at «hang» */
   const BUILD_DEF = { on: 1, karat: 18, days: 7, oj: { t: 'pct', v: 20 },
@@ -556,6 +581,37 @@ const ATL = (() => {
   }
 
 
+  /* the path of the piece's own chain in its photo, from each end of a bar up to the top: per row, where the chain's pixels are
+     (outside the piece's outline), left and right of the middle; so a new strand drapes exactly as the photographed chain */
+  function ownStrands(cv, cut, ends) {
+    const W = cv.width, H = cv.height, d = cv.getContext('2d').getImageData(0, 0, W, H).data, M = polyMask(W, H, [cut], 0);
+    const [l, r] = ends.map(([u, v]) => [u * W, v * H]), mid = (l[0] + r[0]) / 2, out = [[l], [r]];
+    const row = (y, side) => { let s = 0, n = 0; for (let x = side ? Math.ceil(mid) : 0; x < (side ? W : mid); x++) { const p = y * W + x, i = p * 4; if (M[p] > 0.5) continue; if (Math.min(d[i], d[i + 1], d[i + 2]) < 205) { s += x; n++; } } return n ? s / n : null; };
+    [0, 1].forEach((side) => {
+      const e = side ? r : l; let last = e[0];
+      for (let y = Math.floor(e[1]) - 3; y >= 0; y -= 3) {
+        const x = row(y, side); if (x == null || Math.abs(x - last) > 0.05 * W) continue; /* a gap between links, or something else */
+        last = last * 0.5 + x * 0.5; out[side].push([last, y]);
+      }
+    });
+    return out;
+  }
+  /* pearls along given strands (each starting at its end), from the photographed pearl */
+  async function pearlsAlong(W, H, ch, paths, scale) {
+    const im = await loadImg(URLOF(ch.src)), pc = draw(im), [u, v, r] = ch.pearl, R0 = r * pc.width;
+    const pw = Math.ceil(R0 * 2), pcv = mk(pw, pw), px = pcv.getContext('2d');
+    px.beginPath(); px.arc(pw / 2, pw / 2, R0 * 0.97, 0, Math.PI * 2); px.closePath(); px.clip(); px.drawImage(pc, u * pc.width - R0, v * pc.height - R0, pw, pw, 0, 0, pw, pw);
+    const out = mk(W, H), o = out.getContext('2d'), dia = Math.max(8, (ch.d || 6.5) * (W / 90) * (scale || 1)), seq = [];
+    /* the first pearl touches the end of the piece, the next ones touch each other */
+    paths.forEach((pts) => { let need = dia * 0.55; for (let k = 1; k < pts.length; k++) { const [ax, ay] = pts[k - 1], [bx, by] = pts[k], dl = Math.hypot(bx - ax, by - ay); let pos = 0;
+      while (dl - pos >= need) { pos += need; seq.push([ax + ((bx - ax) * pos) / dl, ay + ((by - ay) * pos) / dl]); need = dia * 1.02; }
+      need -= dl - pos; } });
+    seq.sort((a, b) => a[1] - b[1]);
+    let seed = 7; const rnd = () => { seed = (seed * 16807) % 2147483647; return seed / 2147483647; };
+    seq.forEach(([x, y]) => { const k = 0.96 + rnd() * 0.08; o.save(); o.shadowColor = 'rgba(0,0,0,.16)'; o.shadowBlur = dia * 0.18; o.shadowOffsetX = dia * 0.05; o.shadowOffsetY = dia * 0.1; o.drawImage(pcv, x - (dia * k) / 2, y - (dia * k) / 2, dia * k, dia * k); o.restore(); });
+    return out;
+  }
+
   /* ---------- stones one by one: each stone an ellipse on the photo («slot»), slots in groups (e.g. the coloured and the white
      stones of a band), a group's stones changed together. Everything comes from the same photo:
      · a coloured stone (sapphire) takes another colour by moving its hue, keeping its own facets and light;
@@ -932,6 +988,19 @@ const ATL = (() => {
   function withCuts(r) { r.cuts = Array.isArray(r.cuts) ? r.cuts : []; CUTS_DEF.forEach((c) => { if (!r.cuts.some((x) => x.k === c.k)) r.cuts.push(clone(c)); }); return r; }
   C = withCuts(load());
 
+  /* a photo the panel gave for one whole combination (stones of each group, cut, chain, gold colour); matched by the options'
+     stone, colour and kind, not their place in the list, so reordering options keeps it */
+  function photoFor(it, sel, toM) {
+    const list = (it.photos || []).filter((f) => f && f.img); if (!list.length) return null;
+    const gs = groupsOf(it), cs = cutsOf(it), ci = selCut(it, sel), cu = ci >= 0 ? cs[ci] : null, co = it.chain && it.chain.opts[sel.chain || 0];
+    const pick = gs.map((g, gi) => g.opts[selG(it, sel, gi)]);
+    const hit = list.find((f) => (f.metal || '') === (toM || '')
+      && gs.every((g, gi) => { const w = (f.g || [])[gi], o = pick[gi]; return w && o && w.s === o.s && w.c === o.c; })
+      && (!cs.length || (f.cut || '') === (cu ? cu.k : ''))
+      && (!it.chain || (f.chain || '') === (co ? co.k : '')));
+    return hit ? hit.img : null;
+  }
+
   /* ---------- an item as the customer chose it ---------- */
   /* sel: { stone: index in it.stone.opts, chain: index in it.chain.opts, metal }  →  canvas of the real photo, worked on */
   async function renderItem(p, it, sel, W) {
@@ -940,26 +1009,44 @@ const ATL = (() => {
     const from = p.metal || 'zard', toM = it.metal && it.metal.recolor && sel.metal ? sel.metal : from;
     const metal = (c, sm) => (toM === from ? c : from === 'sefid' ? whiteMetalTo(c, toM, it.metal.area, sm) : recolorMetal(c, from, toM));
     const gs = groupsOf(it), co = it.chain && it.chain.opts[sel.chain || 0], ci = selCut(it, sel), cut = ci >= 0 ? cutsOf(it)[ci] : null;
-    /* a real photo of this exact choice wins (when it is the only change) */
+    /* real photos the panel gave win over everything made here: first a photo of this whole combination, then a photo of the
+       one option that changed, then a photo of the piece in this gold colour */
+    const ph = photoFor(it, sel, toM);
+    if (ph) return draw(await loadImg(URLOF(ph)), size, size);
     const changed = gs.map((g, gi) => g.opts[selG(it, sel, gi)]).concat(co ? [co] : [], cut ? [cut] : []).filter((o) => o && !o.def);
     if (changed.length === 1 && changed[0].img) { cv = draw(await loadImg(URLOF(changed[0].img)), size, size); return metal(cv, null); }
+    const mImg = !changed.length && toM !== from && it.metal && it.metal.imgs && it.metal.imgs[toM];
+    if (mImg) return draw(await loadImg(URLOF(mImg)), size, size);
     let sm = null;
     if (it.gems && it.gems.groups) sm = drawGems(cv, draw(base, size, size), it, sel);
     else if (it.stone) { const so = it.stone.opts[selG(it, sel, 0)]; if (so && !so.def) { const st = stoneOf(so.s), col = colorOf(st, so.c); if (col && col.c) recolorStones(cv, it.stone.region, col.c, col.depth); } }
     if (co && co.k !== 'orig') {
       const ch = chainOf(co.k);
       if (ch) {
-        const pend = cutout(draw(base, size, size), it.chain.cut), out = mk(size, size), x = out.getContext('2d'), bx = it.chain.bail[0] * size, by = it.chain.bail[1] * size;
+        /* the piece is cut out of the photo as it is now (stones already recoloured), then laid over the new chain */
+        const pend = cutout(cv, it.chain.cut), out = mk(size, size), x = out.getContext('2d'), E = it.chain.ends;
         x.fillStyle = '#fff'; x.fillRect(0, 0, size, size);
-        if (ch.kind === 'pearl') {
-          const ps = await pearlStrand(size, size, ch, it.chain.scale);
-          const ax = ps.anchor[0] * size, ay = ps.anchor[1] * size; x.drawImage(ps.cv, bx - ax, by - ay);
-        } else {
-          const cim = await loadImg(URLOF(ch.src)); let cc = cutout(draw(cim, size, size), ch.poly);
-          if (ch.metal && sel.metal && it.metal && it.metal.recolor) cc = recolorMetal(cc, ch.metal, sel.metal);
-          const k = (it.chain.scale || 1) * (ch.scale || 1), ax = ch.anchor[0] * size * k, ay = ch.anchor[1] * size * k;
-          x.drawImage(cc, bx - ax, by - ay, size * k, size * k);
+        /* art: the chain (a V of two strands) and where its strands meet, at scale k of the canvas */
+        let art, ax, ay, k = 1; const pearlEnds = Array.isArray(E) && E.length === 2 && ch.kind === 'pearl';
+        if (pearlEnds) { /* pearls follow the piece's own chain, see below */ }
+        else if (ch.kind === 'pearl') { const ps = await pearlStrand(size, size, ch, it.chain.scale); art = ps.cv; ax = ps.anchor[0]; ay = ps.anchor[1]; }
+        else {
+          const cim = await loadImg(URLOF(ch.src)); art = cutout(draw(cim, size, size), ch.poly);
+          if (ch.metal && sel.metal && it.metal && it.metal.recolor) art = recolorMetal(art, ch.metal, sel.metal);
+          k = (it.chain.scale || 1) * (ch.scale || 1); ax = ch.anchor[0]; ay = ch.anchor[1];
         }
+        /* hang the V with its point at (px, py); a point lower than the chain photo's own grows it a little so it still
+           reaches the top of the picture; clip: only one strand (a bar takes the left strand at its left end, the right at its right) */
+        const hang = (px, py, clip) => {
+          const kk = py > ay * size * k ? py / (ay * size) : k, s = size * kk;
+          x.save(); if (clip) { x.beginPath(); x.rect(clip[0], 0, clip[1] - clip[0], size); x.clip(); }
+          x.drawImage(art, px - ax * s, py - ay * s, s, s); x.restore();
+        };
+        if (pearlEnds) x.drawImage(await pearlsAlong(size, size, ch, ownStrands(draw(base, size, size), it.chain.cut, E), it.chain.scale), 0, 0);
+        else if (Array.isArray(E) && E.length === 2) {
+          const lx = E[0][0] * size, ly = E[0][1] * size, rx = E[1][0] * size, ry = E[1][1] * size;
+          hang(lx, ly, [0, lx]); hang(rx, ry, [rx, size]);
+        } else hang(it.chain.bail[0] * size, it.chain.bail[1] * size, null);
         x.drawImage(pend, 0, 0);
         cv = out;
       }
@@ -1109,7 +1196,7 @@ const ATL = (() => {
     return { gems: found.map((g) => ({ s: [g.x / W, g.y / H, g.rx / W, g.ry / W].map((v) => Math.round(v * 10000) / 10000).concat(g.poly ? [g.poly] : []), color: g.color, how: g.how, hue: g.hue, sat: g.sat, shape: g.shape || '' })), bz };
   }
   /* ---------- the builder: a pendant on a chain of the customer's choice, or a charm on a bracelet ---------- */
-  const pendants = (c) => Object.entries((c || C).items || {}).filter(([id, it]) => it && it.on && it.chain && (it.chain.cut || []).length > 2 && it.chain.bail && typeof byId === 'function' && byId(+id)).map(([id, it]) => ({ pid: +id, it, p: byId(+id) }));
+  const pendants = (c) => Object.entries((c || C).items || {}).filter(([id, it]) => it && it.on && it.chain && (it.chain.cut || []).length > 2 && it.chain.bail && !it.chain.ends && typeof byId === 'function' && byId(+id)).map(([id, it]) => ({ pid: +id, it, p: byId(+id) }));
   const bases = (c) => ((c || C).build.wrist.bases || []).filter((b) => b.on !== false && b.hang && typeof byId === 'function' && byId(b.pid)).map((b) => Object.assign({ p: byId(b.pid) }, b));
   const pieceW = (pe) => (pe ? (+pe.it.chain.pw > 0 ? +pe.it.chain.pw : Math.max(0.4, Math.round((pe.p.w || 1) * 0.45 * 10) / 10)) : 0);
   /* b: { t: 'neck'|'wrist', pend, chain, len, base, wrist, metal } → canvas from the real photos */

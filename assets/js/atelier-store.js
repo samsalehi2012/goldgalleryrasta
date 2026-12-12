@@ -50,7 +50,7 @@ const ATLS = (() => {
   /* a close-up of the real photo, centred on the point (fx, fy), k times larger */
   const zoom = (src, fx, fy, k) => `<i class="zm" style="background-image:url('${src}');background-size:${k * 100}%;background-position:${Math.min(100, Math.max(0, ((fx * k - 0.5) / (k - 1)) * 100))}% ${Math.min(100, Math.max(0, ((fy * k - 0.5) / (k - 1)) * 100))}%"></i>`;
   function chainThumb(p, it, o) {
-    if (o.k === 'orig') { const [bx, by] = it.chain.bail; return zoom(IMG(p.img), bx, Math.max(0, by - 0.12), 3.2); }
+    if (o.k === 'orig') { const [bx, by] = it.chain.ends ? it.chain.ends[0] : it.chain.bail; return zoom(IMG(p.img), bx, Math.max(0, by - 0.12), 3.2); }
     const ch = A.chainOf(o.k); if (!ch) return '';
     if (ch.kind === 'pearl') return zoom(IMG(ch.src), ch.pearl[0], ch.pearl[1], 0.5 / Math.max(0.01, ch.pearl[2]) * 0.62);
     const [ax, ay] = ch.anchor; return zoom(IMG(ch.src), ax, Math.max(0, ay - 0.12), 3.2);
