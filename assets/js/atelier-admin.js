@@ -615,9 +615,10 @@ ${p ? marker('bh-' + i, pimg(p), MKL['bh-' + i].layers, '«جای آویز»: ن
       data: { stones: clone(c.stones) },
       re: /^stones\.\d+\.clear$/,
       view: (d) => `${tabs('atelier-stones')}
-${noteBox('نگین‌های «شفاف» (برلیان، اتمی، یاقوت، زمرد، …) روی عکس واقعی رنگ می‌گیرند: رنگ را انتخاب کنید و نمونه را روی انگشتر ببینید. نگین‌های کدر مثل فیروزه را نمی‌شود از عکس برلیان ساخت؛ برای آن‌ها در هر قطعه عکس واقعی بگذارید.')}
+${noteBox('نگین‌های «شفاف» (برلیان، اتمی، یاقوت، زمرد، …) روی عکس واقعی رنگ می‌گیرند: رنگ را انتخاب کنید و نمونه را روی انگشتر ببینید. برای هر رنگ می‌توانید «عکس نگین» هم بگذارید (اختیاری): عکس خود نگین تنها، از روبه‌رو، روی زمینه‌ی ساده‌ی سفید یا خاکستری. سایت نگین را در عکس پیدا می‌کند و در قطعه‌هایی که جای نگین‌هایشان مشخص شده (آتلیه ← قطعه‌ها ← جای نگین‌ها) همان نگین واقعی را جای نگین قبلی می‌گذارد. برای نگین‌های کدر مثل فیروزه همین عکس لازم است؛ بدون آن در هر قطعه عکس واقعی بگذارید.')}
 <div class="stack" style="margin-top:16px">${d.stones.map((s, i) => card('', '', `<div class="atl-stc"><div class="cols3">${fIn('نام نگین', `stones.${i}.n`, s.n)}${fSw('شفاف (رنگ روی عکس)', `stones.${i}.clear`, !!s.clear)}<div class="row" style="justify-content:flex-end"><button class="btn g sm" type="button" data-act="atl-srm" data-i="${i}"${d.stones.length > 1 ? '' : ' disabled'}>${I.trash || ''}حذف نگین</button></div></div>
-<div class="atl-cols">${s.colors.map((col, j) => `<div class="atl-col${col.on ? '' : ' off'}">${s.clear ? `<canvas class="atl-smp" data-smp="${i}:${j}" width="240" height="120" aria-hidden="true"></canvas>` : `<span class="atl-nos">${gem(col.c)}<small>نگین کدر؛ در هر قطعه عکس واقعی آن را بگذارید</small></span>`}<div class="row"><input type="color" value="${col.c || '#ffffff'}" data-f="stones.${i}.colors.${j}.c" aria-label="رنگ"${col.c ? '' : ' disabled title="بی‌رنگ: همان عکس"'}><input class="in" data-f="stones.${i}.colors.${j}.n" value="${esc(col.n)}" aria-label="نام رنگ"></div><div class="row"><label class="sw"><input type="checkbox" data-f="stones.${i}.colors.${j}.on" data-t="b"${col.on ? ' checked' : ''}><i></i><span><small>${col.on ? 'روشن' : 'خاموش'}</small></span></label><span class="grow"></span><button class="ib" type="button" data-act="atl-crm" data-i="${i}" data-j="${j}" aria-label="حذف رنگ"${s.colors.length > 1 ? '' : ' disabled'}>${I.trash || '×'}</button></div></div>`).join('')}<button class="atl-cadd" type="button" data-act="atl-cadd" data-i="${i}">${I.plus || '+'}<span>رنگ تازه</span></button></div></div>`, {})).join('')}
+<div class="atl-cols">${s.colors.map((col, j) => `<div class="atl-col${col.on ? '' : ' off'}">${s.clear ? `<canvas class="atl-smp" data-smp="${i}:${j}" width="240" height="120" aria-hidden="true"></canvas>` : `<span class="atl-nos">${gem(col.c)}<small>${col.img ? 'نگین کدر؛ از عکس نگین' : 'نگین کدر؛ عکس نگین را بگذارید یا در هر قطعه عکس واقعی'}</small></span>`}<div class="row"><input type="color" value="${col.c || '#ffffff'}" data-f="stones.${i}.colors.${j}.c" aria-label="رنگ"${col.c ? '' : ' disabled title="بی‌رنگ: همان عکس"'}><input class="in" data-f="stones.${i}.colors.${j}.n" value="${esc(col.n)}" aria-label="نام رنگ"></div><div class="row"><label class="sw"><input type="checkbox" data-f="stones.${i}.colors.${j}.on" data-t="b"${col.on ? ' checked' : ''}><i></i><span><small>${col.on ? 'روشن' : 'خاموش'}</small></span></label><span class="grow"></span><button class="ib" type="button" data-act="atl-crm" data-i="${i}" data-j="${j}" aria-label="حذف رنگ"${s.colors.length > 1 ? '' : ' disabled'}>${I.trash || '×'}</button></div>
+<div class="atl-gph">${col.img ? `<div class="atl-gtop"><canvas class="atl-gtx" data-gtx="${i}:${j}" width="96" height="96" role="img" aria-label="نگینی که از عکس پیدا شد"></canvas><small class="atl-gst" data-gst="${i}:${j}">در حال پیدا کردن نگین…</small></div><div class="atl-gbt"><label class="upl sm">${I.upload || ''}<span>عوض کردن</span><input type="file" accept="image/*" data-up="stones.${i}.colors.${j}.img" data-one="1"></label><button class="btn g sm" type="button" data-act="img-clear" data-path="stones.${i}.colors.${j}.img">حذف</button></div>` : `<label class="upl sm">${I.upload || ''}<span>عکس نگین (اختیاری)</span><input type="file" accept="image/*" data-up="stones.${i}.colors.${j}.img" data-one="1"></label>`}</div></div>`).join('')}<button class="atl-cadd" type="button" data-act="atl-cadd" data-i="${i}">${I.plus || '+'}<span>رنگ تازه</span></button></div></div>`, {})).join('')}
 <button class="btn o sm" type="button" data-act="atl-sadd" style="align-self:flex-start">${I.plus || ''}نگین تازه</button></div>`,
       live: () => smpSchedule(),
       save: (d) => { const c2 = C0(); d.stones.forEach((s) => { if (!s.k) s.k = 'st' + Date.now().toString(36) + Math.random().toString(36).slice(2, 4); s.colors.forEach((col) => { if (!col.k) col.k = 'c' + Math.random().toString(36).slice(2, 7); }); }); c2.stones = d.stones; saveAll(c2); return { msg: 'نگین‌ها ذخیره شدند.' }; }
@@ -629,6 +630,15 @@ ${noteBox('نگین‌های «شفاف» (برلیان، اتمی، یاقوت�
   async function smpDraw() {
     if (!R.ED || !R.ED.draft.stones) return;
     if (!RING) { const it = (A.C.items || {})[3] || A.DEF.items[3]; const im = await A.loadImg(IMG('pr/3')); RING = { im, region: it.stone.region }; }
+    $$('canvas[data-gtx]').forEach(async (cv) => {
+      const [i, j] = cv.dataset.gtx.split(':').map(Number), col = ((R.ED.draft.stones[i] || {}).colors || [])[j], st = $(`[data-gst="${i}:${j}"]`); if (!col || !col.img) return;
+      const tx = await A.gemTex(IMG(col.img)), x = cv.getContext('2d'); x.clearRect(0, 0, 96, 96);
+      if (!tx) { if (st) st.textContent = 'نگینی در عکس پیدا نشد؛ عکس نگین تنها را روی زمینه‌ی ساده بگیرید.'; cv.classList.add('bad'); return; }
+      const c = document.createElement('canvas'); c.width = tx.w; c.height = tx.h; const cx = c.getContext('2d'), im = cx.createImageData(tx.w, tx.h);
+      for (let k = 0; k < tx.w * tx.h; k++) { im.data[k * 4] = tx.d[k * 4]; im.data[k * 4 + 1] = tx.d[k * 4 + 1]; im.data[k * 4 + 2] = tx.d[k * 4 + 2]; im.data[k * 4 + 3] = tx.m[k] ? 255 : 0; }
+      cx.putImageData(im, 0, 0); const r = Math.max(tx.rx, tx.ry) * 1.08; x.drawImage(c, tx.cx - r, tx.cy - r, 2 * r, 2 * r, 4, 4, 88, 88);
+      cv.classList.remove('bad'); if (st) st.textContent = tx.area > 0.9 ? 'زمینه پیدا نشد؛ اگر نگین درست بریده نشده، عکس را روی زمینه‌ی ساده بگیرید.' : 'نگین پیدا شد ✓';
+    });
     $$('canvas[data-smp]').forEach((cv) => {
       const [i, j] = cv.dataset.smp.split(':').map(Number), col = ((R.ED.draft.stones[i] || {}).colors || [])[j]; if (!col) return;
       const W = 480, base = A.draw(RING.im, W, W); if (col.c) A.recolorStones(base, RING.region, col.c, col.depth);
@@ -827,6 +837,13 @@ ${ch.kind === 'pearl' ? `<label class="f"><span class="fl">اندازه‌ی د�
 .atl-shr{grid-template-columns:auto 34px minmax(0,220px) minmax(0,1fr)!important}
 .atl-nos{display:flex;flex-direction:column;align-items:center;justify-content:center;gap:8px;aspect-ratio:2/1;border-radius:6px;background:var(--soft);text-align:center;padding:8px}
 .atl-nos small{font-size:11.5px;color:var(--mute);line-height:1.6}
+.atl-gph{display:flex;flex-direction:column;gap:8px;margin-top:8px;padding-top:8px;border-top:1px dashed var(--line)}
+.atl-gph .upl.sm{flex-direction:row;padding:6px 10px;min-height:0;aspect-ratio:auto;font-size:12.5px;gap:6px;width:auto}
+.atl-gtop{display:flex;align-items:center;gap:10px;min-width:0}
+.atl-gbt{display:flex;align-items:center;gap:6px;flex-wrap:wrap}
+.atl-col .atl-gtx{width:48px!important;height:48px!important;aspect-ratio:1/1;flex:none;border-radius:50%;border:1px solid var(--line);background:repeating-conic-gradient(#f2f2f2 0 25%,#fff 0 50%) 0 0/10px 10px}
+.atl-gtx.bad{border-color:var(--err,#B3261E)}
+.atl-gst{flex:1;min-width:0;font-size:11.5px;color:var(--mute);line-height:1.6}
 .atl-rq{display:grid;grid-template-columns:200px minmax(0,1fr);gap:16px;align-items:start}
 .atl-rq img{width:100%;aspect-ratio:1/1;object-fit:cover;border:1px solid var(--line);border-radius:var(--r-s);background:#fff;cursor:zoom-in}
 .atl-rq .specs{display:grid;grid-template-columns:auto 1fr;gap:6px 14px;font-size:13px}

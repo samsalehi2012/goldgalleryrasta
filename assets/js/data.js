@@ -186,12 +186,15 @@ const SETTINGS_DEF = {
   about: { title: 'گالری طلای رستا', body: 'رستا گالری ساخت جواهرات سفارشی و طلای ۱۸ عیار است. هر قطعه با فاکتور رسمی عرضه می‌شود و قیمتش بر اساس نرخ لحظه‌ای طلا محاسبه می‌شود. از میان کالکشن‌ها خرید کنید یا طرح خودتان را سفارش دهید.' },
   /* homepage row of published portfolio pieces, right after the custom-order block */
   works: { on: true, title: 'ساخته‌شده برای مشتریان رستا', sub: 'قطعه‌های سفارشی که صاحبانشان اجازه‌ی نمایششان را داده‌اند.', n: 4 },
+  /* the information tabs under every product (story, specs, box, shipping, size, consult, questions, reviews): the shared texts */
+  pinfo: { boxT: 'جعبه‌ی رستا', boxB: 'هر قطعه در جعبه‌ی اختصاصی رستا و همراه فاکتور رسمی به دستتان می‌رسد. اگر هدیه است بگویید تا کارت پیام با متن خودتان را کنارش بگذاریم.\n\n[جنس و رنگ جعبه، کیسه‌ی پارچه‌ای، دستمال تمیزکننده و هر چیز دیگری که داخل جعبه است]', boxImg: '', consult: 'برای انتخاب سایز، وزن و رنگ طلا، هدیه‌ی مناسب یک مناسبت، یا ساخت همین طرح با تغییرات، با کارشناس رستا صحبت کنید. پیش از خرید هم می‌توانید قطعه را در گالری ببینید.', makeDays: '', reviews: true },
   bo: { title: 'سفارش اختصاصی', body: 'نوع طلا، رنگ، نگین و وزن دلخواهتان را انتخاب کنید و اگر عکس نمونه دارید بفرستید. طراحان رستا پیش از ساخت، طرح نهایی را برای تأیید شما می‌فرستند.', img: 'hero_bespoke_m', alt: 'دستبند پهن طلا ساخت کارگاه رستا' }
 };
 /* the discount row above the categories on the homepage: a percent off the making charge (اجرت) */
 const CAMP_DEF = {
-  on: true, title: 'تخفیف‌های یلدا', sub: 'تخفیف اجرت روی قطعه‌های منتخب، تا شب یلدا', pct: 30, end: '2026-12-21T23:59:00+03:30',
-  items: [{ id: 29, pct: '' }, { id: 23, pct: 40 }, { id: 13, pct: '' }, { id: 26, pct: '' }, { id: 17, pct: '' }, { id: 35, pct: 50 }, { id: 19, pct: '' }, { id: 30, pct: '' }]
+  /* the panel's own row; in an occasion's days its discount (season.js) takes this row's place */
+  on: true, title: 'پیشنهادهای ویژه‌ی رستا', sub: 'تخفیف اجرت روی قطعه‌های منتخب', pct: 20, start: '', end: '2027-01-20T23:59:00+03:30',
+  items: [{ id: 13, pct: '' }, { id: 26, pct: '' }, { id: 17, pct: '' }, { id: 19, pct: 25 }, { id: 30, pct: '' }, { id: 29, pct: '' }]
 };
 /* content pages (footer links); [ ] marks text Rasta still has to give */
 const PAGES_DEF = [
@@ -285,7 +288,7 @@ const catOf = (slug) => CATS.find((c) => c.slug === slug);
 const PLURAL = Object.fromEntries(CATS.map((c) => [c.slug, c.plural]));
 const CATIMG = Object.assign({ wedding: 'pr/2m' }, Object.fromEntries(CATS.map((c) => [c.slug, c.tile])));
 const CAT2TYPE = Object.fromEntries(CATS.map((c) => [c.slug, c.btype]));
-const SETTINGS = Object.assign({}, SETTINGS_DEF, RDB.settings || {}, { ship: Object.assign({}, SETTINGS_DEF.ship, (RDB.settings || {}).ship || {}), works: Object.assign({}, SETTINGS_DEF.works, (RDB.settings || {}).works || {}), contact: Object.assign({}, SETTINGS_DEF.contact, (RDB.settings || {}).contact || {}), about: Object.assign({}, SETTINGS_DEF.about, (RDB.settings || {}).about || {}), bo: Object.assign({}, SETTINGS_DEF.bo, (RDB.settings || {}).bo || {}), rateSrc: Object.assign({}, SETTINGS_DEF.rateSrc, (RDB.settings || {}).rateSrc || {}), ojratDef: Object.assign({}, SETTINGS_DEF.ojratDef, (RDB.settings || {}).ojratDef || {}) });
+const SETTINGS = Object.assign({}, SETTINGS_DEF, RDB.settings || {}, { ship: Object.assign({}, SETTINGS_DEF.ship, (RDB.settings || {}).ship || {}), works: Object.assign({}, SETTINGS_DEF.works, (RDB.settings || {}).works || {}), contact: Object.assign({}, SETTINGS_DEF.contact, (RDB.settings || {}).contact || {}), about: Object.assign({}, SETTINGS_DEF.about, (RDB.settings || {}).about || {}), bo: Object.assign({}, SETTINGS_DEF.bo, (RDB.settings || {}).bo || {}), pinfo: Object.assign({}, SETTINGS_DEF.pinfo, (RDB.settings || {}).pinfo || {}), rateSrc: Object.assign({}, SETTINGS_DEF.rateSrc, (RDB.settings || {}).rateSrc || {}), ojratDef: Object.assign({}, SETTINGS_DEF.ojratDef, (RDB.settings || {}).ojratDef || {}) });
 const CAMP = Object.assign({}, CAMP_DEF, RDB.camp || {});
 const PAGES = withSizePages(RDB.pages || PAGES_DEF);
 /* the sample post «سایز انگشتر را در خانه…» competed with the ring size page for the same search; the panel swaps it for another sample */
@@ -367,10 +370,12 @@ function varsOf(p) {
 }
 /* a ready-made piece whose every size has run out shows as out of stock (its page stays; the button becomes «سفارش ساخت مشابه») */
 P.forEach((p) => { if (p.stock === 'ready' && varsOf(p).every((v) => v.out)) { p.stock = 'out'; p.ready = false; p.soldOut = 1; } });
-const campOn = (C) => C && C.on && C.items && C.items.length && (!C.end || Date.parse(C.end) > Date.now());
-const campLive = () => (campOn(CAMP) ? CAMP : null);
+const campOn = (C) => !!(C && C.on && C.items && C.items.length && (!C.end || Date.parse(C.end) > Date.now()) && (!C.start || Date.parse(C.start) <= Date.now()));
+/* the discount on now: an occasion's own (season.js) while its theme is on, else the panel's «ردیف تخفیف»; null in mourning days */
+const campCur = () => { const s = typeof SSN !== 'undefined' && SSN.campNow ? SSN.campNow() : undefined; return s === undefined ? CAMP : s; };
+const campLive = () => { const C = campCur(); return campOn(C) ? C : null; };
 const campDiscC = (p, C) => { if (!campOn(C)) return 0; const it = C.items.find((x) => +x.id === p.id); return it ? Math.min(100, Math.max(0, it.pct !== '' && it.pct != null ? +it.pct : +C.pct || 0)) / 100 : 0; };
-const campDisc = (p) => campDiscC(p, CAMP);
+const campDisc = (p) => campDiscC(p, campCur());
 /* making charge per gram: the product's own (percent of the gold price or toman per gram), else the store default */
 function ojPerGram(p, R, S) {
   const own = p.ojrat !== '' && p.ojrat != null, t = own ? p.ojratT || 'pct' : (S.ojratDef || {}).t || 'pct', v = own ? +p.ojrat : +(S.ojratDef || {}).v || 0;
@@ -380,7 +385,7 @@ function ojPerGram(p, R, S) {
    (the making charge is never shown to customers; only the formula is) */
 function priceCalc(p, v, S, C, noDisc) {
   S = S || SETTINGS; v = v || varsOf(p)[0];
-  const R = rateFor(v.k, S), w = +v.w || 0, PR = (+S.profit || 0) / 100, VT = (+S.vat || 0) / 100, d = noDisc ? 0 : campDiscC(p, C === undefined ? CAMP : C);
+  const R = rateFor(v.k, S), w = +v.w || 0, PR = (+S.profit || 0) / 100, VT = (+S.vat || 0) / 100, d = noDisc ? 0 : campDiscC(p, C === undefined ? campCur() : C);
   const gold = rnd(w * R), ojFull = rnd(w * ojPerGram(p, R, S)), ojrat = rnd(ojFull * (1 - d)), acc = rnd(+p.acc || 0);
   const part = (oj) => { const pf = rnd((gold + oj) * PR); return { profit: pf, tax: rnd((oj + pf) * VT) }; };
   const a = part(ojrat), total = gold + ojrat + a.profit + acc + a.tax;
@@ -417,14 +422,21 @@ const pPath = (p) => '/product/' + p.id + '/' + (p.slug || slugify(p.name));
 const todayISO = () => { try { return new Intl.DateTimeFormat('en-CA', { timeZone: 'Asia/Tehran' }).format(new Date()); } catch (e) { return new Date().toISOString().slice(0, 10); } };
 const AVAIL = { ready: 'InStock', order: 'MadeToOrder', out: 'OutOfStock' };
 /* Product + Offer; price in rials with currency IRR (never IRT), valid until the end of today because the gold rate changes daily */
+/* customer reviews of a product («rasta2-reviews»): only those the gallery approved in the panel are shown or go to Google */
+const revAll = () => { try { return JSON.parse(localStorage.getItem('rasta2-reviews') || '[]') || []; } catch (e) { return []; } };
+const revOk = (pid) => revAll().filter((r) => +r.pid === +pid && r.st === 'ok').sort((a, b) => b.at - a.at);
+const revAvg = (l) => (l.length ? Math.round(l.reduce((a, r) => a + +r.rate, 0) / l.length * 10) / 10 : 0);
 function ldProduct(p) {
-  const pp = priceParts(p), c = catOf(p.cat) || {}, s = seoP(p);
+  const pp = priceParts(p), c = catOf(p.cat) || {}, s = seoP(p), rv = revOk(p.id);
   return {
     '@context': 'https://schema.org', '@type': 'Product', name: p.name, description: p.desc || s.desc, sku: 'RASTA-' + p.id,
     image: p.imgs.map((x) => (/^https?:/.test(IMG(x.src)) ? IMG(x.src) : SITE() + '/' + IMG(x.src))).filter((u) => !/^data:|^blob:/.test(u)),
     brand: { '@type': 'Brand', name: SETTINGS.name }, category: c.name, material: 'طلای ' + toFa(pp.k) + ' عیار',
     weight: { '@type': 'QuantitativeValue', value: pp.w, unitCode: 'GRM' },
-    offers: { '@type': 'Offer', url: SITE() + pPath(p), priceCurrency: 'IRR', price: pp.total * 10, priceValidUntil: todayISO(), availability: 'https://schema.org/' + (AVAIL[p.stock] || 'InStock'), itemCondition: 'https://schema.org/NewCondition', seller: { '@type': 'Organization', name: SETTINGS.name } }
+    offers: { '@type': 'Offer', url: SITE() + pPath(p), priceCurrency: 'IRR', price: pp.total * 10, priceValidUntil: todayISO(), availability: 'https://schema.org/' + (AVAIL[p.stock] || 'InStock'), itemCondition: 'https://schema.org/NewCondition', seller: { '@type': 'Organization', name: SETTINGS.name } },
+    /* real, approved reviews only */
+    aggregateRating: rv.length ? { '@type': 'AggregateRating', ratingValue: revAvg(rv), reviewCount: rv.length, bestRating: 5, worstRating: 1 } : undefined,
+    review: rv.length ? rv.slice(0, 5).map((r) => ({ '@type': 'Review', author: { '@type': 'Person', name: r.name || 'مشتری رستا' }, datePublished: new Date(r.at).toISOString().slice(0, 10), reviewBody: r.text, reviewRating: { '@type': 'Rating', ratingValue: +r.rate, bestRating: 5, worstRating: 1 } })) : undefined
   };
 }
 const ldCrumbs = (items) => ({ '@context': 'https://schema.org', '@type': 'BreadcrumbList', itemListElement: items.map(([n, u], i) => ({ '@type': 'ListItem', position: i + 1, name: n, item: SITE() + u })) });
@@ -458,7 +470,25 @@ const telNum = (t) => toEn(t).replace(/[^\d+]/g, '');
 const waNum = (t) => { const d = toEn(t).replace(/\D/g, ''); return /^09\d{9}$/.test(d) ? '98' + d.slice(1) : /^9\d{9}$/.test(d) ? '98' + d : d; };
 const numT = (v) => { const n = +toEn(v).replace(/[^\d.]/g, ''); return Number.isFinite(n) ? n : 0; };
 /* shipping cost in toman for a method; null = to be agreed by phone */
-const shipCost = (k, sum) => { const S = SETTINGS.ship, free = numT(S.free); if (k === 'gallery') return 0; if (free && sum >= free) return 0; const v = S[k]; return v === '' || v == null ? null : numT(v); };
+/* delivery methods (panel ← تنظیمات ← روش‌های ارسال). kind: courier = in town, the card reader rides with it;
+   post = to any city; gallery = picked up in the gallery, no address. price '' = «با هماهنگی»; free = free above this sum;
+   cities = only these cities (comma separated), empty = everywhere */
+const SHIP_DEF = [
+  { id: 'courier', on: true, n: 'پیک بیمه‌شده', sub: 'داخل شهر', kind: 'courier', price: '', free: '', days: 'همان روز یا فردا', cities: '' },
+  { id: 'post', on: true, n: 'پست پیشتاز بیمه‌شده', sub: 'همه‌ی شهرها', kind: 'post', price: '', free: '', days: '۲ تا ۴ روز کاری', cities: '' },
+  { id: 'tipax', on: false, n: 'تیپاکس', sub: 'همه‌ی شهرها', kind: 'post', price: '', free: '', days: '۱ تا ۳ روز کاری', cities: '' },
+  { id: 'gallery', on: true, n: 'تحویل در گالری', sub: 'از خود گالری رستا، با هماهنگی', kind: 'gallery', price: '0', free: '', days: '', cities: '' }
+];
+/* the saved list, or the defaults with the prices of the older three fields */
+const shipList = () => { const S = SETTINGS.ship || {}; if (Array.isArray(S.list) && S.list.length) return S.list; return SHIP_DEF.map((m) => Object.assign({}, m, m.kind === 'gallery' ? {} : { price: S[m.id] != null && S[m.id] !== '' ? S[m.id] : m.price, free: S.free || '' })); };
+const SHIP_OLD = { courier: 'پیک بیمه‌شده', post: 'پست بیمه‌شده', gallery: 'تحویل در گالری' };
+const shipOf = (id) => shipList().find((m) => m.id === id) || null;
+const shipKind = (id) => { const m = shipOf(id); return m ? m.kind : id === 'gallery' ? 'gallery' : id === 'courier' ? 'courier' : 'post'; };
+const shipName = (id) => { const m = shipOf(id); return m ? m.n : SHIP_OLD[id] || id || ''; };
+const shipCities = (m) => String(m && m.cities || '').split(/[،,]/).map((x) => x.trim()).filter(Boolean);
+const shipCost = (k, sum) => { const m = shipOf(k); if (!m) return k === 'gallery' ? 0 : null; if (m.kind === 'gallery') return 0; const free = numT(m.free); if (free && sum >= free) return 0; return m.price === '' || m.price == null ? null : numT(m.price); };
+/* the lowest «free above» of the methods on, for a line on product pages */
+const shipFreeMin = () => { const l = shipList().filter((m) => m.on && m.kind !== 'gallery').map((m) => numT(m.free)).filter((x) => x > 0); return l.length ? Math.min(...l) : 0; };
 
 /* ---------- customer accounts and the store's outgoing SMS ----------
    One account per verified mobile number. Demo: kept in this browser. Final version: on the server. */

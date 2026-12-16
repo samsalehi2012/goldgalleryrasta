@@ -130,7 +130,7 @@ ${!refund && x.phone ? `<label class="chk"><input type="checkbox" id="pm-sms"${t
     const m = s.querySelector('#pm-m'), ac = s.querySelector('#pm-acct'), gb = s.querySelector('#pm-gold'), gw = s.querySelector('#pm-gw'), gk = s.querySelector('#pm-gk'), gr = s.querySelector('#pm-gr'), am = s.querySelector('#pm-amt');
     const oldRate = () => Math.round(rateFor(+gk.value, db().settings) * (1 - (+F.pay.oldCut || 0) / 100) / 1000) * 1000;
     const calc = () => { const w = +toEn(gw.value).replace(/[^\d.]/g, '') || 0, r = +toEn(gr.value).replace(/\D/g, '') || 0; if (w && r) am.value = tmn(r1k(w * r)); };
-    const sync = () => { ac.value = FIN.ACCT_OF[m.value] || 'cash'; gb.hidden = m.value !== 'oldgold'; if (m.value === 'oldgold' && !gr.value) { gr.value = tmn(oldRate()); calc(); } };
+    const sync = () => { ac.value = FIN.acctFor(m.value, F); gb.hidden = m.value !== 'oldgold'; if (m.value === 'oldgold' && !gr.value) { gr.value = tmn(oldRate()); calc(); } };
     m.onchange = sync; gk.onchange = () => { gr.value = tmn(oldRate()); calc(); }; gw.oninput = calc; gr.oninput = calc; sync();
     s.querySelector('[data-pm="no"]').onclick = () => closeModal();
     s.querySelector('[data-pm="ok"]').onclick = () => {
@@ -180,7 +180,18 @@ ${+d.quote ? `<p class="fh">پرداخت‌شده تا حالا: ${money(ps.net)
   ACT['fq-dep'] = (b) => { const E = R.ED; if (!E || !+E.draft.quote) return; E.draft.depAsk = r1k(+E.draft.quote * +b.dataset.p / 100); setDirty(true); paint(true); };
 
   /* ---------- report ---------- */
-  const PERS = [['m0', 'این ماه'], ['m1', 'ماه قبل'], ['q0', 'این فصل'], ['q1', 'فصل قبل'], ['y0', 'امسال'], ['y1', 'پارسال'], ['all', 'همه']];
+  const PERS = [['d0', 'امروز'], ['d1', 'دیروز'], ['m0', 'این ماه'], ['m1', 'ماه قبل'], ['q0', 'این فصل'], ['q1', 'فصل قبل'], ['y0', 'امسال'], ['y1', 'پارسال'], ['all', 'همه'], ['cu', 'بازه‌ی دلخواه']];
+  /* «1405/09/24» → [1405, 9, 24], or null */
+  const jParts = (v) => { const m = /^(\d{4})[/\-.](\d{1,2})[/\-.](\d{1,2})$/.exec(toEn(v || '').trim()); if (!m) return null; const a = [+m[1], +m[2], +m[3]]; return a[1] >= 1 && a[1] <= 12 && a[2] >= 1 && a[2] <= 31 ? a : null; };
+  const jStr = (a) => (a ? fa(`${a[0]}/${String(a[1]).padStart(2, '0')}/${String(a[2]).padStart(2, '0')}`) : '');
+  const perOf = (s) => (s.per === 'cu' && s.from && s.to ? FIN.period('cu', s.from, s.to) : FIN.period(s.per === 'cu' ? 'm0' : s.per));
+  /* the period buttons, and for «بازه‌ی دلخواه» two Jalali days */
+  const perBar = (s, act, lk) => `<nav class="fa-per" aria-label="بازه">${PERS.map(([k, n]) => `<button type="button" data-act="${act}" data-k="${k}" class="${k === s.per ? 'on' : ''}"${k === s.per ? ' aria-pressed="true"' : ''}>${n}</button>`).join('')}</nav>
+${s.per === 'cu' ? `<div class="fa-cu"><label class="f"><span class="fl">از</span><input id="cu-from" inputmode="numeric" class="ltr" placeholder="۱۴۰۵/۰۹/۰۱" value="${jStr(s.from)}"></label><label class="f"><span class="fl">تا</span><input id="cu-to" inputmode="numeric" class="ltr" placeholder="۱۴۰۵/۰۹/۲۶" value="${jStr(s.to)}"></label><button class="btn sm" type="button" data-act="fa-cu" data-lk="${lk}">نمایش</button></div>` : ''}`;
+  ACT['fa-cu'] = (b) => {
+    const a = jParts($('#cu-from').value), z = jParts($('#cu-to').value); if (!a || !z) { toast('تاریخ‌ها را مثل ۱۴۰۵/۰۹/۰۱ بنویسید.', true); return; }
+    const s = LST(b.dataset.lk, { per: 'm0' }); s.from = a; s.to = z; s.pg = 1; route();
+  };
   /* sales in a period: store orders by their date, custom orders by the day they were finished; cancelled ones left out */
   function salesIn(per) {
     const os = REC.orders().filter((o) => o.status !== 'cancel' && per.has(o.at)).map((o) => ({ o, t: 'o', ch: o.ch === 'shop' ? 'shop' : 'web' }));
@@ -191,7 +202,7 @@ ${+d.quote ? `<p class="fh">پرداخت‌شده تا حالا: ${money(ps.net)
     const L = []; docs().forEach(({ t, x }) => FIN.paysOf(x).forEach((p) => { if (p.st === 'ok' && per.has(p.at)) L.push(Object.assign({ t, x }, p)); })); return L;
   }
   VIEWS.fin = () => {
-    const s = LST('fin', { per: 'm0' }), per = FIN.period(s.per), F = F0(), sales = salesIn(per), N = sales.map((z) => Object.assign({ ch: z.ch }, FIN.orderNums(z.o)));
+    const s = LST('fin', { per: 'm0' }), per = perOf(s), F = F0(), sales = salesIn(per), N = sales.map((z) => Object.assign({ ch: z.ch }, FIN.orderNums(z.o)));
     const S = { n: N.length, total: sumBy(N, (n) => n.total), gold: sumBy(N, (n) => n.gold), oj: sumBy(N, (n) => n.oj), profit: sumBy(N, (n) => n.profit), tax: sumBy(N, (n) => n.tax), acc: sumBy(N, (n) => n.acc), disc: sumBy(N, (n) => n.disc), ship: sumBy(N, (n) => n.ship) };
     const wByK = {}; N.forEach((n) => Object.entries(n.wByK).forEach(([k, w]) => { wByK[k] = (wByK[k] || 0) + w; }));
     const ins = moneyIn(per), got = ins.filter((p) => p.kind !== 'refund'), back = ins.filter((p) => p.kind === 'refund'), byM = {}; got.forEach((p) => { byM[p.m] = (byM[p.m] || 0) + (+p.amt || 0); });
@@ -207,7 +218,7 @@ ${+d.quote ? `<p class="fh">پرداخت‌شده تا حالا: ${money(ps.net)
     const mRows = months.map(({ m, has }) => { const sl = salesIn({ has }).map((z) => FIN.orderNums(z.o)), mi = moneyIn({ has }), ex = F.ledger.filter((e) => e.t === 'exp' && has(e.at)); return [m, sl.length, sumBy(sl, (n) => n.total), sumBy(sl, (n) => n.tax), sumBy(mi.filter((p) => p.kind !== 'refund'), (p) => p.amt) - sumBy(mi.filter((p) => p.kind === 'refund'), (p) => p.amt), sumBy(ex, (e) => e.amt)]; });
     const seasonRows = [0, 1, 2, 3].map((q) => { const r = mRows.slice(q * 3, q * 3 + 3); return [FIN.SEASONS[q], sumBy(r, (x) => x[2]), sumBy(r, (x) => x[3])]; });
     head('گزارش مالی', null, `<button class="btn o sm" type="button" data-act="fa-csv-sales">${I.download || ''}<span>ریز فروش برای حسابدار</span></button>`);
-    show(`<nav class="fa-per" aria-label="بازه‌ی گزارش">${PERS.map(([k, n]) => `<button type="button" data-act="fa-per" data-k="${k}" class="${k === s.per ? 'on' : ''}"${k === s.per ? ' aria-pressed="true"' : ''}>${n}</button>`).join('')}</nav>
+    show(`${perBar(s, 'fa-per', 'fin')}
 <h2 style="font-size:15px;font-weight:600;margin:0 0 10px">${esc(per.label)}</h2>
 <div class="fa-ts">${tile(tmn(S.total), 'فروش (تومان)', `${fa(S.n)} فروش: سایت ${fa(byCh.web.length)}، حضوری ${fa(byCh.shop.length)}، اختصاصی ${fa(byCh.req.length)}`, 'k')}${tile(tmn(gotT - backT), 'دریافتی خالص (تومان)', backT ? `دریافت ${tmn(gotT)}، بازگشت ${tmn(backT)}` : 'همه‌ی روش‌ها')}${tile(tmn(S.tax), 'مالیات بر ارزش افزوده‌ی فروش', 'از اجرت و سود؛ بدهی به سازمان مالیاتی', 'w')}${tile(tmn(S.oj + S.profit), 'اجرت و سود فروشنده', `اجرت ${tmn(S.oj)}، سود ${tmn(S.profit)}`)}${tile(tmn(S.gold), 'ارزش طلای فروخته', Object.entries(wByK).map(([k, w]) => `${fa(k)} عیار: ${fw(Math.round(w * 100) / 100)} گرم`).join('، ') || '—')}${tile(tmn(expT), 'هزینه‌ها (تومان)', `${fa(exp.length)} ردیف`)}${tile(tmn(recv), 'طلب از مشتری‌ها', `${fa(open.length)} سفارش با مانده، همه‌ی زمان‌ها`)}${refundDue ? tile(tmn(refundDue), 'باید بازگردانده شود', 'سفارش‌های لغوشده‌ی پرداخت‌شده', 'w') : ''}</div>
 <div class="grid2" style="margin-top:16px"><div class="col">
@@ -219,10 +230,11 @@ ${card('هزینه‌ها به تفکیک دسته', esc(per.label), Object.keys
 ${card('جریان نقدی', esc(per.label), `${[['دریافت از مشتری‌ها', gotT], ['بازگشت وجه', -backT], ['هزینه‌ها', -expT], oin ? ['دریافت‌های دیگر', oin] : null, oout ? ['پرداخت‌های دیگر', -oout] : null].filter(Boolean).map(([k, v]) => `<div class="fa-sumrow"><span>${k}</span><span>${v < 0 ? `<bdi dir="ltr">−${tmn(-v)}</bdi> تومان` : money(v)}</span></div>`).join('')}<div class="fa-sumrow t"><span>خالص</span><span>${money(gotT - backT - expT + oin - oout)}</span></div>`)}
 </div></div>`);
   };
-  ACT['fa-per'] = (b) => { LST('fin', { per: 'm0' }).per = b.dataset.k; VIEWS.fin(); };
+  const cuDef = (s) => { if (!s.from || !s.to) { const t = jparts(new Date()) || [1405, 1, 1]; s.from = [t[0], t[1], 1]; s.to = t; } };
+  ACT['fa-per'] = (b) => { const s = LST('fin', { per: 'm0' }); s.per = b.dataset.k; if (s.per === 'cu') cuDef(s); VIEWS.fin(); };
   /* one row per piece sold, for the accountant and the tax system */
   ACT['fa-csv-sales'] = () => {
-    const per = FIN.period(LST('fin', { per: 'm0' }).per), rows = [['تاریخ', 'نوع فروش', 'شماره', 'خریدار', 'کد ملی', 'موبایل', 'قطعه', 'عیار', 'وزن (گرم)', 'تعداد', 'نرخ هر گرم', 'ارزش طلا', 'اجرت', 'سود فروشنده', 'سنگ و متعلقات', 'مالیات ب.ا.ا', 'تخفیف', 'مبلغ', 'شماره‌ی فاکتور', 'شماره‌ی مالیاتی', 'وضعیت مؤدیان']];
+    const per = perOf(LST('fin', { per: 'm0' })), rows = [['تاریخ', 'نوع فروش', 'شماره', 'خریدار', 'کد ملی', 'موبایل', 'قطعه', 'عیار', 'وزن (گرم)', 'تعداد', 'نرخ هر گرم', 'ارزش طلا', 'اجرت', 'سود فروشنده', 'سنگ و متعلقات', 'مالیات ب.ا.ا', 'تخفیف', 'مبلغ', 'شماره‌ی فاکتور', 'شماره‌ی مالیاتی', 'وضعیت مؤدیان']];
     salesIn(per).forEach(({ o, ch }) => o.items.forEach((it) => { const b = FIN.brOf(it, o), q = +it.qty || 1; rows.push([jdate(o.at, true), { web: 'سایت', shop: 'حضوری', req: 'اختصاصی' }[ch], o.id, o.name, o.nid || '', o.phone, it.name, +it.k || 18, +it.w || 0, q, Math.round((+o.rate || 0) * (+it.k || 18) / 18), b.gold * q, b.oj * q, b.profit * q, (b.acc || 0) * q, b.tax * q, (+it.cd || 0) * q, (b.gold + b.oj + b.profit + b.tax + (b.acc || 0)) * q, (o.inv || {}).no || '', (o.inv || {}).taxId || '', o.inv ? invName(o.inv.st) : 'صادر نشده']); }));
     csv(rows, 'rasta-sales-' + FIN.dayISO(Date.now()) + '.csv');
   };
@@ -238,7 +250,7 @@ ${card('جریان نقدی', esc(per.label), `${[['دریافت از مشتری
   }
   const ledTabs = (cur) => `<nav class="tabs" aria-label="دفتر و حساب‌ها">${[['ledger', 'دفتر دریافت و پرداخت'], ['ledger-accts', 'حساب‌ها و مانده']].map(([h, n]) => `<a href="#${h}" class="${h === cur ? 'on' : ''}"${h === cur ? ' aria-current="page"' : ''}>${n}</a>`).join('')}</nav>`;
   VIEWS.ledger = () => {
-    const s = LST('led', { per: 'm0' }), F = F0(), per = FIN.period(s.per), all = lines(), an = (k) => (F.accts.find((a) => a.id === k) || {}).n || '—';
+    const s = LST('led', { per: 'm0' }), F = F0(), per = perOf(s), all = lines(), an = (k) => (F.accts.find((a) => a.id === k) || {}).n || '—';
     const list = all.filter((l) => per.has(l.at) && (!s.k || l.kind === s.k) && (!s.a || l.acct === s.a || l.to === s.a) && (!s.st || l.st === s.st) && hit(s.q, l.who, l.rid, l.note, l.cat, l.ref, MN[l.m]));
     const ok = list.filter((l) => l.st === 'ok'), inT = sumBy(ok.filter((l) => LK[l.kind][1] > 0), (l) => l.amt), outT = sumBy(ok.filter((l) => LK[l.kind][1] < 0), (l) => l.amt), pg = lpage('led', list, 'ردیف'), W = waits();
     head('دریافت‌ها و هزینه‌ها', null, `<button class="btn o sm" type="button" data-act="fa-led-csv">${I.download || ''}<span class="d-only">خروجی اکسل</span></button><button class="btn o sm" type="button" data-act="fa-led-add" data-k="move">جابه‌جایی</button><button class="btn o sm" type="button" data-act="fa-led-add" data-k="in">دریافت یا پرداخت دیگر</button><button class="btn sm" type="button" data-act="fa-led-add" data-k="exp">${I.plus}ثبت هزینه</button>`);
@@ -246,7 +258,7 @@ ${card('جریان نقدی', esc(per.label), `${[['دریافت از مشتری
     const stc = (l) => (l.st === 'wait' ? chip('st-warn', 'منتظر تأیید') : l.st === 'rej' ? chip('st-bad', 'رد شد') : '');
     show(`${ledTabs('ledger')}
 ${W.length ? card('رسیدهای واریز منتظر تأیید', 'مشتری بعد از کارت به کارت، رسید را فرستاده است. با حساب بانک تطبیق دهید و تأیید یا رد کنید.', `<div class="fa-pays">${W.map(({ t, x, p }) => `<div class="fa-pay wait"><span class="tx"><b><a href="#${t === 'o' ? 'order' : 'req'}-${esc(x.id)}">${t === 'o' ? 'سفارش' : 'سفارش اختصاصی'} ${fa(x.id)}</a>، ${esc(x.name || '')}، ${money(p.amt)}</b><small>${when(p.at)}${p.ref ? '، پیگیری یا کارت ' + esc(fa(p.ref)) : ''}</small></span><span class="end">${p.img ? `<img src="${esc(p.img)}" alt="رسید" data-act="zoom" data-src="${esc(p.img)}">` : ''}</span><span class="acts"><button class="btn sm" type="button" data-act="fa-ok" data-t="${t}" data-id="${esc(x.id)}" data-p="${esc(p.id)}">تأیید رسید</button><button class="btn o sm" type="button" data-act="fa-rej" data-t="${t}" data-id="${esc(x.id)}" data-p="${esc(p.id)}">رد رسید</button></span></div>`).join('')}</div>`) : ''}
-<nav class="fa-per" aria-label="بازه">${PERS.map(([k, n]) => `<button type="button" data-act="fa-led-per" data-k="${k}" class="${k === s.per ? 'on' : ''}">${n}</button>`).join('')}</nav>
+${perBar(s, 'fa-led-per', 'led')}
 ${lbar('led', { ph: 'نام، شماره‌ی سفارش، پیگیری یا توضیح', filters: [
       { f: 'k', label: 'نوع', all: 'همه‌ی ردیف‌ها', opts: Object.entries(LK).map(([k, [n]]) => [k, n, all.filter((l) => per.has(l.at) && l.kind === k).length]) },
       { f: 'a', label: 'حساب', all: 'همه‌ی حساب‌ها', opts: F.accts.map((a) => [a.id, esc(a.n)]) },
@@ -254,7 +266,7 @@ ${lbar('led', { ph: 'نام، شماره‌ی سفارش، پیگیری یا ت�
 <div class="fa-ts" style="margin:12px 0">${[['ورود', inT], ['خروج', outT], ['خالص', inT - outT]].map(([n, v]) => `<div class="fa-t"><b>${v < 0 ? `<bdi dir="ltr">−${tmn(-v)}</bdi>` : tmn(v)}</b><span>${n} (تومان)، ${esc(per.label)}</span></div>`).join('')}</div>
 ${list.length ? `${lcount('led', list.length, all.filter((l) => per.has(l.at)).length, 'ردیف')}${tbl(['زمان', 'شرح', 'حساب', 'ورود', 'خروج', ''], pg.rows.map((l) => { const sg = LK[l.kind][1]; return `<tr><td class="small">${when(l.at)}</td><td>${desc(l)}</td><td class="small">${esc(an(l.acct))}</td><td class="num pos">${sg > 0 ? tmn(l.amt) : ''}</td><td class="num neg">${sg < 0 ? tmn(l.amt) : l.kind === 'move' ? '<span class="mute">' + tmn(l.amt) + '</span>' : ''}</td><td>${stc(l)}${l.src === 'l' ? `<button class="ib" type="button" data-act="fa-led-del" data-id="${esc(l.lid)}" aria-label="حذف ردیف">${I.trash || '×'}</button>` : ''}</td></tr>`; }))}${pg.html}` : empty('ردیفی در این بازه نیست.', 'پرداخت‌های مشتری‌ها خودکار اینجا می‌آیند؛ هزینه‌ها را با «ثبت هزینه» بنویسید.')}`);
   };
-  ACT['fa-led-per'] = (b) => { const s = LST('led', { per: 'm0' }); s.per = b.dataset.k; s.pg = 1; VIEWS.ledger(); };
+  ACT['fa-led-per'] = (b) => { const s = LST('led', { per: 'm0' }); s.per = b.dataset.k; if (s.per === 'cu') cuDef(s); s.pg = 1; VIEWS.ledger(); };
   ACT['fa-led-add'] = (b) => {
     const k = b.dataset.k, F = F0(), accts = F.accts.map((a) => `<option value="${a.id}">${esc(a.n)}</option>`).join('');
     const s = modal({ exp: 'ثبت هزینه', in: 'دریافت یا پرداخت دیگر', move: 'جابه‌جایی بین حساب‌ها' }[k], `<div class="stack">
@@ -293,22 +305,39 @@ ${k === 'move' ? `<label class="f"><span class="fl">به حساب</span><select 
     const F = F0(), L = lines().filter((l) => l.st === 'ok');
     const bal = (a) => { const inn = sumBy(L.filter((l) => (l.acct === a.id && LK[l.kind][1] > 0) || (l.kind === 'move' && l.to === a.id)), (l) => l.amt), out = sumBy(L.filter((l) => (l.acct === a.id && LK[l.kind][1] < 0) || (l.kind === 'move' && l.acct === a.id)), (l) => l.amt); return { inn, out, left: (+a.open || 0) + inn - out }; };
     head('حساب‌ها و مانده', ['ledger', 'دریافت‌ها و هزینه‌ها'], `<button class="btn sm" type="button" data-act="fa-acct" data-id="">${I.plus}حساب تازه</button>`);
-    show(`${ledTabs('ledger-accts')}${noteBox('هر پرداخت به حسابی می‌رود که روشش تعیین می‌کند (درگاه، بانک، کارتخوان، صندوق، طلای کهنه). مانده‌ی هر حساب = موجودی اول دوره + ورود − خروج. موجودی اول دوره را یک بار، روز شروع، از روی حساب واقعی بنویسید.')}
-<div style="margin-top:14px">${tbl(['حساب', 'شماره یا توضیح', 'اول دوره', 'ورود', 'خروج', 'مانده', ''], F.accts.map((a) => { const b = bal(a); return `<tr><td><b>${esc(a.n)}</b></td><td class="small">${esc(a.no || a.note || '')}</td><td class="num">${tmn(+a.open || 0)}</td><td class="num pos">${tmn(b.inn)}</td><td class="num neg">${tmn(b.out)}</td><td class="num"><b>${b.left < 0 ? `<bdi dir="ltr">−${tmn(-b.left)}</bdi>` : tmn(b.left)}</b></td><td><button class="btn g sm" type="button" data-act="fa-acct" data-id="${esc(a.id)}">ویرایش</button></td></tr>`; }))}</div>`);
+    const KN = Object.fromEntries(FIN.ACCT_K), an = (id) => (F.accts.find((x) => x.id === id) || {}).n || '';
+    show(`${ledTabs('ledger-accts')}${noteBox('هر کارت، حساب بانکی و کارتخوان گالری را یک حساب جدا با نامی بسازید که همکارها بشناسند؛ مثلاً «ملت، کارت ۱۲۳۴» یا «کارتخوان پیشخوان». هر دریافت به حساب پیش‌فرض روشش می‌رود (در «پرداخت، فاکتور و پیامک» تعیین می‌شود) و هنگام ثبت دستی می‌شود حساب دیگری را انتخاب کرد. مانده = موجودی اول دوره + ورود − خروج؛ موجودی اول دوره را یک بار از روی حساب واقعی بنویسید.')}
+<div style="margin-top:14px">${tbl(['حساب', 'مشخصات', 'اول دوره', 'ورود', 'خروج', 'مانده', ''], F.accts.map((a) => { const b = bal(a), inf = FIN.acctInfo(a); return `<tr><td><b>${esc(a.n)}</b><div class="mute small">${KN[a.k] || ''}</div></td><td class="small">${esc(inf || a.note || '')}${a.settle && an(a.settle) ? `<div class="mute">تسویه به ${esc(an(a.settle))}</div>` : ''}</td><td class="num">${tmn(+a.open || 0)}</td><td class="num pos">${tmn(b.inn)}</td><td class="num neg">${tmn(b.out)}</td><td class="num"><b>${b.left < 0 ? `<bdi dir="ltr">−${tmn(-b.left)}</bdi>` : tmn(b.left)}</b></td><td><button class="btn g sm" type="button" data-act="fa-acct" data-id="${esc(a.id)}">ویرایش</button></td></tr>`; }))}</div>`);
   };
   ACT['fa-acct'] = (b) => {
-    const F = F0(), a = F.accts.find((x) => x.id === b.dataset.id) || { id: '', n: '', k: 'bank', no: '', open: '' };
-    const s = modal(a.id ? 'ویرایش حساب' : 'حساب تازه', `<div class="stack"><label class="f"><span class="fl">نام</span><input id="ac-n" value="${esc(a.n)}" placeholder="مثلاً حساب بانک ملت"></label>
-<label class="f"><span class="fl">نوع</span><select id="ac-k">${[['bank', 'حساب بانکی'], ['cash', 'صندوق نقدی'], ['pos', 'کارتخوان'], ['psp', 'درگاه پرداخت'], ['gold', 'طلا']].map(([k, n]) => `<option value="${k}"${k === a.k ? ' selected' : ''}>${n}</option>`).join('')}</select></label>
-<label class="f"><span class="fl">شماره‌ی حساب یا توضیح <small class="mute">اختیاری</small></span><input id="ac-no" value="${esc(a.no || '')}"></label>
-<label class="f"><span class="fl">موجودی اول دوره (تومان)</span><input id="ac-open" inputmode="numeric" value="${a.open ? tmn(a.open) : ''}"></label></div>`,
+    const F = F0(), a = F.accts.find((x) => x.id === b.dataset.id) || { id: '', n: '', k: 'bank', open: '' };
+    const banks = F.accts.filter((x) => x.k === 'bank' && x.id !== a.id), f = (id, lab, v, o = {}) => `<label class="f" data-for="${o.k || ''}"><span class="fl">${lab}${o.opt ? ' <small class="mute">اختیاری</small>' : ''}</span><input id="${id}" value="${esc(v || '')}"${o.ltr ? ' class="ltr" dir="ltr"' : ''}${o.im ? ` inputmode="${o.im}"` : ''}${o.ph ? ` placeholder="${o.ph}"` : ''}></label>`;
+    const s = modal(a.id ? 'ویرایش حساب' : 'حساب تازه', `<div class="stack">
+<label class="f"><span class="fl">نوع</span><select id="ac-k">${FIN.ACCT_K.map(([k, n]) => `<option value="${k}"${k === a.k ? ' selected' : ''}>${n}</option>`).join('')}</select></label>
+${f('ac-n', 'نام', a.n, { ph: 'خالی بماند، از بانک و شماره ساخته می‌شود', opt: 1 })}
+<div class="cols2">${f('ac-bank', 'بانک یا شرکت', a.bank, { k: 'bank pos psp', ph: 'مثلاً ملت' })}${f('ac-holder', 'به نام', a.holder, { k: 'bank', opt: 1 })}</div>
+<div class="cols2">${f('ac-card', 'شماره‌ی کارت', a.card ? fa(a.card) : '', { k: 'bank', ltr: 1, im: 'numeric', opt: 1, ph: '۶۱۰۴ ۰۰۰۰ ۰۰۰۰ ۰۰۰۰' })}${f('ac-sheba', 'شماره‌ی شبا', a.sheba, { k: 'bank', ltr: 1, opt: 1, ph: 'IR…' })}</div>
+${f('ac-no', 'شماره‌ی حساب', a.no ? fa(a.no) : '', { k: 'bank', ltr: 1, opt: 1 })}
+<div class="cols2">${f('ac-term', 'شماره‌ی پایانه (ترمینال)', a.term ? fa(a.term) : '', { k: 'pos', ltr: 1, im: 'numeric', opt: 1 })}${f('ac-mid', 'شناسه‌ی پذیرنده', a.mid ? fa(a.mid) : '', { k: 'pos psp', ltr: 1, opt: 1 })}</div>
+<label class="f" data-for="pos psp"><span class="fl">تسویه به حساب</span><select id="ac-settle"><option value="">—</option>${banks.map((x) => `<option value="${esc(x.id)}"${x.id === a.settle ? ' selected' : ''}>${esc(x.n)}</option>`).join('')}</select><small class="fh">پول این کارتخوان یا درگاه به کدام حساب بانکی واریز می‌شود.</small></label>
+${f('ac-note', 'توضیح', a.note, { opt: 1, ph: 'مثلاً پیشخوان، همراه پیک، صندوق ویترین' })}
+${f('ac-open', 'موجودی اول دوره (تومان)', a.open ? tmn(a.open) : '', { im: 'numeric' })}</div>`,
       `<button class="btn" type="button" data-ac="ok">ذخیره</button>${a.id && !lines().some((l) => l.acct === a.id || l.to === a.id) ? '<button class="btn g" type="button" data-ac="del">حذف حساب</button>' : ''}<button class="btn o" type="button" data-ac="no">انصراف</button>`);
+    const kSel = s.querySelector('#ac-k'), vis = () => s.querySelectorAll('[data-for]').forEach((el) => { const ks = el.dataset.for; el.hidden = !!ks && !ks.split(' ').includes(kSel.value); });
+    kSel.onchange = vis; vis();
     s.querySelector('[data-ac="no"]').onclick = () => closeModal();
     const del = s.querySelector('[data-ac="del"]'); if (del) del.onclick = () => { const F2 = F0(); F2.accts = F2.accts.filter((x) => x.id !== a.id); FIN.save(F2); closeModal(); route(); };
     s.querySelector('[data-ac="ok"]').onclick = () => {
-      const n = s.querySelector('#ac-n').value.trim(); if (!n) { toast('نام حساب را بنویسید.', true); return; }
-      const F2 = F0(), x = { id: a.id || uid(), n, k: s.querySelector('#ac-k').value, no: s.querySelector('#ac-no').value.trim(), open: +toEn(s.querySelector('#ac-open').value).replace(/\D/g, '') || 0, note: a.note || '' };
-      const i = F2.accts.findIndex((q) => q.id === x.id); if (i >= 0) F2.accts[i] = x; else F2.accts.push(x); FIN.save(F2); closeModal(); toast('حساب ذخیره شد.'); route();
+      const v = (id) => s.querySelector('#' + id).value.trim(), dg = (id) => toEn(v(id)).replace(/\D/g, ''), k = kSel.value;
+      const x = { id: a.id || uid(), k, bank: v('ac-bank'), holder: k === 'bank' ? v('ac-holder') : '', card: k === 'bank' ? dg('ac-card') : '', sheba: k === 'bank' ? toEn(v('ac-sheba')).replace(/\s/g, '').toUpperCase() : '', no: k === 'bank' ? dg('ac-no') : '', term: k === 'pos' ? dg('ac-term') : '', mid: ['pos', 'psp'].includes(k) ? toEn(v('ac-mid')).trim() : '', settle: ['pos', 'psp'].includes(k) ? s.querySelector('#ac-settle').value : '', note: v('ac-note'), open: +toEn(v('ac-open')).replace(/\D/g, '') || 0 };
+      if (x.card && x.card.length !== 16) { toast('شماره‌ی کارت ۱۶ رقم است.', true); return; }
+      if (x.sheba) { x.sheba = x.sheba.replace(/^(?!IR)/, 'IR'); if (!/^IR\d{24}$/.test(x.sheba)) { toast('شبا ۲۴ رقم است (با IR یا بدون آن).', true); return; } }
+      const KN = Object.fromEntries(FIN.ACCT_K);
+      x.n = v('ac-n') || [x.bank || KN[k], x.card ? 'کارت ' + fa(x.card.slice(-4)) : x.sheba ? 'شبا ' + fa(x.sheba.slice(-4)) : x.no ? 'حساب ' + fa(x.no.slice(-4)) : x.term ? 'پایانه ' + fa(x.term.slice(-4)) : ''].filter(Boolean).join('، ');
+      const F2 = F0(), i = F2.accts.findIndex((q) => q.id === x.id); if (i >= 0) F2.accts[i] = Object.assign({}, F2.accts[i], x); else F2.accts.push(x);
+      FIN.save(F2); closeModal(); toast('حساب ذخیره شد.');
+      /* opened from «پرداخت، فاکتور و پیامک»: keep the unsaved edits there, only redraw the transfer part */
+      if (location.hash === '#fin-set' && R.ED && R.ED.draft.pay) { const T = R.ED.draft.pay.transfer; if (!T.acct && x.k === 'bank' && (x.card || x.sheba)) T.acct = x.id; paint(true); } else route();
     };
   };
 
@@ -366,21 +395,24 @@ ${list.length ? `${lcount('inv', list.length, all.length, 'فاکتور')}${tbl(
 
   /* ---------- settings: payment methods, invoice, SMS ---------- */
   const SMSN = { placed: ['ثبت سفارش', 'به مشتری'], mgrNew: ['سفارش تازه', 'به مدیر'], paid: ['دریافت پرداخت', 'به مشتری'], receipt: ['رسید واریز رسید', 'به مدیر'], rej: ['رد رسید واریز', 'به مشتری'], sent: ['ارسال سفارش', 'به مشتری'], done: ['تحویل سفارش', 'به مشتری'], depAsk: ['قیمت و پیش‌پرداخت سفارش اختصاصی', 'به مشتری'], inv: ['صدور فاکتور رسمی (در حساب مشتری می‌ماند)', 'به مشتری'] };
+  /* the account a payment method lands on (several cards or card readers: pick which) */
+  const acctSel = (m, kinds, lab) => { const F = F0(), l = F.accts.filter((a) => kinds.split(' ').includes(a.k)); return l.length > 1 ? fSel(lab, `pay.${m}.acct`, F.pay[m].acct || FIN.acctFor(m, F), l.map((a) => [a.id, a.n])) : ''; };
   VIEWS['fin-set'] = () => {
     head('پرداخت، فاکتور و پیامک');
     const F = F0();
+    if (!F.pay.transfer.acct) { const b = F.accts.find((a) => a.k === 'bank' && (a.card || a.sheba)); if (b) F.pay.transfer.acct = b.id; }
     editor({
       data: { pay: F.pay, inv: F.inv, sms: F.sms },
       re: /^(pay\.[a-z]+\.on|sms\.on\.[a-zA-Z]+)$/,
       view: (d) => { const P = d.pay, met = (k, body) => `<div class="fa-pm" style="border-top:1px solid var(--line);padding-top:14px;margin-top:14px">${fSw(esc(FIN.DEF.pay[k].title), `pay.${k}.on`, P[k].on, { gateway: 'درگاه پرداخت اینترنتی بانک یا یک PSP (زرین‌پال، آیدی‌پی، پی‌پینگ و…).', digipay: 'کیف پول و کارت، و اگر روشن کنید اعتبار اقساطی دیجی‌پی.', snapp: 'خرید اقساطی؛ اسنپ‌پی کل مبلغ را به گالری می‌پردازد و اقساط را خودش از مشتری می‌گیرد.', transfer: 'مشتری واریز می‌کند و رسید را می‌فرستد؛ شما در پنل تأیید می‌کنید.', pos: 'پیک با کارتخوان؛ فقط برای ارسال با پیک دیده می‌شود.', gallery: 'فقط وقتی مشتری «تحویل در گالری» را انتخاب کند.' }[k])}${P[k].on ? `<div class="stack" style="margin-top:12px">${body || ''}<div class="cols2">${fIn('عنوان برای مشتری', `pay.${k}.title`, P[k].title)}${fIn('توضیح کوتاه', `pay.${k}.sub`, P[k].sub, { opt: 1 })}</div></div>` : ''}</div>`;
         return `<div class="stack" style="gap:16px;max-width:900px">
 <nav class="jump" aria-label="بخش‌ها"><a href="#" data-act="jump" data-to="fs-pay">روش‌های پرداخت</a><a href="#" data-act="jump" data-to="fs-inv">فاکتور و مؤدیان</a><a href="#" data-act="jump" data-to="fs-sms">پیامک‌ها</a></nav>
-${card('روش‌های پرداخت', 'آنچه در «تکمیل خرید» به مشتری نشان داده می‌شود.', `${noteBox('درباره‌ی خرید اقساطی (اسنپ‌پی و اعتبار دیجی‌پی): بانک مرکزی با بخشنامه‌ی ۸ مهر ۱۴۰۵ هر نوع تسهیلات برای خرید طلا را ممنوع کرده، ولی بعضی طلافروشی‌ها هنوز با این دو کار می‌کنند. پیش از روشن کردن، از اسنپ‌پی یا دیجی‌پی کتبی بپرسید که فروش طلا روی حساب پذیرنده‌ی شما مجاز است.', 1)}
-${met('gateway', `<div class="cols2">${fSel('ارائه‌دهنده', 'pay.gateway.psp', P.gateway.psp, [['', 'هنوز انتخاب نشده'], ['zarinpal', 'زرین‌پال'], ['idpay', 'آیدی‌پی'], ['payping', 'پی‌پینگ'], ['sep', 'سامان (سپ)'], ['mellat', 'به‌پرداخت ملت'], ['pec', 'پارسیان'], ['other', 'دیگر']])}${fIn('شناسه‌ی پذیرنده (Merchant ID)', 'pay.gateway.merchant', P.gateway.merchant, { ltr: 1, opt: 1, hint: 'برای طراح سایت؛ کلید محرمانه فقط روی سرور.' })}</div>${fIn('سقف هر پرداخت آنلاین', 'pay.gateway.cap', P.gateway.cap ? tmn(P.gateway.cap) : '', { t: 'n', unit: 'تومان', im: 'numeric', opt: 1, hint: 'اگر درگاه یا کارت‌ها سقف دارند؛ مبلغ بیشتر در چند مرحله پرداخت می‌شود. خالی = بدون سقف.' })}`)}
+${card('روش‌های پرداخت', 'آنچه در «تکمیل خرید» به مشتری نشان داده می‌شود.', `
+${met('gateway', `<div class="cols2">${fSel('ارائه‌دهنده', 'pay.gateway.psp', P.gateway.psp, [['', 'هنوز انتخاب نشده'], ['zarinpal', 'زرین‌پال'], ['idpay', 'آیدی‌پی'], ['payping', 'پی‌پینگ'], ['sep', 'سامان (سپ)'], ['mellat', 'به‌پرداخت ملت'], ['pec', 'پارسیان'], ['other', 'دیگر']])}${fIn('شناسه‌ی پذیرنده (Merchant ID)', 'pay.gateway.merchant', P.gateway.merchant, { ltr: 1, opt: 1, hint: 'برای طراح سایت؛ کلید محرمانه فقط روی سرور.' })}</div>${fIn('سقف هر پرداخت آنلاین', 'pay.gateway.cap', P.gateway.cap ? tmn(P.gateway.cap) : '', { t: 'n', unit: 'تومان', im: 'numeric', opt: 1, hint: 'اگر درگاه یا کارت‌ها سقف دارند؛ مبلغ بیشتر در چند مرحله پرداخت می‌شود. خالی = بدون سقف.' })}${acctSel('gateway', 'psp', 'پول درگاه در دفتر به کدام حساب برود')}`)}
 ${met('digipay', `${fSw('اعتبار اقساطی دیجی‌پی', 'pay.digipay.credit', P.digipay.credit, 'خاموش باشد، فقط کیف پول و کارت پذیرفته می‌شود.')}<div class="cols2">${fIn('شناسه‌ی پذیرنده در دیجی‌پی', 'pay.digipay.merchant', P.digipay.merchant, { ltr: 1, opt: 1 })}${fIn('سقف مبلغ سفارش', 'pay.digipay.max', P.digipay.max ? tmn(P.digipay.max) : '', { t: 'n', unit: 'تومان', im: 'numeric', opt: 1, hint: 'سفارش گران‌تر این روش را نمی‌بیند. خالی = بدون سقف.' })}</div>`)}
 ${met('snapp', `<div class="cols2">${fIn('شناسه‌ی پذیرنده در اسنپ‌پی', 'pay.snapp.merchant', P.snapp.merchant, { ltr: 1, opt: 1 })}${fIn('سقف مبلغ سفارش', 'pay.snapp.max', P.snapp.max ? tmn(P.snapp.max) : '', { t: 'n', unit: 'تومان', im: 'numeric', opt: 1, hint: 'طبق قرارداد اسنپ‌پی. سفارش گران‌تر این روش را نمی‌بیند.' })}</div><p class="fh">در سفارش اختصاصی و برای پرداخت مانده نشان داده نمی‌شود؛ فقط برای کل مبلغ یک سفارش.</p>`)}
-${met('transfer', `<div class="cols2">${fIn('شماره‌ی کارت', 'pay.transfer.card', P.transfer.card, { ltr: 1 })}${fIn('شماره‌ی شبا', 'pay.transfer.sheba', P.transfer.sheba, { ltr: 1, ph: 'IR…' })}${fIn('بانک', 'pay.transfer.bank', P.transfer.bank)}${fIn('به نام', 'pay.transfer.holder', P.transfer.holder)}</div>`)}
-${met('pos')}${met('gallery')}
+${met('transfer', (() => { const AC = F0().accts, bs = AC.filter((a) => a.k === 'bank' && (a.card || a.sheba)), b0 = AC.find((a) => a.k === 'bank'); return bs.length ? `${fSel('حسابی که به مشتری نشان داده می‌شود', 'pay.transfer.acct', P.transfer.acct || bs[0].id, bs.map((a) => [a.id, a.n + (FIN.acctInfo(a) ? ' (' + FIN.acctInfo(a) + ')' : '')]))}<small class="fh">شماره‌ی کارت، شبا، بانک و نام صاحب حساب از <a href="#ledger-accts" style="text-decoration:underline">حساب‌ها</a> می‌آید.</small>` : noteBox('هنوز حساب بانکی با شماره‌ی کارت یا شبا ثبت نشده است. در <a href="#ledger-accts" style="text-decoration:underline">دریافت‌ها و هزینه‌ها ← حساب‌ها</a> یکی بسازید.', 1) + (b0 ? `<button class="btn o sm" type="button" data-act="fa-acct" data-id="${esc(b0.id)}" style="margin-top:8px">${I.plus}کارت یا شبای «${esc(b0.n)}» را همین‌جا بنویسید</button>` : ''); })())}
+${met('pos', acctSel('pos', 'pos', 'کارتخوانی که پیک همراه دارد'))}${met('gallery', acctSel('gallery', 'pos cash', 'پرداخت در گالری به کدام حساب برود'))}
 <div style="border-top:1px solid var(--line);padding-top:14px;margin-top:14px" class="stack">${fSw('کد ملی خریدار در خرید', 'pay.nid', P.nid, 'برای فاکتور رسمی «نوع اول» در سامانه‌ی مؤدیان لازم است.')}
 <div class="cols2">${fIn('مهلت پرداخت سفارش آنلاین', 'pay.expire', P.expire, { t: 'n', unit: 'ساعت', im: 'numeric', hint: 'بعد از آن سفارش پرداخت‌نشده در داشبورد برای لغو می‌آید.' })}${fIn('کسر از نرخ روز برای طلای کهنه', 'pay.oldCut', P.oldCut, { t: 'n', unit: '٪', im: 'decimal', opt: 1, hint: 'در فروش حضوری، وقتی طلای کهنه‌ی مشتری را به‌جای پول می‌گیرید.' })}</div></div>`, { id: 'fs-pay' })}
 ${card('فاکتور رسمی و سامانه‌ی مؤدیان', 'روی هر فاکتور چاپ می‌شود. «شناسه‌ی یکتای حافظه‌ی مالیاتی» را از کارپوشه‌ی سامانه‌ی مؤدیان می‌گیرید.', `<div class="stack">
@@ -390,15 +422,15 @@ ${fIn('نشانی', 'inv.address', d.inv.address)}
 ${fSel('ارسال به سامانه‌ی مؤدیان', 'inv.mode', d.inv.mode, [['trusted', 'از طریق شرکت معتمد (پیشنهادی)'], ['direct', 'مستقیم با شناسه‌ی حافظه‌ی مالیاتی'], ['portal', 'ثبت دستی در کارپوشه']])}
 <div class="cols2">${fIn('نام شرکت معتمد', 'inv.trusted', d.inv.trusted, { opt: 1 })}${fIn('شناسه‌ی یکتای حافظه‌ی مالیاتی', 'inv.memId', d.inv.memId, { ltr: 1, opt: 1 })}</div>
 ${fSw('صدور خودکار فاکتور بعد از پرداخت کامل', 'inv.auto', d.inv.auto, 'شماره‌ی فاکتور به ترتیب داده می‌شود.')}
-${fTa('متن پای فاکتور', 'inv.foot', d.inv.foot, { rows: 3, opt: 1 })}</div>`, { id: 'fs-inv' })}
-${card('پیامک‌ها', 'متن هر پیامک را عوض کنید. جای‌گذاری: {نام} {سفارش} {مبلغ} {روش} {لینک} {کدرهگیری} {علت} {پیش}. در نسخه‌ی نهایی با سامانه‌ی پیامک (کاوه‌نگار، ملی‌پیامک و…) فرستاده می‌شود.', `<div class="stack">${Object.entries(SMSN).map(([k, [n, to]]) => `<div style="border-top:1px solid var(--line);padding-top:12px">${fSw(`${n} <small class="mute">${to}</small>`, `sms.on.${k}`, d.sms.on[k])}${d.sms.on[k] ? `<div style="margin-top:8px">${fTa('', `sms.t.${k}`, d.sms.t[k], { rows: 2 })}</div>` : ''}</div>`).join('')}</div>`, { id: 'fs-sms' })}
+${fTa('متن پای فاکتور', 'inv.foot', d.inv.foot, { rows: 3, opt: 1 })}
+<div class="cols2">${R.oneImg('مهر فروشنده', 'inv.seal', d.inv.seal, 'PNG با پس‌زمینه‌ی شفاف یا سفید؛ روی فاکتور در کادر «مهر و امضای فروشنده».')}${R.oneImg('امضای فروشنده', 'inv.sign', d.inv.sign, 'روی کاغذ سفید امضا کنید و عکسش را بگذارید؛ سفیدی کاغذ هنگام چاپ دیده نمی‌شود.')}</div></div>`, { id: 'fs-inv' })}
+${card('پیامک‌ها', 'متن پیامک‌ها قالب‌های تأییدشده‌ی کاوه‌نگار است و از پنل عوض نمی‌شود؛ این‌جا فقط روشن یا خاموش می‌شوند.', `<div class="stack">${Object.entries(SMSN).map(([k, [n, to]]) => `<div style="border-top:1px solid var(--line);padding-top:12px">${fSw(`${n} <small class="mute">${to}</small>`, `sms.on.${k}`, d.sms.on[k])}${d.sms.on[k] ? `<p class="fh fa-smst">${esc(d.sms.t[k])}</p>` : ''}</div>`).join('')}</div>`, { id: 'fs-sms' })}
 </div>`; },
       save: (d) => {
-        if (d.pay.transfer.on && !String(d.pay.transfer.card || d.pay.transfer.sheba).trim()) return { err: 'برای کارت به کارت، شماره‌ی کارت یا شبا را بنویسید.', f: 'pay.transfer.card' };
-        if (d.pay.transfer.sheba && !/^(IR)?\d{24}$/i.test(toEn(d.pay.transfer.sheba).replace(/\s/g, ''))) return { err: 'شبا ۲۴ رقم است (با IR یا بدون آن).', f: 'pay.transfer.sheba' };
+        if (d.pay.transfer.on) { if (!d.pay.transfer.acct) { const b = F0().accts.find((a) => a.k === 'bank' && (a.card || a.sheba)); if (b) d.pay.transfer.acct = b.id; } const t = FIN.transferOf(Object.assign({}, F0(), { pay: d.pay })); if (!String(t.card || t.sheba).trim()) return { err: 'برای کارت به کارت، اول در «حساب‌ها» یک حساب بانکی با شماره‌ی کارت یا شبا بسازید.', f: 'pay.transfer.on' }; }
         if (d.inv.nid && !/^\d{10,11}$/.test(toEn(d.inv.nid))) return { err: 'شناسه‌ی ملی ۱۱ رقم و کد ملی ۱۰ رقم است.', f: 'inv.nid' };
         if (!(+d.inv.next >= 1)) return { err: 'شماره‌ی فاکتور بعدی را بنویسید.', f: 'inv.next' };
-        const F2 = F0(); Object.assign(F2, { pay: d.pay, inv: d.inv, sms: d.sms }); if (d.pay.transfer.sheba) F2.pay.transfer.sheba = toEn(d.pay.transfer.sheba).replace(/\s/g, '').toUpperCase().replace(/^(?!IR)/, 'IR');
+        const F2 = F0(); Object.assign(F2, { pay: d.pay, inv: d.inv, sms: { on: d.sms.on, t: FIN.DEF.sms.t } });
         if (!FIN.save(F2)) return { err: 'ذخیره نشد؛ فضای مرورگر پر است.' };
         if (d.inv.auto) invAuto();
         return { msg: 'ذخیره شد و روی فروشگاه اعمال شد.' };
@@ -483,7 +515,7 @@ ${POS.pays.length ? `<div class="fa-pays" style="margin-top:10px">${POS.pays.map
     if (!(await ask('ثبت فروش حضوری', `فروش ${money(T.total)}${T.total > T.paid ? `، با ${money(T.total - T.paid)} مانده` : ''} ثبت و از انبار کم می‌شود.`, 'ثبت فروش'))) return;
     const now = Date.now(), id = String(now).slice(-6), o = { id, at: now, status: 'done', ch: 'shop', items: T.L.map((x, k) => ({ id: x.p.id, name: x.p.name, img: (x.p.imgs[0] || {}).src, metal: x.p.metal || 'zard', size: x.v.size || null, qty: POS.lines[k].qty, price: x.price, w: x.v.w, k: x.v.k, br: x.br, cd: x.cd })),
       sum: T.sum, disc: T.disc, coupon: '', ship: 'gallery', shipCost: 0, pay: (POS.pays[0] || {}).m || 'cash', total: T.total, name: POS.name || 'مشتری حضوری', phone: POS.phone, nid: POS.nid, prov: '', city: '', address: '', postal: '', note: POS.note, rate: +db().settings.rate, buyer: '', pays: [], history: [{ at: now, s: 'done' }] };
-    POS.pays.forEach((p) => FIN.payAdd(o, Object.assign({ by: 'admin', acct: FIN.ACCT_OF[p.m] }, p)));
+    POS.pays.forEach((p) => FIN.payAdd(o, Object.assign({ by: 'admin', acct: FIN.acctFor(p.m) }, p)));
     if (!putOrders([o].concat(REC.orders()))) { toast('ذخیره نشد؛ فضای مرورگر پر است.', true); return; }
     if (POS.phone) { const u = accGet(POS.phone); if (u && POS.nid && !u.nid) { u.nid = POS.nid; accPut(u); } }
     stockApply(); invAuto(); POS = null; toast('فروش ثبت شد و از انبار کم شد.'); location.hash = '#order-' + id;

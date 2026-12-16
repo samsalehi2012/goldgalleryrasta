@@ -944,7 +944,54 @@ const ATL = (() => {
   const selCut = (it, sel) => { const cs = cutsOf(it); if (!cs.length) return -1; const v = sel.cut; return v == null || !cs[v] ? Math.max(0, cs.findIndex((c) => c.def)) : v; };
   const cutName = (k) => { const c = (C.cuts || []).find((x) => x.k === k) || CUTS.find((x) => x.k === k); return c ? c.n : ''; };
   /* the stones of a one-by-one item as the customer chose them, drawn into cv (base: the untouched photo at the same size) */
-  function drawGems(cv, base, it, sel) {
+  /* a photo of a loose stone (from the panel: آتلیه ← نگین‌ها): the stone is found on its plain background (the border's
+     colour; Otsu on the distance to it; the biggest part, holes filled; ellipse from its moments) and kept as a texture */
+  const TEX = new Map();
+  function gemTex(src) {
+    if (TEX.has(src)) return TEX.get(src);
+    const pr = loadImg(src).then((im) => {
+      const k = Math.min(1, 360 / Math.max(im.naturalWidth || im.width, im.naturalHeight || im.height)), w = Math.max(8, Math.round((im.naturalWidth || im.width) * k)), h = Math.max(8, Math.round((im.naturalHeight || im.height) * k));
+      const c = mk(w, h), x = c.getContext('2d'); x.drawImage(im, 0, 0, w, h); const d = x.getImageData(0, 0, w, h).data;
+      /* background: median of the border */
+      const bx = [[], [], []]; for (let i = 0; i < w; i++) [i, (h - 1) * w + i].forEach((j) => { for (let q = 0; q < 3; q++) bx[q].push(d[j * 4 + q]); }); for (let i = 0; i < h; i++) [i * w, i * w + w - 1].forEach((j) => { for (let q = 0; q < 3; q++) bx[q].push(d[j * 4 + q]); });
+      const bg = bx.map((a) => a.sort((p, q) => p - q)[a.length >> 1]);
+      const dist = new Float32Array(w * h), hist = new Float64Array(256);
+      for (let i = 0; i < w * h; i++) { const v = Math.min(255, Math.max(Math.abs(d[i * 4] - bg[0]), Math.abs(d[i * 4 + 1] - bg[1]), Math.abs(d[i * 4 + 2] - bg[2]))); dist[i] = v; hist[v | 0]++; }
+      let sum = 0, sB = 0, wB = 0, best = 0, th = 30; for (let i = 0; i < 256; i++) sum += i * hist[i];
+      for (let i = 0; i < 256; i++) { wB += hist[i]; if (!wB) continue; const wF = w * h - wB; if (!wF) break; sB += i * hist[i]; const mB = sB / wB, mF = (sum - sB) / wF, v = wB * wF * (mB - mF) * (mB - mF); if (v > best) { best = v; th = i; } }
+      th = Math.max(22, th);
+      const m = new Uint8Array(w * h); for (let i = 0; i < w * h; i++) m[i] = dist[i] > th ? 1 : 0;
+      const cc = components(m, w, h, (w * h) * 0.004); if (!cc.comps.length) return null;
+      const big = cc.comps[0], keep = new Uint8Array(w * h); for (let i = 0; i < w * h; i++) keep[i] = cc.lab[i] === big.id ? 1 : 0;
+      /* holes (glints as bright as the background) belong to the stone: what the border cannot reach */
+      const out = new Uint8Array(w * h), st = []; for (let i = 0; i < w; i++) st.push(i, (h - 1) * w + i); for (let i = 0; i < h; i++) st.push(i * w, i * w + w - 1);
+      while (st.length) { const j = st.pop(); if (out[j] || keep[j]) continue; out[j] = 1; const xx = j % w, yy = (j / w) | 0; if (xx > 0) st.push(j - 1); if (xx < w - 1) st.push(j + 1); if (yy > 0) st.push(j - w); if (yy < h - 1) st.push(j + w); }
+      let n = 0, sx = 0, sy = 0; for (let i = 0; i < w * h; i++) if (!out[i]) { keep[i] = 1; n++; sx += i % w; sy += (i / w) | 0; }
+      const cx = sx / n, cy = sy / n; let xx2 = 0, yy2 = 0; for (let i = 0; i < w * h; i++) if (keep[i]) { const dx = (i % w) - cx, dy = ((i / w) | 0) - cy; xx2 += dx * dx; yy2 += dy * dy; }
+      /* a filled ellipse has variance r²/4 */
+      const rx = Math.max(3, 2 * Math.sqrt(xx2 / n)), ry = Math.max(3, 2 * Math.sqrt(yy2 / n));
+      return { d, m: keep, w, h, cx, cy, rx, ry, bg, area: n / (w * h) };
+    }).catch(() => null);
+    TEX.set(src, pr); return pr;
+  }
+  /* the photographed stone into a slot: scaled onto the slot's ellipse; the light of the stone in the product photo
+     (its brightness against the slot's mean) shades it a little and its brightest glints stay, so it sits in the piece */
+  function photoSlot(d, W, H, S, tx, src) {
+    const [x0, y0, x1, y1] = bbox(S, 1.04, W, H), Lof = (a, i) => 0.2126 * LIN[a[i]] + 0.7152 * LIN[a[i + 1]] + 0.0722 * LIN[a[i + 2]];
+    let lm = 0, ln = 0; for (let y = y0; y < y1; y++) for (let x = x0; x < x1; x++) if (rN(S, x, y) < 0.9) { lm += Lof(src, (y * W + x) * 4); ln++; }
+    lm = ln ? lm / ln : 0.4;
+    const smp = (u, v, o) => { u = Math.max(0, Math.min(tx.w - 1.001, u)); v = Math.max(0, Math.min(tx.h - 1.001, v)); const ix = u | 0, iy = v | 0, fx = u - ix, fy = v - iy; for (let q = 0; q < 3; q++) { const a = tx.d[(iy * tx.w + ix) * 4 + q], b = tx.d[(iy * tx.w + ix + 1) * 4 + q], c = tx.d[((iy + 1) * tx.w + ix) * 4 + q], e = tx.d[((iy + 1) * tx.w + ix + 1) * 4 + q]; o[q] = (a * (1 - fx) + b * fx) * (1 - fy) + (c * (1 - fx) + e * fx) * fy; } return tx.m[(Math.round(v) * tx.w + Math.round(u))] || 0; };
+    const o = [0, 0, 0];
+    for (let y = y0; y < y1; y++) for (let x = x0; x < x1; x++) {
+      const r = rN(S, x, y), a = 1 - sstep(0.93, 1.03, r); if (a <= 0.01) continue;
+      const dx = (x + 0.5 - S.cx) / S.rx, dy = (y + 0.5 - S.cy) / S.ry, i = (y * W + x) * 4;
+      let inside = smp(tx.cx + dx * tx.rx * 0.97, tx.cy + dy * tx.ry * 0.97, o);
+      if (!inside) smp(tx.cx + dx * tx.rx * 0.8, tx.cy + dy * tx.ry * 0.8, o);
+      const L0 = Lof(src, i), k = Math.max(0.78, Math.min(1.18, 1 + 0.28 * (L0 - lm) / Math.max(0.15, lm))), hl = sstep(0.8, 0.97, L0) * 0.5;
+      for (let q = 0; q < 3; q++) { const v = Math.min(255, o[q] * k) * (1 - hl) + src[i + q] * hl; d[i + q] += (v - d[i + q]) * a; }
+    }
+  }
+  function drawGems(cv, base, it, sel, tex) {
     const G = it.gems, W = cv.width, H = cv.height, x = ctx2(cv), id = x.getImageData(0, 0, W, H), d = id.data, src = ctx2(base).getImageData(0, 0, W, H).data;
     const S = slotsOf(G, W, H), kind = [], st = [];
     G.groups.forEach((g) => (g.slots || []).forEach((si) => { kind[si] = g.src || 'clear'; }));
@@ -955,6 +1002,9 @@ const ATL = (() => {
     G.groups.forEach((g, gi) => {
       const o = g.opts[selG(it, sel, gi)]; if (!o || o.def) return;
       const s0 = stoneOf(o.s), col = colorOf(s0, o.c), hex = col && col.c ? col.c : '', d0 = defOf(g);
+      /* a photo of this stone from the panel wins: the real stone goes into every slot of the group */
+      const tx = col && col.img && tex ? tex[col.img] : null;
+      if (tx) { (g.slots || []).forEach((si) => { const T = S[si]; if (!T) return; const sc = stats(src, W, H, T); photoSlot(d, W, H, T, tx, src); if (kind[si] === 'color') neutralRim(d, W, H, T, sc); reflSlot(d, W, H, T, G.refl, sc, hex); }); return; }
       (g.slots || []).forEach((si) => {
         const T = S[si]; if (!T) return; const from = kind[si];
         if (!hex) { /* to a colourless stone */
@@ -1018,7 +1068,11 @@ const ATL = (() => {
     const mImg = !changed.length && toM !== from && it.metal && it.metal.imgs && it.metal.imgs[toM];
     if (mImg) return draw(await loadImg(URLOF(mImg)), size, size);
     let sm = null;
-    if (it.gems && it.gems.groups) sm = drawGems(cv, draw(base, size, size), it, sel);
+    if (it.gems && it.gems.groups) {
+      const tex = {};
+      for (const [gi, g] of gs.entries()) { const o = g.opts[selG(it, sel, gi)]; if (!o || o.def) continue; const col = colorOf(stoneOf(o.s), o.c); if (col && col.img && !(col.img in tex)) tex[col.img] = await gemTex(URLOF(col.img)); }
+      sm = drawGems(cv, draw(base, size, size), it, sel, tex);
+    }
     else if (it.stone) { const so = it.stone.opts[selG(it, sel, 0)]; if (so && !so.def) { const st = stoneOf(so.s), col = colorOf(st, so.c); if (col && col.c) recolorStones(cv, it.stone.region, col.c, col.depth); } }
     if (co && co.k !== 'orig') {
       const ch = chainOf(co.k);
@@ -1246,7 +1300,7 @@ const ATL = (() => {
     KEY, DEF, FONTS, SHAPES, METAL_F0, get C() { return C; }, set C(v) { C = v; }, load: () => withCuts(load()), save, reload() { C = withCuts(load()); return C; },
     shapeSvg, fontOf, shapeOf, stoneOf, chainOf, colorOf, itemOf, isFa, loadFont, fontCss,
     renderPlate, renderItem, itemPrice, platePrice, isDefault, optName, gemName, stoneLine, groupsOf, selG, cutsOf, selCut, cutName, cutSvg, CUTS, CUTS_DEF, cutPoly, choices,
-    drawGems, whiteMetalTo, reshapeSlot, slotPx, slotsOf, bezelPoly, bezelFromPhoto, smoothClosed, outlineAt, polyAt, detectGems, renderBuild, buildPrice, pendants, bases, pieceW, BUILD_DEF,
+    drawGems, gemTex, photoSlot, whiteMetalTo, reshapeSlot, slotPx, slotsOf, bezelPoly, bezelFromPhoto, smoothClosed, outlineAt, polyAt, detectGems, renderBuild, buildPrice, pendants, bases, pieceW, BUILD_DEF,
     loadImg, draw, recolorMetal, recolorStones, stoneWeights, cutout, polyMask, pearlStrand, mk, URLOF, PAGE_DEF, PLATE_DEF, STONES_DEF, CHAINS_DEF
   };
 })();

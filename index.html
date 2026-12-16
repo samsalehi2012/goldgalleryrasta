@@ -9,8 +9,10 @@
 <meta name="description" content="گالری طلای رستا: ساخت جواهرات سفارشی و خرید طلای ۱۸ عیار با قیمت لحظه‌ای، فاکتور رسمی">
 <meta name="theme-color" content="#820D1F">
 <link rel="manifest" href="manifest.webmanifest">
-<link rel="stylesheet" href="assets/css/atelier.css?v=66">
-<link rel="stylesheet" href="assets/css/finance.css?v=66">
+<link rel="stylesheet" href="assets/css/atelier.css?v=70">
+<link rel="stylesheet" href="assets/css/finance.css?v=70">
+<link rel="stylesheet" href="assets/css/season.css?v=70">
+<link rel="stylesheet" href="assets/css/pinfo.css?v=70">
 <link rel="icon" type="image/png" sizes="32x32" href="assets/icons/favicon-32.png">
 <link rel="apple-touch-icon" href="assets/icons/apple-touch-icon.png">
 <meta name="apple-mobile-web-app-capable" content="yes">
@@ -818,6 +820,7 @@ label.btn{cursor:pointer}
 .sz-res b small{display:block;margin-top:6px;font-size:.5em;font-weight:400;color:var(--ink)}
 .psz-w{display:flex;flex-direction:column;gap:6px}
 .psz-w .err{margin:0}
+.pz-wh{font-size:12.5px;line-height:1.8;color:var(--mute)}
 .chk.share{align-items:flex-start;line-height:1.85}.chk.share input{margin-top:5px;flex:none}.chk.share small{color:var(--mute)}
 .share-sec .opt-note{margin:6px 0 0}
 .wk-sub{margin:-8px auto 22px;color:var(--mute);font-size:14.5px;line-height:1.9;max-width:620px;text-align:center}
@@ -1621,9 +1624,10 @@ html.pv .pv-hl{outline:4px solid #E0A526!important;outline-offset:-4px;box-shado
 
 <div class="toast" id="toast" role="status" aria-live="polite"></div>
 
-<script src="assets/js/data.js?v=66"></script>
-<script src="assets/js/finance.js?v=66"></script>
-<script src="assets/js/atelier.js?v=66"></script>
+<script src="assets/js/data.js?v=70"></script>
+<script src="assets/js/season.js?v=70"></script>
+<script src="assets/js/finance.js?v=70"></script>
+<script src="assets/js/atelier.js?v=70"></script>
 <script>
 (() => {
 'use strict';
@@ -1908,7 +1912,8 @@ const empty = (msg, href, cta) => `<div class="wrap empty"><p style="color:var(-
 function cms() {
   const o = store.get('cms', {}) || {};
   return {
-    slides: o.v === 2 && Array.isArray(o.slides) ? o.slides.map((s) => Object.assign({ on: true }, s)) : SLIDES.map((s, k) => Object.assign({ on: true }, s, (o.slides || [])[k] || {})),
+    /* a seasonal theme (season.js) may put its own slide first */
+    slides: (typeof SSN !== 'undefined' ? SSN.slides : (x) => x)(o.v === 2 && Array.isArray(o.slides) ? o.slides.map((s) => Object.assign({ on: true }, s)) : SLIDES.map((s, k) => Object.assign({ on: true }, s, (o.slides || [])[k] || {}))),
     trust: o.trust && o.trust.length ? o.trust : DEF_TRUST,
     sizeLink: o.sizeLink !== false,
     main: (o.main && o.main.length === 4 ? o.main : DEF_MAIN).filter((x) => x === 'wedding' || catOf(x)),
@@ -2042,7 +2047,8 @@ function pzShown(p) {
   if (!pzWant[kind]) { /* first time: a size saved by the size finder on this device */
     const sv = store.get('sizes', {}) || {}, K = SIZEK[kind];
     const x = kind === 'ring' && sv.ring ? { v: +sv.ring.v, about: !!sv.ring.r } : kind === 'wrist' && sv.wrist ? { v: sv.wrist.v / 10 } : kind === 'bangle' && sv.bangle ? { v: Math.round(sv.bangle.v), w: sv.bangle.wrist } : null;
-    pzWant[kind] = x && x.v ? { raw: K.short(x.v), about: !!x.about, pid: null, wrist: x.w ? faDec(x.w / 10) : '' } : { raw: '', pid: null, wrist: '' };
+    const bw = kind === 'bangle' ? (sv.bwrist && sv.bwrist.v) || (sv.bangle && sv.bangle.wrist) : 0;
+    pzWant[kind] = x && x.v ? { raw: K.short(x.v), about: !!x.about, pid: null, wrist: (x.w || bw) ? faDec((x.w || bw) / 10) : '' } : { raw: '', pid: null, wrist: bw ? faDec(bw / 10) : '' };
   }
   const w = pzWant[kind]; /* a piece with no ready sizes starts empty unless the size was given on its own page */
   return hasSize || w.pid === p.id ? w : { raw: '', pid: null, wrist: w.wrist || '' };
@@ -2065,15 +2071,26 @@ function pzNote(p, st, about) {
   return `${K.show(st.n)} ${st.out ? 'الان موجود نیست' : 'آماده نیست'}؛ رستا همین طرح را با سایز شما می‌سازد.${near.length ? ` با نوار کاغذ ممکن است ${[...new Set(near)].join(' یا ')} هم اندازه‌تان باشد که آماده ${near.length > 1 ? 'هستند' : 'است'}.` : ''}`;
 }
 const pzCls = (st) => (!st || st.empty ? '' : st.bad ? 'bad' : st.ok ? 'ok' : 'make');
+/* an open bangle (hinge, clasp or cuff; «باز می‌شود» in the panel) does not pass over the hand: the wrist only */
+const pzOpen = (p) => pzKind(p) === 'bangle' && !!p.bopen;
+function pzBoxOpen(p, w, vi) {
+  const vs = varsOf(p), sized = vs.map((v, i) => [v, i]).filter(([v]) => v.size), cn = (catOf(p.cat) || {}).name || 'بنگل', multiK = new Set(vs.map((v) => v.k)).size > 1;
+  return `<div class="psz" id="psz">
+<div class="psz-top"><label class="kick" for="pz-w">دور مچ (سانتی‌متر)</label><a class="szlink" href="#bangle-size" data-szfrom="pdp" data-pid="${p.id}" data-szkind="wrist" data-szmode="bopen">${I.ruler}دور مچم را نمی‌دانم</a></div>
+<div class="fld"><input id="pz-w" inputmode="decimal" autocomplete="off" enterkeyhint="done" placeholder="مثلاً ۱۶" value="${esc((w && w.wrist) || '')}" aria-describedby="pz-wh pz-we"></div><span class="err" id="pz-we" role="alert"></span>
+<small class="pz-wh" id="pz-wh">این ${esc(cn)} باز می‌شود (لولایی، قفل‌دار یا باز) و لازم نیست از دست رد شود؛ فقط دور مچتان لازم است. کارشناس رستا پیش از ارسال اندازه را با دور مچ شما چک می‌کند.</small>
+${vs.length > 1 ? `<div class="psz-ready"><small id="pz-rl">${sized.length ? 'اندازه‌های آماده' : 'عیار'}</small><div class="sizes" role="radiogroup" aria-labelledby="pz-rl">${vs.map((v, i) => `<button class="chip ${i === vi ? 'on' : ''}" type="button" role="radio" data-act="pvar" data-i="${i}" aria-checked="${i === vi}"${v.out || p.stock === 'out' ? ' disabled aria-disabled="true" title="ناموجود"' : ''}>${vlab(v, sized.length > 0, multiK, 'bangle')}</button>`).join('')}</div></div>` : ''}</div>`;
+}
 function pzBox(p, w, st, vi) {
+  if (pzOpen(p)) return pzBoxOpen(p, w, vi);
   const kind = pzKind(p), K = SIZEK[kind], vs = varsOf(p), multiK = new Set(vs.map((v) => v.k)).size > 1, sized = vs.map((v, i) => [v, i]).filter(([v]) => v.size);
   return `<div class="psz" id="psz">
-<div class="psz-top"><label class="kick" for="pz-in">${K.lab}${K.unit ? ` (${K.unit})` : ''}</label><a class="szlink" href="#${SIZEPG_OF[kind] || 'sizer'}" data-szfrom="pdp" data-pid="${p.id}" data-szkind="${K.sizer[0]}" data-szmode="${K.sizer[1]}">${I.ruler}سایزم را نمی‌دانم</a></div>
+<div class="psz-top"><label class="kick" for="pz-in">${kind === 'bangle' && (catOf(p.cat) || {}).name ? K.lab.replace('النگو', catOf(p.cat).name) : K.lab}${K.unit ? ` (${K.unit})` : ''}</label><a class="szlink" href="#${SIZEPG_OF[kind] || 'sizer'}" data-szfrom="pdp" data-pid="${p.id}" data-szkind="${K.sizer[0]}" data-szmode="${K.sizer[1]}">${I.ruler}سایزم را نمی‌دانم</a></div>
 <div class="fld"><input id="pz-in" inputmode="decimal" autocomplete="off" enterkeyhint="done" placeholder="${K.ph}" value="${esc(w ? w.raw : '')}" aria-describedby="pz-st"></div>
 
 ${sized.length ? `<div class="psz-ready"><small id="pz-rl">سایزهای آماده</small><div class="sizes" role="group" aria-labelledby="pz-rl">${sized.map(([v, i]) => `<button class="chip ${st && st.ok && st.i === i ? 'on' : ''}" type="button" data-act="pvar" data-i="${i}" aria-pressed="${!!(st && st.ok && st.i === i)}"${v.out || p.stock === 'out' ? ' disabled aria-disabled="true" title="ناموجود"' : ''}>${esc((K.chip || K.short)(sizeNum(v.size, kind)))}${multiK ? '، ' + fa(v.k) + ' عیار' : ''}</button>`).join('')}</div></div>` : ''}
 <p class="pz-st ${pzCls(st)}" id="pz-st" role="status">${pzNote(p, st, w && w.about)}</p>
-${kind === 'bangle' ? `<div class="psz-w"><label class="kick" for="pz-w">دور مچ (سانتی‌متر)</label><div class="fld"><input id="pz-w" inputmode="decimal" autocomplete="off" enterkeyhint="done" placeholder="مثلاً ۱۶" value="${esc((w && w.wrist) || '')}" aria-describedby="pz-we"></div><span class="err" id="pz-we" role="alert"></span></div>` : ''}</div>`;
+${kind === 'bangle' ? `<div class="psz-w"><label class="kick" for="pz-w">دور مچ (سانتی‌متر)</label><small class="pz-wh">${esc((catOf(p.cat) || {}).name || 'النگو')} بسته باید از پهن‌ترین جای دست رد شود (اندازه‌ی بالا)، و روی مچ نه لق باشد نه تنگ (دور مچ).</small><div class="fld"><input id="pz-w" inputmode="decimal" autocomplete="off" enterkeyhint="done" placeholder="مثلاً ۱۶" value="${esc((w && w.wrist) || '')}" aria-describedby="pz-we"></div><span class="err" id="pz-we" role="alert"></span></div>` : ''}</div>`;
 }
 /* the main button: buy, order it made in this size, or (piece out of stock, no size) order a similar piece */
 function pdCta(p, st, cls) {
@@ -2104,7 +2121,7 @@ function pzWristOk(p) {
   if (pzKind(p) !== 'bangle') return { ok: true };
   const inp = $('#pz-w'), n = inp ? sizeNum(inp.value, 'wrist') : NaN;
   if (n >= 12 && n <= 25) return { ok: true, n };
-  if (inp) { $('#pz-we').textContent = inp.value.trim() ? 'دور مچ را درست بنویسید؛ مثلاً ۱۶ سانتی‌متر.' : 'دور مچ را هم بنویسید، یا با «سایزم را نمی‌دانم» هر دو اندازه را بگیرید.'; inp.setAttribute('aria-invalid', 'true'); inp.scrollIntoView({ block: 'center', behavior: reduced.matches ? 'auto' : 'smooth' }); inp.focus({ preventScroll: true }); }
+  if (inp) { $('#pz-we').textContent = inp.value.trim() ? 'دور مچ را درست بنویسید؛ مثلاً ۱۶ سانتی‌متر.' : pzOpen(p) ? 'دور مچ را بنویسید، یا با «دور مچم را نمی‌دانم» اندازه بگیرید.' : 'دور مچ را هم بنویسید، یا با «سایزم را نمی‌دانم» هر دو اندازه را بگیرید.'; inp.setAttribute('aria-invalid', 'true'); inp.scrollIntoView({ block: 'center', behavior: reduced.matches ? 'auto' : 'smooth' }); inp.focus({ preventScroll: true }); }
   return { ok: false };
 }
 /* adds the chosen variant (the product page's, else the first) and colour to the bag */
@@ -2165,7 +2182,7 @@ function product(p) {
   const vs = varsOf(p), hasSize = vs.some((v) => v.size), multiK = new Set(vs.map((v) => v.k)).size > 1;
   const kind = pzKind(p), K = SIZEK[kind], w = K ? pzShown(p) : null;
   let vi = vs.findIndex((v) => !v.out); if (vi < 0) vi = 0;
-  const st = K ? pzState(p, w ? w.raw : '', vs[vi].k) : null; if (st && st.ok) vi = st.i;
+  const st = K && !pzOpen(p) ? pzState(p, w ? w.raw : '', vs[vi].k) : null; if (st && st.ok) vi = st.i;
   pdpVi = vi; pdpPid = p.id;
   const sizes = K ? pzBox(p, w, st, vi) : vs.length > 1 ? `<div style="display:flex;flex-direction:column;gap:8px"><span class="kick" id="sz-l">${hasSize ? 'سایز' : 'عیار'}</span><div class="sizes" role="radiogroup" aria-labelledby="sz-l">${vs.map((v, i) => `<button class="chip ${i === vi ? 'on' : ''}" type="button" role="radio" data-act="pvar" data-i="${i}" aria-checked="${i === vi}"${v.out ? ' disabled aria-disabled="true" title="ناموجود"' : ''}>${vlab(v, hasSize, multiK)}</button>`).join('')}</div></div>` : '';
   const others = P.filter((x) => x.id !== p.id && x.cat === p.cat).concat(P.filter((x) => x.id !== p.id && x.cat !== p.cat)).slice(0, 8).map((x) => x.id);
@@ -2179,6 +2196,7 @@ function product(p) {
   <div class="pd-i">
     <span class="kick">${c.name}</span>
     <h1>${p.name}</h1>
+    ${window.PINF ? PINF.starsLine(p) : ''}
     <div class="pbox" id="pbox">${pboxHTML(vs[vi], pp)}</div>
     ${camp && !out ? `<span class="offtag">${fa(Math.round(pp.d * 100))}٪ تخفیف اجرت، ${esc(camp.title)}</span>` : ''}
     <span class="avail${p.ready ? ' ok' : ''}">${out ? 'ناموجود؛ می‌توانیم مشابهش را برایتان بسازیم' : p.ready ? 'آماده‌ی ارسال' : 'ساخت پس از سفارش در کارگاه رستا'}</span>
@@ -2190,12 +2208,9 @@ function product(p) {
       <button class="btn o block wish-inline" type="button" data-act="wish" data-id="${p.id}" aria-pressed="${inWish}">${inWish ? 'در علاقه‌مندی‌ها' : 'افزودن به علاقه‌مندی‌ها'}</button>
       ${out ? '' : `<a class="cta" href="#bespoke" data-from="${p.id}" style="align-self:center">سفارش این طرح با تغییرات دلخواه</a>`}
     </div>
-    <div class="dgroup" style="margin-top:8px">
-      <details><summary>جزئیات قطعه</summary><div class="det">${p.note ? esc(p.note) + ' ' : ''}طلای ${ks} عیار، ${vs.length > 1 ? 'وزن: ' + vs.map((v) => `${vlab(v, hasSize, multiK, pzKind(p))}، ${fw(v.w)} گرم`).join('؛ ') : 'وزن ' + fw(vs[0].w) + ' گرم'}${+p.acc ? '، همراه متعلقات' : ''}. با فاکتور رسمی.</div></details>
-      <details><summary>ارسال، بازگشت و ضمانت</summary><div class="det">ارسال بیمه‌شده${numT(SETTINGS.ship.free) ? '، رایگان برای خریدهای بالای ' + tmn(numT(SETTINGS.ship.free)) + ' تومان' : ''}. همه‌ی قطعه‌ها با فاکتور رسمی فروخته می‌شوند و فاکتور همیشه در حساب رستای شما می‌ماند؛ برای فروش یا تعویض، نگران گم شدنش نباشید.<br>${pageOf('shipping') ? '<a class="lnk" href="#page-shipping">شرایط ارسال و بازگشت</a><br>' : ''}${pageOf('warranty') ? '<a class="lnk" href="#page-warranty">ضمانت و اصالت</a>' : ''}</div></details>
-    </div>
   </div>
 </div>
+${window.PINF ? PINF.html(p) : ''}
 <section class="sec"><h2 class="t-sec">شاید بپسندید</h2>${rail('r-more', others)}</section>
 <div class="buybar"><button class="sq" type="button" data-act="wish" data-id="${p.id}" aria-pressed="${inWish}" aria-label="افزودن به علاقه‌مندی‌ها">${I.heartLg}</button><span class="pd-cta" id="pb-cta">${pdCta(p, st, 'btn')}</span></div>`;
 }
@@ -2227,7 +2242,7 @@ const coNow = () => {
 };
 const coSum = (sum, sk, disc = 0) => { const c = shipCost(sk, sum), tot = sum - disc + (c || 0), cap = FIN.num(FIN.load().pay.gateway.cap); return `<div class="row"><span style="color:var(--mute)">جمع قطعه‌ها</span><span>${money(sum)}</span></div>${disc ? `<div class="row"><span style="color:var(--mute)">کد تخفیف</span><span><bdi dir="ltr">−${tmn(disc)}</bdi> تومان</span></div>` : ''}<div class="row"><span style="color:var(--mute)">ارسال</span><span>${c === null ? 'با هماهنگی' : c ? money(c) : 'رایگان'}</span></div><div class="row total"><span>قابل پرداخت</span><span>${money(tot)}</span></div>${cap && tot > cap ? `<p class="kick" style="font-weight:400">پرداخت آنلاین این مبلغ در ${fa(Math.ceil(tot / cap))} مرحله انجام می‌شود؛ سقف هر پرداخت ${money(cap)} است.</p>` : ''}<p class="kick" style="font-weight:400">مبلغ نهایی هنگام پرداخت با نرخ روز طلا محاسبه می‌شود.</p>`; };
 const coPayOpts = (sk) => {
-  const F = FIN.load(), nw = coNow(), ms = FIN.methodsFor(sk, F, nw.sum - nw.disc + (shipCost(sk, nw.sum) || 0));
+  const F = FIN.load(), nw = coNow(), ms = FIN.methodsFor(shipKind(sk), F, nw.sum - nw.disc + (shipCost(sk, nw.sum) || 0));
   if (!ms.length) return `<p class="opt-note">برای این روش ارسال، روش پرداختی فعال نیست. لطفاً با گالری تماس بگیرید.</p>`;
   const on = ms.includes(coPayK) ? coPayK : ms[0];
   return ms.map((k) => opt('pay', k, esc(F.pay[k].title), esc(F.pay[k].sub || ''), '', k === on)).join('');
@@ -2243,7 +2258,7 @@ const checkoutView = () => {
   if (!bag.length) return `<div class="page-head wrap"><h1>تکمیل خرید</h1></div>${empty('سبد خرید شما خالی است.', '#shop', 'رفتن به فروشگاه')}`;
   const acc = me(), F = FIN.load(), last = store.get('addr', {}) || {}, a = acc ? Object.assign({}, last, { name: acc.name || last.name || '', phone: acc.phone }) : last;
   const book = acc ? FIN.addrs(acc) : [], def = acc ? FIN.addrDef(acc) : null, pick = coAddrId === 'new' || book.some((x) => x.id === coAddrId) ? coAddrId : def ? def.id : 'new';
-  const sk = ['courier', 'post', 'gallery'].includes(a.ship) ? a.ship : 'courier', K = SETTINGS.contact, nw = coNow();
+  const SL = shipList().filter((m) => m.on), sk = SL.some((m) => m.id === a.ship) ? a.ship : (SL[0] || {}).id || 'courier', K = SETTINGS.contact, nw = coNow();
   const nid = acc && acc.nid ? acc.nid : last.nid || '';
   return `<div class="page-head wrap"><h1>تکمیل خرید</h1><span class="kick" style="font-weight:400">${fa(bagCount())} قطعه</span></div>
 <form class="wrap bag-wrap" id="co-form" novalidate style="padding-bottom:24px">
@@ -2253,8 +2268,8 @@ ${acc ? `<p class="co-acc">${I.user}<span>خرید با حساب <b dir="ltr">${
 <label class="fld">شماره‌ی موبایل<input name="phone" type="tel" inputmode="numeric" autocomplete="tel" placeholder="۰۹۱۲ ۰۰۰ ۰۰۰۰" value="${esc(a.phone || '')}"${acc ? ' readonly' : ''}></label><span class="err" id="e-co-phone" role="alert"></span>
 ${F.pay.nid ? `<label class="fld fn-nid">کد ملی<input name="nid" inputmode="numeric" maxlength="12" dir="ltr" placeholder="۱۰ رقم" value="${esc(nid ? fa(nid) : '')}"><small>برای فاکتور رسمی طلا به نام شما و ثبت در سامانه‌ی مالیاتی لازم است.</small></label><span class="err" id="e-co-nid" role="alert"></span>` : ''}</div>
 <h2 class="sh">روش ارسال</h2>
-<div class="opts" role="radiogroup" aria-label="روش ارسال">${opt('ship', 'courier', 'پیک بیمه‌شده', 'داخل شهر', shipLab('courier', nw.sum), sk === 'courier')}${opt('ship', 'post', 'پست بیمه‌شده', 'همه‌ی شهرها', shipLab('post', nw.sum), sk === 'post')}${opt('ship', 'gallery', 'تحویل در گالری', esc(K.address || 'نشانی گالری بعد از ثبت سفارش پیامک می‌شود'), 'رایگان', sk === 'gallery')}</div>
-<div id="co-addr"${sk === 'gallery' ? ' hidden' : ''}><h2 class="sh">نشانی تحویل</h2>
+<div class="opts" role="radiogroup" aria-label="روش ارسال">${SL.map((m) => opt('ship', m.id, esc(m.n), esc([m.cities && /همه‌ی شهرها/.test(m.sub || '') ? '' : m.sub, m.days, m.cities ? 'فقط ' + m.cities : ''].filter(Boolean).join('، ')), shipLab(m.id, nw.sum), sk === m.id)).join('')}</div>
+<div id="co-addr"${shipKind(sk) === 'gallery' ? ' hidden' : ''}><h2 class="sh">نشانی تحویل</h2>
 ${book.length ? `<div class="opts" role="radiogroup" aria-label="نشانی تحویل">${book.map((x) => `<label class="opt fn-ao"><input type="radio" name="aid" value="${esc(x.id)}"${x.id === pick ? ' checked' : ''}><span class="oi"><b>${esc(x.title || 'نشانی')}${def && x.id === def.id ? ' <span class="fn-tag">پیش‌فرض</span>' : ''}</b><span>${esc(FIN.addrLine(x))}</span><span>${x.postal ? 'کد پستی ' + fa(x.postal) + '، ' : ''}گیرنده: ${esc(x.name || a.name || '')}${x.phone ? '، ' + phFa(x.phone) : ''}</span></span><span class="rd" aria-hidden="true"></span></label>`).join('')}<label class="opt"><input type="radio" name="aid" value="new"${pick === 'new' ? ' checked' : ''}><span class="oi"><b>نشانی تازه</b><span>با عنوان دلخواه، مثل «محل کار»</span></span><span class="rd" aria-hidden="true"></span></label></div>` : ''}
 ${coAddrForm(book.length ? {} : a, book.length && pick !== 'new')}</div>
 <h2 class="sh">کد تخفیف</h2>
@@ -2275,14 +2290,14 @@ function coCoupon() {
 }
 /* the parts of the checkout that follow delivery and the discount code, without losing what was typed */
 function coRefresh() {
-  const f = $('#co-form'); if (!f) return; const sk = (f.querySelector('[name="ship"]:checked') || {}).value || 'courier', nw = coNow();
+  const f = $('#co-form'); if (!f) return; const sk = (f.querySelector('[name="ship"]:checked') || {}).value || (shipList().find((m) => m.on) || {}).id || 'courier', nw = coNow();
   const pk = f.querySelector('[name="pay"]:checked'); if (pk) coPayK = pk.value;
   const pb = $('#co-pay'); if (pb) pb.innerHTML = coPayOpts(sk);
   const sm = $('#co-sum'); if (sm) sm.innerHTML = coSum(nw.sum, sk, nw.disc);
   const cw = $('#co-cpw'); if (cw) cw.innerHTML = nw.c ? `<div class="fn-cpok" role="status">${I.check}<span><b dir="ltr">${esc(FIN.codeKey(coCode))}</b>: ${esc(FIN.couponText(nw.c))}، ${money(nw.disc)} کمتر</span><button class="linkbtn" type="button" data-act="co-cpx">حذف</button></div>` : `<div class="fn-cp"><input id="co-cp" autocomplete="off" placeholder="اگر کد تخفیف دارید" aria-label="کد تخفیف" value=""><button class="btn o" type="button" data-act="co-cp">اعمال</button></div><span class="err" id="e-co-cp" role="alert"></span>`;
 }
 function placeOrder(f) {
-  const fd = new FormData(f), v = (k) => String(fd.get(k) || '').trim(), ship = v('ship') || 'courier', F = FIN.load();
+  const fd = new FormData(f), v = (k) => String(fd.get(k) || '').trim(), ship = v('ship') || (shipList().find((m) => m.on) || {}).id || 'courier', F = FIN.load();
   if (v('website')) return; /* a field only bots fill */
   const phone = normPh(v('phone')), aid = v('aid') || 'new', acc0 = me(), saved = acc0 && aid !== 'new' ? FIN.addrs(acc0).find((x) => x.id === aid) : null;
   const postal = toLatin(v('postal')).replace(/\D/g, ''), nid = toLatin(v('nid')).replace(/\D/g, ''), rphone = v('rphone') ? normPh(v('rphone')) : '';
@@ -2291,21 +2306,24 @@ function placeOrder(f) {
   check('e-co-name', v('name') ? '' : 'نام خریدار را بنویسید.', 'name');
   check('e-co-phone', /^09\d{9}$/.test(phone) ? '' : 'شماره‌ی موبایل را کامل بنویسید؛ مثل ۰۹۱۲۰۰۰۰۰۰۰.', 'phone');
   if (F.pay.nid) check('e-co-nid', FIN.nidOk(nid) ? '' : nid ? 'این کد ملی درست نیست؛ دوباره نگاه کنید.' : 'کد ملی ۱۰ رقمی را بنویسید.', 'nid');
-  if (ship !== 'gallery' && !saved) {
+  if (shipKind(ship) !== 'gallery' && !saved) {
     check('e-co-city', v('prov') && v('city') ? '' : 'استان و شهر را بنویسید.', v('prov') ? 'city' : 'prov');
     check('e-co-address', v('address').length > 8 ? '' : 'نشانی کامل را بنویسید؛ خیابان، کوچه، پلاک و واحد.', 'address');
     check('e-co-postal', /^\d{10}$/.test(postal) ? '' : 'کد پستی ۱۰ رقمی را بنویسید.', 'postal');
     check('e-co-rphone', !v('rphone') || /^09\d{9}$/.test(rphone) ? '' : 'موبایل گیرنده را کامل بنویسید یا خالی بگذارید.', 'rphone');
   }
+  /* a delivery method only for some cities (e.g. the courier in town) */
+  const shm = shipOf(ship), shc = shipCities(shm), city = (saved ? saved.city : v('city')) || '', nz = (x) => toLatin(String(x)).replace(/[\s\u200c]/g, '').replace(/ي/g, 'ی').replace(/ك/g, 'ک');
+  if (!first && shc.length && shipKind(ship) !== 'gallery' && city && !shc.some((c) => nz(city).includes(nz(c)) || nz(c).includes(nz(city)))) { toast(`«${shm.n}» فقط در ${shc.join('، ')} است؛ روش ارسال دیگری انتخاب کنید.`); const r0 = f.querySelector('[name="ship"]:checked'); if (r0) first = r0; }
   const pay = v('pay');
   const nw0 = coNow();
-  if (!first && !FIN.methodsFor(ship, F, nw0.sum - nw0.disc + (shipCost(ship, nw0.sum) || 0)).includes(pay)) { toast('یک روش پرداخت انتخاب کنید.'); const p0 = f.querySelector('[name="pay"]'); if (p0) first = p0; }
+  if (!first && !FIN.methodsFor(shipKind(ship), F, nw0.sum - nw0.disc + (shipCost(ship, nw0.sum) || 0)).includes(pay)) { toast('یک روش پرداخت انتخاب کنید.'); const p0 = f.querySelector('[name="pay"]'); if (p0) first = p0; }
   if (first) { first.scrollIntoView({ block: 'center', behavior: reduced.matches ? 'auto' : 'smooth' }); first.focus({ preventScroll: true }); return; }
   /* a piece in the bag that has run out since it was added (bought in another order) */
   const over = bag.find((b) => { const vv = bagVar(b); return vv && vv.left != null && bag.filter((x) => x.id === b.id && (x.v || 0) === (b.v || 0)).reduce((a, x) => a + x.qty, 0) > vv.left; });
   if (over) { const op = byId(over.id), vv = bagVar(over); toast(vv.left ? `از «${esc(op ? op.name : '')}» فقط ${fa(vv.left)} عدد موجود است؛ تعداد را در سبد کم کنید.` : `«${esc(op ? op.name : '')}» دیگر موجود نیست؛ آن را از سبد بردارید یا سفارش ساخت بدهید.`); return; }
   const finish = () => {
-    const nw = coNow(), sum = nw.sum, sc = shipCost(ship, sum), dest = ship === 'gallery' ? {} : saved || { title: v('atitle') || FIN.ADDR_T[0], prov: v('prov'), city: v('city'), address: v('address'), postal, name: v('rname'), phone: rphone };
+    const nw = coNow(), sum = nw.sum, sc = shipCost(ship, sum), dest = shipKind(ship) === 'gallery' ? {} : saved || { title: v('atitle') || FIN.ADDR_T[0], prov: v('prov'), city: v('city'), address: v('address'), postal, name: v('rname'), phone: rphone };
     const o = { id: String(Date.now()).slice(-6), at: Date.now(), status: 'new', ch: 'web',
       items: bag.map((b, i) => { const p = byId(b.id), vv = bagVar(b), ln = nw.lines[i] || { br: null, cd: 0 }; return { id: b.id, name: p.name, img: p.img, metal: b.metal || 'zard', size: b.size || null, wrist: b.wrist || null, qty: b.qty, price: bagPrice(b), w: vv.w, k: vv.k, br: ln.br, cd: ln.cd || 0 }; }),
       sum, disc: nw.disc, coupon: nw.c ? FIN.codeKey(nw.c.code) : '', ship, shipCost: sc, pay, total: sum - nw.disc + (sc || 0),
@@ -2316,7 +2334,7 @@ function placeOrder(f) {
     const a = me();
     if (a) {
       if (!a.name) a.name = o.name; if (o.nid && !a.nid) a.nid = o.nid;
-      if (ship !== 'gallery' && !saved && fd.get('saveaddr')) { const list = FIN.addrs(a).slice(), x = { id: FIN.uid(), title: dest.title, name: dest.name || '', phone: dest.phone || '', prov: o.prov, city: o.city, address: o.address, postal: o.postal }; list.push(x); FIN.addrSet(a, list, list.length === 1 ? x.id : a.addrDef); }
+      if (shipKind(ship) !== 'gallery' && !saved && fd.get('saveaddr')) { const list = FIN.addrs(a).slice(), x = { id: FIN.uid(), title: dest.title, name: dest.name || '', phone: dest.phone || '', prov: o.prov, city: o.city, address: o.address, postal: o.postal }; list.push(x); FIN.addrSet(a, list, list.length === 1 ? x.id : a.addrDef); }
       accPut(a);
     }
     const tv = { نام: o.name, سفارش: fa(o.id), مبلغ: tmn(o.total), روش: (F.pay[pay] || {}).title || '', لینک: location.origin + location.pathname + '#ord-' + o.id };
@@ -2833,8 +2851,8 @@ ${szHow('finger', 'پایین انگشت، صاف و چسبیده', 'روی بن
 ${ppm() ? szCalLine() : ''}<div class="bz-act one"><button class="btn" type="button" data-act="sz-go" data-s="ruler">نوار آماده است</button></div>`;
   }
   if (s.screen === 'strip') {
-    const bangle = s.mode === 'bangle', b2 = !bangle && s.bstep === 2; s.foldSet = false; s.foldAuto = false;
-    return `<div class="sz-head"><span class="kick">${bangle ? 'النگو و بنگل · قدم ۱ از ۲' : b2 ? 'النگو و بنگل · قدم ۲ از ۲' : 'دستبند'}</span><h2>${bangle ? 'دور دست را با نوار کاغذ بگیرید' : b2 ? 'حالا دور مچ را بگیرید' : 'دور مچ را با نوار کاغذ بگیرید'}</h2><p>${bangle ? 'برای النگو و بنگل دو اندازه لازم است: اول دور دست (تا النگو از دست رد شود)، بعد دور مچ (همان اندازه‌ی دستبند). ' : b2 ? `دور دست گرفته شد (${fmm(s.bhand / 10)} سانتی‌متر). حالا با یک نوار تازه دور مچ را بگیرید؛ درست مثل اندازه‌ی دستبند. ` : ''}یک نوار باریک کاغذ (حدود یک سانتی‌متر پهنا) و یک خودکار لازم دارید.</p></div>
+    const bangle = s.mode === 'bangle', bo = !bangle && !!s.bopen, b2 = !bangle && !bo && s.bstep === 2; s.foldSet = false; s.foldAuto = false;
+    return `<div class="sz-head"><span class="kick">${bangle ? 'النگو و بنگل · قدم ۱ از ۲' : b2 ? 'النگو و بنگل · قدم ۲ از ۲' : bo ? 'بنگل بازشو' : 'دستبند'}</span><h2>${bangle ? 'دور دست را با نوار کاغذ بگیرید' : b2 ? 'حالا دور مچ را بگیرید' : 'دور مچ را با نوار کاغذ بگیرید'}</h2><p>${bo ? 'این قطعه باز می‌شود (لولایی، قفل‌دار یا باز) و لازم نیست از دست رد شود؛ فقط دور مچ لازم است. ' : ''}${bangle ? 'برای النگو و بنگل دو اندازه لازم است: اول دور دست (تا النگو از دست رد شود)، بعد دور مچ (همان اندازه‌ی دستبند). ' : b2 ? `دور دست گرفته شد (${fmm(s.bhand / 10)} سانتی‌متر). حالا با یک نوار تازه دور مچ را بگیرید؛ درست مثل اندازه‌ی دستبند. ` : ''}یک نوار باریک کاغذ (حدود یک سانتی‌متر پهنا) و یک خودکار لازم دارید.</p></div>
 <ol class="sz-steps">${szStep(1, bangle ? 'شست را به کف دست بچسبانید، انگشت‌ها را جمع کنید و نوار را دور پهن‌ترین قسمت دست بپیچید.' : 'نوار را بدون فشار دور مچ، جایی که دستبند می‌نشیند، بپیچید.')}${szStep(2, 'جای رسیدن سرِ نوار را علامت بزنید و نوار را از همان‌جا ببرید.')}${szStep(3, 'اگر نوار از صفحه‌ی شما بلندتر است، آن را <b>از وسط تا کنید</b> (دولا)؛ اگر باز هم بلند بود، یک بار دیگر (چهارلا). روی لپ‌تاپ معمولاً تا کردن لازم نیست.')}${szStep(4, 'در صفحه‌ی بعد، لبه‌ی تاخورده (یا سرِ نوارِ تانشده) را روی خط قرمز بگذارید، بالای خط‌کش بزنید نوار چند لا است، و نشانگر را تا سرِ دیگر نوار بکشید.')}</ol>
 ${bangle ? szHow('hand', 'شست جمع، دور پهن‌ترین جای دست', 'دست باز؛ نوار شست را نگرفته', 'نوار دور دست') : szHow('wrist', 'دور مچ، کنار برآمدگی استخوان، چسبیده', 'شل و با فاصله از مچ', 'نوار دور مچ')}
 <figure class="sz-fold-how">${szFoldFig()}<figcaption>نوار دولا روی خط‌کش</figcaption></figure>${szRulerHow(true)}
@@ -2904,7 +2922,7 @@ let szW = innerWidth, szRT = 0; /* rotate or resize while on the ruler: redraw i
 addEventListener('resize', () => { const w = innerWidth; if (w === szW) return; szW = w; if (SZ.screen === 'ruler' && $('#szr')) { clearTimeout(szRT); szRT = setTimeout(() => szRender(false), 150); } });
 function szGo(scr, m) {
   if (scr === 'home' && SZ.from === 'guide') { goBack(); return; }
-  if (m) { SZ.mode = m; SZ.bstep = m === 'bangle' ? 1 : 0; }
+  if (m) { SZ.mode = m; SZ.bstep = m === 'bangle' ? 1 : 0; SZ.bopen = false; }
   if (/^(ring|strip|ruler)$/.test(scr) && !ppm()) { const why = ppmState().why; if (why === 'moved') toast('نمایشگر عوض شده است؛ یک بار دیگر صفحه را تنظیم کنید.'); else if (why === 'redo') toast('تنظیم صفحه با کارت دقیق‌تر شد؛ لطفاً یک بار دیگر تنظیم کنید.'); SZ.next = scr; scr = szSetup(); }
   if (scr === 'cal') SZ.tp = ppm() || 0;
   if (scr === 'model' && SZ.screen !== 'model') SZ.q = '';
@@ -2953,6 +2971,10 @@ function szDone() {
       const irTxt = ir.n != null ? `سایز ${fa(ir.n)}` : ir.up ? `سایز ${fa(ir.up[0])}` : '', irWhy = ir.n == null && ir.up ? ` (قطر ${fa(ir.up[1])}؛ قطر شما بین سایز ${fa(ir.lo)} و ${fa(ir.hi)} است و بزرگ‌تر از دست رد می‌شود)` : '';
       s.res = { kind: 'bangle', v: d, wrist: full, label: `النگو ${irTxt ? irTxt + '، ' : ''}قطر داخلی ${D} میلی‌متر، دور مچ ${W} سانتی‌متر`, big: `${irTxt ? irTxt + ' · ' : ''}قطر ${D} میلی‌متر<small>دور مچ ${W} سانتی‌متر</small>`, sub: `دور دست ${fmm(s.bhand / 10)} سانتی‌متر.${irTxt ? ` در طلافروشی بگویید النگو ${irTxt}${irWhy}.` : ''} النگو یا بنگل با این قطر داخلی از دستتان رد می‌شود. دور مچ ${W} سانتی‌متر.`, m: 'اندازه‌گیری با نوار کاغذ' };
       saved.bangle = { v: d, wrist: full }; saved.wrist = { v: b }; s.mode = 'bangle'; s.bstep = 1;
+    } else if (s.bopen) { /* an open bangle: the wrist only (kept beside the closed bangle's size, which it does not touch) */
+      const W = fmm(full / 10);
+      s.res = { kind: 'bangle', wo: true, wrist: full, label: `دور مچ ${W} سانتی‌متر`, big: `${W} سانتی‌متر<small>دور مچ</small>`, sub: 'برای بنگل بازشو (لولایی، قفل‌دار یا باز) همین دور مچ کافی است؛ کارشناس رستا پیش از ساخت یا ارسال با شما چک می‌کند.', m: 'اندازه‌گیری با نوار کاغذ' };
+      saved.bwrist = { v: full };
     } else { s.res = { kind: 'wrist', v: b, label: 'دستبند ' + fmm(b / 10) + ' سانتی‌متر', big: fmm(b / 10) + ' سانتی‌متر', sub: `دور مچ ${fmm(full / 10)} سانتی‌متر؛ این طول دستبند راحت روی مچ می‌نشیند.`, m: 'اندازه‌گیری با نوار کاغذ' }; saved.wrist = { v: b }; }
   } else return;
   store.set('sizes', saved); s.screen = 'result'; szRender(true); buzz();
@@ -2962,6 +2984,7 @@ function szUse() {
   if (SZ.from === 'bespoke') { /* a set's own field already names the piece: «طول ۱۷٫۵ سانتی‌متر», not «دستبند ۱۷٫۵ سانتی‌متر» */
     const tg = SZ.target || 'size', lab = tg === 'size' ? r.label : r.label.replace(/^دستبند /, 'طول ').replace(/^النگو (با )?/, '');
     if (!bzDraft) bzDraft = { v: {}, step: 2 }; bzDraft.v[tg] = lab; bzDraft.ret = true; }
+  if (SZ.from === 'pdp' && r.wo) { const pv = pzWant.bangle || { raw: '' }; pzWant.bangle = Object.assign({}, pv, { pid: SZ.pid, wrist: faDec(r.wrist / 10) }); goBack(); return; }
   if (SZ.from === 'pdp') { /* ring: European size; bracelet: length in cm (result in mm); bangle: inside diameter in mm */
     const kind = r.kind, x = kind === 'wrist' ? r.v / 10 : kind === 'bangle' ? Math.round(r.v) : r.v;
     if (SIZEK[kind]) pzWant[kind] = { raw: SIZEK[kind].short(x), about: !!r.r, pid: SZ.pid, wrist: r.wrist ? faDec(r.wrist / 10) : ((pzWant[kind] || {}).wrist || '') };
@@ -3322,7 +3345,7 @@ function route(h, y) {
   else if (LISTPAGES[h]) { const [t, ids] = LISTPAGES[h]; bar = [t]; html = catalogView({ key: h, base: ids, ph: 'جست‌وجو در ' + t, head: banHTML(h, t, 'جواهرات', ids.length, '<a class="cta" href="#bespoke">طلای دلخواهتان را سفارش دهید</a>') }); title = t + ' · رستا'; }
   else if (h.startsWith('col-') && colOf(h.slice(4))) { const c = colOf(h.slice(4)); bar = ['کالکشن ' + c.name, { action: searchBtn }]; html = collectionView(c); title = 'کالکشن ' + c.name + ' · رستا'; }
   else if (h.startsWith('cat-') && catOf(h.slice(4))) { const c = catOf(h.slice(4)), so = seoC(c); bar = [c.name]; html = catalogView({ key: h, base: REC.filter((id) => byId(id).cat === c.slug), fixed: c.slug, ph: 'جست‌وجو در ' + PLURAL[c.slug], head: catBan(c), foot: catFoot(c) }); title = so.title; desc = so.desc; ld = [ldCrumbs([['جواهرات', '/all'], [c.name, '/' + c.slug]]), ldFaq(c.faq)]; }
-  else if (h.startsWith('p-') && byId(h.slice(2))) { const p = byId(h.slice(2)); bar = [p.name, { action: `<button class="ib" type="button" data-act="share" aria-label="اشتراک‌گذاری">${I.share}</button>` }]; html = product(p); const so = seoP(p), pc = catOf(p.cat) || { name: '', slug: '' }; title = so.title; desc = so.desc; ld = [ldProduct(p), ldCrumbs([['جواهرات', '/all'], [pc.name, '/' + pc.slug], [p.name, pPath(p)]])]; pdp = true; }
+  else if (h.startsWith('p-') && byId(h.slice(2))) { const p = byId(h.slice(2)); bar = [p.name, { action: `<button class="ib" type="button" data-act="share" aria-label="اشتراک‌گذاری">${I.share}</button>` }]; html = product(p); const so = seoP(p), pc = catOf(p.cat) || { name: '', slug: '' }; title = so.title; desc = so.desc; ld = [ldProduct(p), ldCrumbs([['جواهرات', '/all'], [pc.name, '/' + pc.slug], [p.name, pPath(p)]]), window.PINF ? ldFaq(PINF.faqOf(p)) : null].filter(Boolean); pdp = true; }
   else if (h === 'wish') { bar = ['علاقه‌مندی‌ها', { root: true }]; html = wishView(); title = 'علاقه‌مندی‌ها · رستا'; }
   else if (h === 'bag') { bar = ['سبد خرید', { root: true }]; html = bagView(); title = 'سبد خرید · رستا'; }
   else if (h === 'account') { bar = ['حساب من', { root: true }]; html = accountView(); title = 'حساب من · رستا'; }
@@ -3363,6 +3386,7 @@ function route(h, y) {
   if (h === 'sizer') { if (SZ.screen === 'ring' && !ppm()) szGo('ring'); else szRender(false); }
   if (window.FINS) FINS.after(h);
   if (window.ATLS) ATLS.after(h); /* atelier: product choices, #atelier, #plate */
+  if (typeof SSN !== 'undefined') SSN.after(h); /* seasonal theme: the box under the slides and the effect (homepage), music button */
   if (h === 'bespoke') {
     bzRestore(); renderUploads(); bzPrefill(); bzGo(bzStep, false);
     if (!(history.state && typeof history.state.bz === 'number')) { history.replaceState({ bz: 0 }, ''); for (let i = 1; i <= bzStep; i++) history.pushState({ bz: i }, ''); }
@@ -3558,7 +3582,7 @@ document.addEventListener('click', (e) => {
   if (tabLink && tabLink.getAttribute('href') === '#' + cur) { e.preventDefault(); window.scrollTo({ top: 0, behavior: reduced.matches ? 'auto' : 'smooth' }); return; }
   const tl = e.target.closest('.bzt'); if (tl && bzStep === 0 && Date.now() - lastPointer < 900 && !bzAdv) bzAdv = setTimeout(() => { bzAdv = 0; if (bzVal('type') && bzStep === 0) bzTo(1); }, 280);
   const szl = e.target.closest('a[href="#sizer"],a[data-szfrom]');
-  if (szl) { const t = szl.dataset.szfrom === 'bespoke' ? bzVal('type') : ''; Object.assign(SZ, { from: szl.dataset.szfrom || null, target: szl.dataset.sztarget || 'size', pid: +szl.dataset.pid || null, kind: szl.dataset.szkind || (/دستبند|بنگل|النگو/.test(t) ? 'wrist' : 'ring'), mode: szl.dataset.szmode || (/بنگل|النگو/.test(t) ? 'bangle' : 'wrist'), screen: szl.dataset.szs || (szl.dataset.szmode ? 'strip' : 'home'), res: null, bstep: szl.dataset.szmode === 'bangle' ? 1 : 0, bhand: 0 }); if (t) bzSave();
+  if (szl) { const t = szl.dataset.szfrom === 'bespoke' ? bzVal('type') : ''; Object.assign(SZ, { from: szl.dataset.szfrom || null, target: szl.dataset.sztarget || 'size', pid: +szl.dataset.pid || null, kind: szl.dataset.szkind || (/دستبند|بنگل|النگو/.test(t) ? 'wrist' : 'ring'), mode: szl.dataset.szmode === 'bopen' ? 'wrist' : szl.dataset.szmode || (/بنگل|النگو/.test(t) ? 'bangle' : 'wrist'), screen: szl.dataset.szs || (szl.dataset.szmode ? 'strip' : 'home'), res: null, bstep: szl.dataset.szmode === 'bangle' ? 1 : szl.dataset.szmode === 'bopen' ? 2 : 0, bhand: 0, bopen: szl.dataset.szmode === 'bopen' }); if (t) bzSave();
     /* a product's «سایزم را نمی‌دانم» links to its size page (for Google); a click still opens the size finder */
     if (szl.getAttribute('href') !== '#sizer') { e.preventDefault(); location.hash = '#sizer'; } }
   const bl = e.target.closest('a[href="#bespoke"]'); if (bl) { bespokeRef = bl.dataset.from ? +bl.dataset.from : null; bespokeType = bl.dataset.btype || null; bespokeIdea = bl.dataset.idea || null; bespokeFocus = bl.dataset.bfocus || null; }
@@ -3612,6 +3636,7 @@ document.addEventListener('click', (e) => {
     if (st && (st.out || st.none)) { pzOrder(p); return; }
     addToBag(p);
   }
+  else if (act === 'add' && pdpPid === id && $('#pz-w')) { const p = byId(id); if (p && pzWristOk(p).ok) addToBag(p); } /* an open bangle: the wrist is enough */
   else if (act === 'add') addToBag(byId(id));
   else if (act === 'qty') { const it = bag[+b.dataset.i], d = +b.dataset.d, vv = bagVar(it), vi = it.v || 0, inBag = bag.filter((x) => x.id === it.id && (x.v || 0) === vi).reduce((a, x) => a + x.qty, 0);
     if (d > 0 && vv && vv.left != null && inBag >= vv.left) { toast(`فقط ${fa(vv.left)} عدد از ${vv.size ? 'این سایز' : 'این قطعه'} موجود است.`); return; }
@@ -3725,7 +3750,7 @@ document.addEventListener('submit', (e) => {
 });
 document.addEventListener('change', async (e) => {
   const t = e.target;
-  if (t.name === 'ship' && t.closest('#co-form')) { const ad = $('#co-addr'); if (ad) ad.hidden = t.value === 'gallery'; coRefresh(); }
+  if (t.name === 'ship' && t.closest('#co-form')) { const ad = $('#co-addr'); if (ad) ad.hidden = shipKind(t.value) === 'gallery'; coRefresh(); }
   if (t.name === 'aid' && t.closest('#co-form')) { coAddrId = t.value; const nw = $('#co-new'); if (nw) nw.hidden = t.value !== 'new'; }
   if (t.name === 'pay' && t.closest('#co-form')) coPayK = t.value;
   if (t.name === 'chain') { const cf = $('#chain-fig'); if (cf) cf.dataset.on = t.dataset.l; }
@@ -3792,7 +3817,7 @@ $('#foot-cols').innerHTML = [
 ].map(([t, links]) => [t, links.filter(([, hh]) => !hh.startsWith('#page-') || pageOf(hh.slice(6)))]).filter(([, links]) => links.length).map(([t, links]) => `<details ${app.matches ? '' : 'open'}><summary>${t}</summary><div class="in">${links.map(([n, hh]) => `<a href="${hh}">${n}</a>`).join('')}</div></details>`).join('');
 
 /* ---------- the atelier (assets/js/atelier-store.js) builds on these ---------- */
-window.RASTA = { counts, empty, fa, esc, I, money, tmn, fw, fdate, loginForm, lrow, toLatin, getReqs, ostatName, get justOrdered() { return justOrdered; }, set justOrdered(v) { justOrdered = v; }, banHTML, abar, pcard, pboxHTML, metalName, catHref, cms, openSheet, closeSheet, toast, buzz, otpStart, logIn, session, me, phFa, normPh, allReqs, putReqs, store, app, reduced, pzKind, rerender: () => rerender(),
+window.RASTA = { vlab, faqHTML, szpTable, chainFig, BZ_CHAIN, contact: RASTA_CONTACT, counts, empty, fa, esc, I, money, tmn, fw, fdate, loginForm, lrow, toLatin, getReqs, ostatName, get justOrdered() { return justOrdered; }, set justOrdered(v) { justOrdered = v; }, banHTML, abar, pcard, pboxHTML, metalName, catHref, cms, openSheet, closeSheet, toast, buzz, otpStart, logIn, session, me, phFa, normPh, allReqs, putReqs, store, app, reduced, pzKind, rerender: () => rerender(),
   get pdpVi() { return pdpVi; }, get pdpPid() { return pdpPid; }, get cur() { return cur; }, setSent(id) { justSent = id; }, setNew(ph) { newAcct = ph; } };
 addEventListener('hashchange', onNav);
 app.addEventListener('change', () => { if (cur) route(cur, 0); });
@@ -3815,7 +3840,8 @@ try {
 } catch (e) {}
 })();
 </script>
-<script src="assets/js/atelier-store.js?v=66"></script>
-<script src="assets/js/finance-store.js?v=66"></script>
+<script src="assets/js/atelier-store.js?v=70"></script>
+<script src="assets/js/finance-store.js?v=70"></script>
+<script src="assets/js/pinfo.js?v=70"></script>
 </body>
 </html>

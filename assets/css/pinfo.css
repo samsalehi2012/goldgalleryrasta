@@ -1,0 +1,116 @@
+/* Rasta product page: information tabs and reviews (assets/js/pinfo.js); panel reviews (assets/js/pinfo-admin.js) */
+
+/* ---------- computers: tabs ---------- */
+.pinf.wrap{margin-top:56px}
+.pi-tabs{display:flex;flex-wrap:wrap;gap:0 34px;border-bottom:1px solid var(--line)}
+.pi-tabs button{position:relative;padding:18px 0 16px;border:0;background:none;font:inherit;font-size:14px;color:var(--mute);cursor:pointer;transition:color .25s}
+.pi-tabs button:hover{color:var(--ink)}
+.pi-tabs button[aria-selected="true"]{color:var(--ink)}
+.pi-tabs button[aria-selected="true"]::after{content:"";position:absolute;inset-inline:0;bottom:-1px;height:1.5px;background:var(--ink)}
+.pi-tabs button:focus-visible{outline:2px solid var(--ink);outline-offset:4px}
+.pi-s{display:none;padding:36px 0 8px}
+.pi-s.on{display:block}
+.pi-h{display:none;margin:0}
+.pi-b{max-width:860px;font-size:14px;line-height:2.1;color:var(--ink)}
+.pi-b p{margin:0 0 12px}
+.pi-md h2{font-size:16px;font-weight:600;margin:18px 0 6px}
+.pi-md ul{padding-inline-start:20px;margin:0 0 12px}
+.pi-note{color:var(--mute);font-size:13px}
+.pi-list{list-style:none;padding:0;margin:0 0 16px}
+.pi-list li{padding:12px 0;border-bottom:1px solid var(--line)}
+.pi-list li:first-child{padding-top:0}
+.pi-b .lnk{text-decoration:underline;text-underline-offset:4px;font-size:13px}
+.pi-acts{display:flex;flex-wrap:wrap;gap:10px;margin:18px 0}
+.pi-acts .btn{gap:8px}
+.pi-acts .btn svg{width:18px;height:18px}
+/* specifications: two columns of label and value */
+.pi-spec{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));column-gap:48px;margin:0}
+.pi-s[data-k="spec"] .pi-b{max-width:none}
+.pi-spec>div{display:grid;grid-template-columns:40% 1fr;gap:12px;padding:13px 0;border-bottom:1px solid var(--line)}
+.pi-spec dt{color:var(--mute)}
+.pi-spec dd{margin:0}
+.pi-spec a{text-decoration:underline;text-underline-offset:3px}
+/* the box */
+.pi-box{display:grid;grid-template-columns:minmax(0,1fr);gap:28px;align-items:start}
+.pi-box:has(img){grid-template-columns:minmax(0,320px) minmax(0,1fr)}
+.pi-box img{width:100%;aspect-ratio:1/1;object-fit:cover;background:var(--mist)}
+/* size */
+.pi-szt .szp-sec{padding:0;margin:0;max-width:none}
+.pi-szt .szp-sec>h2{display:none}
+.pi-s[data-k="size"] .pi-b{max-width:none}
+.pi-chain{display:grid;grid-template-columns:minmax(0,300px) minmax(0,1fr);gap:32px;align-items:center;max-width:820px}
+.pi-chain .chain-fig .ch{stroke:#B98A3E}
+.pi-chain .chain-fig .pd{opacity:1}
+/* questions */
+.pi-s[data-k="faq"] .dgroup.faq{background:none;padding:0;border-radius:0}
+/* reviews */
+.rv-st{display:inline-flex;gap:1px;color:#D7D8DD;vertical-align:middle}
+.rv-st i{display:grid}
+.rv-st i.on{color:#B98A3E}
+.rv-st i.half{color:#B98A3E;opacity:.45}
+.rv-sum{display:flex;align-items:center;flex-wrap:wrap;gap:10px 14px;padding-bottom:22px;border-bottom:1px solid var(--line)}
+.rv-sum>b{font-size:30px;font-weight:300;line-height:1}
+.rv-sum small{color:var(--mute);font-size:13px}
+.rv-sum .btn{margin-inline-start:auto}
+.rv-empty{color:var(--mute);flex:1;min-width:220px}
+.rv-wait{margin:14px 0 0}
+.rv-list{list-style:none;margin:0;padding:0}
+.rv-list li{padding:20px 0;border-bottom:1px solid var(--line)}
+.rv-h{display:flex;align-items:center;flex-wrap:wrap;gap:6px 10px;font-size:13px;margin-bottom:8px}
+.rv-h b{font-weight:600}
+.rv-h time{color:var(--mute);margin-inline-start:auto;font-size:12.5px}
+.rv-buy{font-size:11.5px;padding:2px 8px;background:var(--mist);color:var(--ink)}
+.rv-list p{margin:0}
+.rv-rep{margin-top:12px;padding:12px 14px;background:var(--mist);font-size:13.5px;line-height:1.9}
+.rv-rep b{display:block;font-size:12.5px;font-weight:600;margin-bottom:2px}
+.rv-line{display:inline-flex;align-items:center;gap:8px;font-size:13px;color:var(--mute);text-decoration:none;align-self:flex-start}
+.rv-line:hover span{text-decoration:underline;text-underline-offset:3px}
+/* the review form */
+.rv-rate{display:flex;flex-direction:column;gap:6px}
+.rv-rate>span{font-size:13px;font-weight:500}
+.rv-rate>div{display:flex;gap:4px}
+.rv-rate button{width:42px;height:42px;border:1px solid var(--line);background:#fff;color:#D7D8DD;display:grid;place-items:center;cursor:pointer;border-radius:10px;transition:color .2s,border-color .2s}
+.rv-rate button svg{width:22px;height:22px}
+.rv-rate button.on{color:#B98A3E;border-color:#E6D3B0}
+.rv-rate button:focus-visible{outline:2px solid var(--ink);outline-offset:1px}
+.rv-f textarea{width:100%;font:inherit}
+
+/* ---------- phones: a list that opens part by part, like the other grouped lists of the app ---------- */
+@media (max-width:899px){
+  .pinf.wrap{margin:8px 16px 0;padding:0 16px;border-radius:var(--r-lg);background:var(--pearl)}
+  .pi-tabs{display:none}
+  .pi-s,.pi-s.on{display:block;padding:0;border-top:1px solid rgba(0,0,0,.07)}
+  .pi-s:first-of-type{border-top:0}
+  .pi-h{display:block}
+  .pi-h button{width:100%;min-height:56px;display:flex;align-items:center;justify-content:space-between;gap:10px;padding:0;border:0;background:none;font:inherit;font-size:14.5px;font-weight:700;color:var(--ink);text-align:start;cursor:pointer}
+  .pi-h button::after{content:"+";font-weight:300;font-size:22px;transition:transform .4s var(--ease)}
+  .pi-s.open .pi-h button::after{transform:rotate(45deg)}
+  .pi-b{display:none;padding:0 0 18px;font-size:13.5px;line-height:2;color:var(--ink-2,#333)}
+  .pi-s.open .pi-b{display:block}
+  .pi-spec{grid-template-columns:minmax(0,1fr)}
+  .pi-spec>div{grid-template-columns:42% 1fr;padding:11px 0;border-color:rgba(0,0,0,.07)}
+  .pi-list li{border-color:rgba(0,0,0,.07)}
+  .pi-box:has(img){grid-template-columns:minmax(0,1fr)}
+  .pi-box img{border-radius:var(--r-md)}
+  .pi-chain{grid-template-columns:minmax(0,1fr);gap:12px}
+  .pi-acts .btn{flex:1 1 140px;min-height:48px;border-radius:14px}
+  .rv-sum{padding-bottom:16px;border-color:rgba(0,0,0,.07)}
+  .rv-sum .btn{width:100%;margin:0;min-height:48px;border-radius:14px}
+  .rv-list li{border-color:rgba(0,0,0,.07)}
+  .rv-buy,.rv-rep{background:#fff;border-radius:10px}
+  .pi-s[data-k="faq"] .dgroup.faq details:first-child{border-top:0}
+}
+
+/* ---------- panel: reviews ---------- */
+.rva-row{display:grid;grid-template-columns:56px minmax(0,1fr);gap:14px;padding:16px 0;border-top:1px solid var(--line)}
+.rva-row:first-child{border-top:0}
+.rva-row .th{width:56px;height:56px;border-radius:10px;overflow:hidden;background:var(--soft)}
+.rva-row .th img{width:100%;height:100%;object-fit:cover}
+.rva-h{display:flex;align-items:center;flex-wrap:wrap;gap:6px 10px;font-size:13px}
+.rva-h b{font-size:14px}
+.rva-h small{color:var(--mute)}
+.rva-row p{margin:8px 0;font-size:14px;line-height:1.9}
+.rva-acts{display:flex;flex-wrap:wrap;gap:8px;align-items:center;margin-top:10px}
+.rva-rep{margin-top:8px}
+.rva-rep textarea{width:100%;min-height:64px}
+.rva-row .rv-st{color:#D7D8DD}

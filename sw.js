@@ -2,7 +2,7 @@
    Pages, scripts and styles: network first (checked with the server every time, so an update shows on the very next visit); the cached copy only when offline.
    index.html and admin.html load scripts as file.js?v=N (scripts/release.py), so a new page never gets old scripts from the browser's memory.
    Images and fonts: cache first (every release has a new VERSION, which empties the cache). Video: always the network. */
-const VERSION = 'rasta-v66';
+const VERSION = 'rasta-v70';
 const SHELL = [
   './',
   './index.html',
@@ -10,9 +10,13 @@ const SHELL = [
   './assets/js/atelier.js',
   './assets/js/atelier-store.js',
   './assets/js/finance.js',
+  './assets/js/season.js',
+  './assets/js/pinfo.js',
   './assets/js/finance-store.js',
   './assets/css/atelier.css',
   './assets/css/finance.css',
+  './assets/css/season.css',
+  './assets/css/pinfo.css',
   './manifest.webmanifest',
   './assets/img/logo.svg',
   './assets/fonts/vazirmatn-arabic.woff2',

@@ -49,10 +49,12 @@ const FIN = (() => {
       }
     },
     coupons: [],
+    /* money accounts. Each card, bank account and card reader of the gallery is its own account with a name the staff
+       recognise («ملت، کارت ۱۲۳۴»), so payments can be put on the right one and each balance checked against the bank */
     accts: [
-      { id: 'psp', n: 'درگاه پرداخت', k: 'psp', no: '', note: 'به حساب بانکی تسویه می‌شود' },
+      { id: 'psp', n: 'درگاه پرداخت', k: 'psp', no: '', note: 'به حساب بانکی تسویه می‌شود', settle: 'bank' },
       { id: 'bank', n: 'حساب بانکی گالری', k: 'bank', no: '', note: '' },
-      { id: 'pos', n: 'کارتخوان گالری', k: 'pos', no: '', note: '' },
+      { id: 'pos', n: 'کارتخوان گالری', k: 'pos', no: '', note: '', settle: 'bank' },
       { id: 'cash', n: 'صندوق نقدی گالری', k: 'cash', no: '', note: '' },
       { id: 'gold', n: 'طلای کهنه‌ی دریافتی', k: 'gold', no: '', note: 'به تومان، به نرخ روز دریافت' }
     ],
@@ -60,6 +62,15 @@ const FIN = (() => {
     staff: []
   };
   const ACCT_OF = { gateway: 'psp', digipay: 'psp', snapp: 'psp', transfer: 'bank', pos: 'pos', cash: 'cash', gallery: 'cash', oldgold: 'gold', cheque: 'bank' };
+  const ACCT_K = [['bank', 'حساب بانکی و کارت'], ['pos', 'کارتخوان'], ['psp', 'درگاه پرداخت'], ['cash', 'صندوق نقدی'], ['gold', 'طلا']];
+  const KIND_OF = { gateway: 'psp', digipay: 'psp', snapp: 'psp', transfer: 'bank', pos: 'pos', cash: 'cash', gallery: 'cash', oldgold: 'gold', cheque: 'bank' };
+  const last4 = (v) => { const d = String(toEn(v || '')).replace(/\D/g, ''); return d ? d.slice(-4) : ''; };
+  /* «ملت · کارت ۱۲۳۴ · شبا ۵۶۷۸» */
+  const acctInfo = (a) => [a.bank, a.card ? 'کارت ' + toFa(last4(a.card)) : '', a.sheba ? 'شبا ' + toFa(last4(a.sheba)) : '', a.no && !a.card && !a.sheba ? 'حساب ' + toFa(last4(a.no)) : '', a.term ? 'پایانه ' + toFa(a.term) : '', a.mid ? 'پذیرنده ' + toFa(a.mid) : ''].filter(Boolean).join(' · ');
+  /* the account a payment method lands on unless the staff pick another: the one chosen in «پرداخت، فاکتور و پیامک», else the default */
+  function acctFor(m, F) { F = F || load(); const P = F.pay[m], ok = (id) => id && F.accts.some((a) => a.id === id); if (P && ok(P.acct)) return P.acct; if (ok(ACCT_OF[m])) return ACCT_OF[m]; const k = F.accts.find((a) => a.k === KIND_OF[m]); return k ? k.id : (F.accts[0] || {}).id || 'cash'; }
+  /* the card and IBAN customers pay to by card-to-card: from the bank account chosen for it */
+  function transferOf(F) { F = F || load(); const T = F.pay.transfer, a = F.accts.find((x) => x.id === T.acct && x.k === 'bank'); return a ? { card: a.card || '', sheba: a.sheba || '', bank: a.bank || '', holder: a.holder || '' } : T; }
 
   function load() {
     let s = {}; try { s = JSON.parse(localStorage.getItem(KEY) || '{}') || {}; } catch (e) { s = {}; }
@@ -67,9 +78,12 @@ const FIN = (() => {
     STORE_M.forEach((k) => Object.assign(o.pay[k], sp[k] || {}));
     ['nid', 'expire', 'oldCut'].forEach((k) => { if (sp[k] !== undefined) o.pay[k] = sp[k]; });
     Object.assign(o.inv, s.inv || {});
-    Object.assign(o.sms.on, (s.sms || {}).on || {}); Object.assign(o.sms.t, (s.sms || {}).t || {});
+    Object.assign(o.sms.on, (s.sms || {}).on || {}); /* the texts are Kavenegar-approved templates: never edited in the panel */
     ['coupons', 'ledger', 'staff'].forEach((k) => { if (Array.isArray(s[k])) o[k] = s[k]; });
     if (Array.isArray(s.accts) && s.accts.length) o.accts = s.accts;
+    /* before accounts had cards: the card-to-card details typed in the payment settings move onto the bank account */
+    const T = o.pay.transfer;
+    if (!T.acct && (T.card || T.sheba)) { const b = o.accts.find((a) => a.k === 'bank'); if (b && !b.card && !b.sheba) Object.assign(b, { card: T.card, sheba: T.sheba, bank: b.bank || T.bank, holder: b.holder || T.holder }); if (b) T.acct = b.id; }
     return o;
   }
   function save(o) { try { localStorage.setItem(KEY, JSON.stringify(o)); return true; } catch (e) { return false; } }
@@ -197,7 +211,7 @@ const FIN = (() => {
     return { k, n: PSN[k], paid, back, net, left: Math.max(0, due - net), due, wait: wait.length, waitAmt: wait.reduce((a, p) => a + (+p.amt || 0), 0) };
   }
   const uid = () => Date.now().toString(36) + Math.random().toString(36).slice(2, 6);
-  function payAdd(x, p) { x.pays = paysOf(x).slice(); const q = Object.assign({ id: uid(), at: Date.now(), kind: 'pay', st: 'ok', acct: ACCT_OF[p.m] || 'cash' }, p); x.pays.push(q); return q; }
+  function payAdd(x, p) { x.pays = paysOf(x).slice(); const q = Object.assign({ id: uid(), at: Date.now(), kind: 'pay', st: 'ok', acct: acctFor(p.m) }, p); x.pays.push(q); return q; }
   const refNo = () => String(Math.floor(1e11 + Math.random() * 9e11));
   /* the amount one online payment may take: the remaining sum, or the per-payment cap when the gateway has one */
   const payNow = (left, F) => { const cap = num((F || load()).pay.gateway.cap); return cap && left > cap ? cap : left; };
@@ -212,10 +226,16 @@ const FIN = (() => {
   /* ---------- Jalali periods for reports ---------- */
   const SEASONS = ['بهار', 'تابستان', 'پاییز', 'زمستان'];
   const jp = (t) => jparts(new Date(t)) || [0, 0, 0];
-  function period(key) {
-    const [y, m] = jp(Date.now()), q = Math.floor((m - 1) / 3);
+  /* key: d0 today, d1 yesterday, m0/m1 this and last month, q0/q1 seasons, y0/y1 years, all, cu (from…to, Jalali [y, m, d]) */
+  const dk = (a) => a[0] * 10000 + a[1] * 100 + a[2];
+  const jtxt = (a) => `${toFa(a[2])} ${JM[a[1] - 1]} ${toFa(a[0])}`;
+  function period(key, from, to) {
+    const [y, m, d] = jp(Date.now()), q = Math.floor((m - 1) / 3), yd = jp(Date.now() - 864e5);
+    if (key === 'cu' && from && to) { const a = dk(from), b = dk(to), lo = Math.min(a, b), hi = Math.max(a, b); return { label: dk(from) === dk(to) ? jtxt(from) : `${jtxt(a <= b ? from : to)} تا ${jtxt(a <= b ? to : from)}`, has: (t) => { const k = dk(jp(t)); return k >= lo && k <= hi; } }; }
     const pm = m === 1 ? [y - 1, 12] : [y, m - 1], pq = q === 0 ? [y - 1, 3] : [y, q - 1];
     const P = {
+      d0: [`امروز، ${jtxt([y, m, d])}`, (a) => a[0] === y && a[1] === m && a[2] === d],
+      d1: [`دیروز، ${jtxt(yd)}`, (a) => a[0] === yd[0] && a[1] === yd[1] && a[2] === yd[2]],
       m0: [`${JM[m - 1]} ${toFa(y)}`, (a) => a[0] === y && a[1] === m],
       m1: [`${JM[pm[1] - 1]} ${toFa(pm[0])}`, (a) => a[0] === pm[0] && a[1] === pm[1]],
       q0: [`${SEASONS[q]} ${toFa(y)}`, (a) => a[0] === y && Math.floor((a[1] - 1) / 3) === q],
@@ -248,7 +268,7 @@ const FIN = (() => {
   /* official sales invoice (gold pattern): weight, karat, the day's rate, gold value, making charge, seller's profit, VAT */
   function invoiceHTML(o, F) {
     F = F || load(); const I0 = F.inv, iv = o.inv || {}, n = orderNums(o), st = payState(o), ps = paysOf(o).filter((p) => p.st === 'ok');
-    const buyer = [['نام', o.name], ['کد ملی', o.nid ? toFa(o.nid) : '—'], ['موبایل', toFa(o.phone || '')], ['کد پستی', o.postal ? toFa(o.postal) : '—'], ['نشانی', o.ship === 'gallery' && !o.address ? 'تحویل در گالری' : [o.prov, o.city, o.address].filter(Boolean).join('، ')]];
+    const buyer = [['نام', o.name], ['کد ملی', o.nid ? toFa(o.nid) : '—'], ['موبایل', toFa(o.phone || '')], ['کد پستی', o.postal ? toFa(o.postal) : '—'], ['نشانی', shipKind(o.ship) === 'gallery' && !o.address ? 'تحویل در گالری' : [o.prov, o.city, o.address].filter(Boolean).join('، ')]];
     const seller = [['فروشنده', I0.seller || SETTINGS.name], ['کد اقتصادی', I0.eco ? toFa(I0.eco) : '[ثبت نشده]'], ['شناسه یا کد ملی', I0.nid ? toFa(I0.nid) : '[ثبت نشده]'], ['شماره‌ی ثبت', I0.reg ? toFa(I0.reg) : '—'], ['کد پستی', I0.postal ? toFa(I0.postal) : '—'], ['نشانی', I0.address || SETTINGS.contact.address || '—'], ['تلفن', I0.tel ? toFa(I0.tel) : SETTINGS.contact.tel ? toFa(SETTINGS.contact.tel) : '—']];
     const kv = (rows) => rows.map(([k, v]) => `<div><span>${k}</span><b>${escH(v)}</b></div>`).join('');
     const rows = (o.items || []).map((it, i) => {
@@ -262,9 +282,9 @@ const FIN = (() => {
 <section class="inv-p"><h2>مشخصات خریدار</h2><div class="inv-kv">${kv(buyer)}</div></section>
 <table class="inv-t"><thead><tr><th>ردیف</th><th>شرح کالا</th><th>عیار</th><th>وزن (گرم)</th><th>تعداد</th><th>نرخ هر گرم</th><th>ارزش طلا</th><th>اجرت ساخت</th><th>سود فروشنده</th><th>سنگ و متعلقات</th><th>مالیات ب.ا.ا</th><th>مبلغ (تومان)</th></tr></thead><tbody>${rows}</tbody></table>
 <div class="inv-s"><div class="inv-tot">${tot.map(([k, v]) => `<div><span>${k}</span><b>${v < 0 ? `<bdi dir="ltr">−${tm(-v)}</bdi>` : tm(v)}</b></div>`).join('')}<div class="g"><span>مبلغ قابل پرداخت</span><b>${tm(n.total)} تومان</b></div><div><span>پرداخت‌شده</span><b>${tm(st.net)}</b></div>${st.left ? `<div><span>مانده</span><b>${tm(st.left)}</b></div>` : ''}</div>
-<div class="inv-pay"><h2>پرداخت‌ها</h2>${ps.length ? `<ul>${ps.map((p) => `<li>${p.kind === 'refund' ? 'بازگشت وجه، ' : ''}${MN[p.m] || p.m}، ${tm(p.amt)} تومان، ${fdt(p.at)}${p.ref ? '، پیگیری ' + escH(toFa(p.ref)) : ''}</li>`).join('')}</ul>` : '<p>هنوز پرداختی ثبت نشده است.</p>'}<p class="inv-sh">ارسال: ${SHIPN[o.ship] || '—'}</p></div></div>
+<div class="inv-pay"><h2>پرداخت‌ها</h2>${ps.length ? `<ul>${ps.map((p) => `<li>${p.kind === 'refund' ? 'بازگشت وجه، ' : ''}${MN[p.m] || p.m}، ${tm(p.amt)} تومان، ${fdt(p.at)}${p.ref ? '، پیگیری ' + escH(toFa(p.ref)) : ''}</li>`).join('')}</ul>` : '<p>هنوز پرداختی ثبت نشده است.</p>'}<p class="inv-sh">ارسال: ${shipName(o.ship) || '—'}</p></div></div>
 ${I0.foot ? `<p class="inv-f">${escH(I0.foot)}</p>` : ''}
-<footer class="inv-sig"><div>مهر و امضای فروشنده</div><div>امضای خریدار</div></footer>
+<footer class="inv-sig"><div>${I0.seal || I0.sign ? `<span class="inv-ss">${[I0.seal, I0.sign].filter(Boolean).map((k) => `<img src="${escH(typeof IMG === 'function' ? IMG(k) : k)}" alt="">`).join('')}</span>` : ''}مهر و امضای فروشنده</div><div>امضای خریدار</div></footer>
 ${n.est ? '<p class="inv-est">ریز قیمت این سفارش قدیمی از روی مبلغ و نرخ روز سفارش محاسبه شده است.</p>' : ''}
 </article>`;
   }
@@ -273,7 +293,7 @@ ${n.est ? '<p class="inv-est">ریز قیمت این سفارش قدیمی از 
     const st = payState(o), ps = paysOf(o).filter((p) => p.st === 'ok');
     return `<article class="inv rc">
 <header class="inv-h"><div><h1>رسید سفارش</h1><p>${escH(SETTINGS.name)}</p></div><dl><div><dt>سفارش</dt><dd>${toFa(o.id)}</dd></div><div><dt>تاریخ</dt><dd>${fdt(o.at)}</dd></div>${o.inv && o.inv.no ? `<div><dt>شماره‌ی فاکتور</dt><dd>${escH(toFa(o.inv.no))}</dd></div>` : ''}</dl></header>
-<section class="inv-p"><h2>خریدار</h2><div class="inv-kv"><div><span>نام</span><b>${escH(o.name)}</b></div><div><span>موبایل</span><b>${toFa(o.phone || '')}</b></div><div><span>${o.ship === 'gallery' ? 'تحویل' : 'نشانی'}</span><b>${escH(o.ship === 'gallery' ? 'در گالری رستا' : [o.prov, o.city, o.address].filter(Boolean).join('، '))}</b></div></div></section>
+<section class="inv-p"><h2>خریدار</h2><div class="inv-kv"><div><span>نام</span><b>${escH(o.name)}</b></div><div><span>موبایل</span><b>${toFa(o.phone || '')}</b></div><div><span>${shipKind(o.ship) === 'gallery' ? 'تحویل' : 'نشانی'}</span><b>${escH(shipKind(o.ship) === 'gallery' ? 'در گالری رستا' : [o.prov, o.city, o.address].filter(Boolean).join('، '))}</b></div></div></section>
 <table class="inv-t"><thead><tr><th>ردیف</th><th>قطعه</th><th>عیار</th><th>وزن (گرم)</th><th>تعداد</th><th>مبلغ (تومان)</th></tr></thead><tbody>${(o.items || []).map((it, i) => `<tr><td>${toFa(i + 1)}</td><td class="nm">${lineName(it)}</td><td>${toFa(+it.k || 18)}</td><td>${toFa(String(+(+it.w || 0).toFixed(3))).replace('.', '٫')}</td><td>${toFa(+it.qty || 1)}</td><td>${tm((+it.price || 0) * (+it.qty || 1))}</td></tr>`).join('')}</tbody></table>
 <div class="inv-s"><div class="inv-tot"><div><span>جمع قطعه‌ها</span><b>${tm(o.sum)}</b></div>${o.disc ? `<div><span>کد تخفیف ${escH(o.coupon || '')}</span><b><bdi dir="ltr">−${tm(o.disc)}</bdi></b></div>` : ''}<div><span>ارسال</span><b>${o.shipCost === null ? 'با هماهنگی' : o.shipCost ? tm(o.shipCost) : 'رایگان'}</b></div><div class="g"><span>جمع کل</span><b>${tm(o.total)} تومان</b></div><div><span>پرداخت‌شده</span><b>${tm(st.net)}</b></div>${st.left && o.status !== 'cancel' ? `<div><span>مانده</span><b>${tm(st.left)}</b></div>` : ''}</div>
 <div class="inv-pay"><h2>پرداخت‌ها</h2>${ps.length ? `<ul>${ps.map((p) => `<li>${p.kind === 'refund' ? 'بازگشت وجه، ' : ''}${MN[p.m] || p.m}، ${tm(p.amt)} تومان، ${fdt(p.at)}${p.ref ? '، پیگیری ' + escH(toFa(p.ref)) : ''}</li>`).join('')}</ul>` : '<p>هنوز پرداختی ثبت نشده است.</p>'}</div></div>
@@ -281,5 +301,5 @@ ${n.est ? '<p class="inv-est">ریز قیمت این سفارش قدیمی از 
 </article>`;
   }
 
-  return { reqDoc, doneAt, KEY, DEF, MN, STORE_M, ADMIN_M, ONLINE, CREDIT, ACCT_OF, PSN, SEASONS, load, save, num, r1k, tm, methodsFor, nidOk, addrs, addrDef, addrSet, addrLine, ADDR_T, brOf, brFrom, orderNums, codeKey, dayISO, usesOf, couponFind, couponText, couponApply, paysOf, dueOf, payState, payAdd, refNo, payNow, uid, sms, period, printDoc, fdt, invoiceHTML, receiptHTML };
+  return { reqDoc, doneAt, KEY, DEF, MN, STORE_M, ADMIN_M, ONLINE, CREDIT, ACCT_OF, ACCT_K, acctFor, acctInfo, transferOf, last4, PSN, SEASONS, load, save, num, r1k, tm, methodsFor, nidOk, addrs, addrDef, addrSet, addrLine, ADDR_T, brOf, brFrom, orderNums, codeKey, dayISO, usesOf, couponFind, couponText, couponApply, paysOf, dueOf, payState, payAdd, refNo, payNow, uid, sms, period, printDoc, fdt, invoiceHTML, receiptHTML };
 })();
