@@ -198,7 +198,7 @@ const PAGES_DEF = [
   { slug: 'about', title: 'داستان رستا', body: 'رستا گالری و کارگاه ساخت جواهرات طلای ۱۸ عیار است. بیشتر قطعه‌های ما سفارشی ساخته می‌شوند: طرح یا ایده‌ی شما، با اسکچ و مدل سه‌بعدی، در کارگاه رستا به طلا تبدیل می‌شود.\n\n## گالری رستا\n[چند خط درباره‌ی شروع کار رستا، کارگاه و کسانی که در آن کار می‌کنند.]', seoTitle: '', seoDesc: '' },
   { slug: 'faq', title: 'پرسش‌های متداول', body: '', faq: [
     { q: 'قیمت هر قطعه چطور حساب می‌شود؟', a: 'قیمت = وزن طلا × (قیمت روز طلا + اجرت) + ۷٪ سود + متعلقات + ۱۰٪ مالیات از سود و اجرت. قیمت روز طلا خودکار به‌روز می‌شود، پس قیمت قطعه‌ها هم هر روز تازه است.' },
-    { q: 'فاکتور رسمی می‌دهید؟', a: 'بله، همه‌ی قطعه‌ها با فاکتور رسمی فروخته می‌شوند.' },
+    { q: 'فاکتور رسمی می‌دهید؟', a: 'بله، همه‌ی قطعه‌ها با فاکتور رسمی فروخته می‌شوند. فاکتور هر خرید همیشه در حساب رستای شما هم هست، پس برای فروش یا تعویض طلا نگران گم شدنش نباشید.' },
     { q: 'سفارش اختصاصی چطور کار می‌کند؟', a: 'فرم سفارش اختصاصی را پر می‌کنید؛ کارشناس رستا تماس می‌گیرد، طرح را برای تأیید شما می‌فرستد، بعد از پیش‌پرداخت ساخت شروع می‌شود و پیش از ارسال از قطعه عکس می‌گیریم.' },
     { q: 'ارسال چطور است؟', a: 'ارسال بیمه‌شده است. [زمان و هزینه‌ی ارسال به شهرهای مختلف]' }
   ], seoTitle: '', seoDesc: '' },
@@ -452,8 +452,11 @@ const accAll = () => { const a = lsJSON(ACC_KEY, {}); return a && typeof a === '
 const accGet = (phone) => accAll()[phone] || null;
 function accPut(a) { const all = accAll(); all[a.phone] = a; try { localStorage.setItem(ACC_KEY, JSON.stringify(all)); return true; } catch (e) { return false; } }
 /* what an account needs before a custom piece is made and sent. birth: Jalali, «1370-05-12» */
-const ACC_NEED = [['name', 'نام و نام خانوادگی'], ['birth', 'تاریخ تولد'], ['prov', 'استان'], ['city', 'شهر'], ['address', 'نشانی کامل'], ['postal', 'کد پستی']];
+/* nid (national code) only when the panel asks for it at checkout («روش‌های پرداخت»): the official gold invoice carries it.
+   The address is the account's default one (a.addr mirrors it; FIN keeps the address book in a.addrs). */
+const ACC_NEED = [['name', 'نام و نام خانوادگی'], ['birth', 'تاریخ تولد'], ['nid', 'کد ملی'], ['prov', 'استان'], ['city', 'شهر'], ['address', 'نشانی کامل'], ['postal', 'کد پستی']];
 const accMissing = (a) => ACC_NEED.filter(([k]) => {
+  if (k === 'nid') return typeof FIN !== 'undefined' && FIN.load().pay.nid && !FIN.nidOk(a ? a.nid : '');
   const v = String((a ? (k === 'name' || k === 'birth' ? a[k] : (a.addr || {})[k]) : '') || '').trim();
   return k === 'postal' ? !/^\d{10}$/.test(v) : k === 'birth' ? !/^1[34]\d\d-\d\d-\d\d$/.test(v) : k === 'address' ? v.length < 9 : !v;
 }).map((x) => x[1]);

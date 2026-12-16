@@ -395,8 +395,8 @@ const reqChip = (r) => (designOkd(r) ? chip('st-ok', 'طرح تأیید شد') :
 /* the customer's account, as the store keeps it */
 const accRows = (phone) => {
   const a = accGet(normPhone(phone)); if (!a) return '<dt>حساب</dt><dd class="mute">ثبت‌نام نکرده</dd>';
-  const m = accMissing(a), ad = a.addr || {};
-  return `<dt>حساب</dt><dd>${m.length ? `${chip('st-draft', 'ناقص')}<small class="mute" style="display:block;margin-top:4px;line-height:1.8">مانده: ${m.join('، ')}</small>` : chip('st-ok', 'کامل')}</dd>${a.birth ? `<dt>تاریخ تولد</dt><dd>${birthFa(a.birth)}</dd>` : ''}${ad.address ? `<dt>نشانی</dt><dd style="line-height:1.9">${esc([ad.prov, ad.city, ad.address].filter(Boolean).join('، '))}${ad.postal ? `<br><span class="mute small">کد پستی ${fa(ad.postal)}</span>` : ''}</dd>` : ''}`;
+  const m = accMissing(a), book = FIN.addrs(a), def = FIN.addrDef(a) || {};
+  return `<dt>حساب</dt><dd>${m.length ? `${chip('st-draft', 'ناقص')}<small class="mute" style="display:block;margin-top:4px;line-height:1.8">مانده: ${m.join('، ')}</small>` : chip('st-ok', 'کامل')}</dd>${a.birth ? `<dt>تاریخ تولد</dt><dd>${birthFa(a.birth)}</dd>` : ''}${a.nid ? `<dt>کد ملی</dt><dd class="ltr" style="text-align:right">${fa(a.nid)}${FIN.nidOk(a.nid) ? '' : ' ' + chip('st-draft', 'نادرست')}</dd>` : ''}${book.map((x) => `<dt>${esc(x.title || 'نشانی')}</dt><dd style="line-height:1.9">${esc(FIN.addrLine(x))}${x.postal ? `<br><span class="mute small">کد پستی ${fa(x.postal)}${x.name ? '، گیرنده: ' + esc(x.name) : ''}${x.phone ? '، ' + phoneFa(x.phone) : ''}</span>` : ''}${x.id === def.id && book.length > 1 ? ' ' + chip('st-ok', 'پیش‌فرض') : ''}</dd>`).join('')}`;
 };
 /* Rasta automation's «design sent to the customer» comes with a product name, renders and a note; the demo asks for them */
 function designModal(r) {
@@ -467,36 +467,102 @@ function stockSet(pid, i, n) {
 }
 const stockChip = (p) => (p.stock === 'order' ? chip('st-order', 'سفارشی') : p.stock === 'out' ? chip('st-out', 'ناموجود') : stockTot(p) ? chip('st-ready', `آماده، ${fa(stockTot(p))} عدد`) : chip('st-out', 'تمام شد'));
 const rowName = (p, v) => [v.size ? 'سایز ' + fa(v.size) : '', fa(+v.k || 18) + ' عیار', +v.w > 0 ? fw(+v.w) + ' گرم' : ''].filter(Boolean).join('، ');
-const WHY = { sale: 'فروش', cancel: 'لغو سفارش', edit: 'تغییر در انبار', pedit: 'تغییر در صفحه‌ی محصول', new: 'محصول تازه' };
+const WHY = { sale: 'فروش', cancel: 'لغو سفارش', edit: 'تغییر در انبار', pedit: 'تغییر در صفحه‌ی محصول', new: 'محصول تازه', in_ws: 'ورود از کارگاه', in_buy: 'خرید از همکار', ret: 'مرجوعی مشتری', melt: 'ذوب یا تبدیل', dmg: 'آسیب یا مفقودی', lend: 'امانت یا نمونه', count: 'انبارگردانی' };
+/* movements entered by hand: + comes in, − goes out */
+const MOVES = [['in_ws', 'ورود از کارگاه', 1], ['in_buy', 'خرید از همکار یا بنکدار', 1], ['ret', 'مرجوعی مشتری', 1], ['melt', 'ذوب یا تبدیل', -1], ['dmg', 'آسیب یا مفقودی', -1], ['lend', 'امانت یا نمونه (بیرون از گالری)', -1]];
+const stockLow = () => Math.max(0, Math.round(+db.settings.stockLow) || 1);
+const rowVal = (p, v) => nOf(v) * Math.round((+v.w || 0) * rateFor(v.k || 18, db.settings));
+const rowSale = (p, v) => nOf(v) * priceCalc(p, v, db.settings, db.camp).total;
 VIEWS.stock = () => {
-  const s = LST('stk', {}), LOW = 1;
-  head('انبار و موجودی', null, `<button class="btn o sm" type="button" data-act="stk-csv">${I.download || ''}<span>خروجی اکسل</span></button><a class="btn sm" href="#p-new">${I.plus}محصول تازه</a>`);
+  const s = LST('stk', {}), LOW = stockLow();
+  head('انبار و موجودی', null, `<button class="btn o sm" type="button" data-act="stk-csv">${I.download || ''}<span class="d-only">خروجی اکسل</span></button><a class="btn o sm" href="#stock-count">${I.check || ''}<span>انبارگردانی</span></a><button class="btn sm" type="button" data-act="stk-move">${I.plus}<span>ورود و خروج</span></button>`);
   const all = db.products, ready = all.filter((p) => p.stock === 'ready'), kind = (p) => (p.stock !== 'ready' ? p.stock : !stockTot(p) ? 'zero' : stockTot(p) <= LOW ? 'low' : 'in');
   const tot = ready.reduce((a, p) => a + stockTot(p), 0), byK = {}; ready.forEach((p) => rawRows(p).forEach((v) => { byK[+v.k || 18] = (byK[+v.k || 18] || 0) + nOf(v) * (+v.w || 0); }));
   const gw = Object.values(byK).reduce((a, x) => a + x, 0), nZero = ready.filter((p) => kind(p) === 'zero').length, nLow = ready.filter((p) => kind(p) === 'low').length;
+  const gVal = ready.reduce((a, p) => a + rawRows(p).reduce((b, v) => b + rowVal(p, v), 0), 0), sVal = ready.reduce((a, p) => a + rawRows(p).reduce((b, v) => b + rowSale(p, v), 0), 0);
   let list = all.filter((p) => (!s.c || p.cat === s.c) && (!s.f || kind(p) === s.f) && hit(s.q, p.name, (p.tags || []).join(' '), p.slug, p.id));
   const order = { zero: 0, low: 1, in: 2, out: 3, order: 4 }; list.sort((a, b) => order[kind(a)] - order[kind(b)] || a.name.localeCompare(b.name, 'fa'));
   const pg = lpage('stk', list, 'محصول');
   const tile = (n, t, sub, f) => `<button type="button" class="stk-t${s.f === f && f ? ' on' : ''}" data-act="stk-f" data-f="${f || ''}"><b>${n}</b><span>${t}</span>${sub ? `<small>${sub}</small>` : ''}</button>`;
-  const rowsHTML = (p) => (p.stock === 'order' ? '<span class="mute small">ساخت پس از سفارش؛ شمارش ندارد</span>' : `<div class="stk-vs">${rawRows(p).map((v, i) => `<div class="stk-v${nOf(v) ? '' : ' z'}"><span class="small">${esc(rowName(p, v))}</span><span class="stk-n"><button class="ib" type="button" data-act="stk-d" data-id="${p.id}" data-i="${i}" data-d="-1" aria-label="یکی کمتر"${nOf(v) ? '' : ' disabled'}>−</button><input data-stk="${p.id}:${i}" value="${fa(nOf(v))}" inputmode="numeric" aria-label="موجودی ${esc(p.name)}، ${esc(rowName(p, v))}"><button class="ib" type="button" data-act="stk-d" data-id="${p.id}" data-i="${i}" data-d="1" aria-label="یکی بیشتر">+</button></span></div>`).join('')}</div>`);
+  const rowsHTML = (p) => (p.stock === 'order' ? '<span class="mute small">ساخت پس از سفارش؛ شمارش ندارد</span>' : `<div class="stk-vs">${rawRows(p).map((v, i) => `<div class="stk-v${nOf(v) ? '' : ' z'}"><span class="small">${esc(rowName(p, v))} <input class="stk-code" data-stkcode="${p.id}:${i}" value="${esc(((p.vars || [])[i] || {}).code || '')}" placeholder="کد یا بارکد" aria-label="کد قطعه، ${esc(p.name)}، ${esc(rowName(p, v))}"></span><span class="stk-n"><button class="ib" type="button" data-act="stk-d" data-id="${p.id}" data-i="${i}" data-d="-1" aria-label="یکی کمتر"${nOf(v) ? '' : ' disabled'}>−</button><input data-stk="${p.id}:${i}" value="${fa(nOf(v))}" inputmode="numeric" aria-label="موجودی ${esc(p.name)}، ${esc(rowName(p, v))}"><button class="ib" type="button" data-act="stk-d" data-id="${p.id}" data-i="${i}" data-d="1" aria-label="یکی بیشتر">+</button></span></div>`).join('')}</div>`);
   const log = (db.stockLog || []).slice(0, 40);
   show(`${noteBox('هر ردیف یک سایز و عیار از یک قطعه‌ی آماده است. با هر خرید از فروشگاه، موجودی خودکار کم می‌شود و اگر سفارش لغو شود برمی‌گردد. وقتی همه‌ی سایزهای یک قطعه تمام شود، فروشگاه آن را «ناموجود» نشان می‌دهد و مشتری می‌تواند سفارش ساخت بدهد. قطعه‌های «سفارشی» شمارش ندارند. نوع فروش هر قطعه در صفحه‌ی همان محصول، کارت «انتشار»، عوض می‌شود.')}
-<div class="stk-ts">${tile(fa(tot), 'قطعه‌ی آماده در انبار', `در ${fa(ready.filter((p) => stockTot(p)).length)} محصول`, '')}${tile(fw(Math.round(gw * 10) / 10), 'گرم طلای انبار', Object.keys(byK).length > 1 ? Object.entries(byK).map(([k, w]) => `${fa(k)} عیار: ${fw(Math.round(w * 10) / 10)}`).join('، ') : '', '')}${tile(fa(nLow), 'فقط یک عدد مانده', '', 'low')}${tile(fa(nZero), 'تمام شده', 'در فروشگاه «ناموجود»', 'zero')}</div>
+<div class="stk-ts">${tile(fa(tot), 'قطعه‌ی آماده در انبار', `در ${fa(ready.filter((p) => stockTot(p)).length)} محصول`, '')}${tile(fw(Math.round(gw * 10) / 10), 'گرم طلای انبار', Object.keys(byK).length > 1 ? Object.entries(byK).map(([k, w]) => `${fa(k)} عیار: ${fw(Math.round(w * 10) / 10)}`).join('، ') : '', '')}${tile(tmn(gVal), 'ارزش طلای انبار (تومان)', 'با نرخ امروز، بدون اجرت', '')}${tile(tmn(sVal), 'ارزش فروش انبار (تومان)', 'با قیمت امروز فروشگاه', '')}${tile(fa(nLow), LOW > 1 ? `${fa(LOW)} عدد یا کمتر مانده` : 'فقط یک عدد مانده', '', 'low')}${tile(fa(nZero), 'تمام شده', 'در فروشگاه «ناموجود»', 'zero')}</div>
+<p class="fh" style="margin:-4px 0 12px">هشدار کمبود وقتی موجودی یک قطعه <label style="display:inline-flex;align-items:center;gap:6px">به <input id="stk-low" value="${fa(LOW)}" inputmode="numeric" style="width:44px;text-align:center;border:1px solid var(--line);border-radius:7px;padding:2px 4px" aria-label="حد هشدار کمبود"> عدد یا کمتر</label> برسد.</p>
 ${lbar('stk', { ph: 'نام یا شماره‌ی محصول', filters: [
-    { f: 'f', label: 'موجودی', all: 'همه', opts: [['in', 'موجود', all.filter((p) => kind(p) === 'in').length], ['low', 'فقط یک عدد مانده', nLow], ['zero', 'تمام شده', nZero], ['out', 'ناموجود (دستی)', all.filter((p) => p.stock === 'out').length], ['order', 'سفارشی', all.filter((p) => p.stock === 'order').length]] },
+    { f: 'f', label: 'موجودی', all: 'همه', opts: [['in', 'موجود', all.filter((p) => kind(p) === 'in').length], ['low', 'رو به اتمام', nLow], ['zero', 'تمام شده', nZero], ['out', 'ناموجود (دستی)', all.filter((p) => p.stock === 'out').length], ['order', 'سفارشی', all.filter((p) => p.stock === 'order').length]] },
     { f: 'c', label: 'دسته', all: 'همه‌ی دسته‌ها', opts: db.cats.map((c) => [c.slug, esc(c.name), all.filter((p) => p.cat === c.slug).length]) }] })}
 ${list.length ? `${lcount('stk', list.length, all.length, 'محصول')}<div class="stk-l">${pg.rows.map((p) => `<div class="stk-r"><a class="stk-p" href="#p-${p.id}">${thumb(pimg(p))}<span class="tx"><b>${esc(p.name)}</b><small>${esc(catName(p.cat))}${p.status === 'draft' ? '، پیش‌نویس' : ''}</small></span></a><span class="stk-c">${stockChip(p)}</span>${rowsHTML(p)}</div>`).join('')}</div>${pg.html}` : empty('محصولی با این فیلترها نیست.', '', '')}
-${card('گردش انبار', 'آخرین تغییرهای موجودی', log.length ? `<table class="tbl stk-log"><thead><tr><th>زمان</th><th>محصول</th><th>ردیف</th><th>تغییر</th><th>علت</th><th>موجودی بعد</th></tr></thead><tbody>${log.map((e) => { const pr = prod(e.pid); return `<tr><td class="small">${when(e.at)}</td><td>${pr ? `<a href="#p-${pr.id}">${esc(pr.name)}</a>` : '—'}</td><td class="small">${pr ? esc(rowName(pr, e)) : ''}</td><td class="num ${e.d > 0 ? 'up' : 'dn'}">${e.d > 0 ? '+' : '−'}${fa(Math.abs(e.d))}</td><td class="small">${WHY[e.why] || ''}${e.ref ? `${e.why === 'sale' ? '، سفارش' : ''} <a href="#order-${e.ref}">${fa(e.ref)}</a>` : ''}</td><td class="num">${fa(e.n)}</td></tr>`; }).join('')}</tbody></table>` : '<p class="mute small">هنوز تغییری ثبت نشده. خریدها، لغوها و تغییرهای دستی اینجا می‌آیند.</p>')}`);
+${card('گردش انبار', 'آخرین تغییرهای موجودی', log.length ? `<table class="tbl stk-log"><thead><tr><th>زمان</th><th>محصول</th><th>ردیف</th><th>تغییر</th><th>علت</th><th>موجودی بعد</th></tr></thead><tbody>${log.map((e) => { const pr = prod(e.pid); return `<tr><td class="small">${when(e.at)}</td><td>${pr ? `<a href="#p-${pr.id}">${esc(pr.name)}</a>` : '—'}</td><td class="small">${pr ? esc(rowName(pr, e)) : ''}</td><td class="num ${e.d > 0 ? 'up' : 'dn'}">${e.d > 0 ? '+' : '−'}${fa(Math.abs(e.d))}</td><td class="small">${WHY[e.why] || ''}${e.ref ? `${e.why === 'sale' ? '، سفارش' : ''} <a href="#order-${e.ref}">${fa(e.ref)}</a>` : ''}${e.note ? `<div class="mute">${esc(e.note)}</div>` : ''}</td><td class="num">${fa(e.n)}</td></tr>`; }).join('')}</tbody></table>` : '<p class="mute small">هنوز تغییری ثبت نشده. خریدها، لغوها و تغییرهای دستی اینجا می‌آیند.</p>')}`);
 };
 ACT['stk-f'] = (b) => { const s = LST('stk', {}); s.f = s.f === b.dataset.f ? '' : b.dataset.f; s.pg = 1; route(); };
 ACT['stk-d'] = (b) => { const pr = db.products.find((x) => x.id === +b.dataset.id); if (!pr) return; const v = ensureVars(pr)[+b.dataset.i]; if (stockSet(pr.id, +b.dataset.i, nOf(v) + (+b.dataset.d))) { const y = scrollY; route(); scrollTo(0, y); } };
 document.addEventListener('change', (e) => { const el = e.target; if (!el.dataset || !el.dataset.stk) return; const [id, i] = el.dataset.stk.split(':').map(Number); const n = +toEn(el.value); if (!(n >= 0)) { toast('عدد موجودی را بنویسید.', true); route(); return; } if (stockSet(id, i, n)) { const y = scrollY; route(); scrollTo(0, y); toast('موجودی ذخیره شد.'); } });
 ACT['stk-csv'] = () => {
-  const rows = [['محصول', 'شماره', 'دسته', 'نوع فروش', 'سایز', 'عیار', 'وزن (گرم)', 'موجودی']];
-  db.products.forEach((p) => rawRows(p).forEach((v) => rows.push([p.name, p.id, catName(p.cat), { ready: 'آماده', order: 'سفارشی', out: 'ناموجود' }[p.stock || 'ready'], v.size || '', +v.k || 18, +v.w || 0, p.stock === 'order' ? '' : nOf(v)])));
+  const rows = [['محصول', 'شماره', 'کد قطعه', 'دسته', 'نوع فروش', 'سایز', 'عیار', 'وزن (گرم)', 'موجودی', 'ارزش طلا با نرخ امروز (تومان)', 'ارزش فروش امروز (تومان)']];
+  db.products.forEach((p) => rawRows(p).forEach((v, i) => rows.push([p.name, p.id, ((p.vars || [])[i] || {}).code || '', catName(p.cat), { ready: 'آماده', order: 'سفارشی', out: 'ناموجود' }[p.stock || 'ready'], v.size || '', +v.k || 18, +v.w || 0, p.stock === 'order' ? '' : nOf(v), p.stock === 'order' ? '' : rowVal(p, v), p.stock === 'order' ? '' : rowSale(p, v)])));
   const csv = '\ufeff' + rows.map((r) => r.map((v) => `"${String(v == null ? '' : v).replace(/"/g, '""')}"`).join(',')).join('\r\n');
   const a = document.createElement('a'); a.href = URL.createObjectURL(new Blob([csv], { type: 'text/csv;charset=utf-8' })); a.download = 'rasta-stock.csv'; document.body.appendChild(a); a.click(); a.remove();
 };
+/* a row's own code (barcode or tag): kept on vars[i].code */
+document.addEventListener('change', (e) => {
+  const el = e.target;
+  if (el.id === 'stk-low') { const n = Math.round(+toEn(el.value)); if (!(n >= 0)) { toast('یک عدد بنویسید.', true); return; } db.settings.stockLow = n || 1; persist(); route(); toast('حد هشدار کمبود ذخیره شد.'); return; }
+  if (!el.dataset || !el.dataset.stkcode) return;
+  const [id, i] = el.dataset.stkcode.split(':').map(Number), pr = db.products.find((x) => x.id === id); if (!pr) return;
+  const v = ensureVars(pr)[i]; if (!v) return; const code = toEn(el.value).trim();
+  if (code && db.products.some((p) => (p.vars || []).some((w, j) => w.code === code && !(p.id === id && j === i)))) { toast('این کد برای قطعه‌ی دیگری ثبت شده است.', true); el.value = v.code || ''; return; }
+  v.code = code; persist(); toast('کد قطعه ذخیره شد.');
+});
+/* goods in and out by hand: from the workshop, bought from a trader, a customer's return, melted, damaged, lent */
+function moveModal(st) {
+  st = st || { why: 'in_ws', pid: '', i: 0, n: 1, note: '', amt: '', acct: 'bank' };
+  const ready = db.products.filter((p) => p.stock !== 'order').sort((a, b) => a.name.localeCompare(b.name, 'fa')), pr = ready.find((p) => p.id === +st.pid), rows = pr ? rawRows(pr) : [];
+  const out = (MOVES.find((m) => m[0] === st.why) || [])[2] < 0, F = FIN.load();
+  const s = modal('ورود و خروج انبار', `<div class="stack">
+<label class="f"><span class="fl">نوع</span><select id="mv-why">${MOVES.map(([k, n, d]) => `<option value="${k}"${k === st.why ? ' selected' : ''}>${d > 0 ? '+' : '−'} ${n}</option>`).join('')}</select></label>
+<label class="f"><span class="fl">قطعه</span><select id="mv-pid"><option value="">انتخاب کنید</option>${ready.map((p) => `<option value="${p.id}"${p.id === +st.pid ? ' selected' : ''}>${esc(p.name)} (${fa(stockTot(p))} عدد)</option>`).join('')}</select></label>
+${pr ? `<label class="f"><span class="fl">سایز و عیار</span><select id="mv-i">${rows.map((v, i) => `<option value="${i}"${i === +st.i ? ' selected' : ''}>${esc(rowName(pr, v))}، موجودی ${fa(nOf(v))}${((pr.vars || [])[i] || {}).code ? '، کد ' + esc(pr.vars[i].code) : ''}</option>`).join('')}</select></label>` : '<p class="fh">برای قطعه‌ای که هنوز در فروشگاه نیست، اول از «محصولات» آن را بسازید.</p>'}
+<div class="cols2"><label class="f"><span class="fl">تعداد</span><input id="mv-n" inputmode="numeric" value="${fa(st.n)}"></label>
+${!out ? `<label class="f"><span class="fl">مبلغ پرداختی <small class="mute">اختیاری</small></span><input id="mv-amt" inputmode="numeric" value="${st.amt ? tmn(st.amt) : ''}" placeholder="اجرت کارگاه یا بهای خرید"></label>` : '<span></span>'}</div>
+${!out ? `<label class="f"><span class="fl">از حساب <small class="mute">اگر مبلغ نوشتید، به‌عنوان هزینه در «دریافت‌ها و هزینه‌ها» می‌آید</small></span><select id="mv-acct">${F.accts.filter((a) => a.k !== 'gold').map((a) => `<option value="${a.id}"${a.id === st.acct ? ' selected' : ''}>${esc(a.n)}</option>`).join('')}</select></label>` : ''}
+<label class="f"><span class="fl">توضیح <small class="mute">اختیاری</small></span><input id="mv-note" value="${esc(st.note)}" placeholder="مثلاً: فاکتور کارگاه ۱۲۳، یا نام مشتری"></label></div>`,
+    `<button class="btn" type="button" data-mv="ok">ثبت</button><button class="btn o" type="button" data-mv="no">انصراف</button>`);
+  const read = () => ({ why: s.querySelector('#mv-why').value, pid: s.querySelector('#mv-pid').value, i: +((s.querySelector('#mv-i') || {}).value || 0), n: Math.round(+toEn(s.querySelector('#mv-n').value)) || 0, note: s.querySelector('#mv-note').value.trim(), amt: +toEn((s.querySelector('#mv-amt') || {}).value || '').replace(/\D/g, '') || 0, acct: (s.querySelector('#mv-acct') || {}).value || 'bank' });
+  s.querySelector('#mv-why').onchange = s.querySelector('#mv-pid').onchange = () => moveModal(Object.assign(read(), { i: 0 }));
+  s.querySelector('[data-mv="no"]').onclick = () => closeModal();
+  s.querySelector('[data-mv="ok"]').onclick = () => {
+    const x = read(), p = db.products.find((q) => q.id === +x.pid), m = MOVES.find((q) => q[0] === x.why);
+    if (!p) { toast('قطعه را انتخاب کنید.', true); return; } if (!(x.n > 0)) { toast('تعداد را بنویسید.', true); return; }
+    const v = ensureVars(p)[x.i]; if (!v) return; const before = nOf(v);
+    if (m[2] < 0 && x.n > before) { toast(`از این ردیف فقط ${fa(before)} عدد در انبار است.`, true); return; }
+    const after = before + m[2] * x.n; v.n = after; v.out = p.stock !== 'order' && after <= 0;
+    stockLogAdd({ pid: p.id, size: v.size || '', k: +v.k || 18, d: after - before, n: after, why: x.why, note: x.note });
+    if (x.amt > 0) { const F2 = FIN.load(); F2.ledger.unshift({ id: uid(), at: Date.now(), t: 'exp', cat: x.why === 'in_buy' ? 'خرید طلا و قطعه' : 'ساخت و کارگاه', amt: x.amt, acct: x.acct, note: `${m[1]}: ${p.name}، ${fa(x.n)} عدد${x.note ? '، ' + x.note : ''}` }); FIN.save(F2); }
+    persist(); stockResv(); closeModal(); toast(`${m[1]} ثبت شد؛ موجودی تازه ${fa(after)}.`); route();
+  };
+}
+ACT['stk-move'] = () => moveModal();
+/* stocktake: count every ready row, then save; each difference is logged as «انبارگردانی» */
+const TAKE = {};
+VIEWS['stock-count'] = () => {
+  head('انبارگردانی', ['stock', 'انبار']);
+  const rows = []; db.products.filter((p) => p.stock !== 'order').sort((a, b) => a.name.localeCompare(b.name, 'fa')).forEach((p) => rawRows(p).forEach((v, i) => rows.push({ p, v, i, key: p.id + ':' + i })));
+  const diff = rows.filter((r) => TAKE[r.key] != null && TAKE[r.key] !== nOf(r.v));
+  show(`${noteBox('قطعه‌ها را بشمارید و عدد هر ردیف را بنویسید. ردیف‌هایی که خالی بمانند عوض نمی‌شوند. با «ثبت انبارگردانی» هر اختلاف با علت «انبارگردانی» در گردش انبار ثبت می‌شود. کد قطعه (اگر دارد) کنار هر ردیف آمده است.')}
+<section class="card"><div class="chd"><div><h2>${fa(rows.length)} ردیف در انبار</h2><p>${diff.length ? `${fa(diff.length)} ردیف با سیستم فرق دارد` : 'هنوز اختلافی نیست'}</p></div><div class="row" style="gap:8px"><button class="btn o sm" type="button" data-act="take-clear">پاک کردن شمارش</button><button class="btn sm" type="button" data-act="take-save"${diff.length ? '' : ' disabled'}>ثبت انبارگردانی</button></div></div>
+<div class="stk-take" style="font-weight:600;color:var(--mute)"><span>قطعه</span><span style="text-align:center">در سیستم</span><span style="text-align:center">شمارش</span><span style="text-align:center">فرق</span></div>
+${rows.map((r) => { const c = TAKE[r.key], d = c == null ? null : c - nOf(r.v); return `<div class="stk-take"><span><b style="font-weight:500">${esc(r.p.name)}</b><br><small class="mute">${esc(rowName(r.p, r.v))}${((r.p.vars || [])[r.i] || {}).code ? '، کد ' + esc(r.p.vars[r.i].code) : ''}</small></span><span style="text-align:center">${fa(nOf(r.v))}</span><input data-take="${r.key}" inputmode="numeric" value="${c == null ? '' : fa(c)}" aria-label="شمارش ${esc(r.p.name)}، ${esc(rowName(r.p, r.v))}"><span class="df ${d > 0 ? 'up' : d < 0 ? 'dn' : ''}">${d == null || d === 0 ? '—' : (d > 0 ? '+' : '−') + fa(Math.abs(d))}</span></div>`; }).join('')}</section>`);
+};
+document.addEventListener('change', (e) => { const el = e.target; if (!el.dataset || !el.dataset.take) return; const v = toEn(el.value).trim(); if (v === '') delete TAKE[el.dataset.take]; else if (+v >= 0) TAKE[el.dataset.take] = Math.round(+v); const y = scrollY; VIEWS['stock-count'](); scrollTo(0, y); });
+ACT['take-clear'] = () => { Object.keys(TAKE).forEach((k) => delete TAKE[k]); VIEWS['stock-count'](); };
+ACT['take-save'] = async () => {
+  const keys = Object.keys(TAKE); let n = 0;
+  if (!(await ask('ثبت انبارگردانی', 'موجودی ردیف‌هایی که شمرده‌اید با عدد شمارش جایگزین می‌شود و اختلاف‌ها در گردش انبار ثبت می‌شوند.', 'ثبت'))) return;
+  keys.forEach((k) => { const [id, i] = k.split(':').map(Number), p = db.products.find((x) => x.id === id); if (!p) return; const v = ensureVars(p)[i]; if (!v) return; const before = nOf(v), after = TAKE[k]; if (after === before) return; v.n = after; v.out = p.stock !== 'order' && after <= 0; stockLogAdd({ pid: id, size: v.size || '', k: +v.k || 18, d: after - before, n: after, why: 'count' }); n++; });
+  keys.forEach((k) => delete TAKE[k]); persist(); stockResv(); toast(n ? `${fa(n)} ردیف اصلاح شد.` : 'اختلافی نبود.'); location.hash = '#stock';
+};
+SECTION.stock = 'stock';
 { const g = NAV.find((x) => x[1].some((y) => y[0] === 'products')); if (g && !g[1].some((y) => y[0] === 'stock')) g[1].splice(g[1].findIndex((y) => y[0] === 'products') + 1, 0, ['stock', 'انبار', I.box, () => db.products.filter((p) => p.stock === 'ready' && !stockTot(p)).length]); }
 const sameJMonth = (t) => { const a = jparts(new Date(t)), b = jparts(new Date()); return a && b && a[0] === b[0] && a[1] === b[1]; };
 
@@ -514,7 +580,7 @@ function customers() {
 
 /* dashboard */
 /* the store's outgoing SMS (demo: a log; final: the SMS panel) */
-const smsCard = (S) => { const sm = smsLog().slice(0, 5), mgr = S.contact.manager; return card('پیامک‌های فروشگاه', mgr ? `به مدیر: ${phoneFa(mgr)}` : '', `${mgr ? '' : noteBox('موبایل مدیر فروشگاه ثبت نشده؛ پیامک تأیید طرح‌ها به کسی نمی‌رسد. <a href="#settings">ثبت در تنظیمات</a>', 1)}${sm.length ? `<div class="todo">${sm.map((m) => `<a href="${m.ref ? '#req-' + esc(m.ref) : '#dash'}"><span class="tx"><b style="font-weight:400;line-height:1.9">${esc(m.text)}${m.sample ? '<span class="sample">نمونه</span>' : ''}</b><small>${m.to ? phoneFa(m.to) : 'بدون گیرنده'}، ${ago(m.at)}</small></span></a>`).join('')}</div>` : '<p class="mute small">هنوز پیامکی فرستاده نشده است.</p>'}<p class="fh" style="margin-top:8px">نمایشی: پیامک واقعاً فرستاده نمی‌شود؛ در نسخه‌ی نهایی از پنل پیامک می‌رود.</p>`); };
+const smsCard = (S) => { const sm = smsLog().slice(0, 5), mgr = S.contact.manager; return card('پیامک‌های فروشگاه', mgr ? `به مدیر: ${phoneFa(mgr)}` : '', `${mgr ? '' : noteBox('موبایل مدیر فروشگاه ثبت نشده؛ پیامک تأیید طرح‌ها به کسی نمی‌رسد. <a href="#settings">ثبت در تنظیمات</a>', 1)}${sm.length ? `<div class="todo">${sm.map((m) => `<a href="${m.ref ? (/^(design-ok|depAsk)$/.test(m.kind) || /^9\d{5}$/.test(m.ref) ? '#req-' : '#order-') + esc(m.ref) : '#dash'}"><span class="tx"><b style="font-weight:400;line-height:1.9">${esc(m.text)}${m.sample ? '<span class="sample">نمونه</span>' : ''}</b><small>${m.to ? phoneFa(m.to) : 'بدون گیرنده'}، ${ago(m.at)}</small></span></a>`).join('')}</div>` : '<p class="mute small">هنوز پیامکی فرستاده نشده است.</p>'}<p class="fh" style="margin-top:8px">نمایشی: پیامک واقعاً فرستاده نمی‌شود؛ در نسخه‌ی نهایی از پنل پیامک می‌رود.</p>`); };
 VIEWS.dash = () => {
   head('داشبورد', null, `<a class="btn o sm d-only" href="index.html" target="_blank" rel="noopener">${I.ext}دیدن فروشگاه</a>`);
   const rs = REC.reqs(), os = REC.orders(), al = REC.alerts(), S = db.settings, C = db.camp, rate = numT(S.rate), ry = numT(S.rateY) || rate;
@@ -535,7 +601,8 @@ VIEWS.dash = () => {
     [nR, 'سفارش اختصاصی در اتوماسیون رستا', 'بررسی و طراحی؛ وضعیت خودکار به‌روز می‌شود', '#requests'],
     [hit, 'هشدار قیمتی که به نرخ هدف رسیده', 'به این مشتری‌ها خبر بدهید', '#alerts', 1],
     [errs, 'مورد سئو که امتیاز را پایین آورده', 'توضیح محصول، توضیح عکس یا متن صفحه‌ها', '#seo'],
-    [ph + miss, 'متن یا اطلاعاتی که هنوز باید نوشته شود', ph ? 'متن‌های داخل [ ] در صفحه‌ها' : 'تلفن یا نشانی گالری', ph ? '#pages' : '#settings']
+    [ph + miss, 'متن یا اطلاعاتی که هنوز باید نوشته شود', ph ? 'متن‌های داخل [ ] در صفحه‌ها' : 'تلفن یا نشانی گالری', ph ? '#pages' : '#settings'],
+    ...(window.FINA ? FINA.todo() : [])
   ].filter((x) => x[0] > 0);
   const recent = rs.map((r) => ({ t: r.at, h: '#req-' + r.id, b: `${esc(r.name || 'مشتری')}، ${esc(r.type)}`, s: 'سفارش اختصاصی', c: reqChip(r), sm: r.sample }))
     .concat(os.map((o) => ({ t: o.at, h: '#order-' + o.id, b: `${esc(o.name)}، ${fa(o.items.reduce((a, b) => a + b.qty, 0))} قطعه`, s: money(o.total), c: chip('st-' + o.status, ostName(o.status)), sm: o.sample }))).sort((a, b) => b.t - a.t).slice(0, 6);
@@ -543,7 +610,7 @@ VIEWS.dash = () => {
 <div class="kpis">
 <a class="kpi${aOk + dR ? ' hot' : ''}" href="#requests"><small>سفارش اختصاصی در جریان</small><b>${fa(nR + aR + mR + dR)}</b><span>${fa(aOk + dR)} منتظر کار شما، ${fa(rs.length)} در کل</span></a>
 <a class="kpi${nO ? ' hot' : ''}" href="#orders"><small>سفارش فروشگاه در جریان</small><b>${fa(nO + sO)}</b><span>${fa(os.length)} سفارش در کل</span></a>
-<a class="kpi" href="#orders"><small>فروش این ماه</small><b style="font-size:20px">${tmn(monthSales)}</b><span>تومان، بدون لغوشده‌ها</span></a>
+<a class="kpi" href="#fin"><small>فروش این ماه</small><b style="font-size:20px">${tmn(monthSales)}</b><span>تومان، بدون لغوشده‌ها</span></a>
 <a class="kpi" href="#customers"><small>مشتریان</small><b>${fa(customers().length)}</b><span>از سفارش‌ها، درخواست‌ها و هشدارها</span></a>
 </div>
 <div class="grid2"><div class="col">
@@ -593,26 +660,33 @@ VIEWS['req-'] = (id) => {
   const p = (r.ref && prod(r.ref)) || (r.product ? { id: r.product.id, name: r.product.name, cat: r.product.cat, w: r.product.w, imgs: [{ src: r.product.img }] } : null), msg = `سلام ${r.name || ''}، از گالری رستا تماس می‌گیریم درباره‌ی درخواست سفارش اختصاصی شماره‌ی ${fa(r.id)} (${r.type}).`;
   const rows = [['نوع درخواست', r.kind === 'size' ? 'همین طرح با سایز دلخواه مشتری' : ''], ['نوع قطعه', r.type], ['عیار', r.karat], ['رنگ طلا', r.metal], ['نگین', r.stone], ['وزن تقریبی', r.weight], ['سایز', r.size], ['طول زنجیر', r.chain], ['زمان لازم', r.when]].filter((x) => x[1]);
   editor({
-    data: { status: r.status || 'review', adminNote: r.adminNote || '', quote: r.quote || '', deposit: r.deposit || '' },
+    data: { status: r.status || 'review', adminNote: r.adminNote || '', quote: r.quote || '', depAsk: r.depAsk || '', fin: Object.assign({ w: '', k: 18, oj: '', ojT: 'pct', acc: '' }, r.fin || {}) },
+    re: /^(status|fin\..*)$/,
     view: (d) => `<div class="grid2"><div class="col">
 ${card('جزئیات درخواست', `ثبت‌شده ${when(r.at)}${r.sample ? '، داده‌ی نمونه' : ''}`, `<dl class="kv">${rows.map(([k, v]) => `<dt>${k}</dt><dd>${esc(v)}</dd>`).join('')}</dl>${r.desc ? `<div class="sep"></div><p style="line-height:2;white-space:pre-wrap">${esc(r.desc)}</p>` : ''}`)}
 ${r.photos && r.photos.length ? card('عکس‌های مشتری', 'برای دیدن بزرگ‌تر روی عکس بزنید.', `<div class="photos">${r.photos.map((u) => `<a href="#" data-act="zoom" data-src="${esc(u)}"><img src="${esc(u)}" alt="عکس نمونه‌ی مشتری"></a>`).join('')}</div>`) : r.noPhotos ? card('عکس‌های مشتری', '', noteBox('مشتری عکس فرستاده بود ولی حجمش برای ذخیره در مرورگر زیاد بود. در نسخه‌ی نهایی عکس‌ها روی سرور ذخیره می‌شوند.', 1)) : ''}
 ${reqDesignCard(r)}
 ${p ? card(r.kind === 'size' ? 'محصول (با سایز دلخواه)' : 'بر اساس این محصول', r.kind === 'size' && r.product ? `سایز موجود در فروشگاه: ${r.product.size ? fa(r.product.size) : 'بدون سایز'}؛ سایز خواسته‌شده: ${esc(r.size || '')}` : '', `<a class="li" style="border:1px solid var(--line);border-radius:10px" href="index.html#p-${p.id}" target="_blank" rel="noopener">${thumb(pimg(p))}<span class="tx"><b>${esc(p.name)}</b><small>${catName(p.cat)}، ${fw(p.w)} گرم</small></span>${I.ext}</a>`) : ''}
-${card('قیمت و یادداشت داخلی', 'فقط مدیر و کارشناس‌ها این بخش را می‌بینند.', `<div class="cols2">${fIn('قیمت پیشنهادی', 'quote', d.quote ? tmn(d.quote) : '', { t: 'n', unit: 'تومان', im: 'numeric', opt: 1 })}${fIn('پیش‌پرداخت دریافت‌شده', 'deposit', d.deposit ? tmn(d.deposit) : '', { t: 'n', unit: 'تومان', im: 'numeric', opt: 1 })}</div><div style="margin-top:14px">${fTa('یادداشت', 'adminNote', d.adminNote, { ph: 'مثلاً: وزن نهایی ۶ گرم، طرح دوم را پسندید، پنجشنبه تماس دوباره.', rows: 4 })}</div>`)}
+${window.FINA ? FINA.reqPriceCard(r, d) : ''}
+${card('یادداشت داخلی', 'فقط مدیر و کارشناس‌ها این بخش را می‌بینند.', fTa('', 'adminNote', d.adminNote, { ph: 'مثلاً: وزن نهایی ۶ گرم، طرح دوم را پسندید، پنجشنبه تماس دوباره.', rows: 4 }))}
 ${reqEvents(r).length ? card('تاریخچه', '', `<ul class="hist">${reqEvents(r).map((e) => `<li>${e.t}، ${when(e.at)}</li>`).join('')}<li>ثبت درخواست، ${when(r.at)}</li></ul>`) : ''}
 </div><div class="col">
 ${card('وضعیت', R_AUTO[d.status] ? 'این مرحله را اتوماسیون رستا جلو می‌برد' : '', reqStatusBody(r, d))}
+${window.FINA ? FINA.payCard(r.id, 'r') + FINA.invCard(r.id, 'r') : ''}
 ${card('مشتری', '', `<dl class="kv" style="grid-template-columns:88px 1fr"><dt>نام</dt><dd>${esc(r.name || '—')}</dd><dt>موبایل</dt><dd class="ltr" style="text-align:right">${phoneFa(r.phone)}</dd>${r.channel ? `<dt>راه تماس</dt><dd>${esc(r.channel)}</dd>` : ''}${r.ctime ? `<dt>زمان تماس</dt><dd>${esc(r.ctime)}</dd>` : ''}${accRows(r.phone)}</dl><div class="sep"></div>${contactBtns(r.phone, msg)}<a class="btn g sm" style="margin-top:8px" href="#cust-${normPhone(r.phone)}">${I.users}پرونده‌ی مشتری</a>`)}
 ${card('نمونه‌کار', 'قطعه‌های تمام‌شده، با اجازه‌ی مشتری، بهترین محتوای سایت‌اند.', shareLine(r) + (r.workId && db.works.some((w) => w.id === r.workId) ? `<a class="btn o sm" href="#work-${r.workId}">${I.image}دیدن نمونه‌کار</a>${r.share && r.share.ok === false && r.share.by === 'customer' && (db.works.find((w) => w.id === r.workId) || {}).status === 'pub' ? ` <button class="btn sm" type="button" data-act="work-hide" data-id="${r.workId}">پنهان کردن نمونه‌کار</button>` : ''}` : `<button class="btn o sm" type="button" data-act="req-work" data-id="${r.id}"${!['done', 'sent'].includes(d.status) ? ' disabled' : ''}>${I.image}انتشار به‌عنوان نمونه‌کار</button>${!['done', 'sent'].includes(d.status) ? '<p class="fh" style="margin-top:8px">وقتی وضعیت «آماده‌ی تحویل» شد فعال می‌شود.</p>' : ''}`))}
 </div></div>`,
-    re: /^status$/,
     save: (d) => {
       const l = REC.reqs(), x = l.find((q) => q.id === id); if (!x) return { err: 'این درخواست دیگر وجود ندارد.' };
+      if (+d.depAsk && +d.quote && +d.depAsk > +d.quote) return { err: 'پیش‌پرداخت از قیمت نهایی بیشتر است.', f: 'depAsk' };
+      if (+d.depAsk && !+d.quote) return { err: 'برای درخواست پیش‌پرداخت، اول قیمت نهایی را بنویسید.', f: 'quote' };
       if (x.status !== d.status) (x.history = x.history || []).push({ at: Date.now(), s: d.status, by: 'admin' });
-      Object.assign(x, { status: d.status, adminNote: d.adminNote, quote: d.quote, deposit: d.deposit });
+      const ask = +d.depAsk && +d.depAsk !== +x.depAsk;
+      if (!Array.isArray(x.pays)) { x.pays = FIN.paysOf(x).slice(); delete x.deposit; }
+      Object.assign(x, { status: d.status, adminNote: d.adminNote, quote: d.quote, depAsk: d.depAsk, fin: d.fin });
       if (!putReqs(l)) return { err: 'ذخیره نشد؛ فضای مرورگر پر است.' };
-      return { msg: 'ذخیره شد. مشتری وضعیت تازه را در «سفارش‌های من» می‌بیند.' };
+      if (ask) FIN.sms('depAsk', x.phone, { نام: x.name || '', سفارش: fa(x.id), مبلغ: tmn(x.quote), پیش: tmn(x.depAsk), لینک: location.href.replace(/admin\.html.*$/, 'index.html#req-' + x.id) }, x.id);
+      return { msg: ask ? 'ذخیره شد و پیامک پیش‌پرداخت برای مشتری رفت؛ در حسابش هم می‌تواند بپردازد.' : 'ذخیره شد. مشتری وضعیت تازه را در «سفارش‌های من» می‌بیند.' };
     }
   });
 };
@@ -684,19 +758,22 @@ ${ph.length ? `<div class="f"><span class="fl">عکس‌ها</span><div class="p
 /* store orders */
 VIEWS.orders = () => {
   const all = REC.orders(), s = LST('o', { so: 'new' });
-  head('سفارش‌های فروشگاه');
-  let list = all.filter((o) => (!s.st || o.status === s.st) && (!s.sh || o.ship === s.sh) && (!s.d || o.at >= since(s.d)) && hit(s.q, o.name, o.phone, o.id, o.city, o.items.map((i) => i.name).join(' ')));
+  head('سفارش‌های فروشگاه', null, window.FINA ? `<a class="btn sm" href="#orders-pos">${I.plus}فروش حضوری</a>` : '');
+  const PSK = (o) => FIN.payState(o).k, PSO = [['unpaid', 'پرداخت‌نشده'], ['review', 'رسید منتظر تأیید'], ['part', 'بخشی پرداخت‌شده'], ['paid', 'پرداخت کامل'], ['refund', 'باید بازگردانده شود']];
+  let list = all.filter((o) => (!s.st || o.status === s.st) && (!s.sh || o.ship === s.sh) && (!s.ps || PSK(o) === s.ps) && (!s.ch || (o.ch === 'shop') === (s.ch === 'shop')) && (!s.d || o.at >= since(s.d)) && hit(s.q, o.name, o.phone, o.id, o.city, o.nid, o.items.map((i) => i.name).join(' ')));
   list.sort((x, y) => (s.so === 'old' ? x.at - y.at : s.so === 'hi' ? y.total - x.total : s.so === 'lo' ? x.total - y.total : y.at - x.at));
   const pg = lpage('o', list, 'سفارش');
   show(`${lbar('o', { ph: 'نام، موبایل، شهر، قطعه یا شماره‌ی سفارش', filters: [
     { f: 'st', label: 'وضعیت', all: 'همه‌ی وضعیت‌ها', opts: OSTAT.map(([k, n]) => [k, n, all.filter((o) => o.status === k).length]) },
+    { f: 'ps', label: 'پرداخت', all: 'همه‌ی پرداخت‌ها', opts: PSO.map(([k, n]) => [k, n, all.filter((o) => PSK(o) === k).length]) },
     { f: 'sh', label: 'روش ارسال', all: 'همه‌ی روش‌های ارسال', opts: Object.entries(SHIPN) },
+    { f: 'ch', label: 'کانال فروش', all: 'سایت و حضوری', opts: [['web', 'سایت'], ['shop', 'حضوری در گالری']] },
     { f: 'd', label: 'زمان ثبت', all: 'همه‌ی زمان‌ها', opts: LDAYS }], sorts: [['new', 'جدیدترین'], ['old', 'قدیمی‌ترین'], ['hi', 'بیشترین مبلغ'], ['lo', 'کمترین مبلغ']] })}
-${list.length ? `${lcount('o', list.length, all.length, 'سفارش')}<table class="tbl"><thead><tr><th>سفارش</th><th>مشتری</th><th>قطعه‌ها</th><th>مبلغ</th><th>وضعیت</th><th>زمان</th></tr></thead><tbody>${pg.rows.map((o) => `<tr data-href="#order-${o.id}"><td class="num">${fa(o.id)}${o.sample ? '<span class="sample">نمونه</span>' : ''}</td><td><b class="nm">${esc(o.name)}</b><div class="mute small">${esc(o.city || (o.ship === 'gallery' ? 'تحویل در گالری' : ''))}</div></td><td>${o.items.map((i) => esc(i.name)).join('، ')}</td><td class="num">${tmn(o.total)}</td><td>${chip('st-' + o.status, ostName(o.status))}</td><td class="mute small" title="${esc(when(o.at))}">${ago(o.at)}</td></tr>`).join('')}</tbody></table>
-<div class="list m-only">${pg.rows.map((o) => `<a class="li" href="#order-${o.id}">${thumb(IMG(o.items[0] && o.items[0].img))}<span class="tx"><b>${esc(o.name)}${o.sample ? '<span class="sample">نمونه</span>' : ''}</b><small>${fa(o.id)}، ${tmn(o.total)} تومان، ${ago(o.at)}</small></span><span class="end">${chip('st-' + o.status, ostName(o.status))}</span></a>`).join('')}</div>${pg.html}`
+${list.length ? `${lcount('o', list.length, all.length, 'سفارش')}<table class="tbl"><thead><tr><th>سفارش</th><th>مشتری</th><th>قطعه‌ها</th><th>مبلغ</th><th>پرداخت</th><th>وضعیت</th><th>زمان</th></tr></thead><tbody>${pg.rows.map((o) => `<tr data-href="#order-${o.id}"><td class="num">${fa(o.id)}${o.sample ? '<span class="sample">نمونه</span>' : ''}</td><td><b class="nm">${esc(o.name)}</b><div class="mute small">${esc(o.ch === 'shop' ? 'حضوری در گالری' : o.city || (o.ship === 'gallery' ? 'تحویل در گالری' : ''))}</div></td><td>${o.items.map((i) => esc(i.name)).join('، ')}</td><td class="num">${tmn(o.total)}</td><td>${window.FINA ? FINA.psChip(o) : ''}</td><td>${chip('st-' + o.status, ostName(o.status))}</td><td class="mute small" title="${esc(when(o.at))}">${ago(o.at)}</td></tr>`).join('')}</tbody></table>
+<div class="list m-only">${pg.rows.map((o) => `<a class="li" href="#order-${o.id}">${thumb(IMG(o.items[0] && o.items[0].img))}<span class="tx"><b>${esc(o.name)}${o.sample ? '<span class="sample">نمونه</span>' : ''}</b><small>${fa(o.id)}، ${tmn(o.total)} تومان، ${ago(o.at)}</small></span><span class="end" style="display:flex;flex-direction:column;gap:4px;align-items:flex-end">${chip('st-' + o.status, ostName(o.status))}${window.FINA ? FINA.psChip(o) : ''}</span></a>`).join('')}</div>${pg.html}`
     : empty(all.length ? 'سفارشی با این فیلترها نیست.' : 'هنوز سفارشی از فروشگاه ثبت نشده است.', all.length ? 'فیلترها را عوض کنید یا پاکشان کنید.' : 'خریدهایی که مشتری‌ها از سبد خرید ثبت می‌کنند اینجا می‌آیند.', all.length ? `<button class="btn o" type="button" data-act="lclear" data-lk="o">پاک کردن فیلترها</button>` : '')}`);
 };
-const SHIPN = { courier: 'پیک بیمه‌شده', post: 'پست بیمه‌شده', gallery: 'تحویل در گالری' }, PAYN = { gateway: 'درگاه بانکی', gallery: 'پرداخت در گالری' };
+const SHIPN = { courier: 'پیک بیمه‌شده', post: 'پست بیمه‌شده', gallery: 'تحویل در گالری' }, PAYN = FIN.MN;
 VIEWS['order-'] = (id) => {
   const o = REC.orders().find((x) => x.id === id); if (!o) { head('سفارش', ['orders', 'سفارش‌ها']); show(empty('این سفارش پیدا نشد.', '', '<a class="btn o" href="#orders">همه‌ی سفارش‌ها</a>')); return; }
   head('سفارش ' + fa(o.id), ['orders', 'سفارش‌های فروشگاه'], `<button class="btn g sm" type="button" onclick="print()">${I.print}<span class="d-only">چاپ</span></button>`);
@@ -705,20 +782,25 @@ VIEWS['order-'] = (id) => {
     data: { status: o.status, adminNote: o.adminNote || '', track: o.track || '' },
     view: (d) => `<div class="grid2"><div class="col">
 ${card('قطعه‌ها', `${when(o.at)}، با نرخ ${tmn(o.rate || 0)} تومان${o.sample ? '، داده‌ی نمونه' : ''}`, `<div class="items">${o.items.map((i) => `<div class="it"><img src="${IMG(i.img)}" alt=""><div><b>${esc(i.name)}</b><small>طلای ${esc((METALS.find((m) => m.k === i.metal) || {}).n || 'زرد')} ${fa(i.k || 18)} عیار${i.size ? '، سایز ' + fa(i.size) : ''}${i.wrist ? '، دور مچ ' + faDec(i.wrist) + ' سانتی‌متر' : ''}${i.w ? '، ' + fw(i.w) + ' گرم' : ''}${i.qty > 1 ? '، ' + fa(i.qty) + ' عدد' : ''}</small></div><span class="num">${tmn(i.price * i.qty)}</span></div>`).join('')}</div>
-<div class="sum"><div><span class="mute">جمع قطعه‌ها</span><span>${money(o.sum)}</span></div><div><span class="mute">ارسال (${SHIPN[o.ship] || o.ship})</span><span>${o.shipCost === null ? 'با هماهنگی' : o.shipCost ? money(o.shipCost) : 'رایگان'}</span></div><div class="t"><span>جمع کل</span><span>${money(o.total)}</span></div></div>`)}
-${card('ارسال', '', `<dl class="kv"><dt>روش</dt><dd>${SHIPN[o.ship] || o.ship}</dd><dt>پرداخت</dt><dd>${PAYN[o.pay] || o.pay}</dd>${o.ship !== 'gallery' ? `<dt>نشانی</dt><dd>${esc([o.prov, o.city, o.address].filter(Boolean).join('، '))}</dd><dt>کد پستی</dt><dd>${fa(o.postal || '—')}</dd>` : ''}${o.note ? `<dt>یادداشت مشتری</dt><dd>${esc(o.note)}</dd>` : ''}</dl><div style="margin-top:14px">${fIn('کد رهگیری مرسوله', 'track', d.track, { opt: 1, ltr: 1, ph: 'بعد از ارسال وارد کنید' })}</div>`)}
+<div class="sum"><div><span class="mute">جمع قطعه‌ها</span><span>${money(o.sum)}</span></div>${o.disc ? `<div><span class="mute">کد تخفیف ${esc(o.coupon || '')}</span><span><bdi dir="ltr">−${tmn(o.disc)}</bdi> تومان</span></div>` : ''}<div><span class="mute">ارسال (${SHIPN[o.ship] || o.ship})</span><span>${o.shipCost === null ? 'با هماهنگی' : o.shipCost ? money(o.shipCost) : 'رایگان'}</span></div><div class="t"><span>جمع کل</span><span>${money(o.total)}</span></div></div>`)}
+${window.FINA ? FINA.brCard(o.id) : ''}
+${card('ارسال', o.ch === 'shop' ? 'فروش حضوری در گالری' : '', `<dl class="kv"><dt>روش</dt><dd>${SHIPN[o.ship] || o.ship}</dd><dt>پرداخت</dt><dd>${esc((FIN.load().pay[o.pay] || {}).title || PAYN[o.pay] || o.pay || '—')}</dd>${o.ship !== 'gallery' ? `${o.addrTitle ? `<dt>عنوان نشانی</dt><dd>${esc(o.addrTitle)}</dd>` : ''}<dt>نشانی</dt><dd>${esc([o.prov, o.city, o.address].filter(Boolean).join('، '))}</dd><dt>کد پستی</dt><dd>${fa(o.postal || '—')}</dd>${o.rname || o.rphone ? `<dt>گیرنده</dt><dd>${esc(o.rname || o.name)}، <span class="ltr">${phoneFa(o.rphone || o.phone)}</span></dd>` : ''}` : ''}${o.note ? `<dt>یادداشت مشتری</dt><dd>${esc(o.note)}</dd>` : ''}</dl><div style="margin-top:14px">${fIn('کد رهگیری مرسوله', 'track', d.track, { opt: 1, ltr: 1, ph: 'بعد از ارسال وارد کنید' })}</div>`)}
 ${card('یادداشت داخلی', '', fTa('', 'adminNote', d.adminNote, { rows: 3, ph: 'مثلاً: سایز را تلفنی تأیید کرد.' }))}
 </div><div class="col">
-${card('وضعیت', '', `${fSel('', 'status', d.status, OSTAT)}<p class="fh" style="margin-top:8px">${OHINT[d.status] || ''}</p>`)}
-${card('مشتری', '', `<dl class="kv" style="grid-template-columns:70px 1fr"><dt>نام</dt><dd>${esc(o.name)}</dd><dt>موبایل</dt><dd class="ltr" style="text-align:right">${phoneFa(o.phone)}</dd></dl><div class="sep"></div>${contactBtns(o.phone, msg)}<a class="btn g sm" style="margin-top:8px" href="#cust-${normPhone(o.phone)}">${I.users}پرونده‌ی مشتری</a>`)}
+${card('وضعیت', '', `${fSel('', 'status', d.status, OSTAT)}<p class="fh" style="margin-top:8px">${OHINT[d.status] || ''}</p>${d.status === 'sent' && !d.track && o.ship !== 'gallery' ? '<p class="fh" style="color:var(--warn)">کد رهگیری مرسوله را در کارت «ارسال» بنویسید تا در پیامک مشتری بیاید.</p>' : ''}`)}
+${window.FINA ? FINA.payCard(o.id) + FINA.invCard(o.id) : ''}
+${card('مشتری', '', `<dl class="kv" style="grid-template-columns:70px 1fr"><dt>نام</dt><dd>${esc(o.name)}</dd><dt>موبایل</dt><dd class="ltr" style="text-align:right">${phoneFa(o.phone)}</dd>${o.nid ? `<dt>کد ملی</dt><dd class="ltr" style="text-align:right">${fa(o.nid)}</dd>` : ''}</dl><div class="sep"></div>${contactBtns(o.phone, msg)}<a class="btn g sm" style="margin-top:8px" href="#cust-${normPhone(o.phone)}">${I.users}پرونده‌ی مشتری</a>`)}
 ${(o.history || []).length ? card('تاریخچه', '', `<ul class="hist">${o.history.slice().reverse().map((x) => `<li>${ostName(x.s)}، ${when(x.at)}</li>`).join('')}<li>ثبت سفارش، ${when(o.at)}</li></ul>`) : ''}
 </div></div>`,
     re: /^status$/,
     save: (d) => {
       const l = REC.orders(), x = l.find((q) => q.id === id); if (!x) return { err: 'این سفارش دیگر وجود ندارد.' };
-      if (x.status !== d.status) (x.history = x.history || []).push({ at: Date.now(), s: d.status });
+      const to = x.status !== d.status ? d.status : '';
+      if (to && !Array.isArray(x.pays)) x.pays = FIN.paysOf(x).slice(); /* an order from before the payment book keeps what it was paid */
+      if (to) (x.history = x.history || []).push({ at: Date.now(), s: d.status });
       Object.assign(x, d); if (!putOrders(l)) return { err: 'ذخیره نشد؛ فضای مرورگر پر است.' };
-      return { msg: 'سفارش ذخیره شد.' };
+      if (to === 'sent' || to === 'done') FIN.sms(to, x.phone, { نام: x.name, سفارش: fa(x.id), کدرهگیری: x.track ? fa(x.track) : '—' }, x.id);
+      return { msg: to === 'sent' || to === 'done' ? 'سفارش ذخیره شد و به مشتری پیامک رفت.' : 'سفارش ذخیره شد.' };
     }
   });
 };
@@ -758,7 +840,7 @@ ${card('سفارش‌ها و درخواست‌ها', '', c.orders.length + c.req
 ${c.alerts.length ? card('هشدار قیمت', '', `<div class="todo">${c.alerts.map((a) => `<a href="#alerts"><span class="tx"><b>هر گرم ${tmn(a.target)} تومان</b><small>${fa(a.pct)}٪ زیر نرخ روز ثبت، ${when(a.at)}</small></span></a>`).join('')}</div>`) : ''}
 ${card('یادداشت و برچسب', 'برچسب‌ها برای دسته‌بندی مشتری‌هاست؛ مثل «مشتری ویژه» یا «عروس».', `${fIn('برچسب‌ها', 'tags', d.tags.join('، '), { t: 'list', ph: 'با ویرگول جدا کنید', opt: 1 })}<div style="margin-top:14px">${fTa('یادداشت', 'note', d.note, { rows: 4, opt: 1, ph: 'سلیقه، سایز انگشتر، مناسبت‌ها…' })}</div>`)}
 </div><div class="col">
-${card('اطلاعات تماس', '', `<dl class="kv" style="grid-template-columns:90px 1fr"><dt>نام</dt><dd>${esc(c.name || '—')}</dd><dt>موبایل</dt><dd class="ltr" style="text-align:right">${phoneFa(c.phone)}</dd>${accRows(c.phone)}${!(c.acct && (c.acct.addr || {}).address) && lastO && lastO.address ? `<dt>نشانی</dt><dd>${esc([lastO.city, lastO.address].filter(Boolean).join('، '))}</dd>` : ''}<dt>اولین آشنایی</dt><dd>${jdate(c.first, true)}</dd><dt>جمع خرید</dt><dd>${c.spent ? money(c.spent) : '—'}</dd><dt>خبرنامه</dt><dd>${c.news ? 'عضو است' : 'عضو نیست'}</dd></dl><div class="sep"></div>${contactBtns(c.phone, `سلام ${c.name || ''}، از گالری رستا پیام می‌دهیم.`)}`)}
+${card('اطلاعات تماس', '', `<dl class="kv" style="grid-template-columns:90px 1fr"><dt>نام</dt><dd>${esc(c.name || '—')}</dd><dt>موبایل</dt><dd class="ltr" style="text-align:right">${phoneFa(c.phone)}</dd>${accRows(c.phone)}${!(c.acct && FIN.addrs(c.acct).length) && lastO && lastO.address ? `<dt>نشانی</dt><dd>${esc([lastO.city, lastO.address].filter(Boolean).join('، '))}</dd>` : ''}<dt>اولین آشنایی</dt><dd>${jdate(c.first, true)}</dd><dt>جمع خرید</dt><dd>${c.spent ? money(c.spent) : '—'}</dd><dt>خبرنامه</dt><dd>${c.news ? 'عضو است' : 'عضو نیست'}</dd></dl><div class="sep"></div>${contactBtns(c.phone, `سلام ${c.name || ''}، از گالری رستا پیام می‌دهیم.`)}`)}
 </div></div>`,
     save: (d) => { const crm = REC.crm(); crm[phone] = { note: d.note, tags: d.tags }; LS.set('crm', crm); return { msg: 'یادداشت مشتری ذخیره شد.' }; }
   });
@@ -899,7 +981,7 @@ VIEWS['p-'] = (id) => {
   if (!isNew && !src) { head('محصول', ['products', 'محصولات']); show(empty('این محصول پیدا نشد.', '', '<a class="btn o" href="#products">همه‌ی محصولات</a>')); return; }
   const nid = isNew ? Math.max(0, ...db.products.map((p) => p.id)) + 1 : src.id;
   const base = src ? clone(src) : { id: nid, name: '', cat: (db.cats[0] || {}).slug || '', w: '', karat: 18, ojrat: '', ojratT: '', acc: '', stone: false, metal: 'zard', metals: ['zard'], imgs: [], desc: '', note: '', tags: [], stock: 'ready', status: 'draft', slug: '', seoTitle: '', seoDesc: '', added: Date.now() };
-  base._v = (src ? rawRows(src) : [{ size: '', k: 18, w: '', out: false, n: 1 }]).map((v) => ({ size: v.size || '', k: v.k, w: v.w || '', n: nOf(v) }));
+  base._v = (src ? rawRows(src) : [{ size: '', k: 18, w: '', out: false, n: 1 }]).map((v, i) => ({ size: v.size || '', k: v.k, w: v.w || '', n: nOf(v), code: (((src || {}).vars || [])[i] || {}).code || '' }));
   base._oj = base.ojrat === '' || base.ojrat == null ? 'def' : base.ojratT || 'pct';
   base._m = Object.fromEntries(METALS.map((m) => [m.k, (base.metals || []).includes(m.k)]));
   base._l = Object.fromEntries(Object.keys(LISTN).map((k) => [k, (db.lists[k] || []).includes(nid)]));
@@ -944,7 +1026,7 @@ ${isNew ? '' : `<div class="row"><button class="btn o sm" type="button" data-act
     },
     save: (d) => {
       if (!d.name.trim()) return { err: 'نام محصول را بنویسید.', f: 'name' };
-      const rows = d._v.map((v) => ({ size: toEn(String(v.size || '')).trim(), k: +v.k || 18, w: +v.w || 0, n: cntOf(v), out: d.stock !== 'order' && cntOf(v) <= 0 }));
+      const rows = d._v.map((v) => Object.assign({ size: toEn(String(v.size || '')).trim(), k: +v.k || 18, w: +v.w || 0, n: cntOf(v), out: d.stock !== 'order' && cntOf(v) <= 0 }, v.code ? { code: v.code } : {}));
       const bad = rows.findIndex((v) => !(v.w > 0)); if (bad >= 0) return { err: `وزن ردیف ${fa(bad + 1)} را به گرم بنویسید.`, f: `_v.${bad}.w` };
       if (rows.length > 1 && new Set(rows.map((v) => v.size + '|' + v.k)).size < rows.length) return { err: 'دو ردیف با سایز و عیار یکسان دارید.', f: '_v' };
       if (d.status !== 'draft' && !d.imgs.length) return { err: 'برای انتشار دست‌کم یک عکس لازم است. یا آن را پیش‌نویس نگه دارید.' };
@@ -1551,7 +1633,7 @@ VIEWS.settings = () => {
       const R = d.rateSrc, auto = R.mode === 'auto', pre = RATE_PRESETS[R.provider] || RATE_PRESETS.custom;
       const ex = priceOfDraft({ id: -1, w: 5, ojrat: '' }, d, { on: false, items: [] });
       return `<div class="stack" style="gap:16px;max-width:900px">
-<nav class="jump" aria-label="بخش‌های تنظیمات"><a href="#" data-act="jump" data-to="st-rate">نرخ طلا</a><a href="#" data-act="jump" data-to="st-price">اجرت و قیمت</a><a href="#" data-act="jump" data-to="st-ship">ارسال</a><a href="#" data-act="jump" data-to="st-contact">تماس</a><a href="#" data-act="jump" data-to="st-store">فروشگاه</a><a href="#" data-act="jump" data-to="st-backup">پشتیبان</a></nav>
+<nav class="jump" aria-label="بخش‌های تنظیمات"><a href="#" data-act="jump" data-to="st-rate">نرخ طلا</a><a href="#" data-act="jump" data-to="st-price">اجرت و قیمت</a><a href="#" data-act="jump" data-to="st-ship">ارسال</a><a href="#" data-act="jump" data-to="st-contact">تماس</a><a href="#" data-act="jump" data-to="st-store">فروشگاه</a><a href="#" data-act="jump" data-to="st-backup">پشتیبان</a><a href="#fin-set">پرداخت، فاکتور و پیامک</a></nav>
 ${card('نرخ طلا', 'مبنای قیمت همه‌ی قطعه‌ها: قیمت یک گرم طلای ۱۸ عیار. عیارهای دیگر خودکار از همین حساب می‌شوند.', `<div class="stack">
 ${fSeg('نرخ از کجا بیاید؟', 'rateSrc.mode', R.mode, [['auto', 'خودکار از وب‌سرویس قیمت طلا'], ['manual', 'دستی، خودم وارد می‌کنم']])}
 ${auto ? `${noteBox('در نسخه‌ی نهایی، سرور فروشگاه هر چند دقیقه نرخ را از وب‌سرویس می‌گیرد و کلید هیچ‌وقت به مرورگر مشتری نمی‌رسد. در این نسخه‌ی نمایشی، تا وقتی پنل باز است نرخ گرفته می‌شود. اگر نرخ تازه بیش از ۸٪ با قبلی فرق کند، تا تأیید شما منتظر می‌ماند.')}
@@ -1601,7 +1683,7 @@ ${card('پشتیبان‌گیری و داده‌ها', 'همه‌ی داده‌�
 ACT.jump = (b, e) => { e.preventDefault(); const t = document.getElementById(b.dataset.to); if (t) t.scrollIntoView({ block: 'start', behavior: 'smooth' }); };
 document.addEventListener('change', (e) => { if (e.target.id === 'bk-in') { const f = e.target.files[0]; e.target.value = ''; if (f) restore(f); } });
 ACT['bk-out'] = async () => {
-  const keys = ['db', 'cms', 'requests', 'orders', 'alerts', 'news', 'crm', 'atl'], out = { app: 'rasta-admin', v: 1, at: new Date().toISOString(), data: {}, media: {} };
+  const keys = ['db', 'cms', 'requests', 'orders', 'alerts', 'news', 'crm', 'atl', 'fin', 'accounts', 'sms'], out = { app: 'rasta-admin', v: 1, at: new Date().toISOString(), data: {}, media: {} };
   keys.forEach((k) => { out.data[k] = LS.get(k, null); });
   const used = JSON.stringify(out.data).match(/m:[a-z0-9]+/g) || [];
   for (const k of new Set(used)) { const u = IMG(k); if (!u) continue; try { const b = await (await fetch(u)).blob(); out.media[k.slice(2)] = await new Promise((res) => { const r = new FileReader(); r.onload = () => res(r.result); r.readAsDataURL(b); }); } catch (e) { /* skip */ } }
@@ -1722,6 +1804,7 @@ const boot = () => {
     /* top-up: browsers seeded before the longer sample history get it once, if they still keep the samples */
     else if (!localStorage.getItem('rasta2-seed3')) { if (REC.reqs().some((x) => x.sample)) seedRecords(); localStorage.setItem('rasta2-seed3', '1'); }
   } catch (e) { console.error(e); }
+  if (window.FINA) FINA.boot();
   try { /* 9 Dec 2026 (18 Azar 1405): the ring size page answers «how to measure at home»; the old sample post would compete with it */
     const k = db.posts.findIndex((x) => x.sample && x.slug === 'size-angoshtar-dar-khane'), x = POSTS_SEED.find((q) => q.slug === 'size-halghe-ezdevaj');
     if (k >= 0 && x) { const o = db.posts[k]; db.posts[k] = Object.assign({}, o, { slug: x.slug, title: x.t, cover: x.cover, coverAlt: x.t, excerpt: x.ex, body: x.body }); persist(); }
@@ -1729,6 +1812,6 @@ const boot = () => {
   route(); autoRate();
 };
 /* ---------- the atelier section (assets/js/atelier-admin.js) builds on these ---------- */
-window.RADMIN = { NAV, VIEWS, ACT, SECTION, REC, card, fIn, fTa, fSel, fSw, fSeg, noteBox, chip, empty, thumb, toast, modal, closeModal, ask, show, head, editor, setDirty, paint, I, esc, fa, tmn, money, fw, oneImg, pickProducts, getPath, setPath, clone, prod, pimg, catName, metalN, get ED() { return ED; }, get db() { return db; } };
+window.RADMIN = { NAV, BNAV, VIEWS, ACT, SECTION, REC, LS, card, fIn, fTa, fSel, fSw, fSeg, noteBox, chip, empty, thumb, toast, modal, closeModal, ask, show, head, editor, setDirty, paint, doSave, paintNav, route, persist, I, esc, fa, tmn, money, fw, when, ago, phoneFa, normPhone, uid, oneImg, pickProducts, getPath, setPath, clone, prod, pimg, catName, metalN, LST, lbar, lpage, lcount, hit, since, LDAYS, putOrders, putReqs, stockApply, stockTot, rawRows, ensureVars, stockLogAdd, rowName, customers, contactBtns, ostName, rstName, get ED() { return ED; }, get db() { return db; }, get H() { return H; } };
 mediaReady.then(boot, boot);
 })();

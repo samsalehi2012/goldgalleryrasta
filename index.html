@@ -9,7 +9,8 @@
 <meta name="description" content="گالری طلای رستا: ساخت جواهرات سفارشی و خرید طلای ۱۸ عیار با قیمت لحظه‌ای، فاکتور رسمی">
 <meta name="theme-color" content="#820D1F">
 <link rel="manifest" href="manifest.webmanifest">
-<link rel="stylesheet" href="assets/css/atelier.css?v=63">
+<link rel="stylesheet" href="assets/css/atelier.css?v=65">
+<link rel="stylesheet" href="assets/css/finance.css?v=65">
 <link rel="icon" type="image/png" sizes="32x32" href="assets/icons/favicon-32.png">
 <link rel="apple-touch-icon" href="assets/icons/apple-touch-icon.png">
 <meta name="apple-mobile-web-app-capable" content="yes">
@@ -1620,8 +1621,9 @@ html.pv .pv-hl{outline:4px solid #E0A526!important;outline-offset:-4px;box-shado
 
 <div class="toast" id="toast" role="status" aria-live="polite"></div>
 
-<script src="assets/js/data.js?v=63"></script>
-<script src="assets/js/atelier.js?v=63"></script>
+<script src="assets/js/data.js?v=65"></script>
+<script src="assets/js/finance.js?v=65"></script>
+<script src="assets/js/atelier.js?v=65"></script>
 <script>
 (() => {
 'use strict';
@@ -2190,7 +2192,7 @@ function product(p) {
     </div>
     <div class="dgroup" style="margin-top:8px">
       <details><summary>جزئیات قطعه</summary><div class="det">${p.note ? esc(p.note) + ' ' : ''}طلای ${ks} عیار، ${vs.length > 1 ? 'وزن: ' + vs.map((v) => `${vlab(v, hasSize, multiK)}، ${fw(v.w)} گرم`).join('؛ ') : 'وزن ' + fw(vs[0].w) + ' گرم'}${+p.acc ? '، همراه متعلقات' : ''}. با فاکتور رسمی.</div></details>
-      <details><summary>ارسال، بازگشت و ضمانت</summary><div class="det">ارسال بیمه‌شده${numT(SETTINGS.ship.free) ? '، رایگان برای خریدهای بالای ' + tmn(numT(SETTINGS.ship.free)) + ' تومان' : ''}. همه‌ی قطعه‌ها با فاکتور رسمی فروخته می‌شوند.<br>${pageOf('shipping') ? '<a class="lnk" href="#page-shipping">شرایط ارسال و بازگشت</a><br>' : ''}${pageOf('warranty') ? '<a class="lnk" href="#page-warranty">ضمانت و اصالت</a>' : ''}</div></details>
+      <details><summary>ارسال، بازگشت و ضمانت</summary><div class="det">ارسال بیمه‌شده${numT(SETTINGS.ship.free) ? '، رایگان برای خریدهای بالای ' + tmn(numT(SETTINGS.ship.free)) + ' تومان' : ''}. همه‌ی قطعه‌ها با فاکتور رسمی فروخته می‌شوند و فاکتور همیشه در حساب رستای شما می‌ماند؛ برای فروش یا تعویض، نگران گم شدنش نباشید.<br>${pageOf('shipping') ? '<a class="lnk" href="#page-shipping">شرایط ارسال و بازگشت</a><br>' : ''}${pageOf('warranty') ? '<a class="lnk" href="#page-warranty">ضمانت و اصالت</a>' : ''}</div></details>
     </div>
   </div>
 </div>
@@ -2213,59 +2215,115 @@ function bagView() {
 const opt = (name, val, title, sub, price, on) => `<label class="opt"><input type="radio" name="${name}" value="${val}"${on ? ' checked' : ''}><span class="oi"><b>${title}</b><span>${sub}</span></span>${price ? `<span class="op">${price}</span>` : ''}<span class="rd" aria-hidden="true"></span></label>`;
 const bagSum = () => bag.reduce((a, b) => a + bagPrice(b) * b.qty, 0);
 const shipLab = (k, sum) => { const c = shipCost(k, sum); return c === null ? 'با هماهنگی' : c ? tmn(c) + ' تومان' : 'رایگان'; };
-const coSum = (sum, sk) => { const c = shipCost(sk, sum), tot = sum + (c || 0); return `<div class="row"><span style="color:var(--mute)">جمع قطعه‌ها</span><span>${money(sum)}</span></div><div class="row"><span style="color:var(--mute)">ارسال</span><span>${c === null ? 'با هماهنگی' : c ? money(c) : 'رایگان'}</span></div><div class="row total"><span>قابل پرداخت</span><span>${money(tot)}</span></div><p class="kick" style="font-weight:400">مبلغ نهایی هنگام پرداخت با نرخ روز طلا محاسبه می‌شود.</p>`; };
-const checkoutView = () => {
-  if (!bag.length) return `<div class="page-head wrap"><h1>تکمیل خرید</h1></div>${empty('سبد خرید شما خالی است.', '#shop', 'رفتن به فروشگاه')}`;
-  const acc = me(), last = store.get('addr', {}) || {}, a = acc ? Object.assign({}, last, { name: acc.name || last.name || '', phone: acc.phone }, acc.addr || {}) : last;
-  const sum = bagSum(), sk = ['courier', 'post', 'gallery'].includes(a.ship) ? a.ship : 'courier', K = SETTINGS.contact;
-  return `<div class="page-head wrap"><h1>تکمیل خرید</h1><span class="kick" style="font-weight:400">${fa(bagCount())} قطعه</span></div>
-<form class="wrap bag-wrap" id="co-form" novalidate style="padding-bottom:24px">
-${acc ? `<p class="co-acc">${I.user}<span>خرید با حساب <b dir="ltr">${phFa(acc.phone)}</b></span><button class="linkbtn" type="button" data-act="logout">خروج</button></p>` : `<p class="co-acc">${I.info}<span>برای ثبت سفارش، شماره‌ی موبایلتان با یک کد پیامکی تأیید می‌شود و حساب رستا با همین شماره ساخته می‌شود تا سفارش را دنبال کنید.</span></p>`}
-<h2 class="sh">گیرنده</h2>
-<div class="cofs"><label class="fld">نام و نام خانوادگی<input name="name" autocomplete="name" value="${esc(a.name || '')}"></label><span class="err" id="e-co-name" role="alert"></span>
-<label class="fld">شماره‌ی موبایل<input name="phone" type="tel" inputmode="numeric" autocomplete="tel" placeholder="۰۹۱۲ ۰۰۰ ۰۰۰۰" value="${esc(a.phone || '')}"></label><span class="err" id="e-co-phone" role="alert"></span></div>
-<h2 class="sh">روش ارسال</h2>
-<div class="opts" role="radiogroup" aria-label="روش ارسال">${opt('ship', 'courier', 'پیک بیمه‌شده', 'داخل شهر', shipLab('courier', sum), sk === 'courier')}${opt('ship', 'post', 'پست بیمه‌شده', 'همه‌ی شهرها', shipLab('post', sum), sk === 'post')}${opt('ship', 'gallery', 'تحویل در گالری', esc(K.address || 'نشانی گالری بعد از ثبت سفارش پیامک می‌شود'), 'رایگان', sk === 'gallery')}</div>
-<div class="cofs" id="co-addr"${sk === 'gallery' ? ' hidden' : ''}><h2 class="sh">نشانی تحویل</h2>
+/* ---------- checkout ----------
+   Buyer (with national code for the official invoice), delivery, a saved address from the account's address book or a new one
+   (with a title), a discount code, and the payment methods the panel turns on (FIN, assets/js/finance.js). */
+let coCode = '', coAddrId = null, coPayK = null;
+const coNow = () => {
+  const sum = bagSum(), lines = bag.map((b) => { const p = byId(b.id), pc = p ? priceCalc(p, bagVar(b)) : null; return { br: pc ? FIN.brFrom(pc) : { gold: 0, oj: 0, profit: 0, tax: 0, acc: 0 }, qty: b.qty }; });
+  let c = null, ap = { disc: 0, lines: lines.map((l) => ({ br: l.br, cd: 0 })) }, err = '';
+  if (coCode) { const r = FIN.couponFind(coCode, { sum, phone: session(), orders: store.get('orders', []) }); if (r.c) { c = r.c; ap = FIN.couponApply(lines, c); } else err = r.err; }
+  return { sum, lines: ap.lines, disc: ap.disc, c, err };
+};
+const coSum = (sum, sk, disc = 0) => { const c = shipCost(sk, sum), tot = sum - disc + (c || 0), cap = FIN.num(FIN.load().pay.gateway.cap); return `<div class="row"><span style="color:var(--mute)">جمع قطعه‌ها</span><span>${money(sum)}</span></div>${disc ? `<div class="row"><span style="color:var(--mute)">کد تخفیف</span><span><bdi dir="ltr">−${tmn(disc)}</bdi> تومان</span></div>` : ''}<div class="row"><span style="color:var(--mute)">ارسال</span><span>${c === null ? 'با هماهنگی' : c ? money(c) : 'رایگان'}</span></div><div class="row total"><span>قابل پرداخت</span><span>${money(tot)}</span></div>${cap && tot > cap ? `<p class="kick" style="font-weight:400">پرداخت آنلاین این مبلغ در ${fa(Math.ceil(tot / cap))} مرحله انجام می‌شود؛ سقف هر پرداخت ${money(cap)} است.</p>` : ''}<p class="kick" style="font-weight:400">مبلغ نهایی هنگام پرداخت با نرخ روز طلا محاسبه می‌شود.</p>`; };
+const coPayOpts = (sk) => {
+  const F = FIN.load(), nw = coNow(), ms = FIN.methodsFor(sk, F, nw.sum - nw.disc + (shipCost(sk, nw.sum) || 0));
+  if (!ms.length) return `<p class="opt-note">برای این روش ارسال، روش پرداختی فعال نیست. لطفاً با گالری تماس بگیرید.</p>`;
+  const on = ms.includes(coPayK) ? coPayK : ms[0];
+  return ms.map((k) => opt('pay', k, esc(F.pay[k].title), esc(F.pay[k].sub || ''), '', k === on)).join('');
+};
+const coAddrForm = (a, tag) => `<div class="cofs" id="co-new"${tag ? ' hidden' : ''}>
+<div class="fld">عنوان نشانی<div class="fn-titles" role="group" aria-label="عنوان نشانی">${FIN.ADDR_T.map((t, i) => `<button type="button" data-act="co-at" data-t="${esc(t)}" aria-pressed="${i ? 'false' : 'true'}">${esc(t)}</button>`).join('')}</div><input name="atitle" maxlength="30" value="${esc(FIN.ADDR_T[0])}" aria-label="عنوان نشانی (دلخواه)"></div>
 <div class="two"><label class="fld">استان<input name="prov" autocomplete="address-level1" value="${esc(a.prov || '')}"></label><label class="fld">شهر<input name="city" autocomplete="address-level2" value="${esc(a.city || '')}"></label></div><span class="err" id="e-co-city" role="alert"></span>
 <label class="fld">نشانی کامل<textarea name="address" rows="3" autocomplete="street-address" style="min-height:90px" placeholder="خیابان، کوچه، پلاک، واحد">${esc(a.address || '')}</textarea></label><span class="err" id="e-co-address" role="alert"></span>
 <label class="fld">کد پستی<input name="postal" inputmode="numeric" autocomplete="postal-code" maxlength="12" dir="ltr" placeholder="۱۰ رقم" value="${esc(a.postal ? fa(a.postal) : '')}"></label><span class="err" id="e-co-postal" role="alert"></span>
-<label class="chk"><input type="checkbox" name="saveaddr" checked><span>این نشانی در حساب من بماند</span></label></div>
+<div class="two"><label class="fld">نام گیرنده (اختیاری)<input name="rname" autocomplete="off" placeholder="اگر خودتان هستید خالی بگذارید"></label><label class="fld">موبایل گیرنده (اختیاری)<input name="rphone" type="tel" inputmode="numeric" placeholder="۰۹۱۲ ۰۰۰ ۰۰۰۰"></label></div><span class="err" id="e-co-rphone" role="alert"></span>
+<label class="chk"><input type="checkbox" name="saveaddr" checked><span>این نشانی در دفترچه‌ی نشانی‌های حسابم ذخیره شود</span></label></div>`;
+const checkoutView = () => {
+  if (!bag.length) return `<div class="page-head wrap"><h1>تکمیل خرید</h1></div>${empty('سبد خرید شما خالی است.', '#shop', 'رفتن به فروشگاه')}`;
+  const acc = me(), F = FIN.load(), last = store.get('addr', {}) || {}, a = acc ? Object.assign({}, last, { name: acc.name || last.name || '', phone: acc.phone }) : last;
+  const book = acc ? FIN.addrs(acc) : [], def = acc ? FIN.addrDef(acc) : null, pick = coAddrId === 'new' || book.some((x) => x.id === coAddrId) ? coAddrId : def ? def.id : 'new';
+  const sk = ['courier', 'post', 'gallery'].includes(a.ship) ? a.ship : 'courier', K = SETTINGS.contact, nw = coNow();
+  const nid = acc && acc.nid ? acc.nid : last.nid || '';
+  return `<div class="page-head wrap"><h1>تکمیل خرید</h1><span class="kick" style="font-weight:400">${fa(bagCount())} قطعه</span></div>
+<form class="wrap bag-wrap" id="co-form" novalidate style="padding-bottom:24px">
+${acc ? `<p class="co-acc">${I.user}<span>خرید با حساب <b dir="ltr">${phFa(acc.phone)}</b></span><button class="linkbtn" type="button" data-act="logout">خروج</button></p>` : `<p class="co-acc">${I.info}<span>برای ثبت سفارش، شماره‌ی موبایلتان با یک کد پیامکی تأیید می‌شود و حساب رستا با همین شماره ساخته می‌شود تا سفارش را دنبال کنید.</span></p>`}
+<h2 class="sh">خریدار</h2>
+<div class="cofs"><label class="fld">نام و نام خانوادگی<input name="name" autocomplete="name" value="${esc(a.name || '')}"></label><span class="err" id="e-co-name" role="alert"></span>
+<label class="fld">شماره‌ی موبایل<input name="phone" type="tel" inputmode="numeric" autocomplete="tel" placeholder="۰۹۱۲ ۰۰۰ ۰۰۰۰" value="${esc(a.phone || '')}"${acc ? ' readonly' : ''}></label><span class="err" id="e-co-phone" role="alert"></span>
+${F.pay.nid ? `<label class="fld fn-nid">کد ملی<input name="nid" inputmode="numeric" maxlength="12" dir="ltr" placeholder="۱۰ رقم" value="${esc(nid ? fa(nid) : '')}"><small>برای فاکتور رسمی طلا به نام شما و ثبت در سامانه‌ی مالیاتی لازم است.</small></label><span class="err" id="e-co-nid" role="alert"></span>` : ''}</div>
+<h2 class="sh">روش ارسال</h2>
+<div class="opts" role="radiogroup" aria-label="روش ارسال">${opt('ship', 'courier', 'پیک بیمه‌شده', 'داخل شهر', shipLab('courier', nw.sum), sk === 'courier')}${opt('ship', 'post', 'پست بیمه‌شده', 'همه‌ی شهرها', shipLab('post', nw.sum), sk === 'post')}${opt('ship', 'gallery', 'تحویل در گالری', esc(K.address || 'نشانی گالری بعد از ثبت سفارش پیامک می‌شود'), 'رایگان', sk === 'gallery')}</div>
+<div id="co-addr"${sk === 'gallery' ? ' hidden' : ''}><h2 class="sh">نشانی تحویل</h2>
+${book.length ? `<div class="opts" role="radiogroup" aria-label="نشانی تحویل">${book.map((x) => `<label class="opt fn-ao"><input type="radio" name="aid" value="${esc(x.id)}"${x.id === pick ? ' checked' : ''}><span class="oi"><b>${esc(x.title || 'نشانی')}${def && x.id === def.id ? ' <span class="fn-tag">پیش‌فرض</span>' : ''}</b><span>${esc(FIN.addrLine(x))}</span><span>${x.postal ? 'کد پستی ' + fa(x.postal) + '، ' : ''}گیرنده: ${esc(x.name || a.name || '')}${x.phone ? '، ' + phFa(x.phone) : ''}</span></span><span class="rd" aria-hidden="true"></span></label>`).join('')}<label class="opt"><input type="radio" name="aid" value="new"${pick === 'new' ? ' checked' : ''}><span class="oi"><b>نشانی تازه</b><span>با عنوان دلخواه، مثل «محل کار»</span></span><span class="rd" aria-hidden="true"></span></label></div>` : ''}
+${coAddrForm(book.length ? {} : a, book.length && pick !== 'new')}</div>
+<h2 class="sh">کد تخفیف</h2>
+<div id="co-cpw">${nw.c ? `<div class="fn-cpok" role="status">${I.check}<span><b dir="ltr">${esc(FIN.codeKey(coCode))}</b>: ${esc(FIN.couponText(nw.c))}، ${money(nw.disc)} کمتر</span><button class="linkbtn" type="button" data-act="co-cpx">حذف</button></div>` : `<div class="fn-cp"><input id="co-cp" autocomplete="off" placeholder="اگر کد تخفیف دارید" aria-label="کد تخفیف" value="${esc(coCode)}"><button class="btn o" type="button" data-act="co-cp">اعمال</button></div><span class="err" id="e-co-cp" role="alert">${esc(nw.err || '')}</span>`}</div>
 <h2 class="sh">روش پرداخت</h2>
-<div class="opts" role="radiogroup" aria-label="روش پرداخت">${opt('pay', 'gateway', 'درگاه بانکی', 'همه‌ی کارت‌های عضو شتاب', '', true)}${opt('pay', 'gallery', 'پرداخت در گالری', 'هنگام تحویل حضوری', '')}</div>
+<div class="opts" role="radiogroup" aria-label="روش پرداخت" id="co-pay">${coPayOpts(sk)}</div>
 <label class="fld" style="margin-top:12px">یادداشت برای گالری (اختیاری)<input name="note" value=""></label>
 <input class="hp" name="website" tabindex="-1" autocomplete="off" aria-hidden="true">
-<div class="sumcard" id="co-sum">${coSum(sum, sk)}</div>
+<div class="sumcard" id="co-sum">${coSum(nw.sum, sk, nw.disc)}</div>
+<p class="fn-keep" style="justify-content:center">فاکتور رسمی این خرید همیشه در حساب رستای شما می‌ماند.</p>
 <div class="bag-cta"><button class="btn block" type="submit">ثبت سفارش و پرداخت</button></div>
 </form>`;
 };
+function coCoupon() {
+  const el = $('#co-cp'), code = el ? el.value : ''; coCode = FIN.codeKey(code);
+  const nw = coNow(); if (!nw.c) { const e = $('#e-co-cp'); if (e) e.textContent = nw.err || 'این کد تخفیف معتبر نیست.'; if (el) el.setAttribute('aria-invalid', 'true'); coCode = ''; return; }
+  coRefresh(); toast('کد تخفیف اعمال شد.');
+}
+/* the parts of the checkout that follow delivery and the discount code, without losing what was typed */
+function coRefresh() {
+  const f = $('#co-form'); if (!f) return; const sk = (f.querySelector('[name="ship"]:checked') || {}).value || 'courier', nw = coNow();
+  const pk = f.querySelector('[name="pay"]:checked'); if (pk) coPayK = pk.value;
+  const pb = $('#co-pay'); if (pb) pb.innerHTML = coPayOpts(sk);
+  const sm = $('#co-sum'); if (sm) sm.innerHTML = coSum(nw.sum, sk, nw.disc);
+  const cw = $('#co-cpw'); if (cw) cw.innerHTML = nw.c ? `<div class="fn-cpok" role="status">${I.check}<span><b dir="ltr">${esc(FIN.codeKey(coCode))}</b>: ${esc(FIN.couponText(nw.c))}، ${money(nw.disc)} کمتر</span><button class="linkbtn" type="button" data-act="co-cpx">حذف</button></div>` : `<div class="fn-cp"><input id="co-cp" autocomplete="off" placeholder="اگر کد تخفیف دارید" aria-label="کد تخفیف" value=""><button class="btn o" type="button" data-act="co-cp">اعمال</button></div><span class="err" id="e-co-cp" role="alert"></span>`;
+}
 function placeOrder(f) {
-  const fd = new FormData(f), v = (k) => String(fd.get(k) || '').trim(), ship = v('ship') || 'courier';
+  const fd = new FormData(f), v = (k) => String(fd.get(k) || '').trim(), ship = v('ship') || 'courier', F = FIN.load();
   if (v('website')) return; /* a field only bots fill */
-  const phone = normPh(v('phone')), postal = toLatin(v('postal')).replace(/\D/g, '');
+  const phone = normPh(v('phone')), aid = v('aid') || 'new', acc0 = me(), saved = acc0 && aid !== 'new' ? FIN.addrs(acc0).find((x) => x.id === aid) : null;
+  const postal = toLatin(v('postal')).replace(/\D/g, ''), nid = toLatin(v('nid')).replace(/\D/g, ''), rphone = v('rphone') ? normPh(v('rphone')) : '';
   let first = null;
-  const check = (id, msg, name) => { const el = f.querySelector(`[name="${name}"]`); $('#' + id).textContent = msg; if (el) el.setAttribute('aria-invalid', msg ? 'true' : 'false'); if (msg && !first) first = el; };
-  check('e-co-name', v('name') ? '' : 'نام گیرنده را بنویسید.', 'name');
+  const check = (id, msg, name) => { const el = f.querySelector(`[name="${name}"]`), er = $('#' + id); if (er) er.textContent = msg; if (el) el.setAttribute('aria-invalid', msg ? 'true' : 'false'); if (msg && !first) first = el; };
+  check('e-co-name', v('name') ? '' : 'نام خریدار را بنویسید.', 'name');
   check('e-co-phone', /^09\d{9}$/.test(phone) ? '' : 'شماره‌ی موبایل را کامل بنویسید؛ مثل ۰۹۱۲۰۰۰۰۰۰۰.', 'phone');
-  if (ship !== 'gallery') {
+  if (F.pay.nid) check('e-co-nid', FIN.nidOk(nid) ? '' : nid ? 'این کد ملی درست نیست؛ دوباره نگاه کنید.' : 'کد ملی ۱۰ رقمی را بنویسید.', 'nid');
+  if (ship !== 'gallery' && !saved) {
     check('e-co-city', v('prov') && v('city') ? '' : 'استان و شهر را بنویسید.', v('prov') ? 'city' : 'prov');
     check('e-co-address', v('address').length > 8 ? '' : 'نشانی کامل را بنویسید؛ خیابان، کوچه، پلاک و واحد.', 'address');
     check('e-co-postal', /^\d{10}$/.test(postal) ? '' : 'کد پستی ۱۰ رقمی را بنویسید.', 'postal');
+    check('e-co-rphone', !v('rphone') || /^09\d{9}$/.test(rphone) ? '' : 'موبایل گیرنده را کامل بنویسید یا خالی بگذارید.', 'rphone');
   }
+  const pay = v('pay');
+  const nw0 = coNow();
+  if (!first && !FIN.methodsFor(ship, F, nw0.sum - nw0.disc + (shipCost(ship, nw0.sum) || 0)).includes(pay)) { toast('یک روش پرداخت انتخاب کنید.'); const p0 = f.querySelector('[name="pay"]'); if (p0) first = p0; }
   if (first) { first.scrollIntoView({ block: 'center', behavior: reduced.matches ? 'auto' : 'smooth' }); first.focus({ preventScroll: true }); return; }
   /* a piece in the bag that has run out since it was added (bought in another order) */
   const over = bag.find((b) => { const vv = bagVar(b); return vv && vv.left != null && bag.filter((x) => x.id === b.id && (x.v || 0) === (b.v || 0)).reduce((a, x) => a + x.qty, 0) > vv.left; });
   if (over) { const op = byId(over.id), vv = bagVar(over); toast(vv.left ? `از «${esc(op ? op.name : '')}» فقط ${fa(vv.left)} عدد موجود است؛ تعداد را در سبد کم کنید.` : `«${esc(op ? op.name : '')}» دیگر موجود نیست؛ آن را از سبد بردارید یا سفارش ساخت بدهید.`); return; }
   const finish = () => {
-    const sum = bagSum(), sc = shipCost(ship, sum);
-    const o = { id: String(Date.now()).slice(-6), at: Date.now(), status: 'new', items: bag.map((b) => { const p = byId(b.id); const vv = bagVar(b); return { id: b.id, name: p.name, img: p.img, metal: b.metal || 'zard', size: b.size || null, wrist: b.wrist || null, qty: b.qty, price: bagPrice(b), w: vv.w, k: vv.k }; }), sum, ship, shipCost: sc, pay: v('pay') || 'gateway', total: sum + (sc || 0), name: v('name'), phone, prov: v('prov'), city: v('city'), address: v('address'), postal, note: v('note'), rate: RATE, buyer: session() };
+    const nw = coNow(), sum = nw.sum, sc = shipCost(ship, sum), dest = ship === 'gallery' ? {} : saved || { title: v('atitle') || FIN.ADDR_T[0], prov: v('prov'), city: v('city'), address: v('address'), postal, name: v('rname'), phone: rphone };
+    const o = { id: String(Date.now()).slice(-6), at: Date.now(), status: 'new', ch: 'web',
+      items: bag.map((b, i) => { const p = byId(b.id), vv = bagVar(b), ln = nw.lines[i] || { br: null, cd: 0 }; return { id: b.id, name: p.name, img: p.img, metal: b.metal || 'zard', size: b.size || null, wrist: b.wrist || null, qty: b.qty, price: bagPrice(b), w: vv.w, k: vv.k, br: ln.br, cd: ln.cd || 0 }; }),
+      sum, disc: nw.disc, coupon: nw.c ? FIN.codeKey(nw.c.code) : '', ship, shipCost: sc, pay, total: sum - nw.disc + (sc || 0),
+      name: v('name'), phone, nid: F.pay.nid ? nid : '', addrTitle: dest.title || '', rname: dest.name && dest.name !== v('name') ? dest.name : '', rphone: dest.phone && dest.phone !== phone ? dest.phone : '',
+      prov: dest.prov || '', city: dest.city || '', address: dest.address || '', postal: dest.postal || '', note: v('note'), rate: RATE, buyer: session(), pays: [] };
     store.set('orders', [o].concat(store.get('orders', []))); stockResv();
-    store.set('addr', { name: o.name, phone, prov: o.prov, city: o.city, address: o.address, postal, ship });
+    store.set('addr', { name: o.name, phone, nid: o.nid, prov: o.prov, city: o.city, address: o.address, postal: o.postal, ship });
     const a = me();
-    if (a && ship !== 'gallery' && fd.get('saveaddr')) { a.addr = { prov: o.prov, city: o.city, address: o.address, postal }; if (!a.name) a.name = o.name; accPut(a); }
-    bag = []; saveBag(); justOrdered = o.id;
+    if (a) {
+      if (!a.name) a.name = o.name; if (o.nid && !a.nid) a.nid = o.nid;
+      if (ship !== 'gallery' && !saved && fd.get('saveaddr')) { const list = FIN.addrs(a).slice(), x = { id: FIN.uid(), title: dest.title, name: dest.name || '', phone: dest.phone || '', prov: o.prov, city: o.city, address: o.address, postal: o.postal }; list.push(x); FIN.addrSet(a, list, list.length === 1 ? x.id : a.addrDef); }
+      accPut(a);
+    }
+    const tv = { نام: o.name, سفارش: fa(o.id), مبلغ: tmn(o.total), روش: (F.pay[pay] || {}).title || '', لینک: location.origin + location.pathname + '#ord-' + o.id };
+    FIN.sms('placed', o.phone, tv, o.id); FIN.sms('mgrNew', SETTINGS.contact.manager, tv, o.id);
+    bag = []; saveBag(); coCode = ''; coAddrId = null; justOrdered = o.id;
     if (stack[stack.length - 1] === 'checkout') stack.pop();
-    location.hash = '#orders';
+    location.hash = '#ord-' + o.id;
   };
   if (session()) finish();
   else otpStart(phone, 'برای ثبت سفارش، شماره‌ی موبایلتان را تأیید کنید. حساب رستای شما با همین شماره ساخته می‌شود.', (p) => { logIn(p, v('name')); finish(); });
@@ -2280,7 +2338,7 @@ const accountView = () => `<div class="page-head wrap"><h1>حساب من</h1></d
 <div class="wrap" style="padding-bottom:16px">
 ${accHead()}
 <h2 class="sh">خرید</h2><div class="list">
-${lrow('سفارش‌های من', { href: '#orders', icon: I.box })}${lrow('علاقه‌مندی‌ها', { href: '#wish', icon: I.heartS, extra: wish.length ? `<span class="cnt">${fa(wish.length)}</span>` : '' })}${window.ATLS && ATLS.nDesigns ? lrow('طرح‌های من', { href: '#designs', icon: I.spark, extra: ATLS.nDesigns() ? `<span class="cnt">${fa(ATLS.nDesigns())}</span>` : '' }) : ''}${me() ? lrow('اطلاعات حساب و نشانی', { href: '#profile', icon: I.home }) + lrow('خروج از حساب', { act: 'logout', icon: I.out }) : ''}
+${lrow('سفارش‌های من', { href: '#orders', icon: I.box })}${lrow('فاکتورهای رسمی من', { href: '#invoices', icon: I.box, extra: window.FINS && FINS.invCount() ? `<span class="cnt">${fa(FINS.invCount())}</span>` : '' })}${lrow('نشانی‌های من', { href: '#addresses', icon: I.pin })}${lrow('علاقه‌مندی‌ها', { href: '#wish', icon: I.heartS, extra: wish.length ? `<span class="cnt">${fa(wish.length)}</span>` : '' })}${window.ATLS && ATLS.nDesigns ? lrow('طرح‌های من', { href: '#designs', icon: I.spark, extra: ATLS.nDesigns() ? `<span class="cnt">${fa(ATLS.nDesigns())}</span>` : '' }) : ''}${me() ? lrow('اطلاعات حساب و نشانی', { href: '#profile', icon: I.home }) + lrow('خروج از حساب', { act: 'logout', icon: I.out }) : ''}
 </div>
 <h2 class="sh">گالری رستا</h2><div class="list">
 ${lrow('سفارش اختصاصی', { href: '#bespoke', icon: I.pen })}${pageOf('size-guide') ? lrow(esc(pageOf('size-guide').title), { href: '#size-guide', icon: I.ruler }) : ''}${lrow('تماس با گالری', { href: '#visit', icon: I.chat })}
@@ -2410,7 +2468,7 @@ ${miss.length ? `<a class="acc-need" href="#profile"><span><b>حسابتان ر�
 function profileView() {
   const a = me();
   if (!a) return `<div class="page-head wrap"><h1>اطلاعات حساب</h1></div><div class="wrap" style="padding-bottom:24px">${loginForm('ورود به حساب', 'برای دیدن و کامل کردن اطلاعات حساب، با شماره‌ی موبایلتان وارد شوید.')}</div>`;
-  const ad = a.addr || {}, miss = accMissing(a), [by, bm, bd] = String(a.birth || '--').split('-');
+  const miss = accMissing(a), [by, bm, bd] = String(a.birth || '--').split('-');
   const opts = (list, v, ph) => `<option value="">${ph}</option>${list.map(([k, t]) => `<option value="${k}"${k === v ? ' selected' : ''}>${t}</option>`).join('')}`;
   const days = Array.from({ length: 31 }, (_, i) => [String(i + 1).padStart(2, '0'), fa(i + 1)]), months = JMONTHS.map((m, i) => [String(i + 1).padStart(2, '0'), m]), years = Array.from({ length: 96 }, (_, i) => [String(1395 - i), fa(1395 - i)]);
   return `<div class="page-head wrap"><h1>اطلاعات حساب</h1><span class="kick" style="font-weight:400">${miss.length ? fa(miss.length) + ' مورد مانده' : 'کامل'}</span></div>
@@ -2421,13 +2479,10 @@ ${afterProfile ? `<div class="pf-msg" role="status">${I.info}<span>${esc(afterPr
 <label class="fld">نام و نام خانوادگی<input name="name" autocomplete="name" maxlength="60" value="${esc(a.name || '')}"></label><span class="err" id="e-pf-name" role="alert"></span>
 <div class="fld">شماره‌ی موبایل<span class="pf-ph"><b dir="ltr">${phFa(a.phone)}</b><small>${I.check}تأییدشده با کد پیامکی</small></span></div>
 <fieldset class="fld pf-bd"><legend>تاریخ تولد</legend><div class="three"><select name="bd" aria-label="روز تولد">${opts(days, bd, 'روز')}</select><select name="bm" aria-label="ماه تولد">${opts(months, bm, 'ماه')}</select><select name="by" aria-label="سال تولد">${opts(years, by, 'سال')}</select></div></fieldset><span class="err" id="e-pf-birth" role="alert"></span>
+${FIN.load().pay.nid ? `<label class="fld fn-nid">کد ملی<input name="nid" inputmode="numeric" maxlength="12" dir="ltr" placeholder="۱۰ رقم" value="${esc(a.nid ? fa(a.nid) : '')}"><small>برای فاکتور رسمی طلا به نام شما لازم است.</small></label><span class="err" id="e-pf-nid" role="alert"></span>` : ''}
 </div>
-<h2 class="sh">نشانی ارسال</h2>
-<div class="cofs">
-<div class="two"><label class="fld">استان<input name="prov" autocomplete="address-level1" value="${esc(ad.prov || '')}"></label><label class="fld">شهر<input name="city" autocomplete="address-level2" value="${esc(ad.city || '')}"></label></div><span class="err" id="e-pf-city" role="alert"></span>
-<label class="fld">نشانی کامل<textarea name="address" rows="3" autocomplete="street-address" style="min-height:90px" placeholder="خیابان، کوچه، پلاک، واحد">${esc(ad.address || '')}</textarea></label><span class="err" id="e-pf-address" role="alert"></span>
-<label class="fld">کد پستی<input name="postal" inputmode="numeric" autocomplete="postal-code" maxlength="12" dir="ltr" placeholder="۱۰ رقم" value="${esc(ad.postal ? fa(ad.postal) : '')}"></label><span class="err" id="e-pf-postal" role="alert"></span>
-</div>
+<h2 class="sh">نشانی‌ها</h2>
+<div id="pf-addrs">${window.FINS ? FINS.addrBlock(a) : ''}</div><span class="err" id="e-pf-addr" role="alert"></span>
 <div class="bag-cta"><button class="btn block" type="submit">ذخیره</button></div>
 </form>`;
 }
@@ -2436,15 +2491,16 @@ function saveProfile(f) {
   const fd = new FormData(f), v = (k) => String(fd.get(k) || '').trim();
   let first = null;
   const check = (id, msg, name) => { const el = f.querySelector(`[name="${name}"]`); $('#' + id).textContent = msg; if (el) el.setAttribute('aria-invalid', msg ? 'true' : 'false'); if (msg && !first) first = el; };
-  const by = v('by'), bm = v('bm'), bd = v('bd'), postal = toLatin(v('postal')).replace(/\D/g, '');
+  const by = v('by'), bm = v('bm'), bd = v('bd'), nid = toLatin(v('nid')).replace(/\D/g, ''), needNid = FIN.load().pay.nid;
   const bdOk = by && bm && bd && +bd <= (+bm <= 6 ? 31 : 30);
   check('e-pf-name', v('name') ? '' : 'نام و نام خانوادگی را بنویسید.', 'name');
   check('e-pf-birth', bdOk ? '' : by || bm || bd ? 'روز، ماه و سال تولد را درست انتخاب کنید.' : 'تاریخ تولد را انتخاب کنید.', !bd ? 'bd' : !bm ? 'bm' : 'by');
-  check('e-pf-city', v('prov') && v('city') ? '' : 'استان و شهر را بنویسید.', v('prov') ? 'city' : 'prov');
-  check('e-pf-address', v('address').length > 8 ? '' : 'نشانی کامل را بنویسید؛ خیابان، کوچه، پلاک و واحد.', 'address');
-  check('e-pf-postal', /^\d{10}$/.test(postal) ? '' : 'کد پستی ۱۰ رقمی را بنویسید.', 'postal');
+  if (needNid) check('e-pf-nid', FIN.nidOk(nid) ? '' : nid ? 'این کد ملی درست نیست؛ دوباره نگاه کنید.' : 'کد ملی ۱۰ رقمی را بنویسید.', 'nid');
+  const noAddr = !FIN.addrs(me()).length, ea = $('#e-pf-addr'); if (ea) ea.textContent = noAddr ? 'دست‌کم یک نشانی اضافه کنید.' : '';
+  if (noAddr && !first) first = f.querySelector('[data-act="ad-new"]');
   if (first) { first.scrollIntoView({ block: 'center', behavior: reduced.matches ? 'auto' : 'smooth' }); first.focus({ preventScroll: true }); return; }
-  Object.assign(a, { name: v('name'), birth: `${by}-${bm}-${bd}`, addr: { prov: v('prov'), city: v('city'), address: v('address'), postal } });
+  Object.assign(a, { name: v('name'), birth: `${by}-${bm}-${bd}` }, needNid ? { nid } : {});
+  FIN.addrSet(a, FIN.addrs(a).slice(), a.addrDef);
   if (!accPut(a)) { toast('ذخیره نشد. دوباره امتحان کنید.'); return; }
   const nx = afterProfile; afterProfile = null;
   if (nx) { if (stack[stack.length - 1] === 'profile') stack.pop(); toast('اطلاعات حساب کامل شد.'); location.hash = nx.h; if (nx.then) setTimeout(() => designOk(nx.then), 380); }
@@ -2465,14 +2521,15 @@ function designOk(rid) {
   if (session() !== r.phone) { otpStart(r.phone, 'برای تأیید طرح، شماره‌ی موبایلی را که با آن سفارش داده‌اید تأیید کنید.', (p) => { logIn(p, r.name); rerender(); designOk(rid); }); return; }
   const a = me(), miss = accMissing(a);
   if (miss.length) { afterProfile = { h: '#req-' + rid, then: rid, msg: `برای تأیید طرح و ارسال قطعه، این‌ها را کامل کنید: ${miss.join('، ')}.` }; location.hash = '#profile'; return; }
-  const ad = a.addr;
-  openSheet('تأیید طرح', `<div class="dconf"><p>طرح «<b>${esc(r.design.title)}</b>» را تأیید می‌کنید؟ پس از تأیید، کارشناس رستا برای پیش‌پرداخت و شروع ساخت با شما تماس می‌گیرد.</p><p class="opt-note">نشانی ارسال: ${esc([ad.prov, ad.city, ad.address].join('، '))}، کد پستی ${fa(ad.postal)}. <button class="linkbtn" type="button" data-act="pf-go" data-h="#req-${rid}">تغییر نشانی</button></p><div class="acts"><button class="btn o" type="button" data-act="sheet-close">انصراف</button><button class="btn" type="button" data-act="design-ok-yes" data-rid="${rid}">بله، طرح را تأیید می‌کنم</button></div></div>`, !app.matches);
+  const book = FIN.addrs(a), d0 = FIN.addrDef(a);
+  openSheet('تأیید طرح', `<div class="dconf"><p>طرح «<b>${esc(r.design.title)}</b>» را تأیید می‌کنید؟ پس از تأیید، کارشناس رستا برای پیش‌پرداخت و شروع ساخت با شما تماس می‌گیرد.</p>${book.length > 1 ? `<p class="opt-note">قطعه به کدام نشانی ارسال شود؟</p><div class="opts" role="radiogroup" aria-label="نشانی ارسال">${book.map((x) => `<label class="opt fn-ao"><input type="radio" name="dsaddr" value="${esc(x.id)}"${x.id === d0.id ? ' checked' : ''}><span class="oi"><b>${esc(x.title || 'نشانی')}</b><span>${esc(FIN.addrLine(x))}، کد پستی ${fa(x.postal)}</span></span><span class="rd" aria-hidden="true"></span></label>`).join('')}</div><p class="opt-note"><button class="linkbtn" type="button" data-act="pf-go" data-h="#req-${rid}">نشانی تازه</button></p>` : `<p class="opt-note">نشانی ارسال (${esc(d0.title || 'نشانی')}): ${esc(FIN.addrLine(d0))}، کد پستی ${fa(d0.postal)}. <button class="linkbtn" type="button" data-act="pf-go" data-h="#req-${rid}">تغییر نشانی</button></p>`}<div class="acts"><button class="btn o" type="button" data-act="sheet-close">انصراف</button><button class="btn" type="button" data-act="design-ok-yes" data-rid="${rid}">بله، طرح را تأیید می‌کنم</button></div></div>`, !app.matches);
 }
 function designOkYes(rid) {
   const list = allReqs(), r = list.find((x) => x.id === rid), a = me();
   if (!r || !designWait(r) || !a || a.phone !== r.phone) { closeSheet(); return; }
   r.design.approvedAt = Date.now(); r.design.approvedBy = a.phone;
-  r.shipTo = Object.assign({ name: a.name, phone: a.phone }, a.addr);
+  const sel = document.querySelector('input[name="dsaddr"]:checked'), x = (sel && FIN.addrs(a).find((q) => q.id === sel.value)) || FIN.addrDef(a) || {};
+  r.shipTo = { title: x.title || '', name: x.name || a.name, phone: x.phone || a.phone, prov: x.prov || '', city: x.city || '', address: x.address || '', postal: x.postal || '' };
   if (!putReqs(list)) { toast('ذخیره نشد. دوباره امتحان کنید.'); return; }
   smsSend(SETTINGS.contact.manager, smsDesignOk(r, a.name), 'design-ok', r.id);
   closeSheet(); rerender(); toast('طرح تأیید شد. همکاران ما به‌زودی با شما تماس می‌گیرند.');
@@ -3112,6 +3169,7 @@ function requestView(r) {
 <div class="bform">
   ${fresh ? `<div class="okbox" role="status">${I.check}<div><b>درخواست شما ثبت شد.</b><br>کارشناسان رستا برای بررسی طرح و قیمت ${!r.channel || r.channel === 'تماس تلفنی' ? `با شماره‌ی ${fa(r.phone)} تماس می‌گیرند` : `در ${r.channel} به شماره‌ی ${fa(r.phone)} پیام می‌دهند`}${r.ctime && r.ctime !== 'فرقی نمی‌کند' ? '، ترجیحاً ' + r.ctime : ''}. وضعیت درخواست را همین‌جا و در «سفارش‌های من» دنبال کنید.${newAcct === r.phone ? `<br>حساب رستای شما با شماره‌ی <span dir="ltr">${phFa(r.phone)}</span> ساخته شد؛ طرح نهایی را در همین حساب می‌بینید و تأیید می‌کنید.` : ''}${r.noPhotos ? '<br>عکس‌ها به‌خاطر حجم زیاد ذخیره نشدند؛ هنگام تماس می‌توانید بفرستید.' : ''}</div></div>` : ''}
   ${r.design ? designSec(r) : ''}
+  ${window.FINS ? FINS.reqBlock(r) : ''}
   ${needAcc ? `<button class="acc-need" type="button" data-act="pf-go" data-h="#req-${r.id}"><span><b>حسابتان را کامل کنید</b><small>برای ساخت و ارسال قطعه لازم است: ${miss.join('، ')}</small></span>${I.fwd}</button>` : ''}
   <section aria-labelledby="st-h"><h2 class="sh" id="st-h">وضعیت</h2><ol class="tline">${STATUS.map(([, n], i) => `<li class="${i < si ? 'past' : i === si ? 'now' : ''}"${i === si ? ' aria-current="step"' : ''}><i></i>${n}</li>`).join('')}</ol></section>
   ${r.kind === 'size' && r.product ? `<section aria-labelledby="pr-h"><h2 class="sh" id="pr-h">طرح</h2><a class="bref" href="#p-${r.product.id}"><span class="im"><img class="wb" src="${IMG(r.product.img)}" alt=""></span><span><small>همین طرح با سایز شما</small><b>${esc(r.product.name)}</b></span></a></section>` : ''}
@@ -3127,11 +3185,9 @@ const ostatName = (k) => (OSTAT.find((x) => x[0] === k) || OSTAT[0])[1];
 const ordersView = () => {
   const rs = getReqs(), os = store.get('orders', []).filter((o) => !o.sample);
   if (!rs.length && !os.length) return `<div class="page-head wrap"><h1>سفارش‌های من</h1></div><div class="wrap empty"><p style="color:var(--mute)">هنوز سفارشی ثبت نکرده‌اید. خریدها و سفارش‌های اختصاصی، با وضعیتشان، اینجا دیده می‌شوند.</p><a class="btn" href="#shop">خرید کنید</a></div>`;
-  const ok = justOrdered && os.find((o) => o.id === justOrdered); justOrdered = null;
   return `<div class="page-head wrap"><h1>سفارش‌های من</h1><span class="kick" style="font-weight:400">${fa(rs.length + os.length)} مورد</span></div>
 <div class="wrap bag-wrap" style="display:flex;flex-direction:column;gap:12px;padding-bottom:24px">
-${ok ? `<div class="ordok" role="status"><b>سفارش ${fa(ok.id)} ثبت شد</b><span>${ok.pay === 'gateway' ? 'در نسخه‌ی نهایی، اینجا به درگاه بانک می‌روید و بعد از پرداخت، سفارش آماده‌ی ارسال می‌شود.' : 'هنگام تحویل در گالری پرداخت می‌کنید.'} کارشناس رستا برای هماهنگی با ${fa(ok.phone)} تماس می‌گیرد.</span></div>` : ''}
-${os.length ? `<h2 class="sh" style="margin-top:8px">خریدها</h2>${os.map((o) => `<div class="rcard"><span class="top"><b>سفارش ${fa(o.id)}</b><span class="rstat" data-s="${o.status}">${ostatName(o.status)}</span></span><small>${fdate(o.at)}، ${fa(o.items.reduce((a, b) => a + b.qty, 0))} قطعه</small><p>${o.items.map((i) => esc(i.name)).join('، ')}</p><span>${money(o.total)}</span></div>`).join('')}` : ''}
+${os.length ? `<h2 class="sh" style="margin-top:8px">خریدها</h2>${os.map((o) => { const ps = FIN.payState(o); return `<a class="rcard" href="#ord-${o.id}"><span class="top"><b>سفارش ${fa(o.id)}</b><span class="rstat" data-s="${o.status}">${ostatName(o.status)}</span></span><small>${fdate(o.at)}، ${fa(o.items.reduce((a, b) => a + b.qty, 0))} قطعه</small><p>${o.items.map((i) => esc(i.name)).join('، ')}</p><span style="display:flex;justify-content:space-between;align-items:center;gap:10px">${money(o.total)}<span class="fn-ps" data-k="${ps.k}">${ps.k === 'part' ? 'مانده ' + money(ps.left) : ps.n}</span></span></a>`; }).join('')}` : ''}
 ${rs.length ? `<h2 class="sh" style="margin-top:8px">سفارش‌های اختصاصی</h2>${rs.map((r) => RCARD(r)).join('')}` : ''}
 <a class="btn o block" href="#bespoke" style="margin-top:8px">سفارش اختصاصی تازه</a></div>`;
 };
@@ -3152,7 +3208,7 @@ addEventListener('scroll', headerState, { passive: true });
 /* ---------- router ---------- */
 const view = $('#view');
 const key = () => { let h = (location.hash || '#home').slice(1) || 'home'; if (h === 'cats') h = 'shop'; return h; };
-const tabOf = (h) => (ROOTS.includes(h) ? h : h === 'checkout' ? 'bag' : /^(orders|visit|bespoke|panel|profile|req-.+)$/.test(h) ? 'account' : 'shop');
+const tabOf = (h) => (ROOTS.includes(h) ? h : h === 'checkout' ? 'bag' : /^(orders|visit|bespoke|panel|profile|addresses|invoices|req-.+|ord-.+)$/.test(h) ? 'account' : 'shop');
 function parentOf(h) {
   if (h.startsWith('p-') && byId(h.slice(2))) return 'cat-' + byId(h.slice(2)).cat;
   if (h.startsWith('req-')) return 'orders';
@@ -3282,6 +3338,7 @@ function route(h, y) {
   else if (h === 'work' && pubWorks().length) { bar = ['نمونه‌کارها']; html = worksView(); title = 'نمونه‌کارهای ساخت طلای سفارشی | گالری طلای رستا'; }
   else if (h.startsWith('work-') && pubWorks().some((x) => x.slug === h.slice(5))) { const w = pubWorks().find((q) => q.slug === h.slice(5)); bar = [w.title]; html = workView(w); title = w.seoTitle || w.title + ' | ساخت سفارشی رستا'; desc = w.seoDesc || ''; pdp = true; }
   else if (h === 'checkout') { bar = ['تکمیل خرید']; html = checkoutView(); title = 'تکمیل خرید · رستا'; }
+  else if (window.FINS && FINS.has(h)) { const x = FINS.route(h); bar = x.bar; html = x.html; title = x.title; }
   else if (window.ATLS && ATLS.has(h)) { const x = ATLS.route(h); bar = x.bar; html = x.html; title = x.title; desc = x.desc || ''; }
   else { html = app.matches ? homeApp() : homeWeb(); onHome = true; }
   if (onHome) ld = [ldStore(), { '@context': 'https://schema.org', '@type': 'WebSite', name: SETTINGS.name, url: SITE() }];
@@ -3301,6 +3358,7 @@ function route(h, y) {
   headerState(); bindRails(); bindHero(); bindGallery(); bindTitle(); bindSlides(); bindDeck();
   if (CTX) { renderCatalog(); if (h === 'search' && !app.matches) $('#cq').focus(); }
   if (h === 'sizer') { if (SZ.screen === 'ring' && !ppm()) szGo('ring'); else szRender(false); }
+  if (window.FINS) FINS.after(h);
   if (window.ATLS) ATLS.after(h); /* atelier: product choices, #atelier, #plate */
   if (h === 'bespoke') {
     bzRestore(); renderUploads(); bzPrefill(); bzGo(bzStep, false);
@@ -3504,6 +3562,9 @@ document.addEventListener('click', (e) => {
   const b = e.target.closest('[data-act],[data-rail]'); if (!b) return;
   if (b.dataset.rail) { const t = document.getElementById(b.dataset.rail); if (t) t.scrollBy({ left: (t.clientWidth + 22) * (b.dataset.dir === 'next' ? -1 : 1), behavior: 'smooth' }); return; }
   const act = b.dataset.act, id = +b.dataset.id;
+  if (act === 'co-cp') { coCoupon(); return; }
+  if (act === 'co-cpx') { coCode = ''; coRefresh(); return; }
+  if (act === 'co-at') { const w = b.closest('.fld'), inp = w && w.querySelector('input[name="atitle"]'); if (inp) inp.value = b.dataset.t; w.querySelectorAll('[data-act="co-at"]').forEach((x) => x.setAttribute('aria-pressed', x === b ? 'true' : 'false')); return; }
   if (act === 'alert') { alertSheet(); return; }
   if (act === 'alert-edit') { alertSheet(true); return; }
   if (act === 'alert-off') { const a = myAlert(); store.set('alert', null); if (a) store.set('alerts', store.get('alerts', []).filter((x) => x.id !== a.id)); closeSheet(); paintAlert(); toast('هشدار قیمت لغو شد.'); return; }
@@ -3647,6 +3708,8 @@ document.addEventListener('keydown', (e) => {
   }
 });
 document.addEventListener('pointerdown', () => { lastPointer = Date.now(); }, { passive: true });
+document.addEventListener('keydown', (e) => { if (e.key === 'Enter' && e.target.id === 'co-cp') { e.preventDefault(); coCoupon(); } });
+document.addEventListener('input', (e) => { if (e.target.name === 'atitle' && e.target.closest('#co-form, #ad-form')) e.target.closest('.fld').querySelectorAll('[data-act$="-at"]').forEach((x) => x.setAttribute('aria-pressed', x.dataset.t === e.target.value.trim() ? 'true' : 'false')); });
 document.addEventListener('submit', (e) => {
   if (e.target.id === 'news-form') { e.preventDefault(); const el = $('#news-phone'); let ph = toLatin(el.value).replace(/\D/g, ''); if (/^98\d{10}$/.test(ph)) ph = '0' + ph.slice(2); if (!/^09\d{9}$/.test(ph)) { el.setAttribute('aria-invalid', 'true'); toast('شماره‌ی موبایل را کامل بنویسید.'); return; } el.setAttribute('aria-invalid', 'false'); store.set('news', [{ phone: ph, at: Date.now() }].concat(store.get('news', []).filter((x) => x.phone !== ph))); el.value = ''; toast('عضو شدید. تازه‌ها و تخفیف‌ها را پیامک می‌کنیم.'); }
   if (e.target.id === 'co-form') { e.preventDefault(); placeOrder(e.target); }
@@ -3659,7 +3722,9 @@ document.addEventListener('submit', (e) => {
 });
 document.addEventListener('change', async (e) => {
   const t = e.target;
-  if (t.name === 'ship' && t.closest('#co-form')) { const ad = $('#co-addr'); if (ad) ad.hidden = t.value === 'gallery'; const sm = $('#co-sum'); if (sm) sm.innerHTML = coSum(bagSum(), t.value); }
+  if (t.name === 'ship' && t.closest('#co-form')) { const ad = $('#co-addr'); if (ad) ad.hidden = t.value === 'gallery'; coRefresh(); }
+  if (t.name === 'aid' && t.closest('#co-form')) { coAddrId = t.value; const nw = $('#co-new'); if (nw) nw.hidden = t.value !== 'new'; }
+  if (t.name === 'pay' && t.closest('#co-form')) coPayK = t.value;
   if (t.name === 'chain') { const cf = $('#chain-fig'); if (cf) cf.dataset.on = t.dataset.l; }
   if (t.closest && t.closest('#bespoke-form')) { bzTouched = true; if (t.type === 'radio') bzSave(); if (t.name === 'setp') { bzSave(); bzSetVis(bzVal('type')); } }
   if (t.id === 'b-file') {
@@ -3724,7 +3789,7 @@ $('#foot-cols').innerHTML = [
 ].map(([t, links]) => [t, links.filter(([, hh]) => !hh.startsWith('#page-') || pageOf(hh.slice(6)))]).filter(([, links]) => links.length).map(([t, links]) => `<details ${app.matches ? '' : 'open'}><summary>${t}</summary><div class="in">${links.map(([n, hh]) => `<a href="${hh}">${n}</a>`).join('')}</div></details>`).join('');
 
 /* ---------- the atelier (assets/js/atelier-store.js) builds on these ---------- */
-window.RASTA = { counts, empty, fa, esc, I, money, tmn, fw, banHTML, abar, pcard, pboxHTML, metalName, catHref, cms, openSheet, closeSheet, toast, buzz, otpStart, logIn, session, me, phFa, normPh, allReqs, putReqs, store, app, reduced, pzKind, rerender: () => rerender(),
+window.RASTA = { counts, empty, fa, esc, I, money, tmn, fw, fdate, loginForm, lrow, toLatin, getReqs, ostatName, get justOrdered() { return justOrdered; }, set justOrdered(v) { justOrdered = v; }, banHTML, abar, pcard, pboxHTML, metalName, catHref, cms, openSheet, closeSheet, toast, buzz, otpStart, logIn, session, me, phFa, normPh, allReqs, putReqs, store, app, reduced, pzKind, rerender: () => rerender(),
   get pdpVi() { return pdpVi; }, get pdpPid() { return pdpPid; }, get cur() { return cur; }, setSent(id) { justSent = id; }, setNew(ph) { newAcct = ph; } };
 addEventListener('hashchange', onNav);
 app.addEventListener('change', () => { if (cur) route(cur, 0); });
@@ -3747,6 +3812,7 @@ try {
 } catch (e) {}
 })();
 </script>
-<script src="assets/js/atelier-store.js?v=63"></script>
+<script src="assets/js/atelier-store.js?v=65"></script>
+<script src="assets/js/finance-store.js?v=65"></script>
 </body>
 </html>
