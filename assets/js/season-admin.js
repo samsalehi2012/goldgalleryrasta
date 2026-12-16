@@ -23,7 +23,7 @@
   const COLORS = ['#7D1528', '#A3203D', '#B0476A', '#1E4A35', '#2F6B3F', '#0F5D57', '#1C2B45', '#8A6A2B', '#111111'];
   /* where a strip, menu item or slide can link to */
   function links() {
-    const L = [['#offers', 'صفحه‌ی تخفیف‌ها'], ['#gifts-list', 'هدیه‌ها'], ['#new-list', 'تازه‌ها'], ['#loved-list', 'محبوب‌ترین‌ها'], ['#best-list', 'پرفروش‌ترین‌ها'], ['#wedding', 'عقد و عروسی'], ['#bespoke', 'سفارش اختصاصی'], ['#atelier', 'آتلیه‌ی رستا'], ['#plate', 'طراحی پلاک'], ['#shop', 'فروشگاه (همه‌ی دسته‌ها)']];
+    const L = [['#ssn', 'صفحه‌ی ویژه‌ی همین مناسبت'], ['#offers', 'صفحه‌ی تخفیف‌ها'], ['#gifts-list', 'هدیه‌ها'], ['#new-list', 'تازه‌ها'], ['#loved-list', 'محبوب‌ترین‌ها'], ['#best-list', 'پرفروش‌ترین‌ها'], ['#wedding', 'عقد و عروسی'], ['#bespoke', 'سفارش اختصاصی'], ['#atelier', 'آتلیه‌ی رستا'], ['#plate', 'طراحی پلاک'], ['#shop', 'فروشگاه (همه‌ی دسته‌ها)']];
     (typeof CATS !== 'undefined' ? CATS : []).forEach((c) => L.push(['#cat-' + c.slug, 'دسته: ' + c.name]));
     (typeof COLS !== 'undefined' ? COLS : []).forEach((c) => L.push(['#col-' + c.slug, 'کالکشن: ' + c.name]));
     (typeof PAGES !== 'undefined' ? PAGES : []).forEach((p) => L.push(['#' + (p.size ? p.slug : 'page-' + p.slug), 'صفحه: ' + p.title]));
@@ -63,7 +63,7 @@ ${d.mode === 'fixed' ? fSel('کدام تم', 'fixed', d.fixed, d.list.map((t) =>
 ${noteBox(d.mode === 'auto' ? 'تاریخ‌ها را لازم نیست بزنید: هر تم روزهای مناسبتش را خودش از تقویم شمسی، میلادی و قمری پیدا می‌کند و بعد خودش خاموش می‌شود. اگر دو تم هم‌زمان باشند، تمی که روزش نزدیک‌تر است نشان داده می‌شود؛ در روزهای سوگواری تم‌های جشن خاموش می‌شوند.' : d.mode === 'fixed' ? 'این تم بدون توجه به تقویم نشان داده می‌شود تا دوباره «خودکار با تقویم» را بزنید.' : 'هیچ تمی نشان داده نمی‌شود.')}</div>`)}
 ${card('تم‌ها', 'هر تم فقط نوار بالای سایت، یک باکس زیر اسلایدهای صفحه‌ی اصلی، افکت صفحه‌ی اصلی، موسیقی و (اگر بخواهید) اولین اسلاید را عوض می‌کند.', `<div class="sa-list">${d.list.map((t, i) => `<div class="sa-row">
   <span class="sa-dot" style="--c:${esc(t.color)}"></span>
-  <a class="tx" href="#season-${esc(t.id)}" style="color:inherit;text-decoration:none"><b>${esc(t.name)}</b><small>${esc(whenTxt(t))}${t.kind === 'mourn' ? ' · بدون افکت و موسیقی' + (t.nodisc !== false ? ' و بدون تخفیف' : '') : (t.fx && t.fx.type ? ' · ' + esc(SSN.fxName(t.fx.type)) : '') + (sndTxt(t) ? ' · ' + sndTxt(t) : '') + (t.disc && t.disc.on ? ' · تخفیف ' + fa(t.disc.pct) + '٪' : '')}</small></a>
+  <a class="tx" href="#season-${esc(t.id)}" style="color:inherit;text-decoration:none"><b>${esc(t.name)}</b><small>${esc(whenTxt(t))}${t.kind === 'mourn' ? ' · بدون افکت و موسیقی' + (t.nodisc !== false ? ' و بدون تخفیف' : '') : (t.fx && t.fx.type ? ' · ' + esc(SSN.fxName(t.fx.type)) : '') + (sndTxt(t) ? ' · ' + sndTxt(t) : '') + (t.disc && t.disc.on ? ' · تخفیف ' + fa(t.disc.pct) + '٪' : '') + (t.feat && (t.feat.items || []).length ? ' · ' + fa(t.feat.items.length) + ' قطعه‌ی ویژه' : '')}</small></a>
   <span class="chips">${state(t, d)}</span>
   ${fSw('روشن', `list.${i}.on`, t.on)}
   <a class="btn o sm" href="#season-${esc(t.id)}">ویرایش</a>
@@ -110,7 +110,7 @@ ${card('تم‌ها', 'هر تم فقط نوار بالای سایت، یک با
         setTimeout(() => startMini(d), 0);
         const mourn = d.kind === 'mourn', s = d.snd, b = d.box;
         return `<div class="stack" style="gap:16px;max-width:900px">
-<nav class="jump" aria-label="بخش‌ها"><a href="#" data-act="jump" data-to="sa-gen">کلی</a><a href="#" data-act="jump" data-to="sa-top">نوار بالا</a>${mourn ? '' : '<a href="#" data-act="jump" data-to="sa-box">باکس</a><a href="#" data-act="jump" data-to="sa-disc">تخفیف</a><a href="#" data-act="jump" data-to="sa-fx">افکت</a><a href="#" data-act="jump" data-to="sa-snd">موسیقی</a><a href="#" data-act="jump" data-to="sa-sl">اسلاید</a>'}</nav>
+<nav class="jump" aria-label="بخش‌ها"><a href="#" data-act="jump" data-to="sa-gen">کلی</a><a href="#" data-act="jump" data-to="sa-top">نوار بالا</a>${mourn ? '' : '<a href="#" data-act="jump" data-to="sa-box">باکس</a><a href="#" data-act="jump" data-to="sa-disc">تخفیف</a><a href="#" data-act="jump" data-to="sa-feat">قطعه‌های ویژه</a><a href="#" data-act="jump" data-to="sa-fx">افکت</a><a href="#" data-act="jump" data-to="sa-snd">موسیقی</a><a href="#" data-act="jump" data-to="sa-sl">اسلاید</a>'}</nav>
 ${card('صفحه‌ی اصلی با این تم', 'نمونه‌ی کوچک؛ برای دیدن کامل «پیش‌نمایش در فروشگاه» را بزنید.', miniHTML(d))}
 ${card('کلی', '', `<div class="stack">
 ${fSw('روشن', 'on', d.on, 'خاموش باشد، در روزهایش هم نشان داده نمی‌شود.')}
@@ -137,6 +137,11 @@ ${d.disc.on ? `<div class="cols2">${fIn('عنوان', 'disc.title', d.disc.title
 ${fIn('زیرعنوان', 'disc.sub', d.disc.sub, { opt: 1, max: 90 })}
 <div class="f"><span class="fl">قطعه‌های تخفیف‌دار</span><small class="fh">برای هر قطعه می‌توانید درصد جدا بگذارید؛ خالی بماند، درصد پیش‌فرض اعمال می‌شود.</small>${pickList('disc.items', (d.disc.items || []).map((x) => +x.id), { pct: 'disc.items', def: d.disc.pct })}</div>` : ''}
 </div>`, { id: 'sa-disc' })}
+${mourn ? '' : card('قطعه‌های ویژه‌ی این مناسبت', 'اختیاری. قطعه‌هایی که مال این مناسبت‌اند ولی تخفیف ندارند (مثلاً پلاک هندوانه برای یلدا): با قیمت عادی، کنار قطعه‌های تخفیف‌دار همین مناسبت، در ردیف صفحه‌ی اصلی و در «صفحه‌ی ویژه‌ی همین مناسبت» (#ssn) نشان داده می‌شوند. اگر قطعه‌ای را در هر دو بگذارید، تخفیفش اعمال می‌شود.', `<div class="stack">
+<div class="cols2">${fIn('عنوان ردیف و صفحه', 'feat.title', d.feat.title, { max: 40, ph: 'ویژه‌ی ' + d.name })}${fIn('زیرعنوان', 'feat.sub', d.feat.sub, { opt: 1, max: 90, ph: d.disc && d.disc.on ? d.disc.sub : '' })}</div>
+<div class="f"><span class="fl">قطعه‌ها (بدون تخفیف)</span>${pickList('feat.items', (d.feat.items || []).map(Number))}</div>
+<small class="fh">وقتی این فهرست خالی نیست، در روزهای این تم ردیف صفحه‌ی اصلی «${esc(d.feat.title || 'ویژه‌ی ' + d.name)}» می‌شود: اول قطعه‌های تخفیف‌دار با شمارش معکوس، بعد این‌ها. برای دکمه‌ی باکس یا نوار بالا «صفحه‌ی ویژه‌ی همین مناسبت» را انتخاب کنید.</small>
+</div>`, { id: 'sa-feat' })}
 ${mourn ? '' : card('افکت صفحه‌ی اصلی', 'فقط روی صفحه‌ی اصلی می‌بارد، نه روی بخش «سفارش اختصاصی» و نه صفحه‌های دیگر. بازدیدکننده با دکمه‌ی کوچک پایین صفحه خاموشش می‌کند؛ برای کسی که در دستگاهش «کاهش حرکت» را زده خاموش شروع می‌شود.', `<div class="stack">
 ${fSel('افکت', 'fx.type', d.fx.type, SSN.FXS)}
 ${d.fx.type ? `${fSeg('مقدار', 'fx.n', d.fx.n, [['low', 'کم'], ['mid', 'متوسط'], ['high', 'زیاد']])}${fSw('در گوشی هم', 'fx.phone', d.fx.phone !== false)}` : ''}
@@ -179,6 +184,7 @@ ${fIn('توضیح عکس (برای گوگل و نابینایان)', 'slide.alt'
           if (!(d.disc.items || []).length) return { err: 'قطعه‌های تخفیف‌دار را انتخاب کنید یا تخفیف را خاموش کنید.', f: 'disc.on' };
           d.disc.items = d.disc.items.map((x) => ({ id: +x.id, pct: x.pct === '' || x.pct == null ? '' : +x.pct }));
         }
+        d.feat = { title: String(d.feat.title || '').trim(), sub: String(d.feat.sub || '').trim(), items: (d.feat.items || []).map(Number).filter(Boolean) };
         const c2 = cfg(), i = c2.list.findIndex((t) => t.id === id); if (i < 0) return { err: 'این تم دیگر نیست.' };
         c2.list[i] = SSN.fill(Object.assign({}, d, { win }));
         if (!save(c2)) return { err: 'ذخیره نشد؛ فضای مرورگر پر است.' };

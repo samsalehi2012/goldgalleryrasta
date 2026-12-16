@@ -141,7 +141,9 @@ const SSN = (() => {
     fx: { type: '', n: 'mid', phone: true }, snd: { src: '', style: 'santur', file: '', fname: '', vol: 45, auto: false },
     slide: { on: false, t: '', s: '', c: 'دیدن قطعه‌ها', href: '#gifts-list', d: '', m: '', alt: '' }, ribbon: true,
     /* win: days before and after the occasion (null = the default); disc: the occasion's own discount, on in the theme's days */
-    win: null, disc: { on: false, title: '', sub: '', pct: 30, items: [] }, nodisc: true
+    win: null, disc: { on: false, title: '', sub: '', pct: 30, items: [] }, nodisc: true,
+    /* feat: pieces of this occasion shown at their usual price (no discount), with the discounted ones, on the home row and #ssn */
+    feat: { title: '', sub: '', items: [] }
   }, o);
   const DEF_LIST = [
     /* mourning: the first decade of Muharram, Arbaeen, the end of Safar, Fatimiyeh, the nights of Qadr, 25 Shawwal */
@@ -150,7 +152,8 @@ const SSN = (() => {
       strip: { on: false, text: '', label: '', link: '' }, box: { on: false }, ribbon: true }),
     T({ id: 'yalda', name: 'شب یلدا', color: '#7D1528', ev: [{ c: 'j', m: 9, d: 30, b: 10 }],
       strip: { on: true, text: 'تا شب یلدا: تخفیف اجرت روی قطعه‌های منتخب', label: 'دیدن تخفیف‌ها', link: '#offers' },
-      box: { on: true, t: 'شب یلدا', s: 'بلندترین شب سال، با هدیه‌ای که تا همیشه می‌ماند.', c: 'تخفیف‌های یلدا', link: '#offers', bg: 'art', art: 'yalda', img: '' },
+      box: { on: true, t: 'شب یلدا', s: 'بلندترین شب سال، با هدیه‌ای که تا همیشه می‌ماند.', c: 'ویژه‌ی شب یلدا', link: '#ssn', bg: 'art', art: 'yalda', img: '' },
+      feat: { title: 'ویژه‌ی شب یلدا', sub: '', items: [33, 3] },
       fx: { type: 'seeds', n: 'mid', phone: true }, snd: { src: 'gen', style: 'santur', file: '', fname: '', vol: 45, auto: false },
       disc: { on: true, title: 'تخفیف‌های یلدا', sub: 'تخفیف اجرت روی قطعه‌های منتخب، تا شب یلدا', pct: 30, items: [{ id: 29, pct: '' }, { id: 23, pct: 40 }, { id: 13, pct: '' }, { id: 26, pct: '' }, { id: 17, pct: '' }, { id: 35, pct: 50 }, { id: 19, pct: '' }, { id: 30, pct: '' }] } }),
     T({ id: 'father', name: 'روز پدر و روز مرد', color: '#1C2B45', ev: [{ c: 'h', m: 7, d: 13, b: 5 }],
@@ -183,7 +186,7 @@ const SSN = (() => {
   const DEF = { v: 2, mode: 'auto', fixed: 'yalda', list: DEF_LIST };
   const clone = (o) => JSON.parse(JSON.stringify(o));
   /* a saved theme keeps every field a newer version added; its days always come from the code */
-  const fill = (t) => { const d = DEF_LIST.find((x) => x.id === t.id) || T({}), b = clone(d); return Object.assign(b, t, { ev: b.ev, kind: b.kind, strip: Object.assign(b.strip, t.strip), box: Object.assign(b.box, t.box), fx: Object.assign(b.fx, t.fx), snd: Object.assign(b.snd, t.snd), slide: Object.assign(b.slide, t.slide), disc: Object.assign(b.disc, t.disc), win: t.win && t.win.b != null ? { b: +t.win.b || 0, a: +t.win.a || 0 } : null }); };
+  const fill = (t) => { const d = DEF_LIST.find((x) => x.id === t.id) || T({}), b = clone(d); return Object.assign(b, t, { ev: b.ev, kind: b.kind, strip: Object.assign(b.strip, t.strip), box: Object.assign(b.box, t.box), fx: Object.assign(b.fx, t.fx), snd: Object.assign(b.snd, t.snd), slide: Object.assign(b.slide, t.slide), disc: Object.assign(b.disc, t.disc), feat: Object.assign(b.feat, t.feat), win: t.win && t.win.b != null ? { b: +t.win.b || 0, a: +t.win.a || 0 } : null }); };
   function load(src) {
     const s = src || (typeof RDB !== 'undefined' && RDB.seasons) || null;
     if (!s || s.v !== 2 || !Array.isArray(s.list)) return clone(DEF);
@@ -524,8 +527,19 @@ const SSN = (() => {
     }
     campC = { v }; return v;
   }
+  /* the occasion's own pieces for the home row and #ssn: its discounted ones first, then the ones at their usual price;
+     null when the theme on now has none (the home row is then the discount row as before) */
+  let featC;
+  function featNow() {
+    if (featC !== undefined) return featC;
+    const t = cur, f = t && t.kind !== 'mourn' && t.feat, fi = f ? (f.items || []).map(Number).filter(Boolean) : [];
+    if (!fi.length) return (featC = null);
+    const c = campNow(), mine = c && c.ssn === t.id ? c : null, ids = [];
+    (mine ? mine.items.map((x) => +x.id) : []).concat(fi).forEach((id) => { if (!ids.includes(id)) ids.push(id); });
+    return (featC = { ssn: t.id, title: f.title || 'ویژه‌ی ' + t.name, sub: f.sub || (mine ? mine.sub : ''), ids, disc: !!mine, end: mine ? mine.end : '' });
+  }
   if (typeof document !== 'undefined' && document.getElementById('view')) init();
 
-  return { DEF, MN, FXS, STYLES, ARTS, fxName, load, fill, clone, pick, isOn, next, nextIn, when, rule, range, wins, evOf, campNow, todayN, j2d, d2j, g2d, d2g, hOf, inkOn, textOn, FX, MUS, sndCfg, art, boxHTML,
+  return { DEF, MN, FXS, STYLES, ARTS, fxName, load, fill, clone, pick, isOn, next, nextIn, when, rule, range, wins, evOf, campNow, featNow, todayN, j2d, d2j, g2d, d2g, hOf, inkOn, textOn, FX, MUS, sndCfg, art, boxHTML,
     get cur() { return cur; }, slides, after };
 })();

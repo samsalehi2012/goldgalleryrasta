@@ -9,10 +9,10 @@
 <meta name="description" content="گالری طلای رستا: ساخت جواهرات سفارشی و خرید طلای ۱۸ عیار با قیمت لحظه‌ای، فاکتور رسمی">
 <meta name="theme-color" content="#820D1F">
 <link rel="manifest" href="manifest.webmanifest">
-<link rel="stylesheet" href="assets/css/atelier.css?v=70">
-<link rel="stylesheet" href="assets/css/finance.css?v=70">
-<link rel="stylesheet" href="assets/css/season.css?v=70">
-<link rel="stylesheet" href="assets/css/pinfo.css?v=70">
+<link rel="stylesheet" href="assets/css/atelier.css?v=71">
+<link rel="stylesheet" href="assets/css/finance.css?v=71">
+<link rel="stylesheet" href="assets/css/season.css?v=71">
+<link rel="stylesheet" href="assets/css/pinfo.css?v=71">
 <link rel="icon" type="image/png" sizes="32x32" href="assets/icons/favicon-32.png">
 <link rel="apple-touch-icon" href="assets/icons/apple-touch-icon.png">
 <meta name="apple-mobile-web-app-capable" content="yes">
@@ -1624,10 +1624,10 @@ html.pv .pv-hl{outline:4px solid #E0A526!important;outline-offset:-4px;box-shado
 
 <div class="toast" id="toast" role="status" aria-live="polite"></div>
 
-<script src="assets/js/data.js?v=70"></script>
-<script src="assets/js/season.js?v=70"></script>
-<script src="assets/js/finance.js?v=70"></script>
-<script src="assets/js/atelier.js?v=70"></script>
+<script src="assets/js/data.js?v=71"></script>
+<script src="assets/js/season.js?v=71"></script>
+<script src="assets/js/finance.js?v=71"></script>
+<script src="assets/js/atelier.js?v=71"></script>
 <script>
 (() => {
 'use strict';
@@ -1946,11 +1946,14 @@ const aboutBlock = () => `<section class="about" data-blk="about" aria-labelledb
 const campIds = () => { const c = campLive(); return c ? c.items.map((x) => +x.id).filter((id) => { const p = byId(id); return p && p.stock !== 'out'; }) : []; };
 const cdParts = (end) => { let t = Math.max(0, Math.floor((+end - Date.now()) / 1000)); const d = Math.floor(t / 86400), z = (n) => fa(String(n).padStart(2, '0')); t %= 86400; return { d: fa(d), h: z(Math.floor(t / 3600)), m: z(Math.floor((t % 3600) / 60)), s: z(t % 60) }; };
 const cdown = (end) => { if (!end) return ''; const q = cdParts(end); return `<div class="cdown" data-end="${end}" role="timer" aria-label="زمان باقی‌مانده تا پایان تخفیف">${[['d', 'روز'], ['h', 'ساعت'], ['m', 'دقیقه'], ['s', 'ثانیه']].map(([k, n]) => `<span class="u"><b data-u="${k}">${q[k]}</b><small>${n}</small></span>`).join('')}</div>`; };
+/* an occasion's own pieces (season.js): with and without discount, in stock */
+const ssnNow = () => { const F = typeof SSN !== 'undefined' && SSN.featNow ? SSN.featNow() : null; if (!F) return null; const ids = F.ids.filter((id) => { const p = byId(id); return p && p.stock !== 'out'; }); return ids.length ? Object.assign({}, F, { ids }) : null; };
 function campRow(web) {
-  const c = campLive(), ids = campIds(); if (!c || !ids.length) return '';
+  /* in an occasion with its own pieces, this row is the occasion's (its discounted pieces first); else the discount row */
+  const F = ssnNow(), c = F || campLive(), ids = F ? F.ids : campIds(), to = F ? '#ssn' : '#offers'; if (!c || !ids.length) return '';
   const end = c.end ? Date.parse(c.end) : 0;
-  return web ? `<section class="sec camp" data-blk="camp" aria-labelledby="camp-t"><div class="wrap camp-h"><h2 id="camp-t" class="t-sec">${esc(c.title)}</h2>${c.sub ? `<p>${esc(c.sub)}</p>` : ''}${cdown(end)}</div>${rail('r-camp', ids)}<div class="more"><a class="cta" href="#offers">همه‌ی تخفیف‌ها</a></div></section>`
-    : `<section class="camp" data-blk="camp" aria-labelledby="camp-t"><div class="ah"><h2 id="camp-t">${esc(c.title)}</h2><a href="#offers">همه</a></div><div class="camp-h">${c.sub ? `<p>${esc(c.sub)}</p>` : ''}${cdown(end)}</div><div class="hrow">${ids.map((i) => pcard(byId(i))).join('')}</div></section>`;
+  return web ? `<section class="sec camp" data-blk="camp" aria-labelledby="camp-t"><div class="wrap camp-h"><h2 id="camp-t" class="t-sec">${esc(c.title)}</h2>${c.sub ? `<p>${esc(c.sub)}</p>` : ''}${cdown(end)}</div>${rail('r-camp', ids)}<div class="more"><a class="cta" href="${to}">${F ? 'همه‌ی قطعه‌ها' : 'همه‌ی تخفیف‌ها'}</a></div></section>`
+    : `<section class="camp" data-blk="camp" aria-labelledby="camp-t"><div class="ah"><h2 id="camp-t">${esc(c.title)}</h2><a href="${to}">همه</a></div><div class="camp-h">${c.sub ? `<p>${esc(c.sub)}</p>` : ''}${cdown(end)}</div><div class="hrow">${ids.map((i) => pcard(byId(i))).join('')}</div></section>`;
 }
 setInterval(() => {
   const els = document.querySelectorAll('.cdown[data-end]'); if (!els.length) return;
@@ -3356,6 +3359,8 @@ function route(h, y) {
   else if (h === 'bespoke') { bar = ['سفارش اختصاصی']; html = bespokeView(); title = 'سفارش اختصاصی · رستا'; }
   else if (h.startsWith('req-') && getReqs().some((r) => r.id === h.slice(4))) { const r = getReqs().find((x) => x.id === h.slice(4)); bar = ['درخواست ' + fa(r.id)]; html = requestView(r); title = 'درخواست سفارش اختصاصی · رستا'; }
   else if (h === 'panel') { location.replace('admin.html'); return; }
+  else if (h === 'ssn' && ssnNow()) { const F = ssnNow(); bar = [F.title]; html = catalogView({ key: h, base: F.ids, ph: 'جست‌وجو در ' + F.title, head: banHTML('offers', esc(F.title), F.disc ? 'بعضی با تخفیف اجرت' : 'قطعه‌های منتخب', F.ids.length, cdown(F.end ? Date.parse(F.end) : 0), F.sub) }); title = F.title + ' · رستا'; }
+  else if (h === 'ssn') { location.replace(campLive() ? '#offers' : '#shop'); return; }
   else if (h === 'offers' && campLive()) { const c = campLive(); bar = [c.title]; html = catalogView({ key: h, base: campIds(), ph: 'جست‌وجو در تخفیف‌ها', head: banHTML('offers', esc(c.title), 'تخفیف اجرت', campIds().length, cdown(c.end ? Date.parse(c.end) : 0), c.sub) }); title = c.title + ' · رستا'; }
   else if (SIZEPG[h.replace(/^page-/, '')] && pageOf(h.replace(/^page-/, ''))) { const pg = pageOf(h.replace(/^page-/, '')); bar = [pg.title]; html = sizePageView(pg); title = pg.seoTitle || pg.title + ' | گالری طلای رستا'; desc = pg.seoDesc || ''; ld = [ldCrumbs([['راهنمای سایز', '/size-guide']].concat(pg.slug === 'size-guide' ? [] : [[pg.title, '/' + pg.slug]])), ldFaq(pg.faq)]; }
   else if (h.startsWith('page-') && pageOf(h.slice(5))) { const pg = pageOf(h.slice(5)); bar = [pg.title]; html = pageView(pg); title = pg.seoTitle || pg.title + ' | گالری طلای رستا'; desc = pg.seoDesc || ''; ld = [ldFaq(pg.faq)]; }
@@ -3840,8 +3845,8 @@ try {
 } catch (e) {}
 })();
 </script>
-<script src="assets/js/atelier-store.js?v=70"></script>
-<script src="assets/js/finance-store.js?v=70"></script>
-<script src="assets/js/pinfo.js?v=70"></script>
+<script src="assets/js/atelier-store.js?v=71"></script>
+<script src="assets/js/finance-store.js?v=71"></script>
+<script src="assets/js/pinfo.js?v=71"></script>
 </body>
 </html>

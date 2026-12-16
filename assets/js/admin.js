@@ -1167,7 +1167,7 @@ ${isNew ? '' : `<button class="btn bad sm" type="button" data-act="col-del" styl
 ACT['col-del'] = async () => { if (!(await ask('حذف کالکشن', 'کالکشن حذف می‌شود؛ محصولاتش سر جایشان می‌مانند.', 'حذف', 1))) return; db.cols = db.cols.filter((c) => c.slug !== ED.data.slug); persist(); setDirty(false); ED = null; toast('کالکشن حذف شد.'); location.hash = '#cols'; };
 
 /* homepage */
-const DESTS = () => [['#bespoke', 'سفارش اختصاصی'], ['#offers', 'تخفیف‌ها'], ['#gifts-list', 'هدیه‌ها'], ['#wedding', 'عقد و عروسی'], ['#new-list', 'تازه‌ها'], ['#loved-list', 'محبوب‌ترین‌ها'], ['#all', 'همه‌ی جواهرات'], ['#size-guide', 'راهنمای سایز'], ['#ring-size', 'سایز انگشتر'], ['#bracelet-size', 'سایز دستبند'], ['#bangle-size', 'سایز النگو'], ['#sizer', 'سایزیاب']]
+const DESTS = () => [['#bespoke', 'سفارش اختصاصی'], ['#offers', 'تخفیف‌ها'], ['#ssn', 'ویژه‌ی مناسبتی که الان است'], ['#gifts-list', 'هدیه‌ها'], ['#wedding', 'عقد و عروسی'], ['#new-list', 'تازه‌ها'], ['#loved-list', 'محبوب‌ترین‌ها'], ['#all', 'همه‌ی جواهرات'], ['#size-guide', 'راهنمای سایز'], ['#ring-size', 'سایز انگشتر'], ['#bracelet-size', 'سایز دستبند'], ['#bangle-size', 'سایز النگو'], ['#sizer', 'سایزیاب']]
   .concat(db.cols.map((c) => ['#col-' + c.slug, 'کالکشن ' + c.name]), db.cats.map((c) => ['#cat-' + c.slug, 'دسته‌ی ' + c.name]), db.pages.map((p) => ['#page-' + p.slug, 'صفحه‌ی ' + p.title]));
 /* Jalali date ↔ ISO (Iran has no daylight saving: +03:30) */
 function j2g(jy, jm, jd) {
