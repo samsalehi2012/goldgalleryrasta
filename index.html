@@ -9,8 +9,8 @@
 <meta name="description" content="گالری طلای رستا: ساخت جواهرات سفارشی و خرید طلای ۱۸ عیار با قیمت لحظه‌ای، فاکتور رسمی">
 <meta name="theme-color" content="#820D1F">
 <link rel="manifest" href="manifest.webmanifest">
-<link rel="stylesheet" href="assets/css/atelier.css?v=65">
-<link rel="stylesheet" href="assets/css/finance.css?v=65">
+<link rel="stylesheet" href="assets/css/atelier.css?v=66">
+<link rel="stylesheet" href="assets/css/finance.css?v=66">
 <link rel="icon" type="image/png" sizes="32x32" href="assets/icons/favicon-32.png">
 <link rel="apple-touch-icon" href="assets/icons/apple-touch-icon.png">
 <meta name="apple-mobile-web-app-capable" content="yes">
@@ -1621,9 +1621,9 @@ html.pv .pv-hl{outline:4px solid #E0A526!important;outline-offset:-4px;box-shado
 
 <div class="toast" id="toast" role="status" aria-live="polite"></div>
 
-<script src="assets/js/data.js?v=65"></script>
-<script src="assets/js/finance.js?v=65"></script>
-<script src="assets/js/atelier.js?v=65"></script>
+<script src="assets/js/data.js?v=66"></script>
+<script src="assets/js/finance.js?v=66"></script>
+<script src="assets/js/atelier.js?v=66"></script>
 <script>
 (() => {
 'use strict';
@@ -2027,7 +2027,7 @@ function collectionView(c) {
 
 /* product variants (size or karat) and the price box */
 let pdpVi = 0, pdpPid = null;
-const vlab = (v, hasSize, multiK) => [hasSize && v.size ? fa(v.size) : '', multiK || !hasSize ? fa(v.k) + ' عیار' : ''].filter(Boolean).join('، ');
+const vlab = (v, hasSize, multiK, kind) => [hasSize && v.size ? (kind === 'bangle' ? sizeTxt('bangle', v.size) : fa(v.size)) : '', multiK || !hasSize ? fa(v.k) + ' عیار' : ''].filter(Boolean).join('، ');
 const pboxHTML = (v, pp) => `<span class="pw">${fw(v.w)} گرم طلای ${fa(v.k)} عیار${v.left === 1 && !v.out ? '<b class="last1">، فقط یک عدد موجود است</b>' : ''}</span><div class="prow"><span class="price">${money(pp.total)}${pp.d ? ` <s class="was">${tmn(pp.full)}</s>` : ''}</span><span class="howp"><button class="howb" type="button" data-act="howp" aria-describedby="howt">نحوه محاسبه قیمت</button><span class="howt" id="howt" role="tooltip">${priceFormula()}</span></span></div>`;
 const bagVar = (b) => { const p = byId(b.id), vs = p ? varsOf(p) : []; let i = b.v != null ? b.v : vs.findIndex((v) => b.size && toLatin(v.size) === toLatin(String(b.size))); if (!(i >= 0 && i < vs.length)) i = 0; return vs[i]; };
 const bagPrice = (b) => { const p = byId(b.id); return p ? priceCalc(p, bagVar(b)).total : 0; };
@@ -2071,7 +2071,7 @@ function pzBox(p, w, st, vi) {
 <div class="psz-top"><label class="kick" for="pz-in">${K.lab}${K.unit ? ` (${K.unit})` : ''}</label><a class="szlink" href="#${SIZEPG_OF[kind] || 'sizer'}" data-szfrom="pdp" data-pid="${p.id}" data-szkind="${K.sizer[0]}" data-szmode="${K.sizer[1]}">${I.ruler}سایزم را نمی‌دانم</a></div>
 <div class="fld"><input id="pz-in" inputmode="decimal" autocomplete="off" enterkeyhint="done" placeholder="${K.ph}" value="${esc(w ? w.raw : '')}" aria-describedby="pz-st"></div>
 
-${sized.length ? `<div class="psz-ready"><small id="pz-rl">سایزهای آماده</small><div class="sizes" role="group" aria-labelledby="pz-rl">${sized.map(([v, i]) => `<button class="chip ${st && st.ok && st.i === i ? 'on' : ''}" type="button" data-act="pvar" data-i="${i}" aria-pressed="${!!(st && st.ok && st.i === i)}"${v.out || p.stock === 'out' ? ' disabled aria-disabled="true" title="ناموجود"' : ''}>${esc(K.short(sizeNum(v.size, kind)))}${multiK ? '، ' + fa(v.k) + ' عیار' : ''}</button>`).join('')}</div></div>` : ''}
+${sized.length ? `<div class="psz-ready"><small id="pz-rl">سایزهای آماده</small><div class="sizes" role="group" aria-labelledby="pz-rl">${sized.map(([v, i]) => `<button class="chip ${st && st.ok && st.i === i ? 'on' : ''}" type="button" data-act="pvar" data-i="${i}" aria-pressed="${!!(st && st.ok && st.i === i)}"${v.out || p.stock === 'out' ? ' disabled aria-disabled="true" title="ناموجود"' : ''}>${esc((K.chip || K.short)(sizeNum(v.size, kind)))}${multiK ? '، ' + fa(v.k) + ' عیار' : ''}</button>`).join('')}</div></div>` : ''}
 <p class="pz-st ${pzCls(st)}" id="pz-st" role="status">${pzNote(p, st, w && w.about)}</p>
 ${kind === 'bangle' ? `<div class="psz-w"><label class="kick" for="pz-w">دور مچ (سانتی‌متر)</label><div class="fld"><input id="pz-w" inputmode="decimal" autocomplete="off" enterkeyhint="done" placeholder="مثلاً ۱۶" value="${esc((w && w.wrist) || '')}" aria-describedby="pz-we"></div><span class="err" id="pz-we" role="alert"></span></div>` : ''}</div>`;
 }
@@ -2191,7 +2191,7 @@ function product(p) {
       ${out ? '' : `<a class="cta" href="#bespoke" data-from="${p.id}" style="align-self:center">سفارش این طرح با تغییرات دلخواه</a>`}
     </div>
     <div class="dgroup" style="margin-top:8px">
-      <details><summary>جزئیات قطعه</summary><div class="det">${p.note ? esc(p.note) + ' ' : ''}طلای ${ks} عیار، ${vs.length > 1 ? 'وزن: ' + vs.map((v) => `${vlab(v, hasSize, multiK)}، ${fw(v.w)} گرم`).join('؛ ') : 'وزن ' + fw(vs[0].w) + ' گرم'}${+p.acc ? '، همراه متعلقات' : ''}. با فاکتور رسمی.</div></details>
+      <details><summary>جزئیات قطعه</summary><div class="det">${p.note ? esc(p.note) + ' ' : ''}طلای ${ks} عیار، ${vs.length > 1 ? 'وزن: ' + vs.map((v) => `${vlab(v, hasSize, multiK, pzKind(p))}، ${fw(v.w)} گرم`).join('؛ ') : 'وزن ' + fw(vs[0].w) + ' گرم'}${+p.acc ? '، همراه متعلقات' : ''}. با فاکتور رسمی.</div></details>
       <details><summary>ارسال، بازگشت و ضمانت</summary><div class="det">ارسال بیمه‌شده${numT(SETTINGS.ship.free) ? '، رایگان برای خریدهای بالای ' + tmn(numT(SETTINGS.ship.free)) + ' تومان' : ''}. همه‌ی قطعه‌ها با فاکتور رسمی فروخته می‌شوند و فاکتور همیشه در حساب رستای شما می‌ماند؛ برای فروش یا تعویض، نگران گم شدنش نباشید.<br>${pageOf('shipping') ? '<a class="lnk" href="#page-shipping">شرایط ارسال و بازگشت</a><br>' : ''}${pageOf('warranty') ? '<a class="lnk" href="#page-warranty">ضمانت و اصالت</a>' : ''}</div></details>
     </div>
   </div>
@@ -2781,7 +2781,7 @@ document.addEventListener('input', (e) => { if (e.target.id === 'szq') { SZ.q = 
 function szScreen() {
   const s = SZ, k = ppm(), saved = store.get('sizes', {}) || {};
   if (s.screen === 'home') {
-    const sv = [saved.ring ? `انگشتر: سایز ${fa(saved.ring.v)}` : '', saved.wrist ? `دستبند: ${fmm(saved.wrist.v / 10)} سانتی‌متر` : '', saved.bangle ? `النگو: قطر ${fa(Math.round(saved.bangle.v))} میلی‌متر` : ''].filter(Boolean);
+    const sv = [saved.ring ? `انگشتر: سایز ${fa(saved.ring.v)}` : '', saved.wrist ? `دستبند: ${fmm(saved.wrist.v / 10)} سانتی‌متر` : '', saved.bangle ? `النگو: ${bangleLab(Math.round(saved.bangle.v))}` : ''].filter(Boolean);
     return `<div class="sz-head"><h1>سایزیاب رستا</h1><p>سایز انگشتر، دستبند یا النگوی خودتان را همین‌جا با گوشی یا لپ‌تاپ پیدا کنید.</p></div>
 <div class="seg sz-kind" role="radiogroup" aria-label="برای چه قطعه‌ای"><label><input type="radio" name="szk" value="ring"${s.kind === 'ring' ? ' checked' : ''}><span>انگشتر و حلقه</span></label><label><input type="radio" name="szk" value="wrist"${s.kind === 'wrist' ? ' checked' : ''}><span>دستبند و النگو</span></label></div>
 <div class="sz-methods">${s.kind === 'ring'
@@ -2948,8 +2948,10 @@ function szDone() {
     if (s.mode === 'bangle') { s.bhand = full; s.mode = 'wrist'; s.bstep = 2; s.screen = 'strip'; szRender(true); buzz(); return; }
     const b = Math.round((full + 15) / 5) * 5;
     if (s.bstep === 2 && s.bhand) { /* bangle: inside diameter from round the hand, plus the wrist itself */
-      const d = s.bhand / Math.PI, D = fa(Math.round(d)), W = fmm(full / 10);
-      s.res = { kind: 'bangle', v: d, wrist: full, label: `النگو با قطر داخلی ${D} میلی‌متر، دور مچ ${W} سانتی‌متر`, big: `قطر ${D} میلی‌متر<small>دور مچ ${W} سانتی‌متر</small>`, sub: `دور دست ${fmm(s.bhand / 10)} سانتی‌متر؛ النگو یا بنگل با این قطر داخلی از دستتان رد می‌شود. دور مچ ${W} سانتی‌متر.`, m: 'اندازه‌گیری با نوار کاغذ' };
+      const d = s.bhand / Math.PI, D = fa(Math.round(d)), W = fmm(full / 10), ir = bangleIr(Math.round(d));
+      /* in Iran a bangle is bought by its number: the exact one, or the next one up (a closed bangle must pass the hand) */
+      const irTxt = ir.n != null ? `سایز ${fa(ir.n)}` : ir.up ? `سایز ${fa(ir.up[0])}` : '', irWhy = ir.n == null && ir.up ? ` (قطر ${fa(ir.up[1])}؛ قطر شما بین سایز ${fa(ir.lo)} و ${fa(ir.hi)} است و بزرگ‌تر از دست رد می‌شود)` : '';
+      s.res = { kind: 'bangle', v: d, wrist: full, label: `النگو ${irTxt ? irTxt + '، ' : ''}قطر داخلی ${D} میلی‌متر، دور مچ ${W} سانتی‌متر`, big: `${irTxt ? irTxt + ' · ' : ''}قطر ${D} میلی‌متر<small>دور مچ ${W} سانتی‌متر</small>`, sub: `دور دست ${fmm(s.bhand / 10)} سانتی‌متر.${irTxt ? ` در طلافروشی بگویید النگو ${irTxt}${irWhy}.` : ''} النگو یا بنگل با این قطر داخلی از دستتان رد می‌شود. دور مچ ${W} سانتی‌متر.`, m: 'اندازه‌گیری با نوار کاغذ' };
       saved.bangle = { v: d, wrist: full }; saved.wrist = { v: b }; s.mode = 'bangle'; s.bstep = 1;
     } else { s.res = { kind: 'wrist', v: b, label: 'دستبند ' + fmm(b / 10) + ' سانتی‌متر', big: fmm(b / 10) + ' سانتی‌متر', sub: `دور مچ ${fmm(full / 10)} سانتی‌متر؛ این طول دستبند راحت روی مچ می‌نشیند.`, m: 'اندازه‌گیری با نوار کاغذ' }; saved.wrist = { v: b }; }
   } else return;
@@ -2958,7 +2960,7 @@ function szDone() {
 function szUse() {
   const r = SZ.res; if (!r) return;
   if (SZ.from === 'bespoke') { /* a set's own field already names the piece: «طول ۱۷٫۵ سانتی‌متر», not «دستبند ۱۷٫۵ سانتی‌متر» */
-    const tg = SZ.target || 'size', lab = tg === 'size' ? r.label : r.label.replace(/^دستبند /, 'طول ').replace(/^النگو با /, '');
+    const tg = SZ.target || 'size', lab = tg === 'size' ? r.label : r.label.replace(/^دستبند /, 'طول ').replace(/^النگو (با )?/, '');
     if (!bzDraft) bzDraft = { v: {}, step: 2 }; bzDraft.v[tg] = lab; bzDraft.ret = true; }
   if (SZ.from === 'pdp') { /* ring: European size; bracelet: length in cm (result in mm); bangle: inside diameter in mm */
     const kind = r.kind, x = kind === 'wrist' ? r.v / 10 : kind === 'bangle' ? Math.round(r.v) : r.v;
@@ -2975,10 +2977,10 @@ const SIZE_TYPES = ['انگشتر', 'حلقه', 'دستبند', 'بنگل', 'ا�
 const CHAIN_TYPES = ['گردنبند', 'آویز', 'سرویس کامل'];
 /* full set (سرویس کامل): the pieces in it, and per sized piece its field, size finder kind and mode, and placeholder */
 const SET_PIECES = ['گردنبند', 'گوشواره', 'انگشتر', 'دستبند', 'النگو'], SET_DEF = ['گردنبند', 'گوشواره', 'انگشتر', 'دستبند'];
-const SET_SIZES = [['انگشتر', 'setring', 'ring', '', 'سایز انگشتر', 'مثلاً سایز ۵۴'], ['دستبند', 'setwrist', 'wrist', 'wrist', 'طول دستبند', 'مثلاً ۱۷ سانتی‌متر'], ['النگو', 'setbangle', 'wrist', 'bangle', 'سایز النگو', 'قطر داخلی و دور مچ؛ مثلاً ۶۲ میلی‌متر و ۱۶ سانتی‌متر']];
+const SET_SIZES = [['انگشتر', 'setring', 'ring', '', 'سایز انگشتر', 'مثلاً سایز ۵۴'], ['دستبند', 'setwrist', 'wrist', 'wrist', 'طول دستبند', 'مثلاً ۱۷ سانتی‌متر'], ['النگو', 'setbangle', 'wrist', 'bangle', 'سایز النگو', 'سایز یا قطر داخلی، و دور مچ؛ مثلاً سایز ۳ (۶۰ میلی‌متر) و ۱۶ سانتی‌متر']];
 /* show the set block, each sized piece's field, and the chain length only for pieces that are in the set */
 /* the single size field says what to write for the chosen piece (a bangle needs the inside diameter and the wrist) */
-const BZ_SIZE_PH = { 'انگشتر': 'مثلاً سایز ۵۴', 'حلقه': 'مثلاً سایز ۵۴', 'دستبند': 'مثلاً طول ۱۷ سانتی‌متر', 'النگو': 'قطر داخلی و دور مچ؛ مثلاً ۶۲ میلی‌متر و ۱۶ سانتی‌متر', 'بنگل': 'قطر داخلی و دور مچ؛ مثلاً ۶۲ میلی‌متر و ۱۶ سانتی‌متر' };
+const BZ_SIZE_PH = { 'انگشتر': 'مثلاً سایز ۵۴', 'حلقه': 'مثلاً سایز ۵۴', 'دستبند': 'مثلاً طول ۱۷ سانتی‌متر', 'النگو': 'سایز یا قطر داخلی، و دور مچ؛ مثلاً سایز ۳ (۶۰ میلی‌متر) و ۱۶ سانتی‌متر', 'بنگل': 'سایز یا قطر داخلی، و دور مچ؛ مثلاً سایز ۳ (۶۰ میلی‌متر) و ۱۶ سانتی‌متر' };
 function bzSetVis(type) {
   const si = $('#b-size'); if (si && BZ_SIZE_PH[type]) si.placeholder = BZ_SIZE_PH[type];
   const isSet = type === 'سرویس کامل', on = isSet ? bzSetOn() : [], bs = $('#bz-set'), ch = $('#bz-chain'); if (!bs) return;
@@ -3256,23 +3258,24 @@ function szpSaved(k) { /* the size this device keeps (sizes in the size finder's
   const s = store.get('sizes', {}) || {}, r = s.ring, w = s.wrist, b = s.bangle;
   if (k === 'ring' && r) return 'سایز ' + fa(r.v) + (r.r ? ` (بین ${fa(r.v - r.r)} تا ${fa(r.v + r.r)})` : '');
   if (k === 'wrist' && w) return 'دستبند ' + fmm(w.v / 10) + ' سانتی‌متر';
-  if (k === 'bangle' && b) return 'قطر داخلی ' + fa(Math.round(b.v)) + ' میلی‌متر' + (b.wrist ? '، دور مچ ' + fmm(b.wrist / 10) + ' سانتی‌متر' : '');
+  if (k === 'bangle' && b) return 'النگو ' + bangleLab(Math.round(b.v)) + (b.wrist ? '، دور مچ ' + fmm(b.wrist / 10) + ' سانتی‌متر' : '');
   return '';
 }
 function szpTable(k) {
   const sv = store.get('sizes', {}) || {}; let t, cap, head, rows;
   if (k === 'ring') { /* size = round(inside circumference in mm), as ringOf; if Rasta's table differs, change both */
-    t = 'جدول سایز انگشتر'; cap = 'سایزهای رستا اروپایی‌اند: عدد سایز همان دور داخلی انگشتر به میلی‌متر است. قطر داخلی هم به میلی‌متر.'; head = ['سایز', 'قطر داخلی'];
-    rows = Array.from({ length: 21 }, (_, i) => 46 + i).map((n) => [fa(n), fmm(n / Math.PI), sv.ring && sv.ring.v === n]);
+    t = 'جدول سایز انگشتر'; cap = 'سایز انگشتر در ایران همان سایز اروپایی است: عدد سایز دور داخلی انگشتر به میلی‌متر است. قطر داخلی هم به میلی‌متر. ستون آمریکایی برای وقتی است که سایزتان را از یک سایت خارجی می‌دانید.'; head = ['سایز', 'قطر داخلی', 'آمریکایی'];
+    rows = Array.from({ length: 21 }, (_, i) => 46 + i).map((n) => [fa(n), fmm(n / Math.PI), ringUS(n), sv.ring && sv.ring.v === n]);
   } else if (k === 'wrist') { /* bracelet = wrist + 15 mm, to the nearest 5 mm (szDone) */
-    t = 'جدول طول دستبند'; cap = 'طول دستبند = دور مچ + ۱٫۵ سانتی‌متر، گرد به نزدیک‌ترین نیم سانتی‌متر. اندازه‌ها به سانتی‌متر.'; head = ['دور مچ', 'طول دستبند'];
+    t = 'جدول طول دستبند'; cap = 'در ایران دستبند با طولش به سانتی‌متر فروخته می‌شود. طول دستبند = دور مچ + ۱٫۵ سانتی‌متر، گرد به نزدیک‌ترین نیم سانتی‌متر.'; head = ['دور مچ', 'طول دستبند'];
     rows = Array.from({ length: 13 }, (_, i) => 140 + i * 5).map((w) => { const b = Math.round((w + 15) / 5) * 5; return [fmm(w / 10), fmm(b / 10), sv.wrist && sv.wrist.v === b]; });
   } else { /* inside diameter = round the hand (thumb tucked) ÷ π */
-    t = 'جدول قطر النگو و بنگل'; cap = 'قطر داخلی النگو = دور پهن‌ترین قسمت دست، با شستِ جمع‌شده، تقسیم بر ۳٫۱۴. دور دست به سانتی‌متر، قطر به میلی‌متر.'; head = ['دور دست', 'قطر النگو'];
-    rows = Array.from({ length: 13 }, (_, i) => 175 + i * 5).map((h) => { const d = Math.round(h / Math.PI); return [fmm(h / 10), fa(d), sv.bangle && Math.round(sv.bangle.v) === d]; });
+    t = 'جدول سایز النگو و بنگل'; cap = 'النگو در ایران با شماره فروخته می‌شود؛ هر شماره یک قطر داخلی است. قطر داخلی = دور پهن‌ترین قسمت دست، با شستِ جمع‌شده، تقسیم بر ۳٫۱۴. اگر بین دو سایز بودید، بزرگ‌تر را بگیرید.'; head = ['سایز', 'قطر داخلی', 'دور دست'];
+    const mine = sv.bangle ? bangleIr(Math.round(sv.bangle.v)) : null, myN = mine ? (mine.n != null ? mine.n : mine.up ? mine.up[0] : null) : null;
+    rows = bangleTbl().map(([n, d]) => [fa(n), fa(d) + ' میلی‌متر', fmm(d * Math.PI / 10) + ' سانتی‌متر', myN === n]);
   }
-  const half = Math.ceil(rows.length / 2), tbl = (l) => `<table class="szp-tbl"><thead><tr>${head.map((x) => `<th scope="col">${x}</th>`).join('')}</tr></thead><tbody>${l.map(([a, b, on]) => `<tr${on ? ' class="on"' : ''}><td>${a}</td><td>${b}</td></tr>`).join('')}</tbody></table>`;
-  return `<section class="wrap szp-sec" aria-labelledby="szp-tt"><h2 id="szp-tt">${t}</h2><p class="szp-cap">${cap}${rows.some((r) => r[2]) ? ' سایز ذخیره‌شده‌ی شما با ● نشان داده شده است.' : ''}</p><div class="szp-tables">${tbl(rows.slice(0, half))}${tbl(rows.slice(half))}</div></section>`;
+  const half = Math.ceil(rows.length / 2), tbl = (l) => `<table class="szp-tbl"><thead><tr>${head.map((x) => `<th scope="col">${x}</th>`).join('')}</tr></thead><tbody>${l.map((r) => `<tr${r[r.length - 1] ? ' class="on"' : ''}>${r.slice(0, -1).map((c) => `<td>${c}</td>`).join('')}</tr>`).join('')}</tbody></table>`;
+  return `<section class="wrap szp-sec" aria-labelledby="szp-tt"><h2 id="szp-tt">${t}</h2><p class="szp-cap">${cap}${rows.some((r) => r[r.length - 1]) ? ' سایز ذخیره‌شده‌ی شما با ● نشان داده شده است.' : ''}</p><div class="szp-tables">${tbl(rows.slice(0, half))}${tbl(rows.slice(half))}</div></section>`;
 }
 const SZP_HOW = {
   ring: () => [['با یک انگشتر', `<div class="sz-how pic" role="group" aria-label="خط قرمز کجا بیفتد"><div class="ok">${szRingPic(false)}<p><b>${I.check || '✓'} درست</b>خط داخل سوراخ، چسبیده به فلز</p></div><div class="no">${szRingPic(true)}<p><b>✕ غلط</b>خط دور بیرون فلز</p></div></div>`], ['با نوار کاغذ', szHow('finger', 'پایین انگشت، صاف و چسبیده', 'روی بند انگشت یا کج', 'نوار دور انگشت')]],
@@ -3812,7 +3815,7 @@ try {
 } catch (e) {}
 })();
 </script>
-<script src="assets/js/atelier-store.js?v=65"></script>
-<script src="assets/js/finance-store.js?v=65"></script>
+<script src="assets/js/atelier-store.js?v=66"></script>
+<script src="assets/js/finance-store.js?v=66"></script>
 </body>
 </html>

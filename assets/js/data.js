@@ -211,7 +211,7 @@ const PAGES_DEF = [
   { slug: 'size-guide', size: 'hub', title: 'راهنمای سایز', body: '', faq: [], seoTitle: 'راهنمای سایز طلا: انگشتر، دستبند و النگو | رستا', seoDesc: 'سایز انگشتر، طول دستبند و قطر النگوی خودتان را در خانه با گوشی یا لپ‌تاپ پیدا کنید؛ رایگان و بدون رفتن به گالری.' },
   { slug: 'ring-size', size: 'ring', title: 'سایز انگشتر و حلقه', body: '', faq: [
     { q: 'انگشتر ندارم؛ سایزم را چطور پیدا کنم؟', a: 'با «نوار کاغذ دور انگشت»: یک نوار باریک کاغذ را دور پایین انگشت بپیچید، جای رسیدن سرِ نوار را با خودکار علامت بزنید و طولش را روی خط‌کش سایزیاب بگیرید. نتیجه تا یک سایز بالا یا پایین تقریبی است و کارشناس رستا پیش از ساخت، سایز را با شما چک می‌کند.' },
-    { q: 'سایز انگشتر اروپایی یعنی چه؟', a: 'سایزهای رستا اروپایی‌اند: عدد سایز همان دور داخلی انگشتر به میلی‌متر است. سایز ۵۴ یعنی دور داخلی ۵۴ میلی‌متر و قطر داخلی حدود ۱۷٫۲ میلی‌متر.' },
+    { q: 'سایز انگشتر اروپایی یعنی چه؟ با سایز ایرانی فرق دارد؟', a: 'فرقی ندارد: طلافروشی‌های ایران هم با همین سایز اروپایی (استاندارد ISO 8653) کار می‌کنند. عدد سایز همان دور داخلی انگشتر به میلی‌متر است؛ سایز ۵۴ یعنی دور داخلی ۵۴ میلی‌متر و قطر داخلی حدود ۱۷٫۲ میلی‌متر. اگر سایزتان را آمریکایی می‌دانید (مثل ۶ یا ۷)، جدول همین صفحه معادل اروپایی‌اش را دارد.' },
     { q: 'سایز حلقه‌ی ازدواج یا هدیه‌ی سورپرایز را چطور بفهمم؟', a: 'یکی از انگشترهای او را که به همان انگشت می‌خورد قرض بگیرید و روی دایره‌ی سایزیاب بگذارید. برای حلقه‌ی ست، سایز هر نفر جدا گرفته می‌شود.' },
     { q: 'چه وقتی اندازه بگیرم؟', a: 'انگشت عصرها و در هوای گرم کمی درشت‌تر است و صبح و در سرما کمی باریک‌تر. عصر و در دمای معمولی اندازه بگیرید. اگر بند انگشتتان درشت است، انگشتر باید از روی بند رد شود.' },
     { q: 'سایزیاب روی لپ‌تاپ هم کار می‌کند؟', a: 'بله؛ یک بار صفحه را با کارت بانکی یا کارت ملی تنظیم می‌کنید. دقیق‌ترین نتیجه روی گوشی است که روی میز خوابیده باشد.' },
@@ -227,6 +227,7 @@ const PAGES_DEF = [
   { slug: 'bangle-size', size: 'bangle', title: 'سایز النگو و بنگل', body: '', faq: [
     { q: 'چرا النگو دو اندازه لازم دارد؟', a: 'النگو بسته است و باید از پهن‌ترین قسمت دست رد شود؛ قطر داخلی‌اش از دور دست درمی‌آید. دور مچ هم گرفته می‌شود تا معلوم شود النگو روی مچ چقدر جا دارد. سایزیاب هر دو را پشت سر هم می‌پرسد.' },
     { q: 'نوار را دور دست چطور بپیچم؟', a: 'شست را به سمت کف دست جمع کنید، مثل وقتی که النگو را دست می‌کنید، و نوار را دور پهن‌ترین قسمت دست بپیچید. اگر شست باز بماند، قطر کوچک‌تر از اندازه‌ی واقعی درمی‌آید.' },
+    { q: 'سایز النگو در ایران یعنی چه؟', a: 'النگو در ایران با شماره فروخته می‌شود، از صفر تا ۶؛ هر شماره یک قطر داخلی است، مثلاً سایز ۲ حدود ۵۷ و سایز ۳ حدود ۶۰ میلی‌متر. جدول همین صفحه قطر هر سایز را دارد. اگر قطر شما بین دو سایز افتاد، بزرگ‌تر را بگیرید، چون النگو باید از دست رد شود.' },
     { q: 'قطر النگوی خودم را چطور اندازه بگیرم؟', a: 'النگویی را که اندازه‌تان است روی یک خط‌کش بگذارید و فاصله‌ی لبه‌ی داخلی تا لبه‌ی داخلی روبه‌رو را، از پهن‌ترین جا، به میلی‌متر بخوانید. این همان قطر داخلی است.' },
     { q: 'بعد از خرید می‌شود سایز النگو را عوض کرد؟', a: '[شرایط تعویض یا تغییر سایز النگو و بنگل در رستا]' }
   ], seoTitle: 'سایز النگو و بنگل: قطر النگو را در خانه پیدا کنید | رستا', seoDesc: 'قطر داخلی النگو و بنگل را با یک نوار کاغذ دور دست و صفحه‌ی گوشی پیدا کنید؛ با جدول دور دست و قطر النگو.' }
@@ -313,10 +314,22 @@ const RING_SIZES = [48, 50, 52, 54, 56, 58, 60];
 /* size kinds: ring = European size (inside round, mm); wrist = bracelet length in cm; bangle = inside diameter in mm.
    sizer: [kind, mode] for the store's size finder; tol: two sizes this close are the same size */
 const faDec = (x) => toFa(String(+(+x).toFixed(1))).replace('.', '٫');
+/* Sizes in Iran (checked 16 Dec 2026): a ring size is the European/ISO 8653 one, the inside circumference in mm (54 = 54 mm,
+   inside diameter 17.2 mm), as here; a bracelet is its length in cm; a bangle is sold by a number, 0 to 6, for its inside
+   diameter. Shops agree up to size 3 (60 mm) and differ a little above it (size 4: 63 or 64 mm), so the gallery's own table is
+   set in the panel (settings.bangleIr: [[size, mm], …]). Inside, a bangle is always kept as its diameter in mm. */
+const BANGLE_IR_DEF = [[0, 51], [1, 54], [2, 57], [3, 60], [4, 63], [5, 66], [6, 69]];
+const bangleTbl = () => { const t = typeof SETTINGS !== 'undefined' && Array.isArray(SETTINGS.bangleIr) && SETTINGS.bangleIr.length ? SETTINGS.bangleIr : BANGLE_IR_DEF; return t.map((r) => [+r[0], +r[1]]).filter((r) => r[1] > 0).sort((a, b) => a[1] - b[1]); };
+/* the Iranian size of a diameter: exact (within 0.6 mm), or the two it falls between; up = the size that still passes the hand */
+const bangleIr = (d) => { const t = bangleTbl(), x = +d, hit = t.find((r) => Math.abs(r[1] - x) <= 0.6); if (hit) return { n: hit[0], d: hit[1] }; const lo = [...t].reverse().find((r) => r[1] < x), hi = t.find((r) => r[1] > x); return { lo: lo ? lo[0] : null, hi: hi ? hi[0] : null, up: hi || null }; };
+const bangleOfIr = (n) => { const r = bangleTbl().find((q) => q[0] === +n); return r ? r[1] : NaN; };
+const bangleLab = (d) => { const r = bangleIr(d); return r.n != null ? `سایز ${toFa(r.n)} (قطر ${faDec(d)} میلی‌متر)` : `قطر ${faDec(d)} میلی‌متر${r.lo != null && r.hi != null ? `، بین سایز ${toFa(r.lo)} و ${toFa(r.hi)}` : ''}`; };
+/* US ring size from the inside circumference in mm, to the nearest quarter (for people who know theirs from a foreign site) */
+const ringUS = (c) => { const q = Math.round(((+c / Math.PI) - 11.63) / 0.8128 * 4) / 4; if (!(q > 0)) return ''; const w = Math.floor(q), f = q - w; return toFa(w) + (f === 0.25 ? '¼' : f === 0.5 ? '½' : f === 0.75 ? '¾' : ''); };
 const SIZEK = {
   ring: { n: 'سایز انگشتر', lab: 'سایز شما', unit: '', ph: 'مثلاً ۵۴', min: 40, max: 75, tol: 0.01, quick: RING_SIZES, qn: 'سایزهای انگشتر (۴۸ تا ۶۰)', head: 'سایز', show: (x) => 'سایز ' + faDec(x), short: (x) => faDec(x), sizer: ['ring', ''], opt: 'سایز انگشتر (اروپایی: دور داخلی به میلی‌متر، مثل ۵۴)' },
   wrist: { n: 'طول دستبند', lab: 'طول دستبند شما', unit: 'سانتی‌متر', ph: 'مثلاً ۱۷٫۵', min: 12, max: 25, tol: 0.05, quick: [16, 17, 18, 19, 20], qn: 'طول‌های دستبند (۱۶ تا ۲۰ سانتی‌متر)', head: 'طول (سانتی‌متر)', show: (x) => 'طول ' + faDec(x) + ' سانتی‌متر', short: (x) => faDec(x), sizer: ['wrist', 'wrist'], opt: 'طول دستبند (سانتی‌متر، مثل ۱۷٫۵)' },
-  bangle: { n: 'قطر النگو', lab: 'قطر داخلی', unit: 'میلی‌متر', ph: 'مثلاً ۶۲', min: 50, max: 80, tol: 0.01, quick: [58, 60, 62, 64, 66, 68], qn: 'قطرهای النگو (۵۸ تا ۶۸ میلی‌متر)', head: 'قطر (میلی‌متر)', show: (x) => 'قطر داخلی ' + faDec(x) + ' میلی‌متر', short: (x) => faDec(x), sizer: ['wrist', 'bangle'], opt: 'قطر داخلی النگو و بنگل (میلی‌متر، مثل ۶۲)' }
+  bangle: { n: 'سایز النگو', lab: 'سایز النگو یا قطر داخلی', unit: '', ph: 'مثلاً سایز ۳، یا قطر ۶۰ میلی‌متر', min: 40, max: 80, tol: 0.01, get quick() { return bangleTbl().filter((r) => r[0] >= 1 && r[0] <= 5).map((r) => r[1]); }, qn: 'سایزهای النگو (سایز ۱ تا ۵)', head: 'قطر (میلی‌متر)', show: (x) => bangleLab(x), short: (x) => { const r = bangleIr(x); return r.n != null ? toFa(r.n) : faDec(x); }, chip: (x) => { const r = bangleIr(x); return r.n != null ? 'سایز ' + toFa(r.n) : faDec(x) + ' م‌م'; }, sizer: ['wrist', 'bangle'], opt: 'قطر داخلی النگو و بنگل به میلی‌متر؛ فروشگاه کنارش سایز ایرانی را نشان می‌دهد (جدول در تنظیمات ← سایز النگو)' }
 };
 const sizeKindOfCat = (c) => (c && SIZEK[c.sizeKind || SIZEK_DEF[c.slug]] ? c.sizeKind || SIZEK_DEF[c.slug] : '');
 /* a size typed by a person: Persian or Latin digits, «٫» «/» «,» or «.» as the decimal mark; a bracelet written in mm becomes cm */
@@ -324,8 +337,11 @@ function sizeNum(x, kind) {
   const t = toEn(String(x == null ? '' : x)).replace(/[٫/,،]/g, '.').replace(/[^\d.]/g, '');
   let n = t && /^\d+(\.\d+)?$/.test(t) ? parseFloat(t) : NaN;
   if (kind === 'wrist' && n >= 100) n /= 10;
+  if (kind === 'bangle' && n >= 0 && n < 10) n = bangleOfIr(Math.round(n)); /* «سایز ۳» → its diameter */
   return n;
 }
+/* a size as people read it: «سایز ۵۴», «طول ۱۷٫۵ سانتی‌متر», «سایز ۳ (قطر ۶۰ میلی‌متر)» */
+const sizeTxt = (kind, x) => { const n = sizeNum(x, kind); if (!(n > 0)) return x ? 'سایز ' + toFa(x) : ''; return kind === 'bangle' ? bangleLab(n) : kind === 'wrist' ? 'طول ' + faDec(n) + ' سانتی‌متر' : 'سایز ' + faDec(n); };
 /* ---------- stock ----------
    Every size row of a ready-made piece has a count n (a row saved before counts existed: 1 if it was available, else 0).
    Orders placed in this browser that the panel has not counted yet (no o.stk) are held back here, so the last piece cannot be
