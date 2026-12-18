@@ -47,7 +47,7 @@ const ATL = (() => {
 
   /* stones: «clear» stones are recoloured from the photographed diamonds; opaque ones need their own photo */
   const STONES_DEF = [
-    { k: 'brilliant', n: 'برلیان', clear: 1, colors: [{ k: 'white', n: 'بی‌رنگ', c: '', on: 1 }] },
+    { k: 'brilliant', n: 'الماس', clear: 1, colors: [{ k: 'white', n: 'بی‌رنگ', c: '', on: 1 }] },
     { k: 'atomi', n: 'نگین اتمی', clear: 1, colors: [{ k: 'white', n: 'سفید', c: '', on: 1 }, { k: 'pink', n: 'صورتی', c: '#F06A9B', on: 1 }, { k: 'blue', n: 'آبی', c: '#2F6FE0', on: 1 }, { k: 'green', n: 'سبز', c: '#1FA35B', on: 1 }, { k: 'red', n: 'قرمز', c: '#D3132C', on: 1 }, { k: 'violet', n: 'بنفش', c: '#8A3FD1', on: 1 }, { k: 'champ', n: 'شامپاینی', c: '#D9A25B', on: 1 }] },
     { k: 'ruby', n: 'یاقوت سرخ', clear: 1, colors: [{ k: 'red', n: 'سرخ', c: '#B0102A', on: 1 }] },
     { k: 'sapphire', n: 'یاقوت کبود', clear: 1, colors: [{ k: 'blue', n: 'آبی', c: '#173FA8', on: 1 }, { k: 'pink', n: 'صورتی', c: '#E0558C', on: 1 }] },

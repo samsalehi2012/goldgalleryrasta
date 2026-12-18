@@ -2,6 +2,16 @@
    The defaults below are demo content. Whatever the admin panel saves lives in localStorage «rasta2-db»;
    uploaded pictures live in IndexedDB «rasta-media». In the final store all of this comes from the server. */
 const RDB_KEY = 'rasta2-db';
+/* one-time wording update (Dec 2026) in what this browser already saved: the customer sees a plain «تخفیف»
+   (it still comes off the making charge) and Rasta's stones are «الماس», not «برلیان» */
+(() => { try {
+  if (localStorage.getItem('rasta2-txt1')) return;
+  const fix = (v) => v.split('تخفیف اجرت').join('تخفیف').split('برلیان').join('الماس');
+  ['rasta2-db', 'rasta2-cms', 'rasta2-atl', 'rasta2-atl-draft', 'rasta2-atl-build', 'rasta2-designs', 'rasta2-requests', 'rasta2-orders'].forEach((k) => {
+    const v = localStorage.getItem(k); if (v) { const w = fix(v); if (w !== v) localStorage.setItem(k, w); }
+  });
+  localStorage.setItem('rasta2-txt1', '1');
+} catch (e) { /* storage blocked: nothing to update */ } })();
 const RDB = (() => { try { return JSON.parse(localStorage.getItem(RDB_KEY) || 'null') || {}; } catch (e) { return {}; } })();
 
 /* ---------- pictures: assets, uploads (IndexedDB) ---------- */
@@ -89,8 +99,8 @@ const P_RAW = [
   [33, 'پلاک دانه', 'pelak', 'دانه‌ی توپر و براق طلا.'],
   [34, 'پلاک دانه‌ی کوچک', 'pelak', 'دانه‌ی کوچک و براق طلا.'],
   [35, 'دستبند بند قرمز با قلب', 'accessory', 'بند قرمز با قلب باز طلا.'],
-  [36, 'انگشتر تک‌نگین قاب‌دار', 'angoshtar', 'رکاب باریک طلای سفید با یک نگین برلیان در قاب گرد.', 1],
-  [37, 'انگشتر ردیفی یاقوت کبود و برلیان', 'angoshtar', 'هفت نگین گرد روی رکاب طلای سفید؛ یاقوت کبود و برلیان یکی در میان.', 1]
+  [36, 'انگشتر تک‌نگین قاب‌دار', 'angoshtar', 'رکاب باریک طلای سفید با یک نگین الماس در قاب گرد.', 1],
+  [37, 'انگشتر ردیفی یاقوت کبود و الماس', 'angoshtar', 'هفت نگین گرد روی رکاب طلای سفید؛ یاقوت کبود و الماس یکی در میان.', 1]
 ].map(([id, name, cat, note, sizes]) => ({ id, name, cat, note, sizes: !!sizes, img: 'pr/' + id, alt: id === 29 ? null : 'pr/' + id + 'm' }));
 const WT = [0, 3.4, 1.9, 4.1, 3.6, 4.8, 14.5, 5.2, 18.6, 2.4, 2.4, 2.9, 2.1, 3.3, 9.8, 8.7, 6.4, 6.2, 9.4, 3.1, 24.5, 16.8, 5.6, 4.4, 5.1, 7.9, 3.2, 4.6, 3.4, 4.2, 2.3, 5.7, 1.8, 2.6, 1.4, 1.1, 1.6, 3.2];
 /* photographed in white gold; stones paid apart from the gold (متعلقات, toman, sample amounts) */
@@ -193,7 +203,7 @@ const SETTINGS_DEF = {
 /* the discount row above the categories on the homepage: a percent off the making charge (اجرت) */
 const CAMP_DEF = {
   /* the panel's own row; in an occasion's days its discount (season.js) takes this row's place */
-  on: true, title: 'پیشنهادهای ویژه‌ی رستا', sub: 'تخفیف اجرت روی قطعه‌های منتخب', pct: 20, start: '', end: '2027-01-20T23:59:00+03:30',
+  on: true, title: 'پیشنهادهای ویژه‌ی رستا', sub: 'تخفیف روی قطعه‌های منتخب', pct: 20, start: '', end: '2027-01-20T23:59:00+03:30',
   items: [{ id: 13, pct: '' }, { id: 26, pct: '' }, { id: 17, pct: '' }, { id: 19, pct: 25 }, { id: 30, pct: '' }, { id: 29, pct: '' }]
 };
 /* content pages (footer links); [ ] marks text Rasta still has to give */

@@ -9,10 +9,10 @@
 <meta name="description" content="گالری طلای رستا: ساخت جواهرات سفارشی و خرید طلای ۱۸ عیار با قیمت لحظه‌ای، فاکتور رسمی">
 <meta name="theme-color" content="#820D1F">
 <link rel="manifest" href="manifest.webmanifest">
-<link rel="stylesheet" href="assets/css/atelier.css?v=71">
-<link rel="stylesheet" href="assets/css/finance.css?v=71">
-<link rel="stylesheet" href="assets/css/season.css?v=71">
-<link rel="stylesheet" href="assets/css/pinfo.css?v=71">
+<link rel="stylesheet" href="assets/css/atelier.css?v=72">
+<link rel="stylesheet" href="assets/css/finance.css?v=72">
+<link rel="stylesheet" href="assets/css/season.css?v=72">
+<link rel="stylesheet" href="assets/css/pinfo.css?v=72">
 <link rel="icon" type="image/png" sizes="32x32" href="assets/icons/favicon-32.png">
 <link rel="apple-touch-icon" href="assets/icons/apple-touch-icon.png">
 <meta name="apple-mobile-web-app-capable" content="yes">
@@ -1624,10 +1624,10 @@ html.pv .pv-hl{outline:4px solid #E0A526!important;outline-offset:-4px;box-shado
 
 <div class="toast" id="toast" role="status" aria-live="polite"></div>
 
-<script src="assets/js/data.js?v=71"></script>
-<script src="assets/js/season.js?v=71"></script>
-<script src="assets/js/finance.js?v=71"></script>
-<script src="assets/js/atelier.js?v=71"></script>
+<script src="assets/js/data.js?v=72"></script>
+<script src="assets/js/season.js?v=72"></script>
+<script src="assets/js/finance.js?v=72"></script>
+<script src="assets/js/atelier.js?v=72"></script>
 <script>
 (() => {
 'use strict';
@@ -1701,7 +1701,7 @@ const SYN = {
   'انگشتر': ['حلقه'], 'ring': ['انگشتر', 'حلقه'], 'دستبند': ['بنگل', 'النگو'], 'bracelet': ['دستبند', 'بنگل', 'النگو'], 'النگو': ['بنگل'], 'بنگل': ['النگو'], 'bangle': ['بنگل', 'النگو'],
   'گردن': ['گردنبند'], 'necklace': ['گردنبند'], 'chain': ['زنجیر'], 'earring': ['گوشواره'], 'earrings': ['گوشواره'],
   'پلاک': ['اویز'], 'اویز': ['پلاک'], 'مدال': ['پلاک', 'اویز'], 'pendant': ['پلاک', 'اویز'],
-  'برلیان': ['نگین'], 'الماس': ['نگین', 'برلیان'], 'diamond': ['نگین'], 'pearl': ['مروارید'],
+  'برلیان': ['نگین', 'الماس'], 'الماس': ['نگین'], 'diamond': ['نگین'], 'pearl': ['مروارید'],
   'رزگلد': ['رز'], 'rose': ['رز'], 'صورتی': ['رز'], 'white': ['سفید'], 'yellow': ['زرد'], 'heart': ['قلب'], 'knot': ['گره'], 'gold': ['طلا'], 'کادو': ['هدیه'], 'gift': ['هدیه']
 };
 const STOP = new Set(['و', 'با', 'برای', 'از', 'در', 'به', 'ها', 'های', 'ی', 'یک', 'the', 'a']);
@@ -1709,7 +1709,7 @@ const qTokens = (q) => norm(q).replace(/بدون نگین/g, 'ساده').split('
 function hay(p) {
   if (p._h) return p._h;
   const cols = COLS.filter((c) => c.ids.includes(p.id)).map((c) => c.name);
-  const tags = [cols.join(' '), cols.length ? 'کالکشن' : '', p.metals.map((m) => 'طلای ' + metalName(m)).join(' '), p.stone ? 'نگین نگین‌دار برلیان' : 'ساده', /مروارید/.test(p.name) ? 'مروارید' : '', p.ready ? 'آماده ارسال' : 'سفارشی ساخت', LISTS.gifts.includes(p.id) ? 'هدیه کادو' : '', p.w < 3 ? 'سبک ظریف' : '', 'طلا ۱۸ عیار'].join(' ');
+  const tags = [cols.join(' '), cols.length ? 'کالکشن' : '', p.metals.map((m) => 'طلای ' + metalName(m)).join(' '), p.stone ? 'نگین نگین‌دار الماس' : 'ساده', /مروارید/.test(p.name) ? 'مروارید' : '', p.ready ? 'آماده ارسال' : 'سفارشی ساخت', LISTS.gifts.includes(p.id) ? 'هدیه کادو' : '', p.w < 3 ? 'سبک ظریف' : '', 'طلا ۱۸ عیار'].join(' ');
   return (p._h = [p.name, catOf(p.cat).name, tags, p.note].map((s) => { const n = norm(s); return { words: n.split(' '), joined: n.replace(/ /g, '') }; }));
 }
 function near(a, b) { /* edit distance ≤ 1, adjacent swap counts as one */
@@ -1881,7 +1881,7 @@ const catHref = (slug) => (slug === 'wedding' ? '#wedding' : '#cat-' + slug);
 const catTile = (c) => `<a class="cat" href="#cat-${c.slug}"><span class="im"><img class="wb" src="${IMG(c.img)}" alt="" loading="lazy"></span><span>${c.name}</span></a>`;
 const pcard = (p, o = {}) => { const pp = priceParts(p), out = p.stock === 'out'; return `
 <article class="pc${out ? ' out' : ''}">
-  <a class="im" href="#p-${p.id}"><img class="wb" src="${IMG(p.img)}" alt="${esc(p.imgAlt || p.name)}" loading="lazy">${p.alt ? `<img class="alt" src="${IMG(p.alt)}" alt="" loading="lazy">` : ''}${pp.d && !out ? `<span class="off">${fa(Math.round(pp.d * 100))}٪ تخفیف اجرت</span>` : ''}</a>
+  <a class="im" href="#p-${p.id}"><img class="wb" src="${IMG(p.img)}" alt="${esc(p.imgAlt || p.name)}" loading="lazy">${p.alt ? `<img class="alt" src="${IMG(p.alt)}" alt="" loading="lazy">` : ''}${pp.d && !out ? `<span class="off">${fa(Math.round(pp.d * 100))}٪ تخفیف</span>` : ''}</a>
   ${o.rm ? `<button class="heart rm" type="button" data-act="wish-rm" data-id="${p.id}" aria-label="حذف ${p.name} از علاقه‌مندی‌ها">${I.x}</button>` : `<button class="heart" type="button" data-act="wish" data-id="${p.id}" aria-pressed="${wish.includes(p.id)}" aria-label="افزودن ${p.name} به علاقه‌مندی‌ها">${I.heart}</button>`}
   <a href="#p-${p.id}" class="nm">${p.name}</a>
   <span class="sub">${(catOf(p.cat) || {}).name || ''}، ${fw(p.w)} گرم</span>
@@ -2201,7 +2201,7 @@ function product(p) {
     <h1>${p.name}</h1>
     ${window.PINF ? PINF.starsLine(p) : ''}
     <div class="pbox" id="pbox">${pboxHTML(vs[vi], pp)}</div>
-    ${camp && !out ? `<span class="offtag">${fa(Math.round(pp.d * 100))}٪ تخفیف اجرت، ${esc(camp.title)}</span>` : ''}
+    ${camp && !out ? `<span class="offtag">${fa(Math.round(pp.d * 100))}٪ تخفیف، ${esc(camp.title)}</span>` : ''}
     <span class="avail${p.ready ? ' ok' : ''}">${out ? 'ناموجود؛ می‌توانیم مشابهش را برایتان بسازیم' : p.ready ? 'آماده‌ی ارسال' : 'ساخت پس از سفارش در کارگاه رستا'}</span>
     <p style="color:var(--mute);font-size:14.5px;line-height:1.9">${p.desc ? esc(p.desc) : `${esc(p.note || '')} طلای ${ks} عیار.`}</p>
     <div style="display:flex;flex-direction:column;gap:10px"><span class="kick" id="metal-l">رنگ طلا: ${metalName(defMetal)}</span><div class="metal" role="radiogroup" aria-labelledby="metal-l">${METALS.filter((m) => p.metals.includes(m.k)).map((m) => `<button type="button" role="radio" data-act="metal" data-m="${m.k}" aria-checked="${m.k === defMetal}" aria-label="طلای ${m.n}" style="--c:${m.c}"></button>`).join('')}</div></div>
@@ -2385,7 +2385,7 @@ const statusName = (k) => (k === 'cancel' ? 'لغو شد' : (STATUS.find((s) => 
 const BO = {
   type: ['انگشتر', 'حلقه', 'گردنبند', 'آویز', 'دستبند', 'بنگل', 'النگو', 'گوشواره', 'سرویس کامل', 'سایر'],
   karat: ['۱۸ عیار', '۲۱ عیار'],
-  stone: ['بدون نگین', 'برلیان', 'نگین رنگی', 'مروارید', 'هنوز نمی‌دانم'],
+  stone: ['بدون نگین', 'الماس', 'نگین رنگی', 'مروارید', 'هنوز نمی‌دانم'],
   weight: ['کمتر از ۵ گرم', '۵ تا ۱۰ گرم', '۱۰ تا ۲۰ گرم', 'بیش از ۲۰ گرم', 'هنوز نمی‌دانم'],
   when: ['عجله‌ای ندارم', 'تا دو هفته', 'تا یک ماه', 'برای مناسبت خاص']
 };
@@ -2393,7 +2393,7 @@ const BMETALS = METALS.map((m) => ['طلای ' + m.n, m.c]).concat([['ترکیب
 /* custom order options: value (kept as before for saved requests), label, one helpful line */
 const BZ_METAL = [['طلای زرد', 'زرد', 'گرم و کلاسیک', 'yellow'], ['طلای سفید', 'سفید', 'روشن و امروزی', 'white'], ['طلای رز', 'رز', 'صورتی ملایم', 'rose'], ['ترکیبی', 'ترکیبی', 'دو رنگ در یک قطعه', 'mixed']];
 const BZ_KARAT = [['۱۸ عیار', '۷۵٪ طلای خالص؛ محکم‌تر، بهترین برای نگین‌کاری'], ['۲۱ عیار', '۸۷٫۵٪ طلای خالص؛ رنگ گرم‌تر، نرم‌تر']];
-const BZ_STONE = [['بدون نگین', 'none'], ['برلیان', 'dia'], ['نگین رنگی', 'col'], ['مروارید', 'pearl'], ['هنوز نمی‌دانم', 'q']];
+const BZ_STONE = [['بدون نگین', 'none'], ['الماس', 'dia'], ['نگین رنگی', 'col'], ['مروارید', 'pearl'], ['هنوز نمی‌دانم', 'q']];
 const BZ_WEIGHT = [['کمتر از ۵ گرم', 'ظریف و سبک'], ['۵ تا ۱۰ گرم', 'متعادل، برای هر روز'], ['۱۰ تا ۲۰ گرم', 'پرکار و چشمگیر'], ['بیش از ۲۰ گرم', 'درشت و باشکوه'], ['هنوز نمی‌دانم', 'کارشناس رستا پیشنهاد می‌دهد']];
 const BZ_WHEN = [['عجله‌ای ندارم', 'زمان معمول ساخت'], ['تا دو هفته', ''], ['تا یک ماه', ''], ['برای مناسبت خاص', 'تاریخش را به کارشناس بگویید']];
 const STONE_IC = {
@@ -2559,9 +2559,9 @@ function designOkYes(rid) {
 function demoDesign() {
   const a = me(); if (!a) return;
   const now = Date.now(), H = 36e5, first = String(a.name || '').trim().split(/\s+/)[0], list = allReqs();
-  list.unshift({ id: String(now).slice(-6), at: now - 96 * H, status: 'approve', type: 'انگشتر', karat: '۱۸ عیار', metal: 'طلای زرد', stone: 'برلیان', weight: '۵ تا ۱۰ گرم', size: '۵۴', chain: '', desc: 'انگشتر ظریف با یک نگین برلیان کوچک، برای استفاده‌ی روزمره.', when: 'تا یک ماه', channel: 'واتس‌اپ', ctime: 'عصر', name: a.name || 'مشتری رستا', phone: a.phone, ref: byId(3) ? 3 : null, photos: [],
+  list.unshift({ id: String(now).slice(-6), at: now - 96 * H, status: 'approve', type: 'انگشتر', karat: '۱۸ عیار', metal: 'طلای زرد', stone: 'الماس', weight: '۵ تا ۱۰ گرم', size: '۵۴', chain: '', desc: 'انگشتر ظریف با یک نگین الماس کوچک، برای استفاده‌ی روزمره.', when: 'تا یک ماه', channel: 'واتس‌اپ', ctime: 'عصر', name: a.name || 'مشتری رستا', phone: a.phone, ref: byId(3) ? 3 : null, photos: [],
     history: [{ at: now - 70 * H, s: 'design', by: 'auto' }, { at: now - 2 * H, s: 'approve', by: 'auto' }],
-    design: { title: first ? `انگشتر ${first}` : 'انگشتر سولیتر', imgs: [IMG('pr/3m'), IMG('pr/3')], note: 'طلای زرد ۱۸ عیار با یک نگین برلیان کوچک، طبق خواسته‌ی شما. اگر تغییری لازم است، پیش از تأیید با ما در میان بگذارید.', sentAt: now - 2 * H } });
+    design: { title: first ? `انگشتر ${first}` : 'انگشتر سولیتر', imgs: [IMG('pr/3m'), IMG('pr/3')], note: 'طلای زرد ۱۸ عیار با یک نگین الماس کوچک، طبق خواسته‌ی شما. اگر تغییری لازم است، پیش از تأیید با ما در میان بگذارید.', sentAt: now - 2 * H } });
   if (!putReqs(list)) { toast('ذخیره نشد؛ فضای مرورگر پر است.'); return; }
   rerender(); toast('یک سفارش نمونه با طرح آماده‌ی تأیید به حساب شما اضافه شد.');
 }
@@ -3359,9 +3359,9 @@ function route(h, y) {
   else if (h === 'bespoke') { bar = ['سفارش اختصاصی']; html = bespokeView(); title = 'سفارش اختصاصی · رستا'; }
   else if (h.startsWith('req-') && getReqs().some((r) => r.id === h.slice(4))) { const r = getReqs().find((x) => x.id === h.slice(4)); bar = ['درخواست ' + fa(r.id)]; html = requestView(r); title = 'درخواست سفارش اختصاصی · رستا'; }
   else if (h === 'panel') { location.replace('admin.html'); return; }
-  else if (h === 'ssn' && ssnNow()) { const F = ssnNow(); bar = [F.title]; html = catalogView({ key: h, base: F.ids, ph: 'جست‌وجو در ' + F.title, head: banHTML('offers', esc(F.title), F.disc ? 'بعضی با تخفیف اجرت' : 'قطعه‌های منتخب', F.ids.length, cdown(F.end ? Date.parse(F.end) : 0), F.sub) }); title = F.title + ' · رستا'; }
+  else if (h === 'ssn' && ssnNow()) { const F = ssnNow(); bar = [F.title]; html = catalogView({ key: h, base: F.ids, ph: 'جست‌وجو در ' + F.title, head: banHTML('offers', esc(F.title), F.disc ? 'بعضی با تخفیف' : 'قطعه‌های منتخب', F.ids.length, cdown(F.end ? Date.parse(F.end) : 0), F.sub) }); title = F.title + ' · رستا'; }
   else if (h === 'ssn') { location.replace(campLive() ? '#offers' : '#shop'); return; }
-  else if (h === 'offers' && campLive()) { const c = campLive(); bar = [c.title]; html = catalogView({ key: h, base: campIds(), ph: 'جست‌وجو در تخفیف‌ها', head: banHTML('offers', esc(c.title), 'تخفیف اجرت', campIds().length, cdown(c.end ? Date.parse(c.end) : 0), c.sub) }); title = c.title + ' · رستا'; }
+  else if (h === 'offers' && campLive()) { const c = campLive(); bar = [c.title]; html = catalogView({ key: h, base: campIds(), ph: 'جست‌وجو در تخفیف‌ها', head: banHTML('offers', esc(c.title), 'تخفیف', campIds().length, cdown(c.end ? Date.parse(c.end) : 0), c.sub) }); title = c.title + ' · رستا'; }
   else if (SIZEPG[h.replace(/^page-/, '')] && pageOf(h.replace(/^page-/, ''))) { const pg = pageOf(h.replace(/^page-/, '')); bar = [pg.title]; html = sizePageView(pg); title = pg.seoTitle || pg.title + ' | گالری طلای رستا'; desc = pg.seoDesc || ''; ld = [ldCrumbs([['راهنمای سایز', '/size-guide']].concat(pg.slug === 'size-guide' ? [] : [[pg.title, '/' + pg.slug]])), ldFaq(pg.faq)]; }
   else if (h.startsWith('page-') && pageOf(h.slice(5))) { const pg = pageOf(h.slice(5)); bar = [pg.title]; html = pageView(pg); title = pg.seoTitle || pg.title + ' | گالری طلای رستا'; desc = pg.seoDesc || ''; ld = [ldFaq(pg.faq)]; }
   else if (h === 'blog' && pubPosts().length) { bar = ['مجله']; html = blogView(); title = 'مجله‌ی رستا | گالری طلای رستا'; }
@@ -3845,8 +3845,8 @@ try {
 } catch (e) {}
 })();
 </script>
-<script src="assets/js/atelier-store.js?v=71"></script>
-<script src="assets/js/finance-store.js?v=71"></script>
-<script src="assets/js/pinfo.js?v=71"></script>
+<script src="assets/js/atelier-store.js?v=72"></script>
+<script src="assets/js/finance-store.js?v=72"></script>
+<script src="assets/js/pinfo.js?v=72"></script>
 </body>
 </html>

@@ -151,11 +151,11 @@ const SSN = (() => {
       ev: [{ c: 'h', m: 1, d: 1, b: 0, a: 11 }, { c: 'h', m: 2, d: 20 }, { c: 'h', m: 2, d: 28, a: 2 }, { c: 'h', m: 6, d: 3 }, { c: 'h', m: 9, d: 19, a: 2 }, { c: 'h', m: 10, d: 25 }],
       strip: { on: false, text: '', label: '', link: '' }, box: { on: false }, ribbon: true }),
     T({ id: 'yalda', name: 'شب یلدا', color: '#7D1528', ev: [{ c: 'j', m: 9, d: 30, b: 10 }],
-      strip: { on: true, text: 'تا شب یلدا: تخفیف اجرت روی قطعه‌های منتخب', label: 'دیدن تخفیف‌ها', link: '#offers' },
+      strip: { on: true, text: 'تا شب یلدا: تخفیف روی قطعه‌های منتخب', label: 'دیدن تخفیف‌ها', link: '#offers' },
       box: { on: true, t: 'شب یلدا', s: 'بلندترین شب سال، با هدیه‌ای که تا همیشه می‌ماند.', c: 'ویژه‌ی شب یلدا', link: '#ssn', bg: 'art', art: 'yalda', img: '' },
       feat: { title: 'ویژه‌ی شب یلدا', sub: '', items: [33, 3] },
       fx: { type: 'seeds', n: 'mid', phone: true }, snd: { src: 'gen', style: 'santur', file: '', fname: '', vol: 45, auto: false },
-      disc: { on: true, title: 'تخفیف‌های یلدا', sub: 'تخفیف اجرت روی قطعه‌های منتخب، تا شب یلدا', pct: 30, items: [{ id: 29, pct: '' }, { id: 23, pct: 40 }, { id: 13, pct: '' }, { id: 26, pct: '' }, { id: 17, pct: '' }, { id: 35, pct: 50 }, { id: 19, pct: '' }, { id: 30, pct: '' }] } }),
+      disc: { on: true, title: 'تخفیف‌های یلدا', sub: 'تخفیف روی قطعه‌های منتخب، تا شب یلدا', pct: 30, items: [{ id: 29, pct: '' }, { id: 23, pct: 40 }, { id: 13, pct: '' }, { id: 26, pct: '' }, { id: 17, pct: '' }, { id: 35, pct: 50 }, { id: 19, pct: '' }, { id: 30, pct: '' }] } }),
     T({ id: 'father', name: 'روز پدر و روز مرد', color: '#1C2B45', ev: [{ c: 'h', m: 7, d: 13, b: 5 }],
       strip: { on: true, text: 'روز پدر مبارک؛ هدیه‌ای که سال‌ها می‌ماند', label: 'دیدن هدیه‌ها', link: '#gifts-list' },
       box: { on: true, t: 'روز پدر مبارک', s: 'هدیه‌ای از طلا، برای کسی که همیشه تکیه‌گاه بوده.', c: 'دیدن هدیه‌ها', link: '#gifts-list', bg: 'none', art: '', img: '' },
@@ -164,7 +164,7 @@ const SSN = (() => {
       strip: { on: true, text: 'هدیه‌های کریسمس و سال نو، در جعبه‌ی رستا و با کارت پیام', label: 'دیدن هدیه‌ها', link: '#gifts-list' },
       box: { on: true, t: 'کریسمس و سال نو', s: 'هدیه‌ای کوچک که می‌درخشد و می‌ماند.', c: 'دیدن هدیه‌ها', link: '#gifts-list', bg: 'art', art: 'xmas', img: '' },
       fx: { type: 'snow', n: 'mid', phone: true }, snd: { src: 'gen', style: 'musicbox', file: '', fname: '', vol: 40, auto: false },
-      disc: { on: false, title: 'هدیه‌های کریسمس', sub: 'تخفیف اجرت روی هدیه‌های منتخب، تا سال نو', pct: 20, items: [] } }),
+      disc: { on: false, title: 'هدیه‌های کریسمس', sub: 'تخفیف روی هدیه‌های منتخب، تا سال نو', pct: 20, items: [] } }),
     T({ id: 'love', name: 'ولنتاین و سپندارمذگان', color: '#A3203D', ev: [{ c: 'g', m: 2, d: 14, b: 5, a: 4 }],
       strip: { on: true, text: 'روز عشق؛ یک قطعه‌ی طلا، یک یادگاری همیشگی', label: 'دیدن هدیه‌ها', link: '#gifts-list' },
       box: { on: true, t: 'روز عشق', s: 'ولنتاین و سپندارمذگان؛ یک قطعه‌ی طلا، یک یادگاری همیشگی.', c: 'دیدن هدیه‌ها', link: '#gifts-list', bg: 'art', art: 'love', img: '' },
@@ -181,7 +181,7 @@ const SSN = (() => {
       strip: { on: true, text: 'عیدی طلا از رستا؛ نوروز پیروز', label: 'دیدن هدیه‌ها', link: '#gifts-list' },
       box: { on: true, t: 'نوروز پیروز', s: 'عیدی طلا از رستا، برای شروعی درخشان.', c: 'دیدن هدیه‌ها', link: '#gifts-list', bg: 'art', art: 'nowruz', img: '' },
       fx: { type: 'blossom', n: 'mid', phone: true }, snd: { src: 'gen', style: 'harp', file: '', fname: '', vol: 45, auto: false },
-      disc: { on: false, title: 'عیدی رستا', sub: 'تخفیف اجرت نوروزی روی قطعه‌های منتخب', pct: 25, items: [] } })
+      disc: { on: false, title: 'عیدی رستا', sub: 'تخفیف نوروزی روی قطعه‌های منتخب', pct: 25, items: [] } })
   ];
   const DEF = { v: 2, mode: 'auto', fixed: 'yalda', list: DEF_LIST };
   const clone = (o) => JSON.parse(JSON.stringify(o));

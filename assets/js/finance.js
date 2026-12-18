@@ -166,7 +166,8 @@ const FIN = (() => {
     if (c.once && ctx.phone && usesOf(c, ctx.orders, ctx.phone) > 0) return { err: 'این کد را یک بار استفاده کرده‌اید.' };
     return { c };
   }
-  const couponText = (c) => (c.t === 'pct' ? `${toFa(+c.v)}٪ تخفیف اجرت${+c.max ? `، تا ${tm(+c.max)} تومان` : ''}` : `${tm(+c.v)} تومان تخفیف`);
+  /* the customer sees a plain «٪ تخفیف»; the panel (adm) also says it comes off the making charge */
+  const couponText = (c, adm) => (c.t === 'pct' ? `${toFa(+c.v)}٪ تخفیف${adm ? ' اجرت' : ''}${+c.max ? `، تا ${tm(+c.max)} تومان` : ''}` : `${tm(+c.v)} تومان تخفیف`);
   /* lines: [{ br, qty }] with br per piece. Returns the new split of each line and the drop per piece (cd). The code always
      lowers the making charge (the gold price is the day's rate), then profit and VAT follow the formula again. */
   function couponApply(lines, c) {
